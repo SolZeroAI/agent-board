@@ -26,7 +26,11 @@
           "effect/FileSystem",
           "effect/Path",
           "@effect/platform-node"
-        ]
+        ],
+        // Suggestions and warnings stay visible. Only error-level Effect
+        // diagnostics fail `effect-tsgo tsc`.
+        "ignoreEffectSuggestionsInTscExitCode": true,
+        "ignoreEffectWarningsInTscExitCode": true
       }
     ]
   },
