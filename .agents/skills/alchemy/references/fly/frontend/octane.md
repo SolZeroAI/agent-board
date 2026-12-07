@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/frontend/octane
      upstream: website/src/content/docs/fly/frontend/octane.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Octane
 
@@ -166,11 +166,9 @@ infrastructure even during dev.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Fly.Website.Octane("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Fly.Website.Octane("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Alchemy requests ACME (`Fly.Certificate`) on the App and `url`

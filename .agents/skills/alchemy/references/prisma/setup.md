@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/setup
      upstream: website/src/content/docs/prisma/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -25,7 +25,10 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "App",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), Prisma.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      Prisma.providers(),
+    ),
     state: Alchemy.localState(),
   },
   Effect.gen(function* () {

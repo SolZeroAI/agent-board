@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/adopting-resources
      upstream: website/src/content/docs/cli/adopting-resources.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Adopting Resources
 
@@ -16,13 +16,13 @@ When a resource has no prior state, the engine calls the provider's
 `read` to check whether the resource already exists in the cloud. The
 return value drives one of three paths:
 
-| `read` returns      | Without `--adopt`         | With `--adopt`       |
-| ------------------- | ------------------------- | -------------------- |
-| `undefined`         | create                    | create               |
-| owned (plain attrs) | silent adopt              | silent adopt         |
-| `Unowned(attrs)`    | fail `OwnedBySomeoneElse` | take over (silently) |
+| `read` returns      | Without `--adopt`         | With `--adopt`        |
+| ------------------- | ------------------------- | --------------------- |
+| `undefined`         | create                    | create                |
+| owned (plain attrs) | silent adopt              | silent adopt          |
+| `Unowned(attrs)`    | fail `OwnedBySomeoneElse` | take over (silently)  |
 
-"Owned" means the provider can prove the resource was created by _this_ stack/stage/logical-id — typically by inspecting tags or a naming convention.
+"Owned" means the provider can prove the resource was created by *this* stack/stage/logical-id — typically by inspecting tags or a naming convention.
 
 The same table drives the provider-side contract: see [Adoption in Resource Lifecycle](/infrastructure-as-code/resource-lifecycle#adoption) for the engine's routing and [the `read` operation](/infrastructure-as-code/provider#read) for how a provider returns `Unowned(attrs)`.
 
@@ -47,7 +47,7 @@ alchemy deploy --adopt
 
 ## The `--adopt` flag
 
-`--adopt` opts the _entire_ deploy in to adoption-on-conflict — it is provided as a single `AdoptPolicy` layer over the whole stack execution, not per resource.
+`--adopt` opts the *entire* deploy in to adoption-on-conflict — it is provided as a single `AdoptPolicy` layer over the whole stack execution, not per resource.
 
 The default is `false` so an unintentional collision still surfaces loudly instead of silently overwriting someone else's resource. The option is part of the shared `ExecStackOptions` that every stack-executing command (including `dev`) runs through.
 
@@ -64,21 +64,20 @@ You can also enable adoption programmatically by piping the `adopt` combinator o
 ```typescript
 import { adopt } from "alchemy/AdoptPolicy";
 
-yield *
-  deploy(
-    Effect.gen(function* () {
-      yield* Cloudflare.Worker("API", {/* ... */});
-    }),
-  ).pipe(adopt(true));
+yield* deploy(
+  Effect.gen(function* () {
+    yield* Cloudflare.Worker("API", { /* ... */ });
+  }),
+).pipe(adopt(true));
 ```
 
-`AdoptPolicy` is consulted at plan time, so the combinator must wrap the _deploy_ (or test runner's `stack.deploy(...)`) — not the inner resource-declaration effect.
+`AdoptPolicy` is consulted at plan time, so the combinator must wrap the *deploy* (or test runner's `stack.deploy(...)`) — not the inner resource-declaration effect.
 
 `adopt()` with no argument means `true`, and it also accepts an `Effect<boolean>` for dynamic policies:
 
 ```typescript
-deployEffect.pipe(adopt()); // same as adopt(true)
-deployEffect.pipe(adopt(decidePolicy)); // Effect<boolean>, resolved at plan time
+deployEffect.pipe(adopt());              // same as adopt(true)
+deployEffect.pipe(adopt(decidePolicy));  // Effect<boolean>, resolved at plan time
 ```
 
 ## Resources without ownership semantics

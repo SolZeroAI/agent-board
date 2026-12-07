@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/redis
      upstream: website/src/content/docs/railway/data/redis.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Redis
 
@@ -19,8 +19,8 @@ Pass a Project. Alchemy generates a unique name and password unless
 you pass them. Default image is `redis:7`.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const cache = yield * Railway.Redis("Cache", { project: site });
+const site = yield* Railway.Project("Site");
+const cache = yield* Railway.Redis("Cache", { project: site });
 ```
 
 :::note
@@ -34,12 +34,10 @@ Pass `name` when you want a stable service name. Changing it later
 updates the service in place.
 
 ```typescript
-const cache =
-  yield *
-  Railway.Redis("Cache", {
-    project: site,
-    name: "cache",
-  });
+const cache = yield* Railway.Redis("Cache", {
+  project: site,
+  name: "cache",
+});
 ```
 
 ## Image
@@ -48,12 +46,10 @@ Official Redis (`redis:7`) is started with `--requirepass`. Bitnami
 reads `REDIS_PASSWORD`. Updating the image is in place.
 
 ```typescript
-const cache =
-  yield *
-  Railway.Redis("Cache", {
-    project: site,
-    image: "bitnami/redis",
-  });
+const cache = yield* Railway.Redis("Cache", {
+  project: site,
+  image: "bitnami/redis",
+});
 ```
 
 ## Bind from a Service
@@ -89,14 +85,12 @@ Attach a [`TcpProxy`](/railway/networking#tcp-proxies) on `6379` to
 reach Redis from outside the private network.
 
 ```typescript
-const cache = yield * Railway.Redis("Cache", { project: site });
-const proxy =
-  yield *
-  Railway.TcpProxy("CacheProxy", {
-    redis: cache,
-    environment: site,
-    applicationPort: 6379,
-  });
+const cache = yield* Railway.Redis("Cache", { project: site });
+const proxy = yield* Railway.TcpProxy("CacheProxy", {
+  redis: cache,
+  environment: site,
+  applicationPort: 6379,
+});
 ```
 
 ## Password
@@ -107,12 +101,10 @@ generated on first create and kept. Never persisted in attributes.
 ```typescript
 import * as Redacted from "effect/Redacted";
 
-const cache =
-  yield *
-  Railway.Redis("Cache", {
-    project: site,
-    password: Redacted.make("…"),
-  });
+const cache = yield* Railway.Redis("Cache", {
+  project: site,
+  password: Redacted.make("…"),
+});
 ```
 
 ## Where next

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/tutorial/part-2
      upstream: website/src/content/docs/modal/tutorial/part-2.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 2: Start Sandboxes from It
 
@@ -79,7 +79,7 @@ The repository is already there: the sandbox boots from the image, so nothing cl
 ```
 
 <PackageManagers
-script={`{run} alchemy deploy
+  script={`{run} alchemy deploy
 curl -X POST "$URL/users/ada/run" -d 'git log -1 --format=%s'`}
 />
 

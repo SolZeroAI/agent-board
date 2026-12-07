@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/kv
      upstream: website/src/content/docs/cloudflare/data/kv.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # KV
 
@@ -13,22 +13,22 @@ Workers KV is a key-value store copied to every city in Cloudflare's network. A 
 A value written in one city reaches the others within about a minute. Until it does, a read elsewhere can return the old value, or nothing.
 
 <Timeline
-end={60}
-lanes={[
-{ id: "par", label: "Paris", type: "writes" },
-{ id: "tyo", label: "Tokyo" },
-{ id: "nyc", label: "New York" },
-]}
-bars={[
-{ lane: "par", start: 0, end: 60, label: "reads v2" },
-{ lane: "tyo", start: 0, end: 22, label: "still reads v1", tone: "muted" },
-{ lane: "tyo", start: 22, end: 60, label: "reads v2" },
-{ lane: "nyc", start: 0, end: 41, label: "still reads v1", tone: "muted" },
-{ lane: "nyc", start: 41, end: 60, label: "reads v2" },
-]}
-marks={[{ at: 0, label: "put v2" }]}
-ticks={[{ at: 0, label: "0s" }, { at: 30, label: "30s" }, { at: 60, label: "about a minute" }]}
-caption="A write is read back at once where it was made. Other cities see it within about a minute, and until then they read the old value."
+  end={60}
+  lanes={[
+    { id: "par", label: "Paris", type: "writes" },
+    { id: "tyo", label: "Tokyo" },
+    { id: "nyc", label: "New York" },
+  ]}
+  bars={[
+    { lane: "par", start: 0, end: 60, label: "reads v2" },
+    { lane: "tyo", start: 0, end: 22, label: "still reads v1", tone: "muted" },
+    { lane: "tyo", start: 22, end: 60, label: "reads v2" },
+    { lane: "nyc", start: 0, end: 41, label: "still reads v1", tone: "muted" },
+    { lane: "nyc", start: 41, end: 60, label: "reads v2" },
+  ]}
+  marks={[{ at: 0, label: "put v2" }]}
+  ticks={[{ at: 0, label: "0s" }, { at: 30, label: "30s" }, { at: 60, label: "about a minute" }]}
+  caption="A write is read back at once where it was made. Other cities see it within about a minute, and until then they read the old value."
 />
 
 So KV fits data that's read far more often than it's written, where a moment of staleness is fine: configuration, feature flags, sessions, cached API responses, redirects. For relational data, use [D1](/cloudflare/data/d1). For state that must be consistent the instant it's written, use a [Durable Object](/cloudflare/compute/durable-objects).
@@ -73,8 +73,8 @@ A missing key reads as `null`. Every operation can fail with a `NamespaceError`,
 `get` returns text by default. Ask for JSON and give its type, or read several keys at once:
 
 ```typescript title="src/worker.ts"
-const config = yield * kv.get<Config>("config", "json");
-const many = yield * kv.get(["a", "b"], "text");
+const config = yield* kv.get<Config>("config", "json");
+const many = yield* kv.get(["a", "b"], "text");
 ```
 
 `"arrayBuffer"` and `"stream"` read binary values.
@@ -84,13 +84,12 @@ const many = yield * kv.get(["a", "b"], "text");
 A key can expire on its own, after at least 60 seconds. It can also carry metadata, read back with the value in one call:
 
 ```typescript title="src/worker.ts"
-yield *
-  kv.put(`session:${id}`, token, {
-    expirationTtl: 3600,
-    metadata: { userId },
-  });
+yield* kv.put(`session:${id}`, token, {
+  expirationTtl: 3600,
+  metadata: { userId },
+});
 
-const { value, metadata } = yield * kv.getWithMetadata<{ userId: string }>(`session:${id}`);
+const { value, metadata } = yield* kv.getWithMetadata<{ userId: string }>(`session:${id}`);
 ```
 
 ## List keys
@@ -98,7 +97,7 @@ const { value, metadata } = yield * kv.getWithMetadata<{ userId: string }>(`sess
 `list` returns keys a page at a time, optionally those starting with a prefix:
 
 ```typescript title="src/worker.ts"
-const page = yield * kv.list({ prefix: "session:" });
+const page = yield* kv.list({ prefix: "session:" });
 const names = page.keys.map((key) => key.name);
 ```
 

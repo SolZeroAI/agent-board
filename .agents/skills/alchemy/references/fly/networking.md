@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/networking
      upstream: website/src/content/docs/fly/networking.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # IPs & certificates
 
@@ -16,20 +16,20 @@ IPs and certificates you declare yourself attach to a
 grouped in one App, and for your own domain.
 
 <Boundaries
-nodes={[
-{ id: "visitor", label: "visitor", col: 0, row: 0 },
-{ id: "proxy", label: "Fly proxy", type: "api.fly.dev · TLS", col: 1, row: 0 },
-{ id: "api", label: "api", type: "Machines", col: 2, row: 0, tone: "accent" },
-{ id: "orders", label: "orders", type: "Flycast only", col: 2, row: 1 },
-]}
-zones={[{ id: "net", label: "organization", type: "private network", nodes: ["api", "orders"], tone: "warn" }]}
-links={[
-{ from: "visitor", to: "proxy", label: "GET" },
-{ from: "proxy", to: "api", label: "balanced" },
-{ from: "api", to: "orders", label: "orders.flycast" },
-{ from: "visitor", to: "net", kind: "blocked", label: "no public address" },
-]}
-caption="Public traffic enters through Fly's proxy, which balances it across the App's Machines. A private Service has only a Flycast address on the organization's network, so only its neighbours reach it."
+  nodes={[
+    { id: "visitor", label: "visitor", col: 0, row: 0 },
+    { id: "proxy", label: "Fly proxy", type: "api.fly.dev · TLS", col: 1, row: 0 },
+    { id: "api", label: "api", type: "Machines", col: 2, row: 0, tone: "accent" },
+    { id: "orders", label: "orders", type: "Flycast only", col: 2, row: 1 },
+  ]}
+  zones={[{ id: "net", label: "organization", type: "private network", nodes: ["api", "orders"], tone: "warn" }]}
+  links={[
+    { from: "visitor", to: "proxy", label: "GET" },
+    { from: "proxy", to: "api", label: "balanced" },
+    { from: "api", to: "orders", label: "orders.flycast" },
+    { from: "visitor", to: "net", kind: "blocked", label: "no public address" },
+  ]}
+  caption="Public traffic enters through Fly's proxy, which balances it across the App's Machines. A private Service has only a Flycast address on the organization's network, so only its neighbours reach it."
 />
 
 ## Public Services
@@ -163,13 +163,11 @@ export default class Worker extends Fly.Service<Worker>()(
     app: Backend,
     main: import.meta.url,
     port: 3000,
-    services: [
-      {
-        protocol: "tcp",
-        internalPort: 3000,
-        ports: [{ port: 80, handlers: ["http"] }],
-      },
-    ],
+    services: [{
+      protocol: "tcp",
+      internalPort: 3000,
+      ports: [{ port: 80, handlers: ["http"] }],
+    }],
   },
   /* ... */
 ) {}
@@ -227,37 +225,36 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Fly from "@alchemy.run/fly";
 import * as Layer from "effect/Layer";
 
-const providers = Layer.mergeAll(ACME.providers(), Cloudflare.providers(), Fly.providers());
+const providers = Layer.mergeAll(
+  ACME.providers(),
+  Cloudflare.providers(),
+  Fly.providers(),
+);
 ```
 
 Use `providers` in the Stack configuration. Inside the Stack's Effect,
 resolve your existing Cloudflare `Zone` and Fly `Site`, then issue and upload:
 
 ```typescript
-const zone = yield * Zone;
-const site = yield * Site;
-const account =
-  yield *
-  ACME.Account("LetsEncrypt", {
-    ca: ACME.LetsEncrypt,
-    contact: ["mailto:ops@example.com"],
-    termsOfServiceAgreed: true,
-  });
-const certificate =
-  yield *
-  ACME.Certificate("Wildcard", {
-    account,
-    identifiers: ["*.example.com"],
-    solver: Cloudflare.ACME.ZoneSolver(zone),
-  });
-yield *
-  Fly.Certificate("WildcardUpload", {
-    app: site,
-    hostname: "*.example.com",
-    kind: "custom",
-    fullchain: certificate.chain,
-    privateKey: certificate.privateKey,
-  });
+const zone = yield* Zone;
+const site = yield* Site;
+const account = yield* ACME.Account("LetsEncrypt", {
+  ca: ACME.LetsEncrypt,
+  contact: ["mailto:ops@example.com"],
+  termsOfServiceAgreed: true,
+});
+const certificate = yield* ACME.Certificate("Wildcard", {
+  account,
+  identifiers: ["*.example.com"],
+  solver: Cloudflare.ACME.ZoneSolver(zone),
+});
+yield* Fly.Certificate("WildcardUpload", {
+  app: site,
+  hostname: "*.example.com",
+  kind: "custom",
+  fullchain: certificate.chain,
+  privateKey: certificate.privateKey,
+});
 ```
 
 The DNS solver publishes and removes the challenge TXT records. Cloudflare's

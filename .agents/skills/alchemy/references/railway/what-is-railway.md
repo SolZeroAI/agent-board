@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/what-is-railway
      upstream: website/src/content/docs/railway/what-is-railway.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Railway?
 
@@ -11,21 +11,21 @@ Railway runs containers for you. You put **services** in a **project**: your API
 Take one small app: an API service with a Postgres database and a Volume, in one project. A workspace holds the project. The project runs a full copy of its services in each environment, and services in one environment reach each other over its private network.
 
 <Tree
-nodes={[
-{ id: "ws", label: "acme", type: "workspace", icon: "brand:railway" },
-{ id: "project", label: "Site", type: "project", parent: "ws", dashed: true, icon: "folder" },
-{ id: "prod", label: "production", type: "environment", parent: "project", dashed: true, icon: "layers", areas: ["api pg"], colGap: 4 },
-{ id: "api", label: "Api", type: "service · public URL", parent: "prod", tone: "accent", icon: "server" },
-{ id: "pg", label: "Postgres", type: "service · volume", parent: "prod", icon: "brand:postgresql" },
-{ id: "staging", label: "staging", type: "environment", parent: "project", dashed: true, icon: "layers", areas: ["api2 pg2"], colGap: 4 },
-{ id: "api2", label: "Api", type: "service", parent: "staging", icon: "server" },
-{ id: "pg2", label: "Postgres", type: "service · volume", parent: "staging", icon: "brand:postgresql" },
-]}
-links={[
-{ from: "api", to: "pg", label: "privately" },
-{ from: "api2", to: "pg2", label: "privately" },
-]}
-caption="A workspace holds projects, and an API token deploys into one workspace. Each environment is a full copy of the project's services, with its own variables, data and private network."
+  nodes={[
+    { id: "ws", label: "acme", type: "workspace", icon: "brand:railway" },
+    { id: "project", label: "Site", type: "project", parent: "ws", dashed: true, icon: "folder" },
+    { id: "prod", label: "production", type: "environment", parent: "project", dashed: true, icon: "layers", areas: ["api pg"], colGap: 4 },
+    { id: "api", label: "Api", type: "service · public URL", parent: "prod", tone: "accent", icon: "server" },
+    { id: "pg", label: "Postgres", type: "service · volume", parent: "prod", icon: "brand:postgresql" },
+    { id: "staging", label: "staging", type: "environment", parent: "project", dashed: true, icon: "layers", areas: ["api2 pg2"], colGap: 4 },
+    { id: "api2", label: "Api", type: "service", parent: "staging", icon: "server" },
+    { id: "pg2", label: "Postgres", type: "service · volume", parent: "staging", icon: "brand:postgresql" },
+  ]}
+  links={[
+    { from: "api", to: "pg", label: "privately" },
+    { from: "api2", to: "pg2", label: "privately" },
+  ]}
+  caption="A workspace holds projects, and an API token deploys into one workspace. Each environment is a full copy of the project's services, with its own variables, data and private network."
 />
 
 ## Workspaces and tokens

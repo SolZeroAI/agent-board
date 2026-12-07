@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/drizzle/libsql
      upstream: website/src/content/docs/sql/drizzle/libsql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # libSQL
 
@@ -109,31 +109,27 @@ The connection opens on the first query and closes when the request ends.
 ```typescript
 import { eq } from "drizzle-orm";
 
-const [created] = yield * db.insert(Users).values({ email }).returning();
+const [created] = yield* db.insert(Users).values({ email }).returning();
 
-const [removed] = yield * db.delete(Users).where(eq(Users.id, id)).returning();
+const [removed] = yield* db.delete(Users).where(eq(Users.id, id)).returning();
 ```
 
 With `relations`, use the `db.query.*` API:
 
 ```typescript
-const user =
-  yield *
-  db.query.Users.findFirst({
-    where: { id },
-    with: { posts: true },
-  });
+const user = yield* db.query.Users.findFirst({
+  where: { id },
+  with: { posts: true },
+});
 ```
 
 ## Connect to any libSQL server
 
 ```typescript
-const db =
-  yield *
-  Drizzle.LibSQL({
-    url: "libsql://my-db.example.com",
-    authToken: Redacted.make(token),
-  });
+const db = yield* Drizzle.LibSQL({
+  url: "libsql://my-db.example.com",
+  authToken: Redacted.make(token),
+});
 ```
 
 ## Where next

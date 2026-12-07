@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom/organizations-and-tokens
      upstream: website/src/content/docs/axiom/organizations-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organizations and tokens
 
@@ -9,16 +9,16 @@
 Everything on Axiom belongs to an **organization**: datasets, monitors, notifiers, dashboards, and your bill. Two kinds of token reach it. A **personal token** acts as you, with everything you can do. An **API token** can do only what it's granted: ingest into one dataset, query another.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization" },
-{ id: "traces", label: "app-traces", type: "dataset", parent: "org", tone: "accent" },
-{ id: "logs", label: "app-logs", type: "dataset", parent: "org", tone: "accent" },
-{ id: "audit", label: "audit", type: "dataset", parent: "org" },
-{ id: "mon", label: "error-rate", type: "Monitor", parent: "org", side: true },
-{ id: "dash", label: "ops", type: "Dashboard", parent: "org", side: true },
-]}
-scopes={[{ on: "org", label: "personal token: everything you can do" }]}
-caption="Everything lives in the organization. Your personal token deploys it all, while the API token your app ships with can only ingest into app-traces and app-logs."
+  nodes={[
+    { id: "org", label: "acme", type: "organization" },
+    { id: "traces", label: "app-traces", type: "dataset", parent: "org", tone: "accent" },
+    { id: "logs", label: "app-logs", type: "dataset", parent: "org", tone: "accent" },
+    { id: "audit", label: "audit", type: "dataset", parent: "org" },
+    { id: "mon", label: "error-rate", type: "Monitor", parent: "org", side: true },
+    { id: "dash", label: "ops", type: "Dashboard", parent: "org", side: true },
+  ]}
+  scopes={[{ on: "org", label: "personal token: everything you can do" }]}
+  caption="Everything lives in the organization. Your personal token deploys it all, while the API token your app ships with can only ingest into app-traces and app-logs."
 />
 
 ## Deploy with a profile
@@ -36,14 +36,12 @@ See [Setup](/axiom/setup).
 The app that sends telemetry needs only to ingest, and only into its own datasets. Declare that token in your Stack:
 
 ```typescript title="alchemy.run.ts"
-const ingest =
-  yield *
-  Axiom.ApiToken("ingest", {
-    name: "prod-ingest",
-    datasetCapabilities: {
-      "my-app-traces": { ingest: ["create"] },
-    },
-  });
+const ingest = yield* Axiom.ApiToken("ingest", {
+  name: "prod-ingest",
+  datasetCapabilities: {
+    "my-app-traces": { ingest: ["create"] },
+  },
+});
 ```
 
 `ingest.token` is an output, so it goes straight into your runtime's secrets. A dashboard tool gets a token that can only query.

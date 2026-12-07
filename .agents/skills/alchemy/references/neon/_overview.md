@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon
      upstream: website/src/content/docs/neon/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Neon
 
@@ -15,26 +15,24 @@ Neon started as serverless Postgres and has grown into branchable infrastructure
 A project and a branch, with migrations applied on deploy:
 
 ```typescript title="alchemy.run.ts"
-const project = yield * Neon.Project("app-db", { region: "aws-us-east-1" });
-const branch = yield * Neon.Branch("app-branch", { project, migrations: "./migrations" });
+const project = yield* Neon.Project("app-db", { region: "aws-us-east-1" });
+const branch = yield* Neon.Branch("app-branch", { project, migrations: "./migrations" });
 ```
 
 A role for the app, and a Function on the branch:
 
 ```typescript title="alchemy.run.ts"
-const app = yield * Neon.Role("App", { branch });
-const api = yield * Neon.Function("Api", { branch, main: "./src/api.ts" });
+const app = yield* Neon.Role("App", { branch });
+const api = yield* Neon.Function("Api", { branch, main: "./src/api.ts" });
 ```
 
 Or connect from somewhere else. A branch's `origin` goes to Cloudflare Hyperdrive, which does its own pooling:
 
 ```typescript title="alchemy.run.ts"
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
-    origin: branch.origin,
-    dev: branch.pooledOrigin,
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
+  origin: branch.origin,
+  dev: branch.pooledOrigin,
+});
 ```
 
 ## Where to start

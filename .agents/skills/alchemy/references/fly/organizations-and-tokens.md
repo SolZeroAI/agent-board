@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/organizations-and-tokens
      upstream: website/src/content/docs/fly/organizations-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organizations and tokens
 
@@ -11,18 +11,18 @@ Everything you run on Fly belongs to an **organization**: its Apps and Machines,
 An organization is also a boundary. Its Apps share one private network, and nothing in another organization can reach them.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme-prod", type: "organization · one private network, one bill" },
-{ id: "api", label: "api", type: "App", parent: "org" },
-{ id: "m1", label: "machine", type: "iad", parent: "api" },
-{ id: "m2", label: "machine", type: "lhr", parent: "api" },
-{ id: "worker", label: "worker", type: "App", parent: "org" },
-{ id: "m3", label: "machine", type: "iad", parent: "worker" },
-{ id: "db", label: "app-db", type: "Managed Postgres", parent: "org", side: true },
-{ id: "bucket", label: "uploads", type: "Tigris bucket", parent: "org", side: true },
-]}
-scopes={[{ on: "org", label: "token: acme-prod" }]}
-caption="An organization holds Apps and their Machines, plus databases and buckets of its own. An organization token reaches only that one, so it decides where a deploy goes."
+  nodes={[
+    { id: "org", label: "acme-prod", type: "organization · one private network, one bill" },
+    { id: "api", label: "api", type: "App", parent: "org" },
+    { id: "m1", label: "machine", type: "iad", parent: "api" },
+    { id: "m2", label: "machine", type: "lhr", parent: "api" },
+    { id: "worker", label: "worker", type: "App", parent: "org" },
+    { id: "m3", label: "machine", type: "iad", parent: "worker" },
+    { id: "db", label: "app-db", type: "Managed Postgres", parent: "org", side: true },
+    { id: "bucket", label: "uploads", type: "Tigris bucket", parent: "org", side: true },
+  ]}
+  scopes={[{ on: "org", label: "token: acme-prod" }]}
+  caption="An organization holds Apps and their Machines, plus databases and buckets of its own. An organization token reaches only that one, so it decides where a deploy goes."
 />
 
 ## A token decides the organization

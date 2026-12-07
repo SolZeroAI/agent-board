@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/remote-images
      upstream: website/src/content/docs/docker/remote-images.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Pull & mirror images
 
@@ -11,24 +11,24 @@ Most containers run an image someone else built: `postgres`, `nginx`, `redis`. *
 `Docker.RemoteImage` pulls an image into the engine, and can re-tag it and push it to your own registry. A copy in your own registry keeps working when the source changes, rate-limits you, or disappears.
 
 <Tree
-areas={["hub ghcr", "engine engine"]}
-phoneAreas={["hub", "engine", "ghcr"]}
-colGap={3}
-nodes={[
-{ id: "hub", label: "docker.io", type: "registry", icon: "warehouse", areas: ["src"] },
-{ id: "src", label: "nginx:alpine", type: "image", parent: "hub", icon: "package" },
-{ id: "ghcr", label: "ghcr.io", type: "your registry", icon: "warehouse", areas: ["mirror"] },
-{ id: "mirror", label: "acme/nginx:alpine", type: "image", parent: "ghcr", icon: "package", tone: "accent" },
-{ id: "engine", label: "your engine", type: "Docker.RemoteImage", icon: "brand:docker", areas: ["pulled tagged"], phoneAreas: ["pulled", "tagged"], colGap: 3 },
-{ id: "pulled", label: "nginx:alpine", type: "pulled", parent: "engine", icon: "package" },
-{ id: "tagged", label: "acme/nginx:alpine", type: "same image, new name", parent: "engine", icon: "package" },
-]}
-links={[
-{ from: "src", to: "pulled", label: "pulls" },
-{ from: "pulled", to: "tagged", label: "re-tags" },
-{ from: "tagged", to: "mirror", label: "pushes" },
-]}
-caption="A mirror is one image under two names. RemoteImage pulls it, tags the same image under your repository, and pushes that name to your registry."
+  areas={["hub ghcr", "engine engine"]}
+  phoneAreas={["hub", "engine", "ghcr"]}
+  colGap={3}
+  nodes={[
+    { id: "hub", label: "docker.io", type: "registry", icon: "warehouse", areas: ["src"] },
+    { id: "src", label: "nginx:alpine", type: "image", parent: "hub", icon: "package" },
+    { id: "ghcr", label: "ghcr.io", type: "your registry", icon: "warehouse", areas: ["mirror"] },
+    { id: "mirror", label: "acme/nginx:alpine", type: "image", parent: "ghcr", icon: "package", tone: "accent" },
+    { id: "engine", label: "your engine", type: "Docker.RemoteImage", icon: "brand:docker", areas: ["pulled tagged"], phoneAreas: ["pulled", "tagged"], colGap: 3 },
+    { id: "pulled", label: "nginx:alpine", type: "pulled", parent: "engine", icon: "package" },
+    { id: "tagged", label: "acme/nginx:alpine", type: "same image, new name", parent: "engine", icon: "package" },
+  ]}
+  links={[
+    { from: "src", to: "pulled", label: "pulls" },
+    { from: "pulled", to: "tagged", label: "re-tags" },
+    { from: "tagged", to: "mirror", label: "pushes" },
+  ]}
+  caption="A mirror is one image under two names. RemoteImage pulls it, tags the same image under your repository, and pushes that name to your registry."
 />
 
 ## Pull an image
@@ -64,13 +64,11 @@ Passing the resource as `image` makes the container depend on it. When a pull br
 By default every deploy pulls again, so a moving tag picks up its publisher's newest build. `alwaysPull: false` keeps whatever the engine already has under that tag, and pulls only when it's missing:
 
 ```typescript
-const postgres =
-  yield *
-  Docker.RemoteImage("postgres", {
-    name: "postgres",
-    tag: "18-alpine",
-    alwaysPull: false,
-  });
+const postgres = yield* Docker.RemoteImage("postgres", {
+  name: "postgres",
+  tag: "18-alpine",
+  alwaysPull: false,
+});
 ```
 
 Deploys then stop touching the image, which is what you want for a local database. To move to a newer build, change the tag.
@@ -80,19 +78,17 @@ Deploys then stop touching the image, which is what you want for a local databas
 `targetName` and `targetTag` re-tag the pulled image, and `registry` pushes it:
 
 ```typescript
-const mirrored =
-  yield *
-  Docker.RemoteImage("nginx-mirror", {
-    name: "nginx",
-    tag: "alpine",
-    targetName: "acme/nginx",
-    targetTag: "alpine",
-    registry: {
-      server: "ghcr.io",
-      username: "acme",
-      password: yield * Config.Redacted("GITHUB_TOKEN"),
-    },
-  });
+const mirrored = yield* Docker.RemoteImage("nginx-mirror", {
+  name: "nginx",
+  tag: "alpine",
+  targetName: "acme/nginx",
+  targetTag: "alpine",
+  registry: {
+    server: "ghcr.io",
+    username: "acme",
+    password: yield* Config.Redacted("GITHUB_TOKEN"),
+  },
+});
 ```
 
 `mirrored.imageRef` is `ghcr.io/acme/nginx:alpine`, and `repoDigest` pins its exact content. Hand either to a cloud runtime, as in [Images on cloud runtimes](/docker/cloud-runtimes).

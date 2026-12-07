@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/effect-sql/libsql
      upstream: website/src/content/docs/sql/effect-sql/libsql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # libSQL
 
@@ -47,12 +47,10 @@ The connection opens on the first query and closes when the request ends. See [C
 ## Connect to any libSQL server
 
 ```typescript
-const sql =
-  yield *
-  SQL.LibSQL({
-    url: "libsql://my-db.example.com",
-    authToken: Redacted.make(token),
-  });
+const sql = yield* SQL.LibSQL({
+  url: "libsql://my-db.example.com",
+  authToken: Redacted.make(token),
+});
 ```
 
 `url` and `authToken` can be plain values or Effects.
@@ -62,9 +60,9 @@ const sql =
 Values you put in `${}` are sent safely as parameters:
 
 ```typescript
-const user = yield * sql`SELECT * FROM users WHERE id = ${id}`;
+const user = yield* sql`SELECT * FROM users WHERE id = ${id}`;
 
-yield * sql`INSERT INTO users ${sql.insert({ name, email })}`;
+yield* sql`INSERT INTO users ${sql.insert({ name, email })}`;
 ```
 
 Set the row type with `sql<{ id: number; name: string }>\`...\``.
@@ -72,13 +70,12 @@ Set the row type with `sql<{ id: number; name: string }>\`...\``.
 ## Transactions
 
 ```typescript
-yield *
-  sql.withTransaction(
-    Effect.gen(function* () {
-      yield* sql`UPDATE accounts SET balance = balance - ${amount} WHERE id = ${from}`;
-      yield* sql`UPDATE accounts SET balance = balance + ${amount} WHERE id = ${to}`;
-    }),
-  );
+yield* sql.withTransaction(
+  Effect.gen(function* () {
+    yield* sql`UPDATE accounts SET balance = balance - ${amount} WHERE id = ${from}`;
+    yield* sql`UPDATE accounts SET balance = balance + ${amount} WHERE id = ${to}`;
+  }),
+);
 ```
 
 If any statement fails, none of the changes are kept.
@@ -86,8 +83,9 @@ If any statement fails, none of the changes are kept.
 ## Errors
 
 ```typescript
-const users =
-  yield * sql`SELECT * FROM users`.pipe(Effect.catchTag("SqlError", () => Effect.succeed([])));
+const users = yield* sql`SELECT * FROM users`.pipe(
+  Effect.catchTag("SqlError", () => Effect.succeed([])),
+);
 ```
 
 ## Provide as a service
@@ -104,7 +102,7 @@ const makeUsers = Effect.gen(function* () {
   };
 });
 
-const users = yield * makeUsers.pipe(Effect.provide(SQL.LibSQLLayer(conn)));
+const users = yield* makeUsers.pipe(Effect.provide(SQL.LibSQLLayer(conn)));
 ```
 
 ## Where next

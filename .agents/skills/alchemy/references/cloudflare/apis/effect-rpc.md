@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/apis/effect-rpc
      upstream: website/src/content/docs/cloudflare/apis/effect-rpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect RPC
 
@@ -47,13 +47,15 @@ export class Task extends Schema.Class<Task>("Task")({
   completed: Schema.Boolean,
 }) {}
 
-export class TaskNotFound extends Schema.TaggedClass<TaskNotFound>()("TaskNotFound", {
-  id: Schema.String,
-}) {}
+export class TaskNotFound extends Schema.TaggedClass<TaskNotFound>()(
+  "TaskNotFound",
+  { id: Schema.String },
+) {}
 
-export class CreateTaskFailed extends Schema.TaggedClass<CreateTaskFailed>()("CreateTaskFailed", {
-  message: Schema.String,
-}) {}
+export class CreateTaskFailed extends Schema.TaggedClass<CreateTaskFailed>()(
+  "CreateTaskFailed",
+  { message: Schema.String },
+) {}
 ```
 
 RPC errors are schema-backed tagged classes. The client receives
@@ -107,7 +109,7 @@ export default Cloudflare.Worker(
 ```
 
 The generator inside `Cloudflare.Worker` is the **Construction phase** — it
-runs both at _plan time_ and at _runtime_. Only do pure construction
+runs both at *plan time* and at *runtime*. Only do pure construction
 or resource-binding factories here; never `yield*` work that needs
 an incoming request.
 
@@ -270,7 +272,9 @@ export default Cloudflare.Worker(
 
     return {
       fetch: RpcServer.toHttpEffect(TaskRpcs).pipe(
-        Effect.provide(Layer.mergeAll(handlersLayer, RpcSerialization.layerNdjson)),
+        Effect.provide(
+          Layer.mergeAll(handlersLayer, RpcSerialization.layerNdjson),
+        ),
       ),
     };
   }).pipe(Effect.provide(Cloudflare.R2.ReadWriteBucketBinding)),
@@ -453,16 +457,17 @@ the host's runtime:
 
 ```typescript
 // Modular: class declaration carries no impl — just the schema.
-export class TaskWorker extends Cloudflare.RpcWorker<TaskWorker>()("TaskWorker", {
-  schema: TaskRpcs,
-}) {}
+export class TaskWorker extends Cloudflare.RpcWorker<TaskWorker>()(
+  "TaskWorker",
+  { schema: TaskRpcs },
+) {}
 
 // Runtime lives in a separate Layer — only the host script imports it.
 // `make` takes the Worker props (main, etc.) plus the impl.
 export default TaskWorker.make(
   { main: import.meta.url },
   Effect.gen(function* () {
-    const handlers = TaskRpcs.toLayer({/* ... */});
+    const handlers = TaskRpcs.toLayer({ /* ... */ });
     return RpcServer.toHttpEffect(TaskRpcs).pipe(
       Effect.provide(Layer.mergeAll(handlers, RpcSerialization.layerNdjson)),
     );
@@ -513,7 +518,9 @@ export default class Counter extends Cloudflare.RpcDurableObject<Counter>()(
     return Effect.gen(function* () {
       return CounterRpcs.toLayer({
         setTitle: ({ title }) => state.storage.put("title", title),
-        getTitle: () => state.storage.get<string>("title").pipe(Effect.map((title) => title ?? "")),
+        getTitle: () => state.storage.get<string>("title").pipe(
+          Effect.map((title) => title ?? ""),
+        ),
       });
     });
   }),
@@ -536,9 +543,10 @@ to it cross-script:
 
 ```typescript
 // counter.ts — class declaration carries no impl.
-export class Counter extends Cloudflare.RpcDurableObject<Counter>()("Counter", {
-  schema: CounterRpcs,
-}) {}
+export class Counter extends Cloudflare.RpcDurableObject<Counter>()(
+  "Counter",
+  { schema: CounterRpcs },
+) {}
 
 // Runtime lives in a separate Layer — only the host Worker imports it.
 export default Counter.make(
@@ -547,7 +555,9 @@ export default Counter.make(
     return Effect.gen(function* () {
       return CounterRpcs.toLayer({
         setTitle: ({ title }) => state.storage.put("title", title),
-        getTitle: () => state.storage.get<string>("title").pipe(Effect.map((title) => title ?? "")),
+        getTitle: () => state.storage.get<string>("title").pipe(
+          Effect.map((title) => title ?? ""),
+        ),
       });
     });
   }),
@@ -558,9 +568,9 @@ From a consumer Worker, `Counter.from(HostWorker)` produces a
 typed namespace bound to the host's running DO instances:
 
 ```typescript
-const counters = yield * Counter.from(HostWorker);
-const stub = yield * counters.getByName("shared");
-yield * stub.setTitle({ title: "hi" });
+const counters = yield* Counter.from(HostWorker);
+const stub = yield* counters.getByName("shared");
+yield* stub.setTitle({ title: "hi" });
 ```
 
 For internal DO calls that don't need a schema, see
@@ -683,13 +693,12 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 
 const runtime = ManagedRuntime.make(CounterClientLive);
 
-const getTitle = () =>
-  runtime.runPromise(
-    Effect.gen(function* () {
-      const counter = yield* CounterClient;
-      return yield* counter.getTitle({});
-    }),
-  );
+const getTitle = () => runtime.runPromise(
+  Effect.gen(function* () {
+    const counter = yield* CounterClient;
+    return yield* counter.getTitle({});
+  }),
+);
 ```
 
 On application or component teardown, release that runtime:
@@ -720,7 +729,10 @@ The convenience wrapper is equivalent to this composition, using the same
 ```typescript
 import * as RpcSerialization from "effect/rpc/RpcSerialization";
 
-const CounterClientLive = Layer.effect(CounterClient, RpcClient.make(CounterRpcs)).pipe(
+const CounterClientLive = Layer.effect(
+  CounterClient,
+  RpcClient.make(CounterRpcs),
+).pipe(
   Layer.provide(
     RpcClient.layerProtocolSocket().pipe(
       Layer.provide([
@@ -809,17 +821,14 @@ export default class TasksObject extends Cloudflare.DurableObject<TasksObject>()
     return Effect.gen(function* () {
       const handlersLayer = InnerRpcs.toLayer({
         getTask: ({ id }) =>
-          state.storage
-            .get<Task>(id)
-            .pipe(
-              Effect.flatMap((task) =>
-                task ? Effect.succeed(task) : Effect.fail(new TaskNotFound({ id })),
-              ),
+          state.storage.get<Task>(id).pipe(
+            Effect.flatMap((task) =>
+              task ? Effect.succeed(task) : Effect.fail(new TaskNotFound({ id })),
             ),
-        createTask: ({ title }) =>
-          Effect.sync(() => new Task({ id: crypto.randomUUID(), title, completed: false })).pipe(
-            Effect.tap((task) => state.storage.put(task.id, task)),
           ),
+        createTask: ({ title }) =>
+          Effect.sync(() => new Task({ id: crypto.randomUUID(), title, completed: false }))
+            .pipe(Effect.tap((task) => state.storage.put(task.id, task))),
         countTasks: ({ upto }) =>
           Stream.fromIterable(Array.from({ length: upto }, (_, i) => i + 1)),
       });

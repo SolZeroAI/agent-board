@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/what-is-digitalocean
      upstream: website/src/content/docs/digitalocean/what-is-digitalocean.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is DigitalOcean?
 
@@ -11,32 +11,32 @@ DigitalOcean is a cloud platform where everything you create belongs to a **team
 Take one small app: an API on App Platform that stores files in a Spaces bucket and keeps its data in Postgres. Your token reaches the team. The team's Container Registry holds the API's image. The Shop project groups the three for the control panel. In `nyc3` the API runs, the bucket holds the files, and the database cluster holds the data, and the API reaches each through a binding.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 3,
-areas: ["registry project"],
-phoneAreas: ["registry", "project"],
-},
-{ id: "registry", label: "acme", type: "Container Registry", parent: "team", icon: "package" },
-{
-id: "project", label: "Shop", type: "project", parent: "team", dashed: true, icon: "folder",
-areas: ["region"],
-},
-{
-id: "region", label: "nyc3", type: "region · New York", parent: "project", dashed: true, icon: "map-pin", colGap: 5,
-areas: ["api uploads", "api db"],
-},
-{ id: "api", label: "Api", type: "App · service", parent: "region", tone: "accent", icon: "server" },
-{ id: "uploads", label: "Uploads", type: "Spaces bucket", parent: "region", icon: "archive" },
-{ id: "db", label: "Db", type: "Postgres cluster", parent: "region", icon: "brand:postgresql" },
-]}
-links={[
-{ from: "registry", to: "api", label: "image" },
-{ from: "api", to: "uploads", label: "writes" },
-{ from: "api", to: "db", label: "queries" },
-]}
-scopes={[{ on: "team", label: "token: acme" }]}
-caption="A token reaches the whole team. A team has one Container Registry, shared by every region. Apps, buckets and clusters each run in one region. The Shop project groups them for the control panel; a project can hold resources from any region, and doesn't change where anything runs or who can reach it."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 3,
+      areas: ["registry project"],
+      phoneAreas: ["registry", "project"],
+    },
+    { id: "registry", label: "acme", type: "Container Registry", parent: "team", icon: "package" },
+    {
+      id: "project", label: "Shop", type: "project", parent: "team", dashed: true, icon: "folder",
+      areas: ["region"],
+    },
+    {
+      id: "region", label: "nyc3", type: "region · New York", parent: "project", dashed: true, icon: "map-pin", colGap: 5,
+      areas: ["api uploads", "api db"],
+    },
+    { id: "api", label: "Api", type: "App · service", parent: "region", tone: "accent", icon: "server" },
+    { id: "uploads", label: "Uploads", type: "Spaces bucket", parent: "region", icon: "archive" },
+    { id: "db", label: "Db", type: "Postgres cluster", parent: "region", icon: "brand:postgresql" },
+  ]}
+  links={[
+    { from: "registry", to: "api", label: "image" },
+    { from: "api", to: "uploads", label: "writes" },
+    { from: "api", to: "db", label: "queries" },
+  ]}
+  scopes={[{ on: "team", label: "token: acme" }]}
+  caption="A token reaches the whole team. A team has one Container Registry, shared by every region. Apps, buckets and clusters each run in one region. The Shop project groups them for the control panel; a project can hold resources from any region, and doesn't change where anything runs or who can reach it."
 />
 
 ## Teams and tokens

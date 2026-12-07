@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/effectful-services
      upstream: website/src/content/docs/docker/effectful-services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effectful services
 
@@ -9,21 +9,21 @@
 A `Docker.Service` can run your own program instead of a pre-built image. Write an Effect that returns a `fetch` handler, and Alchemy bundles that module and its imports into one file, builds an image on the swarm's engine that runs it with [Bun](https://bun.sh), and deploys it as the service. Every replica serves HTTP on `port` and runs any background loops you start. No Dockerfile and no registry are needed while the swarm has one node.
 
 <Tree
-areas={["code image", "swarm swarm"]}
-phoneAreas={["code", "image", "swarm"]}
-colGap={7}
-nodes={[
-{ id: "code", label: "src/api.ts", type: "main · your program", icon: "file-code" },
-{ id: "image", label: "Api image", type: "built on the engine", icon: "package", specs: [["base", "oven/bun:1"], ["tag", "content hash"]] },
-{ id: "swarm", label: "swarm", type: "replicas: 2", icon: "brand:docker", areas: ["t1 t2"], colGap: 2 },
-{ id: "t1", label: "Api.1", type: "task · :3000", parent: "swarm", tone: "accent", icon: "server" },
-{ id: "t2", label: "Api.2", type: "task · :3000", parent: "swarm", tone: "accent", icon: "server" },
-]}
-links={[
-{ from: "code", to: "image", label: "bundled into" },
-{ from: "image", to: "swarm", label: "runs as each task" },
-]}
-caption="The program is bundled into an image named after its content, so only a code change builds a new one. Each replica runs the same image."
+  areas={["code image", "swarm swarm"]}
+  phoneAreas={["code", "image", "swarm"]}
+  colGap={7}
+  nodes={[
+    { id: "code", label: "src/api.ts", type: "main · your program", icon: "file-code" },
+    { id: "image", label: "Api image", type: "built on the engine", icon: "package", specs: [["base", "oven/bun:1"], ["tag", "content hash"]] },
+    { id: "swarm", label: "swarm", type: "replicas: 2", icon: "brand:docker", areas: ["t1 t2"], colGap: 2 },
+    { id: "t1", label: "Api.1", type: "task · :3000", parent: "swarm", tone: "accent", icon: "server" },
+    { id: "t2", label: "Api.2", type: "task · :3000", parent: "swarm", tone: "accent", icon: "server" },
+  ]}
+  links={[
+    { from: "code", to: "image", label: "bundled into" },
+    { from: "image", to: "swarm", label: "runs as each task" },
+  ]}
+  caption="The program is bundled into an image named after its content, so only a code change builds a new one. Each replica runs the same image."
 />
 
 ## Write the service
@@ -86,7 +86,7 @@ export default Alchemy.Stack(
 
 ```diff lang="typescript"
 import * as Docker from "@alchemy.run/docker";
-+import { ServerHost } from "alchemy/Runtime/Process";
++import { ServerHost } from "alchemy/Runtime/ServerHost";
 import * as Effect from "effect/Effect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 +import * as Schedule from "effect/Schedule";

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/ai/ai-search
      upstream: website/src/content/docs/cloudflare/ai/ai-search.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Add AI Search (AutoRAG)
 
@@ -75,29 +75,23 @@ So the single `Search("Search", …)` call above is shorthand for
 roughly this:
 
 ```typescript
-const apiToken =
-  yield *
-  Cloudflare.ApiToken.AccountApiToken("Token", {
-    policies: [
-      {
-        effect: "allow",
-        permissionGroups: ["AI Search Index Engine"],
-        resources: { [`com.cloudflare.api.account.${accountId}`]: "*" },
-      },
-    ],
-  });
-const serviceToken =
-  yield *
-  Cloudflare.AI.SearchToken("Token", {
-    cfApiId: apiToken.tokenId,
-    cfApiKey: apiToken.value,
-  });
-const instance =
-  yield *
-  Cloudflare.AI.SearchInstance("Instance", {
-    source: Docs.bucketName,
-    tokenId: serviceToken.id,
-  });
+const apiToken = yield* Cloudflare.ApiToken.AccountApiToken("Token", {
+  policies: [
+    {
+      effect: "allow",
+      permissionGroups: ["AI Search Index Engine"],
+      resources: { [`com.cloudflare.api.account.${accountId}`]: "*" },
+    },
+  ],
+});
+const serviceToken = yield* Cloudflare.AI.SearchToken("Token", {
+  cfApiId: apiToken.tokenId,
+  cfApiKey: apiToken.value,
+});
+const instance = yield* Cloudflare.AI.SearchInstance("Instance", {
+  source: Docs.bucketName,
+  tokenId: serviceToken.id,
+});
 ```
 
 `Search` translates the `source` bucket into the instance's `type: "r2"` +
@@ -286,12 +280,10 @@ Deploy, upload a document to the bucket, and ask a question.
 <PackageManagers script={`{run} alchemy deploy
 
 # upload a doc into the indexed bucket (via wrangler)
-
 echo "Alchemy deploys with '{run} alchemy deploy'." > faq.txt
 {dlx} wrangler r2 object put "$({run} alchemy stack output bucket)/faq.txt" --file faq.txt --remote
 
 # ask over it
-
 curl "$({run} alchemy stack output url)/ask?q=How%20do%20I%20deploy%3F"`} />
 
 You can also drag files straight into the bucket from the Cloudflare

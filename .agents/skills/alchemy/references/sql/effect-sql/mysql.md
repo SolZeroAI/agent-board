@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/effect-sql/mysql
      upstream: website/src/content/docs/sql/effect-sql/mysql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # MySQL
 
@@ -20,7 +20,9 @@ import * as Effect from "effect/Effect";
 import type * as Redacted from "effect/Redacted";
 
 export const makeQueries = <E, R>(
-  connectionString: Redacted.Redacted<string> | Effect.Effect<Redacted.Redacted<string>, E, R>,
+  connectionString:
+    | Redacted.Redacted<string>
+    | Effect.Effect<Redacted.Redacted<string>, E, R>,
 ) =>
   Effect.gen(function* () {
     const sql = yield* SQL.MySQL({ url: connectionString });
@@ -49,15 +51,13 @@ These defaults avoid Hyperdrive's unsupported prepared-statement protocol and Wo
 `SQL.MySQL` parses URL fields and query parameters into driver configuration, including `poolConfig`. Explicit options override parsed values and detected defaults:
 
 ```typescript
-const sql =
-  yield *
-  SQL.MySQL({
-    url: connectionString,
-    // For a proxy that lacks COM_STMT_PREPARE.
-    disablePreparedStatements: true,
-    // For a direct TLS connection.
-    poolConfig: { ssl: { rejectUnauthorized: true } },
-  });
+const sql = yield* SQL.MySQL({
+  url: connectionString,
+  // For a proxy that lacks COM_STMT_PREPARE.
+  disablePreparedStatements: true,
+  // For a direct TLS connection.
+  poolConfig: { ssl: { rejectUnauthorized: true } },
+});
 ```
 
 ## Queries
@@ -65,13 +65,11 @@ const sql =
 Interpolated values are parameters, never string concatenation:
 
 ```typescript
-const user = yield * sql`SELECT * FROM users WHERE id = ${id}`;
+const user = yield* sql`SELECT * FROM users WHERE id = ${id}`;
 
-yield * sql`INSERT INTO users ${sql.insert({ name, email })}`;
+yield* sql`INSERT INTO users ${sql.insert({ name, email })}`;
 
-const rows =
-  yield *
-  sql`
+const rows = yield* sql`
   SELECT * FROM users WHERE id IN ${sql.in(ids)}
 `;
 ```
@@ -85,13 +83,11 @@ fragments, `sql.csv`, `sql.and`, and identifier escaping (backticks on MySQL).
 Failures surface as `SqlError` in the typed error channel:
 
 ```typescript
-const users =
-  yield *
-  sql`SELECT * FROM users`.pipe(
-    Effect.catchTag("SqlError", (e) =>
-      Effect.succeed([]).pipe(Effect.tap(() => Effect.logWarning(e))),
-    ),
-  );
+const users = yield* sql`SELECT * FROM users`.pipe(
+  Effect.catchTag("SqlError", (e) =>
+    Effect.succeed([]).pipe(Effect.tap(() => Effect.logWarning(e))),
+  ),
+);
 ```
 
 ## Transactions
@@ -100,13 +96,12 @@ Wrap a group of queries in `sql.withTransaction` — the whole effect
 commits or rolls back together:
 
 ```typescript
-yield *
-  sql.withTransaction(
-    Effect.gen(function* () {
-      yield* sql`UPDATE accounts SET balance = balance - ${amount} WHERE id = ${from}`;
-      yield* sql`UPDATE accounts SET balance = balance + ${amount} WHERE id = ${to}`;
-    }),
-  );
+yield* sql.withTransaction(
+  Effect.gen(function* () {
+    yield* sql`UPDATE accounts SET balance = balance - ${amount} WHERE id = ${from}`;
+    yield* sql`UPDATE accounts SET balance = balance + ${amount} WHERE id = ${to}`;
+  }),
+);
 ```
 
 ## Provide as a service
@@ -123,7 +118,9 @@ const makeUsers = Effect.gen(function* () {
   };
 });
 
-const users = yield * makeUsers.pipe(Effect.provide(SQL.MySQLLayer({ url: connectionString })));
+const users = yield* makeUsers.pipe(
+  Effect.provide(SQL.MySQLLayer({ url: connectionString })),
+);
 ```
 
 The layer provides `SqlClient.SqlClient` and `@effect/sql-mysql2`'s `MysqlClient` from one per-execution pool. Other drivers can satisfy the generic service, but changing engines still requires compatible SQL and transaction semantics.

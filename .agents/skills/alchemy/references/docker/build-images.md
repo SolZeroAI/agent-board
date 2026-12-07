@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/build-images
      upstream: website/src/content/docs/docker/build-images.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Build images
 
@@ -9,14 +9,14 @@
 An image is built from a **Dockerfile**, a list of steps run in order against a **build context**, the directory whose files the steps can copy. Each step adds a **layer**. On a rebuild, the engine reuses every layer up to the first step whose inputs changed, and runs that step and every one after it.
 
 <Tree
-nodes={[
-{ id: "image", label: "acme/api:latest", type: "image · four layers", icon: "package" },
-{ id: "l1", label: "FROM oven/bun:1", type: "reused", parent: "image", tone: "muted", wide: true },
-{ id: "l2", label: "COPY package.json bun.lock", type: "reused", parent: "image", tone: "muted", wide: true },
-{ id: "l3", label: "RUN bun install", type: "reused", parent: "image", tone: "muted", wide: true },
-{ id: "l4", label: "COPY src ./src", type: "rebuilt · a file in src changed", parent: "image", tone: "accent", wide: true },
-]}
-caption="Editing a file in src rebuilds only the last layer. Editing package.json would rerun the install and everything after it, so steps that change least go first."
+  nodes={[
+    { id: "image", label: "acme/api:latest", type: "image · four layers", icon: "package" },
+    { id: "l1", label: "FROM oven/bun:1", type: "reused", parent: "image", tone: "muted", wide: true },
+    { id: "l2", label: "COPY package.json bun.lock", type: "reused", parent: "image", tone: "muted", wide: true },
+    { id: "l3", label: "RUN bun install", type: "reused", parent: "image", tone: "muted", wide: true },
+    { id: "l4", label: "COPY src ./src", type: "rebuilt · a file in src changed", parent: "image", tone: "accent", wide: true },
+  ]}
+  caption="Editing a file in src rebuilds only the last layer. Editing package.json would rerun the install and everything after it, so steps that change least go first."
 />
 
 ## Build from a Dockerfile
@@ -49,18 +49,16 @@ export default Alchemy.Stack(
 ## Choose the Dockerfile, stage and platform
 
 ```typescript
-const image =
-  yield *
-  Docker.Image("api", {
-    name: "acme/api",
-    build: {
-      context: "./api",
-      dockerfile: "docker/api.Dockerfile",
-      target: "runtime",
-      platform: "linux/amd64",
-      args: { NODE_ENV: "production" },
-    },
-  });
+const image = yield* Docker.Image("api", {
+  name: "acme/api",
+  build: {
+    context: "./api",
+    dockerfile: "docker/api.Dockerfile",
+    target: "runtime",
+    platform: "linux/amd64",
+    args: { NODE_ENV: "production" },
+  },
+});
 ```
 
 `target` stops at one stage of a multi-stage Dockerfile. `platform` builds for another CPU, which you need when a Mac on Apple silicon builds for an `amd64` server. `args` sets `ARG` values. Any other `docker build` flag goes in `options`.
@@ -81,15 +79,13 @@ CMD ["bun", "src/index.ts"]
 ```
 
 ```typescript
-const image =
-  yield *
-  Docker.Image("api", {
-    name: "acme/api",
-    build: {
-      context: "./api",
-      secrets: { NPM_TOKEN: yield * Config.Redacted("NPM_TOKEN") },
-    },
-  });
+const image = yield* Docker.Image("api", {
+  name: "acme/api",
+  build: {
+    context: "./api",
+    secrets: { NPM_TOKEN: yield* Config.Redacted("NPM_TOKEN") },
+  },
+});
 ```
 
 The secret is there only while that one `RUN` step runs, as the variable `NPM_TOKEN`, or as a file at `/run/secrets/NPM_TOKEN` without `env=`. It never lands in a layer, the image's history, or the `docker` command line.
@@ -105,13 +101,11 @@ A build on a fresh machine has no layers to reuse, and reruns every step. See [B
 `context` (the resource prop, not `build.context`) builds on another engine. The files in `build.context` are sent from your machine:
 
 ```typescript
-const image =
-  yield *
-  Docker.Image("api", {
-    name: "acme/api",
-    context: "vps",
-    build: { context: "./api" },
-  });
+const image = yield* Docker.Image("api", {
+  name: "acme/api",
+  context: "vps",
+  build: { context: "./api" },
+});
 ```
 
 The image then exists only on that engine. See [Engines & contexts](/docker/engines-and-contexts).

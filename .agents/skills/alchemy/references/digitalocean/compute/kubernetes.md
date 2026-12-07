@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/compute/kubernetes
      upstream: website/src/content/docs/digitalocean/compute/kubernetes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Kubernetes
 
@@ -9,19 +9,19 @@
 **DigitalOcean Kubernetes** (DOKS) runs the Kubernetes control plane for you. Your workloads run on **node pools**: groups of Droplets of one size, which DigitalOcean patches and can scale with demand. You pay for the nodes; the control plane is free unless you make it highly available.
 
 <Tree
-nodes={[
-{
-id: "c", label: "K8s", type: "cluster · nyc3", icon: "boxes", colGap: 4,
-areas: ["default extra"],
-phoneAreas: ["default", "extra"],
-},
-{ id: "default", label: "default", type: "node pool · s-2vcpu-4gb × 1", parent: "c", dashed: true, areas: ["p1"] },
-{ id: "p1", label: "api", type: "Pod", parent: "default", tone: "accent" },
-{ id: "extra", label: "Extra", type: "node pool · s-1vcpu-2gb × 2", parent: "c", dashed: true, areas: ["p2 p3"] },
-{ id: "p2", label: "worker", type: "Pod", parent: "extra" },
-{ id: "p3", label: "worker", type: "Pod", parent: "extra" },
-]}
-caption="A cluster has a default node pool, created with it, and any pools you add. Kubernetes places Pods on their nodes; labels let a workload ask for one pool."
+  nodes={[
+    {
+      id: "c", label: "K8s", type: "cluster · nyc3", icon: "boxes", colGap: 4,
+      areas: ["default extra"],
+      phoneAreas: ["default", "extra"],
+    },
+    { id: "default", label: "default", type: "node pool · s-2vcpu-4gb × 1", parent: "c", dashed: true, areas: ["p1"] },
+    { id: "p1", label: "api", type: "Pod", parent: "default", tone: "accent" },
+    { id: "extra", label: "Extra", type: "node pool · s-1vcpu-2gb × 2", parent: "c", dashed: true, areas: ["p2 p3"] },
+    { id: "p2", label: "worker", type: "Pod", parent: "extra" },
+    { id: "p3", label: "worker", type: "Pod", parent: "extra" },
+  ]}
+  caption="A cluster has a default node pool, created with it, and any pools you add. Kubernetes places Pods on their nodes; labels let a workload ask for one pool."
 />
 
 ## Create a cluster
@@ -40,14 +40,13 @@ A cluster takes five to ten minutes to create. `version` pins a Kubernetes versi
 ## Add a node pool
 
 ```typescript
-const cluster = yield * K8s;
-yield *
-  DigitalOcean.Kubernetes.NodePool("Extra", {
-    clusterId: cluster.clusterId,
-    size: "s-1vcpu-2gb",
-    count: 2,
-    labels: { pool: "extra" },
-  });
+const cluster = yield* K8s;
+yield* DigitalOcean.Kubernetes.NodePool("Extra", {
+  clusterId: cluster.clusterId,
+  size: "s-1vcpu-2gb",
+  count: 2,
+  labels: { pool: "extra" },
+});
 ```
 
 Changing `count` scales the pool in place.
@@ -59,16 +58,15 @@ Changing `count` scales the pool in place.
 ```typescript
 import * as Kubernetes from "@alchemy.run/kubernetes";
 
-yield *
-  Kubernetes.Manifest("Config", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "ConfigMap",
-      metadata: { name: "greeting", namespace: "default" },
-      data: { greeting: "hello" },
-    },
-  });
+yield* Kubernetes.Manifest("Config", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "ConfigMap",
+    metadata: { name: "greeting", namespace: "default" },
+    data: { greeting: "hello" },
+  },
+});
 ```
 
 The cluster connects with your DigitalOcean token; there's no kubeconfig to manage.
@@ -98,16 +96,13 @@ Newly listed apps install on the next deploy. DigitalOcean has no API to uninsta
 A log sink sends a cluster's logs to OpenSearch:
 
 ```typescript
-const logs =
-  yield *
-  DigitalOcean.Monitoring.Destination("Logs", {
-    opensearch: { endpoint: "https://opensearch.example.com:9200", username: "alchemy", password },
-  });
-yield *
-  DigitalOcean.Monitoring.Sink("LogSink", {
-    destinationId: logs.destinationId,
-    resources: [{ urn: cluster.urn, name: "k8s" }],
-  });
+const logs = yield* DigitalOcean.Monitoring.Destination("Logs", {
+  opensearch: { endpoint: "https://opensearch.example.com:9200", username: "alchemy", password },
+});
+yield* DigitalOcean.Monitoring.Sink("LogSink", {
+  destinationId: logs.destinationId,
+  resources: [{ urn: cluster.urn, name: "k8s" }],
+});
 ```
 
 ## Limits

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/what-is-kubernetes
      upstream: website/src/content/docs/kubernetes/what-is-kubernetes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Kubernetes?
 
@@ -11,24 +11,24 @@ Kubernetes runs containers on a group of machines and keeps them running. You te
 Take one small app: a web server with two replicas behind a Service, and a nightly job, on a cluster that might be on your laptop or in a cloud. You send objects to the cluster's API server, which keeps them in a namespace. The Deployment creates Pods, the Service selects them, and the CronJob creates a Job on schedule.
 
 <Tree
-nodes={[
-{ id: "cluster", label: "cluster", type: "control plane + nodes", icon: "brand:kubernetes" },
-{ id: "api", label: "API server", type: "stores what you apply", parent: "cluster", tone: "accent", icon: "server" },
-{
-id: "ns", label: "app", type: "namespace", parent: "cluster", dashed: true, icon: "folder", colGap: 3.5,
-areas: ["deploy pods svc", "cron cron cron"],
-phoneAreas: ["deploy svc", "pods pods", "cron cron"],
-},
-{ id: "deploy", label: "web", type: "Deployment", parent: "ns", icon: "layers" },
-{ id: "pods", label: "web-…", type: "Pods × 2", parent: "ns", icon: "boxes" },
-{ id: "svc", label: "web", type: "Service", parent: "ns", icon: "network" },
-{ id: "cron", label: "nightly", type: "CronJob", parent: "ns", icon: "clock", specs: [["on schedule", "Job · Pod"]] },
-]}
-links={[
-{ from: "deploy", to: "pods", label: "creates" },
-{ from: "svc", to: "pods", label: "selects" },
-]}
-caption="Alchemy applies objects to the API server, which stores them, and the cluster keeps running what they describe. Objects live in a namespace, and Pods run on the cluster's nodes."
+  nodes={[
+    { id: "cluster", label: "cluster", type: "control plane + nodes", icon: "brand:kubernetes" },
+    { id: "api", label: "API server", type: "stores what you apply", parent: "cluster", tone: "accent", icon: "server" },
+    {
+      id: "ns", label: "app", type: "namespace", parent: "cluster", dashed: true, icon: "folder", colGap: 3.5,
+      areas: ["deploy pods svc", "cron cron cron"],
+      phoneAreas: ["deploy svc", "pods pods", "cron cron"],
+    },
+    { id: "deploy", label: "web", type: "Deployment", parent: "ns", icon: "layers" },
+    { id: "pods", label: "web-…", type: "Pods × 2", parent: "ns", icon: "boxes" },
+    { id: "svc", label: "web", type: "Service", parent: "ns", icon: "network" },
+    { id: "cron", label: "nightly", type: "CronJob", parent: "ns", icon: "clock", specs: [["on schedule", "Job · Pod"]] },
+  ]}
+  links={[
+    { from: "deploy", to: "pods", label: "creates" },
+    { from: "svc", to: "pods", label: "selects" },
+  ]}
+  caption="Alchemy applies objects to the API server, which stores them, and the cluster keeps running what they describe. Objects live in a namespace, and Pods run on the cluster's nodes."
 />
 
 ## Clusters, nodes and the API server
@@ -38,7 +38,7 @@ A **cluster** is a **control plane** and a set of **nodes**. Nodes are the machi
 Clusters come from many places: [kind](https://kind.sigs.k8s.io) on your laptop, k3s on a VM, an on-prem fleet, or a managed service like EKS, GKE or AKS where the cloud runs the control plane. Alchemy works with all of them. Every resource takes a `cluster` that says where to apply it:
 
 ```typescript title="alchemy.run.ts"
-const cluster = yield * Kubernetes.LocalCluster("Cluster", { name: "alchemy" });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", { name: "alchemy" });
 ```
 
 See [Connecting to clusters](/kubernetes/clusters/connecting) and [Local clusters](/kubernetes/clusters/local).
@@ -64,14 +64,12 @@ A **Deployment** keeps a number of identical Pods running. Change its image, and
 In Alchemy, `Kubernetes.Deployment` creates the Deployment, its Service and a ServiceAccount together:
 
 ```typescript title="alchemy.run.ts"
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-    replicas: 2,
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+  replicas: 2,
+});
 ```
 
 See [Deployments](/kubernetes/workloads/deployments).

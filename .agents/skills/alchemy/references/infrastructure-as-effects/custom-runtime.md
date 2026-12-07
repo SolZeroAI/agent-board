@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/custom-runtime
      upstream: website/src/content/docs/infrastructure-as-effects/custom-runtime.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom Runtime
 
@@ -25,21 +25,14 @@ A runtime resource splits into a **constructor** and a **provider**:
 
 ```typescript
 // 1. The constructor — what users call. Built on `Platform`.
-export const Task: Platform<Task, TaskServices, TaskShape, TaskRuntimeContext> = Platform(
-  "AWS.ECS.Task",
-  {
+export const Task: Platform<Task, TaskServices, TaskShape, TaskRuntimeContext> =
+  Platform("AWS.ECS.Task", {
     createRuntimeContext: createHostRuntimeContext("AWS.ECS.Task"),
-  },
-);
+  });
 
 // 2. The provider — the lifecycle Layer. Ordinary `Provider.effect`.
 export const TaskProvider = () =>
-  Provider.effect(
-    Task,
-    Effect.gen(function* () {
-      /* ... */
-    }),
-  );
+  Provider.effect(Task, Effect.gen(function* () { /* ... */ }));
 ```
 
 `Platform` handles the Effect plumbing — running the user's constructor
@@ -73,7 +66,7 @@ export interface Task extends Resource<
 
 On AWS the contract is env vars + IAM statements; a Cloudflare
 Worker instead accepts `{ bindings: Worker.Binding[] }`. Your
-contract is whatever _your_ platform needs from a binding.
+contract is whatever *your* platform needs from a binding.
 
 ## The `Platform` type
 
@@ -85,17 +78,15 @@ export interface Platform<
   Services,
   MainShape,
   RuntimeContext extends BaseRuntimeContext,
-> extends Effect.Effect<Resource & RuntimeContext, never, Resource> {
-  /* ... */
-}
+> extends Effect.Effect<Resource & RuntimeContext, never, Resource> { /* ... */ }
 ```
 
-| Parameter        | ECS Task instantiation                                  | Meaning                                                           |
-| ---------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
-| `Resource`       | `Task`                                                  | The Resource contract above                                       |
-| `Services`       | `Credentials \| Region \| ServerHost \| AWSEnvironment` | Services the runtime provides to the user's constructor Effect    |
-| `MainShape`      | `Main<TaskServices>`                                    | What the constructor Effect may return — `{ fetch?: HttpEffect }` |
-| `RuntimeContext` | `TaskRuntimeContext extends HostRuntimeContext`         | The mutable context that collects handlers, env, and exports      |
+| Parameter        | ECS Task instantiation                                  | Meaning                                                        |
+| ---------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
+| `Resource`       | `Task`                                                  | The Resource contract above                                     |
+| `Services`       | `Credentials \| Region \| ServerHost \| AWSEnvironment` | Services the runtime provides to the user's constructor Effect        |
+| `MainShape`      | `Main<TaskServices>`                                    | What the constructor Effect may return — `{ fetch?: HttpEffect }`     |
+| `RuntimeContext` | `TaskRuntimeContext extends HostRuntimeContext`         | The mutable context that collects handlers, env, and exports   |
 
 The value-level factory takes the type string and a
 `createRuntimeContext` hook (plus an optional `onCreate` hook —
@@ -107,14 +98,12 @@ import { Platform, type Main } from "alchemy";
 
 export type TaskShape = Main<TaskServices>;
 
-export const Task: Platform<Task, TaskServices, TaskShape, TaskRuntimeContext> = Platform(
-  "AWS.ECS.Task",
-  {
+export const Task: Platform<Task, TaskServices, TaskShape, TaskRuntimeContext> =
+  Platform("AWS.ECS.Task", {
     createRuntimeContext: createHostRuntimeContext("AWS.ECS.Task") as (
       id: string,
     ) => TaskRuntimeContext,
-  },
-);
+  });
 ```
 
 ## The RuntimeContext
@@ -175,7 +164,7 @@ Props — so everything the constructor recorded reaches your provider:
 instance.Props = {
   ...props,
   env: { ...props?.env, ...runtimeContext.env },
-  exports: runtimeContext.exports ? yield * runtimeContext.exports : undefined,
+  exports: runtimeContext.exports ? yield* runtimeContext.exports : undefined,
 };
 ```
 
@@ -226,12 +215,10 @@ options and returns every emitted file plus a content hash:
 ```typescript
 import * as Bundle from "alchemy/Bundle";
 
-const bundleOutput =
-  yield *
-  Bundle.build(
-    { input: entry, cwd, platform: "node", external: ["bun", "bun:*"] },
-    { format: "esm", entryFileNames: "index.mjs" },
-  );
+const bundleOutput = yield* Bundle.build(
+  { input: entry, cwd, platform: "node", external: ["bun", "bun:*"] },
+  { format: "esm", entryFileNames: "index.mjs" },
+);
 // bundleOutput.files — entry + chunks; bundleOutput.hash — sha256
 ```
 
@@ -247,15 +234,11 @@ the class, pulls `RuntimeContext.exports`, and runs the collected
 program under your platform's Layers:
 
 ```typescript
-const virtualEntryPlugin = yield * Bundle.virtualEntryPlugin;
+const virtualEntryPlugin = yield* Bundle.virtualEntryPlugin;
 
-yield *
-  Bundle.build(
-    {
-      input: realMain,
-      plugins: [
-        virtualEntryPlugin(
-          (importPath) => `
+yield* Bundle.build({
+  input: realMain,
+  plugins: [virtualEntryPlugin((importPath) => `
 import { ${handler} as handler } from ${JSON.stringify(importPath)};
 
 const program = handler.pipe(
@@ -266,12 +249,8 @@ const program = handler.pipe(
 );
 
 Effect.runPromise(program);
-`,
-        ),
-      ],
-    },
-    { format: "esm", entryFileNames: "index.mjs" },
-  );
+`)],
+}, { format: "esm", entryFileNames: "index.mjs" });
 ```
 
 The bootstrap is the one place the Effect world meets the process
@@ -350,7 +329,7 @@ const attachBindings = Effect.fn(function* ({ roleName, policyName, bindings }) 
 });
 ```
 
-Your provider decides what the contract data _means_ — here IAM
+Your provider decides what the contract data *means* — here IAM
 policies attach to the task role and env vars land in the container
 definition. A binding removed from code arrives with
 `action: "delete"` so you can converge permissions down, not just up.
@@ -362,7 +341,7 @@ props, a constructor Effect, a `{ fetch }` handler:
 
 ```typescript
 import * as AWS from "@alchemy.run/aws";
-import { ServerHost } from "alchemy/Runtime/Process";
+import { ServerHost } from "alchemy/Runtime/ServerHost";
 import * as Effect from "effect/Effect";
 
 export default class ApiTask extends AWS.ECS.Task<ApiTask>()(

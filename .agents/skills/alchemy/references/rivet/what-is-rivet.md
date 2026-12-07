@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/what-is-rivet
      upstream: website/src/content/docs/rivet/what-is-rivet.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Rivet?
 
@@ -11,28 +11,28 @@
 Take one small app: chat rooms. Each room is an Actor, and an API calls a room by its name. The API sends every call to the control plane's **gateway**, with a token. The control plane finds the room, starting it on a node in its pool if it's asleep, and the room answers from its own data. The nodes connect out to the control plane and take no traffic from anywhere else.
 
 <Tree
-nodes={[
-{ id: "api", label: "Api", type: "your code", icon: "server" },
-{ id: "cp", label: "Control plane", type: "Rivet", icon: "brand:rivet", areas: ["gateway", "engines"] },
-{ id: "gateway", label: "Gateway", type: "HTTPS + token", parent: "cp", tone: "accent", icon: "shield-check" },
-{ id: "engines", label: "Engines", type: "every actor's data", parent: "cp", icon: "database" },
-{ id: "ns", label: "dev", type: "namespace", dashed: true, icon: "folder", areas: ["default", "media", "services"] },
-{ id: "default", label: "Default", type: "pool · AWS", parent: "ns", icon: "brand:aws", areas: ["lobby kitchen"], phoneAreas: ["lobby kitchen"] },
-{ id: "lobby", label: "lobby", type: "Room", parent: "default", icon: "circle-user-round" },
-{ id: "kitchen", label: "kitchen", type: "Room", parent: "default", icon: "circle-user-round" },
-{ id: "media", label: "Media", type: "pool · Fly", parent: "ns", icon: "brand:fly" },
-{ id: "studio", label: "studio", type: "Transcoder", parent: "media", icon: "circle-user-round" },
-{ id: "services", label: "Services", type: "Rivet Services pool", parent: "ns", icon: "brand:rivet" },
-{ id: "chatlog", label: "ChatLog", type: "Durable Stream", parent: "services", icon: "scroll-text" },
-]}
-areas={["api ns", "cp ns"]}
-phoneAreas={["api", "cp", "ns"]}
-colGap={4.5}
-links={[
-{ from: "api", to: "gateway", label: "calls" },
-{ from: "ns", to: "cp", label: "connect out" },
-]}
-caption="Your Api calls a room through the control plane's gateway, with a token. The control plane keeps every actor's data. The dev namespace's pools run on their own clouds, one of them Rivet Services with a durable stream, and their nodes connect out to the control plane, which routes each call to the node running the actor."
+  nodes={[
+    { id: "api", label: "Api", type: "your code", icon: "server" },
+    { id: "cp", label: "Control plane", type: "Rivet", icon: "brand:rivet", areas: ["gateway", "engines"] },
+    { id: "gateway", label: "Gateway", type: "HTTPS + token", parent: "cp", tone: "accent", icon: "shield-check" },
+    { id: "engines", label: "Engines", type: "every actor's data", parent: "cp", icon: "database" },
+    { id: "ns", label: "dev", type: "namespace", dashed: true, icon: "folder", areas: ["default", "media", "services"] },
+    { id: "default", label: "Default", type: "pool · AWS", parent: "ns", icon: "brand:aws", areas: ["lobby kitchen"], phoneAreas: ["lobby kitchen"] },
+    { id: "lobby", label: "lobby", type: "Room", parent: "default", icon: "circle-user-round" },
+    { id: "kitchen", label: "kitchen", type: "Room", parent: "default", icon: "circle-user-round" },
+    { id: "media", label: "Media", type: "pool · Fly", parent: "ns", icon: "brand:fly" },
+    { id: "studio", label: "studio", type: "Transcoder", parent: "media", icon: "circle-user-round" },
+    { id: "services", label: "Services", type: "Rivet Services pool", parent: "ns", icon: "brand:rivet" },
+    { id: "chatlog", label: "ChatLog", type: "Durable Stream", parent: "services", icon: "scroll-text" },
+  ]}
+  areas={["api ns", "cp ns"]}
+  phoneAreas={["api", "cp", "ns"]}
+  colGap={4.5}
+  links={[
+    { from: "api", to: "gateway", label: "calls" },
+    { from: "ns", to: "cp", label: "connect out" },
+  ]}
+  caption="Your Api calls a room through the control plane's gateway, with a token. The control plane keeps every actor's data. The dev namespace's pools run on their own clouds, one of them Rivet Services with a durable stream, and their nodes connect out to the control plane, which routes each call to the node running the actor."
 />
 
 ## Durable Objects: a class and its instances
@@ -67,7 +67,7 @@ See [Durable Object](/rivet/durable-objects).
 You never create an instance. Every name exists from the start, and the first call to a name brings its instance to life:
 
 ```typescript
-const rooms = yield * Room;
+const rooms = yield* Room;
 const lobby = rooms.getByName("lobby");
 ```
 
@@ -78,9 +78,9 @@ However many callers ask for the lobby, from however many servers, they reach th
 Each instance has its own storage, kept by the control plane: key-value entries, a SQLite database, and one alarm.
 
 ```typescript
-yield * state.storage.put("visitors", 3);
-yield * (yield * state.storage.sql.exec("INSERT INTO messages (text) VALUES (?)", text)).toArray();
-yield * state.storage.setAlarm(Date.now() + 60 * 60 * 1000);
+yield* state.storage.put("visitors", 3);
+yield* (yield* state.storage.sql.exec("INSERT INTO messages (text) VALUES (?)", text)).toArray();
+yield* state.storage.setAlarm(Date.now() + 60 * 60 * 1000);
 ```
 
 The lobby's messages live in the lobby's database and nobody else's. The **alarm** is a time at which Rivet calls the room's `alarm` handler, whether or not anyone else calls it.
@@ -98,7 +98,7 @@ So you can have far more rooms than your nodes could hold at once: only the ones
 An instance answers calls through its methods. A caller names the instance and the method, and gets back a typed result:
 
 ```typescript
-const visitors = yield * rooms.getByName("lobby").join();
+const visitors = yield* rooms.getByName("lobby").join();
 ```
 
 A method can also return a `Stream`, or fail with a tagged error the caller catches by name. A room with a `fetch` handler answers HTTP requests too. A caller can be anything: a Cloudflare Worker, a Lambda, a container, or another Durable Object.
@@ -142,11 +142,18 @@ See [Tokens and networks](/rivet/tokens-and-networks).
 Rivet runs some Actors of its own. **Rivet Services** is a prebuilt node that hosts them: **Durable Streams**, append-only logs with a replayable history, and agentOS virtual machines. You run it as a pool next to yours, and callers reach its Actors through the same gateway.
 
 ```typescript
-const log = yield * ChatLog;
-yield * log.append("lobby", { user: "sam", text: "hello" });
+const log = yield* ChatLog;
+yield* log.append("lobby", { user: "sam", text: "hello" });
 ```
 
-See [Durable Streams](/rivet/durable-streams).
+An agentOS VM is a sandbox addressed by a key, created from a base on its first call:
+
+```typescript
+const sandboxes = yield* Rivet.CreateSandbox(base);
+const result = yield* sandboxes.getOrCreate("task-42").exec("git --version");
+```
+
+See [Durable Streams](/rivet/durable-streams) and [agentOS Sandboxes](/rivet/sandboxes).
 
 ## Your control plane, or Rivet Cloud
 

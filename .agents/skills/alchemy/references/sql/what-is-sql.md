@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/what-is-sql
      upstream: website/src/content/docs/sql/what-is-sql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # How SQL works in Alchemy
 
@@ -21,7 +21,7 @@ See [Databases](/sql/databases) to compare them.
 A **client** is the library your code queries with. **Effect SQL** writes SQL as tagged templates, with values parameterized for you and failures as typed errors. **Drizzle** adds a typed schema and a query builder on top. **Prisma ORM** generates a typed client from a schema contract.
 
 ```typescript title="src/api.ts"
-const users = yield * sql`SELECT * FROM users WHERE id = ${id}`;
+const users = yield* sql`SELECT * FROM users WHERE id = ${id}`;
 ```
 
 All three run on the same connections, so you can mix them in one app.
@@ -45,7 +45,7 @@ A **migration** is a file of SQL that changes the schema: create a table, add a 
 Every database resource takes a `migrations` directory. Each deploy applies the files that haven't run yet, after the database is ready and before anything that uses it:
 
 ```typescript title="alchemy.run.ts"
-const db = yield * Neon.Branch("main", { project, migrations: "./migrations" });
+const db = yield* Neon.Branch("main", { project, migrations: "./migrations" });
 ```
 
 Generate the files from your schema with drizzle-kit or Prisma, review them, and commit them. A deploy applies what's committed, never what it generated on the spot.

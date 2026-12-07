@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/tutorial/part-3
      upstream: website/src/content/docs/e2b/tutorial/part-3.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 3: A Copy per User
 
@@ -41,7 +41,7 @@ Each user edits their own copy of the repository. `Warm` never changes, so the n
 `pause` keeps the sandbox's memory, files and processes, and stops billing it. `connect` resumes it where it stopped on the user's next request. `autoPause` pauses it too when its timeout runs out, instead of killing it.
 
 <PackageManagers
-script={`{run} alchemy deploy
+  script={`{run} alchemy deploy
 curl -X PUT "$URL/users/ana/files/notes.md" -d 'hello'
 curl "$URL/users/ana/files/notes.md"`}
 />

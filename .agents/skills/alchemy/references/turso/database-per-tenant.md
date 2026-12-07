@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/database-per-tenant
      upstream: website/src/content/docs/turso/database-per-tenant.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Database per tenant
 
@@ -13,7 +13,7 @@ The [tutorial](/turso/tutorial/part-1) builds this step by step.
 ## Give a Worker a group
 
 ```typescript
-const tenants = yield * Turso.ManageDatabases(Tenants);
+const tenants = yield* Turso.ManageDatabases(Tenants);
 ```
 
 Add `Turso.ManageDatabasesHttp` to the Worker. The Worker gets two tokens:
@@ -24,23 +24,23 @@ Add `Turso.ManageDatabasesHttp` to the Worker. The Worker gets two tokens:
 Your own Turso API token stays on your machine.
 
 <Tree
-nodes={[
-{ id: "w", label: "Api", type: "Worker", specs: [["API token", "create, delete"], ["DB token", "SQL on every one"]] },
-{ id: "g", label: "Tenants", type: "group" },
-{ id: "a", label: "acme", type: "database", parent: "g", tone: "accent" },
-{ id: "b", label: "globex", type: "database", parent: "g", tone: "accent" },
-{ id: "c", label: "initech", type: "created at sign-up", parent: "g", tone: "muted" },
-]}
-areas={["w g"]}
-colGap={3}
-links={[{ from: "w", to: "g" }]}
-caption="Each customer gets a database of its own in the Tenants group. The Worker creates and deletes them with an API token limited to the group, and queries them with one database token."
+  nodes={[
+    { id: "w", label: "Api", type: "Worker", specs: [["API token", "create, delete"], ["DB token", "SQL on every one"]] },
+    { id: "g", label: "Tenants", type: "group" },
+    { id: "a", label: "acme", type: "database", parent: "g", tone: "accent" },
+    { id: "b", label: "globex", type: "database", parent: "g", tone: "accent" },
+    { id: "c", label: "initech", type: "created at sign-up", parent: "g", tone: "muted" },
+  ]}
+  areas={["w g"]}
+  colGap={3}
+  links={[{ from: "w", to: "g" }]}
+  caption="Each customer gets a database of its own in the Tenants group. The Worker creates and deletes them with an API token limited to the group, and queries them with one database token."
 />
 
 ## Create a tenant
 
 ```typescript
-const acme = yield * tenants.create("acme");
+const acme = yield* tenants.create("acme");
 ```
 
 Names must be unique in your organization. Add a prefix if several stages or apps share it.
@@ -48,11 +48,9 @@ Names must be unique in your organization. Add a prefix if several stages or app
 ## Start every tenant from a template
 
 ```typescript
-const acme =
-  yield *
-  tenants.create("acme", {
-    seed: { type: "database", name: yield * templateName },
-  });
+const acme = yield* tenants.create("acme", {
+  seed: { type: "database", name: yield* templateName },
+});
 ```
 
 Copy a template database so new tenants start with your tables. See [Create the template database](/turso/tutorial/part-1).
@@ -60,8 +58,8 @@ Copy a template database so new tenants start with your tables. See [Create the 
 ## Query a tenant
 
 ```typescript
-const sql = yield * SQL.LibSQL(tenants.connect("acme"));
-const notes = yield * sql`SELECT * FROM notes`;
+const sql = yield* SQL.LibSQL(tenants.connect("acme"));
+const notes = yield* sql`SELECT * FROM notes`;
 ```
 
 `connect` works with [Drizzle.LibSQL](/sql/drizzle/libsql) too. The connection opens on the first query and closes when the request ends.
@@ -69,9 +67,9 @@ const notes = yield * sql`SELECT * FROM notes`;
 ## List and delete tenants
 
 ```typescript
-const all = yield * tenants.list();
-const acme = yield * tenants.get("acme"); // undefined when missing
-yield * tenants.delete("acme");
+const all = yield* tenants.list();
+const acme = yield* tenants.get("acme"); // undefined when missing
+yield* tenants.delete("acme");
 ```
 
 `delete` doesn't fail if the database is already gone.
@@ -84,16 +82,16 @@ If you know your tenants ahead of time, create each one in the Stack so every de
 
 ```typescript
 for (const name of ["acme", "globex"]) {
-  yield * Turso.Database(name, { name, group: group.name, migrations: "./migrations" });
+  yield* Turso.Database(name, { name, group: group.name, migrations: "./migrations" });
 }
 ```
 
 For tenants your app creates, run the change on each one from the Worker. Write it so running it twice is safe:
 
 ```typescript
-for (const { name } of yield * tenants.list()) {
-  const sql = yield * SQL.LibSQL(tenants.connect(name));
-  yield * sql`CREATE INDEX IF NOT EXISTS notes_created ON notes (created_at)`;
+for (const { name } of yield* tenants.list()) {
+  const sql = yield* SQL.LibSQL(tenants.connect(name));
+  yield* sql`CREATE INDEX IF NOT EXISTS notes_created ON notes (created_at)`;
 }
 ```
 

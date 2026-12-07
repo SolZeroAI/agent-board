@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/data/postgres
      upstream: website/src/content/docs/prisma/data/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -15,12 +15,10 @@ other resource.
 ```typescript
 import * as Prisma from "@alchemy.run/prisma";
 
-const project =
-  yield *
-  Prisma.Project("app", {
-    createDatabase: false,
-    region: "us-east-1",
-  });
+const project = yield* Prisma.Project("app", {
+  createDatabase: false,
+  region: "us-east-1",
+});
 ```
 
 By default, creating a project also provisions a default Prisma
@@ -44,12 +42,10 @@ cannot be the project's default database; let `Prisma.Project` own the
 default database when you need one:
 
 ```typescript
-const postgres =
-  yield *
-  Prisma.Postgres("db", {
-    project,
-    region: "us-east-1",
-  });
+const postgres = yield* Prisma.Postgres("db", {
+  project,
+  region: "us-east-1",
+});
 ```
 
 Omit `name` and alchemy generates a stable physical name, so an
@@ -61,14 +57,12 @@ A `Prisma.Branch` groups databases under a git-style name, and a
 database attaches to one by `branchId` (or `branchGitName`):
 
 ```typescript
-const branch = yield * Prisma.Branch("preview", { project });
+const branch = yield* Prisma.Branch("preview", { project });
 
-const previewDb =
-  yield *
-  Prisma.Postgres("preview-db", {
-    project,
-    branchId: branch.branchId,
-  });
+const previewDb = yield* Prisma.Postgres("preview-db", {
+  project,
+  branchId: branch.branchId,
+});
 ```
 
 See [Branches](/prisma/data/branches) for preview-per-stage
@@ -81,16 +75,14 @@ Under `alchemy dev`, the database resolves to a local
 provisioning. The `dev` prop tunes it:
 
 ```typescript
-const postgres =
-  yield *
-  Prisma.Postgres("db", {
-    project,
-    dev: {
-      // run migrations once the local server is ready, with
-      // DATABASE_URL pointing at it
-      migrate: "bun run db:setup",
-    },
-  });
+const postgres = yield* Prisma.Postgres("db", {
+  project,
+  dev: {
+    // run migrations once the local server is ready, with
+    // DATABASE_URL pointing at it
+    migrate: "bun run db:setup",
+  },
+});
 ```
 
 `persistenceMode: "stateless"` gives you a fresh database on every

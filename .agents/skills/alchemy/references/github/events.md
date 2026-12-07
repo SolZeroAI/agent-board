@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/github/events
      upstream: website/src/content/docs/github/events.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Webhooks & events
 
@@ -23,14 +23,13 @@ when the stack is destroyed:
 ```typescript
 import * as GitHub from "@alchemy.run/github";
 
-yield *
-  GitHub.Webhook("ci-webhook", {
-    owner: "my-org",
-    repository: "my-repo",
-    url: "https://example.com/github",
-    events: ["push", "pull_request"],
-    secret,
-  });
+yield* GitHub.Webhook("ci-webhook", {
+  owner: "my-org",
+  repository: "my-repo",
+  url: "https://example.com/github",
+  events: ["push", "pull_request"],
+  secret,
+});
 ```
 
 `events` defaults to `["push"]`; pass `["*"]` to receive every event
@@ -100,7 +99,9 @@ export default Cloudflare.Worker(
     );
 
     // ...your own fetch handler is untouched
-  }).pipe(Effect.provide(GitHub.RepositoryEventSourceLive)),
+  }).pipe(
+    Effect.provide(GitHub.RepositoryEventSourceLive),
+  ),
 );
 ```
 

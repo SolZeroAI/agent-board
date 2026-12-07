@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/networking/custom-domains
      upstream: website/src/content/docs/cloudflare/networking/custom-domains.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom domains & routes
 
@@ -31,14 +31,14 @@ export default Alchemy.Stack(
 ```
 
 <Fanout
-item={{ title: "request", lines: ["GET https://api.example.com/v1/users"] }}
-group="example.com · zone"
-routes={[
-{ label: "custom domain", condition: ["api.example.com"], target: { label: "Api", type: "Worker" } },
-{ label: "route", condition: ["shop.example.com/*"], target: { label: "Shop", type: "Worker" }, match: false },
-{ label: "DNS record", condition: ["app.example.com → origin"], target: { label: "your server", type: "proxied origin" }, match: false },
-]}
-caption="Every request to the zone arrives at Cloudflare first. A custom domain or a route decides which Worker answers it, and a hostname with neither goes to its DNS record's origin."
+  item={{ title: "request", lines: ["GET https://api.example.com/v1/users"] }}
+  group="example.com · zone"
+  routes={[
+    { label: "custom domain", condition: ["api.example.com"], target: { label: "Api", type: "Worker" } },
+    { label: "route", condition: ["shop.example.com/*"], target: { label: "Shop", type: "Worker" }, match: false },
+    { label: "DNS record", condition: ["app.example.com → origin"], target: { label: "your server", type: "proxied origin" }, match: false },
+  ]}
+  caption="Every request to the zone arrives at Cloudflare first. A custom domain or a route decides which Worker answers it, and a hostname with neither goes to its DNS record's origin."
 />
 
 ## Create a Zone
@@ -47,11 +47,9 @@ A Zone is a domain managed by Cloudflare. Declaring one gives you the
 zone's identifiers and the name servers to point your registrar at:
 
 ```typescript
-const zone =
-  yield *
-  Cloudflare.Zone.Zone("MyZone", {
-    name: "example.com",
-  });
+const zone = yield* Cloudflare.Zone.Zone("MyZone", {
+  name: "example.com",
+});
 // zone.zoneId, zone.nameServers, zone.accountId, zone.status, ...
 ```
 
@@ -62,11 +60,9 @@ the resource in `destroy()` from `alchemy/RemovalPolicy`:
 ```typescript
 import { destroy } from "alchemy/RemovalPolicy";
 
-const zone =
-  yield *
-  Cloudflare.Zone.Zone("MyZone", {
-    name: "example.com",
-  }).pipe(destroy());
+const zone = yield* Cloudflare.Zone.Zone("MyZone", {
+  name: "example.com",
+}).pipe(destroy());
 ```
 
 ## Adopt an existing Zone
@@ -78,11 +74,9 @@ take over a pre-existing zone unless you opt in with `adopt(true)`:
 ```typescript
 import { adopt } from "alchemy/AdoptPolicy";
 
-const zone =
-  yield *
-  Cloudflare.Zone.Zone("MyZone", {
-    name: "example.com",
-  }).pipe(adopt(true));
+const zone = yield* Cloudflare.Zone.Zone("MyZone", {
+  name: "example.com",
+}).pipe(adopt(true));
 ```
 
 Without `adopt(true)`, deploying against an existing zone fails with a
@@ -97,12 +91,10 @@ the zone is inferred from the hostname and must already exist in the
 account:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: "api.example.com",
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: "api.example.com",
+});
 // worker.url === "https://api.example.com"
 ```
 
@@ -111,17 +103,15 @@ and query preserved) to the canonical name, before the Worker runs —
 ideal for domain migrations:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: {
-      name: "api.example.com",
-      aliases: ["api-v2.example.com"],
-      redirects: ["api.old-example.com"], // 301 → https://api.example.com
-    },
-    workersDev: false,
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: {
+    name: "api.example.com",
+    aliases: ["api-v2.example.com"],
+    redirects: ["api.old-example.com"], // 301 → https://api.example.com
+  },
+  workersDev: false,
+});
 // worker.url    === "https://api.example.com"
 // worker.urls   === ["https://api.example.com", "https://api-v2.example.com"]
 // worker.domain === { name: "api.example.com",
@@ -149,17 +139,15 @@ that host as `domain.dns`. The Worker then serves the hostname through
 on a Cloudflare zone you own:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: {
-      name: "app.example.com",
-      zoneId: saasZone.zoneId, // a Cloudflare zone with Cloudflare for SaaS enabled
-      cnameTarget: fallback.origin, // the zone's FallbackOrigin hostname
-      dns: AWS.Route53.Adapter(),
-    },
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: {
+    name: "app.example.com",
+    zoneId: saasZone.zoneId, // a Cloudflare zone with Cloudflare for SaaS enabled
+    cnameTarget: fallback.origin, // the zone's FallbackOrigin hostname
+    dns: AWS.Route53.Adapter(),
+  },
+});
 ```
 
 Alchemy creates a custom hostname on the SaaS zone, publishes its
@@ -178,18 +166,15 @@ paths (`example.com/api/*`), so different Workers can serve different
 parts of one hostname:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+});
 
-yield *
-  Cloudflare.Workers.WorkerRoute("ApiRoute", {
-    zoneId: zone.zoneId,
-    pattern: "api.example.com/*",
-    script: worker.workerName,
-  });
+yield* Cloudflare.Workers.WorkerRoute("ApiRoute", {
+  zoneId: zone.zoneId,
+  pattern: "api.example.com/*",
+  script: worker.workerName,
+});
 ```
 
 A route only fires on hostnames that resolve through Cloudflare's
@@ -197,14 +182,13 @@ proxy, so pair it with a proxied DNS record. When the Worker is the
 only origin, an `AAAA 100::` placeholder is the conventional choice:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("ApiPlaceholder", {
-    zoneId: zone.zoneId,
-    name: "api.example.com",
-    type: "AAAA",
-    content: "100::",
-    proxied: true,
-  });
+yield* Cloudflare.DNS.Record("ApiPlaceholder", {
+  zoneId: zone.zoneId,
+  name: "api.example.com",
+  type: "AAAA",
+  content: "100::",
+  proxied: true,
+});
 ```
 
 Cloudflare enforces one route per pattern per zone, and routes carry no
@@ -215,12 +199,11 @@ as unowned and refuses to take it over unless you opt in with
 ```typescript
 import { adopt } from "alchemy/AdoptPolicy";
 
-yield *
-  Cloudflare.Workers.WorkerRoute("ApiRoute", {
-    zoneId: zone.zoneId,
-    pattern: "api.example.com/*",
-    script: worker.workerName,
-  }).pipe(adopt(true));
+yield* Cloudflare.Workers.WorkerRoute("ApiRoute", {
+  zoneId: zone.zoneId,
+  pattern: "api.example.com/*",
+  script: worker.workerName,
+}).pipe(adopt(true));
 ```
 
 Both `pattern` and `script` are mutable — changing either updates the
@@ -232,17 +215,15 @@ Routes win over custom domains, so one Worker can own a hostname while
 others claim paths under it:
 
 ```typescript
-yield *
-  Cloudflare.Worker("Home", {
-    main: "./src/home.ts",
-    domain: "api.example.com",
-  });
+yield* Cloudflare.Worker("Home", {
+  main: "./src/home.ts",
+  domain: "api.example.com",
+});
 
-yield *
-  Cloudflare.Worker("Orders", {
-    main: "./src/orders.ts",
-    routes: [{ pattern: "api.example.com/orders*" }],
-  });
+yield* Cloudflare.Worker("Orders", {
+  main: "./src/orders.ts",
+  routes: [{ pattern: "api.example.com/orders*" }],
+});
 ```
 
 `alchemy dev` applies the same routing locally. See
@@ -256,14 +237,13 @@ manages individual records — here a plain A record pointing at an
 external server:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("ApiA", {
-    zoneId: zone.zoneId,
-    name: "api.example.com",
-    type: "A",
-    content: "203.0.113.42",
-    ttl: 300,
-  });
+yield* Cloudflare.DNS.Record("ApiA", {
+  zoneId: zone.zoneId,
+  name: "api.example.com",
+  type: "A",
+  content: "203.0.113.42",
+  ttl: 300,
+});
 ```
 
 Proxied records (orange-clouded) route through Cloudflare's edge —
@@ -272,14 +252,13 @@ requires the automatic TTL. A common shape is a proxied CNAME at a
 Cloudflare Tunnel:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("AdminCname", {
-    zoneId: zone.zoneId,
-    name: "cluster-admin.example.com",
-    type: "CNAME",
-    content: `${tunnel.tunnelId}.cfargotunnel.com`,
-    proxied: true,
-  });
+yield* Cloudflare.DNS.Record("AdminCname", {
+  zoneId: zone.zoneId,
+  name: "cluster-admin.example.com",
+  type: "CNAME",
+  content: `${tunnel.tunnelId}.cfargotunnel.com`,
+  proxied: true,
+});
 ```
 
 DNS records get the same adoption safety as routes: if a record with
@@ -300,11 +279,10 @@ example, letting `/assets/*` bypass the Worker and hit the origin
 directly:
 
 ```typescript
-yield *
-  Cloudflare.Workers.WorkerRoute("AssetsBypass", {
-    zoneId: zone.zoneId,
-    pattern: "example.com/assets/*",
-  });
+yield* Cloudflare.Workers.WorkerRoute("AssetsBypass", {
+  zoneId: zone.zoneId,
+  pattern: "example.com/assets/*",
+});
 ```
 
 ## Control the workers.dev subdomain
@@ -315,13 +293,11 @@ you may want to switch them off — the custom domain then becomes
 `worker.url`:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: "api.example.com",
-    workersDev: false,
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: "api.example.com",
+  workersDev: false,
+});
 // worker.url === "https://api.example.com"
 ```
 
@@ -331,12 +307,10 @@ preview URL (`https://<version-prefix>-<name>.<subdomain>.workers.dev`)
 becomes `worker.url`:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    workersDev: { enabled: false, previewsEnabled: true },
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  workersDev: { enabled: false, previewsEnabled: true },
+});
 ```
 
 Account-wide, the `<subdomain>` in
@@ -344,11 +318,9 @@ Account-wide, the `<subdomain>` in
 with the `Subdomain` resource:
 
 ```typescript
-const sub =
-  yield *
-  Cloudflare.Workers.Subdomain("Subdomain", {
-    subdomain: "my-team",
-  });
+const sub = yield* Cloudflare.Workers.Subdomain("Subdomain", {
+  subdomain: "my-team",
+});
 // Workers are now served from https://<script>.my-team.workers.dev
 ```
 

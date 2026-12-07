@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/frontend/vite
      upstream: website/src/content/docs/cloudflare/frontend/vite.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vite
 
@@ -18,7 +18,7 @@ Router. Each supported framework also has
 The minimal form takes no props at all:
 
 ```typescript
-const site = yield * Cloudflare.Website.Vite("Website");
+const site = yield* Cloudflare.Website.Vite("Website");
 ```
 
 Alchemy loads **your** project's Vite install (resolved from
@@ -38,14 +38,11 @@ Condensed from the provider, a deploy runs exactly this:
 
 ```typescript
 const vite = await loadVite(rootDir); // your project's own vite install
-const builder = await vite.createBuilder(
-  {
-    root: rootDir,
-    define: getDefine(env), // VITE_-prefixed env, see Environment below
-    plugins: [cloudflare(pluginOptions), outputPlugin.plugin],
-  },
-  null,
-);
+const builder = await vite.createBuilder({
+  root: rootDir,
+  define: getDefine(env), // VITE_-prefixed env, see Environment below
+  plugins: [cloudflare(pluginOptions), outputPlugin.plugin],
+}, null);
 await builder.buildApp();
 ```
 
@@ -89,15 +86,13 @@ export default defineConfig({
 
 ```typescript
 // an SPA whose Worker serves the /api/* routes
-const site =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    rootDir: "./web",
-    assets: {
-      notFoundHandling: "single-page-application",
-      runWorkerFirst: ["/api/*"],
-    },
-  });
+const site = yield* Cloudflare.Website.Vite("Website", {
+  rootDir: "./web",
+  assets: {
+    notFoundHandling: "single-page-application",
+    runWorkerFirst: ["/api/*"],
+  },
+});
 ```
 
 - **`rootDir`** — Vite's project root, default `process.cwd()`.
@@ -135,7 +130,7 @@ See Vite's
 :::
 
 Like `Worker`, the resource also has a class form — only needed
-when _other_ resources bind to the site (the class gives it a named
+when *other* resources bind to the site (the class gives it a named
 type they can reference):
 
 ```typescript
@@ -158,13 +153,11 @@ Only `VITE_`-prefixed keys are inlined into the client bundle as
 `envPrefix` semantics:
 
 ```typescript
-const web =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    env: {
-      VITE_API_URL: backend.url.as<string>(),
-    },
-  });
+const web = yield* Cloudflare.Website.Vite("Website", {
+  env: {
+    VITE_API_URL: backend.url.as<string>(),
+  },
+});
 ```
 
 `Output` values like `backend.url` resolve at deploy time before
@@ -175,20 +168,18 @@ into the public bundle, so don't prefix secrets with `VITE_`.
 
 ### The site's own URL
 
-`backend.url` works for _another_ Worker's URL, but a site can't
+`backend.url` works for *another* Worker's URL, but a site can't
 reference its own `url` Output. `Worker.URL` closes the loop:
 Alchemy resolves the URL the Worker will be served at — its first
 custom domain, otherwise its `workers.dev` URL — before the build
 and injects it:
 
 ```typescript
-const web =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    env: {
-      VITE_PUBLIC_URL: Cloudflare.Worker.URL,
-    },
-  });
+const web = yield* Cloudflare.Website.Vite("Website", {
+  env: {
+    VITE_PUBLIC_URL: Cloudflare.Worker.URL,
+  },
+});
 ```
 
 The client bundle reads a concrete
@@ -223,11 +214,9 @@ Components split into `rsc` and `ssr` — declare which environment
 produces the Worker entry chunk and which are bundled alongside it:
 
 ```typescript
-const app =
-  yield *
-  Cloudflare.Website.Vite("ReactRouterRSC", {
-    viteEnvironments: { entry: "rsc", children: ["ssr"] },
-  });
+const app = yield* Cloudflare.Website.Vite("ReactRouterRSC", {
+  viteEnvironments: { entry: "rsc", children: ["ssr"] },
+});
 ```
 
 The `entry` environment becomes the deployed Worker entry,
@@ -246,13 +235,11 @@ no-op deploy. Narrow the scope with `memo` when the project
 contains large directories that don't affect the build output:
 
 ```typescript
-const site =
-  yield *
-  Cloudflare.Website.Vite("Docs", {
-    memo: {
-      include: ["src/**", "index.html", "package.json"],
-    },
-  });
+const site = yield* Cloudflare.Website.Vite("Docs", {
+  memo: {
+    include: ["src/**", "index.html", "package.json"],
+  },
+});
 ```
 
 ## Local dev
@@ -267,11 +254,9 @@ available port; set `dev.port` to keep the local URL stable across
 runs:
 
 ```typescript
-const web =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    dev: { port: 3000 },
-  });
+const web = yield* Cloudflare.Website.Vite("Website", {
+  dev: { port: 3000 },
+});
 ```
 
 ## Frameworks

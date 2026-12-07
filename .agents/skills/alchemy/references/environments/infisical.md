@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/infisical
      upstream: website/src/content/docs/environments/infisical.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Infisical
 
@@ -67,7 +67,7 @@ trusts your platform:
 jobs:
   deploy:
     permissions:
-      id-token: write # lets the job request an OIDC token
+      id-token: write   # lets the job request an OIDC token
       contents: read
     steps:
       - run: bun alchemy deploy --stage prod --yes

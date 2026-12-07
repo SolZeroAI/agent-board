@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/workloads/deployments
      upstream: website/src/content/docs/kubernetes/workloads/deployments.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Deployments
 
@@ -16,33 +16,31 @@ written in Effect. One resource applies three Kubernetes objects:
 - a **Service** that gives them one stable address.
 
 <Tree
-nodes={[
-{ id: "ns", label: "default", type: "namespace", areas: ["svc dep sa"], phoneAreas: ["svc sa", "dep dep"], colGap: 3.5 },
-{ id: "svc", label: "api", type: "Service", parent: "ns" },
-{ id: "dep", label: "api", type: "Deployment · replicas: 2", parent: "ns" },
-{ id: "p1", label: "api-6f9d-x2", type: "Pod", parent: "dep", tone: "accent" },
-{ id: "p2", label: "api-6f9d-k8", type: "Pod", parent: "dep", tone: "accent" },
-{ id: "sa", label: "api", type: "ServiceAccount", parent: "ns" },
-]}
-links={[
-{ from: "svc", to: "dep", label: "app=api" },
-{ from: "dep", to: "sa", label: "runs as" },
-]}
-caption="One Kubernetes.Deployment applies three objects. The Deployment keeps two Pods running as the ServiceAccount, and the Service sends traffic to them."
+  nodes={[
+    { id: "ns", label: "default", type: "namespace", areas: ["svc dep sa"], phoneAreas: ["svc sa", "dep dep"], colGap: 3.5 },
+    { id: "svc", label: "api", type: "Service", parent: "ns" },
+    { id: "dep", label: "api", type: "Deployment · replicas: 2", parent: "ns" },
+    { id: "p1", label: "api-6f9d-x2", type: "Pod", parent: "dep", tone: "accent" },
+    { id: "p2", label: "api-6f9d-k8", type: "Pod", parent: "dep", tone: "accent" },
+    { id: "sa", label: "api", type: "ServiceAccount", parent: "ns" },
+  ]}
+  links={[
+    { from: "svc", to: "dep", label: "app=api" },
+    { from: "dep", to: "sa", label: "runs as" },
+  ]}
+  caption="One Kubernetes.Deployment applies three objects. The Deployment keeps two Pods running as the ServiceAccount, and the Service sends traffic to them."
 />
 
 ```typescript
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    name: "web",
-    namespace: "apps",
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-    replicas: 3,
-    serviceType: "ClusterIP",
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  name: "web",
+  namespace: "apps",
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+  replicas: 3,
+  serviceType: "ClusterIP",
+});
 ```
 
 ## Names
@@ -65,21 +63,17 @@ Create it in the same Stack with a
 `name` attribute so Alchemy orders the Deployment after it:
 
 ```typescript
-const ns =
-  yield *
-  Kubernetes.Manifest("AppsNamespace", {
-    cluster,
-    manifest: { apiVersion: "v1", kind: "Namespace", metadata: { name: "apps" } },
-  });
+const ns = yield* Kubernetes.Manifest("AppsNamespace", {
+  cluster,
+  manifest: { apiVersion: "v1", kind: "Namespace", metadata: { name: "apps" } },
+});
 
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    namespace: ns.name,
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  namespace: ns.name,
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+});
 ```
 
 Changing the namespace moves the workload. Alchemy applies the
@@ -128,20 +122,18 @@ internet-facing Network Load Balancer.
 ## Replicas, resources, command, and args
 
 ```typescript
-const api =
-  yield *
-  Kubernetes.Deployment("Api", {
-    cluster,
-    image: "ghcr.io/acme/api:v3",
-    port: 8080,
-    replicas: 3,
-    resources: {
-      requests: { cpu: "250m", memory: "256Mi" },
-      limits: { memory: "512Mi" },
-    },
-    command: ["/app/server"],
-    args: ["--log-level", "info"],
-  });
+const api = yield* Kubernetes.Deployment("Api", {
+  cluster,
+  image: "ghcr.io/acme/api:v3",
+  port: 8080,
+  replicas: 3,
+  resources: {
+    requests: { cpu: "250m", memory: "256Mi" },
+    limits: { memory: "512Mi" },
+  },
+  command: ["/app/server"],
+  args: ["--log-level", "info"],
+});
 ```
 
 `replicas` defaults to `1`. `resources` uses Kubernetes quantities.
@@ -182,23 +174,21 @@ merged over the generated one. Objects merge key by key, while
 arrays and primitive values replace what was there.
 
 ```typescript
-const api =
-  yield *
-  Kubernetes.Deployment("Api", {
-    cluster,
-    image: "ghcr.io/acme/api:v3",
-    port: 8080,
-    podTemplate: {
-      metadata: {
-        annotations: { "prometheus.io/scrape": "true" },
-      },
-      spec: {
-        nodeSelector: { "kubernetes.io/arch": "arm64" },
-        tolerations: [{ key: "dedicated", operator: "Exists" }],
-        terminationGracePeriodSeconds: 30,
-      },
+const api = yield* Kubernetes.Deployment("Api", {
+  cluster,
+  image: "ghcr.io/acme/api:v3",
+  port: 8080,
+  podTemplate: {
+    metadata: {
+      annotations: { "prometheus.io/scrape": "true" },
     },
-  });
+    spec: {
+      nodeSelector: { "kubernetes.io/arch": "arm64" },
+      tolerations: [{ key: "dedicated", operator: "Exists" }],
+      terminationGracePeriodSeconds: 30,
+    },
+  },
+});
 ```
 
 Good fits are pod metadata, `nodeSelector`, `affinity`,
@@ -218,14 +208,12 @@ VM-backed runtime such as gVisor or Kata Containers when the cluster
 has one installed:
 
 ```typescript
-const agent =
-  yield *
-  Kubernetes.Deployment("Agent", {
-    cluster,
-    image: "ghcr.io/acme/agent:1",
-    port: 8080,
-    runtimeClassName: "isolated-sandbox",
-  });
+const agent = yield* Kubernetes.Deployment("Agent", {
+  cluster,
+  image: "ghcr.io/acme/agent:1",
+  port: 8080,
+  runtimeClassName: "isolated-sandbox",
+});
 ```
 
 On EKS Auto Mode, `isolated-sandbox` and `confidential-sandbox` run

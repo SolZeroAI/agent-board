@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/ai/agent-harness
      upstream: website/src/content/docs/digitalocean/ai/agent-harness.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Agent harness
 
@@ -9,27 +9,27 @@
 **Harness Runtime** runs agent harnesses, like OpenCode or Claude Code, for you. Each **session** is one agent in its own sandbox: you send it a turn, it works with its tools and files, and it replies. An **environment config** says which harness a session runs and what it may do; a **template** adds your tools to the sandbox image; a **trigger** starts a session on a schedule or a webhook.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 6,
-areas: ["api .", "s1 s2", ". env"],
-phoneAreas: ["api .", "s1 s2", ". env"],
-},
-{
-id: "env", label: "MyEnv", type: "environment config", parent: "team", icon: "file-cog",
-specs: [["harness", "opencode"]],
-},
-{ id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
-{ id: "s1", label: "session-sam", type: "session · sandbox", parent: "team", icon: "bot" },
-{ id: "s2", label: "session-ana", type: "session · sandbox", parent: "team", icon: "bot" },
-]}
-links={[
-{ from: "api", to: "s1", label: "creates" },
-{ from: "api", to: "s2", label: "creates" },
-{ from: "env", to: "s1", label: "configures" },
-{ from: "env", to: "s2", label: "configures" },
-]}
-caption="The environment config is declared in the Stack. The App starts a session for each person who asks, each in its own sandbox."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 6,
+      areas: ["api .", "s1 s2", ". env"],
+      phoneAreas: ["api .", "s1 s2", ". env"],
+    },
+    {
+      id: "env", label: "MyEnv", type: "environment config", parent: "team", icon: "file-cog",
+      specs: [["harness", "opencode"]],
+    },
+    { id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
+    { id: "s1", label: "session-sam", type: "session · sandbox", parent: "team", icon: "bot" },
+    { id: "s2", label: "session-ana", type: "session · sandbox", parent: "team", icon: "bot" },
+  ]}
+  links={[
+    { from: "api", to: "s1", label: "creates" },
+    { from: "api", to: "s2", label: "creates" },
+    { from: "env", to: "s1", label: "configures" },
+    { from: "env", to: "s2", label: "configures" },
+  ]}
+  caption="The environment config is declared in the Stack. The App starts a session for each person who asks, each in its own sandbox."
 />
 
 ## Declare an environment
@@ -83,11 +83,11 @@ A session lives until you delete it. `sessions.get(id)` returns a handle to one 
 A session handle runs commands in the sandbox, checkpoints it, and copies it:
 
 ```typescript
-yield * session.exec(["git", "status"]);
-const checkpointId = yield * session.checkpoint("before-refactor");
-const [copy] = yield * session.fork({ fromCheckpointId: checkpointId });
-yield * session.resolve(requestId, "approve");
-yield * session.delete;
+yield* session.exec(["git", "status"]);
+const checkpointId = yield* session.checkpoint("before-refactor");
+const [copy] = yield* session.fork({ fromCheckpointId: checkpointId });
+yield* session.resolve(requestId, "approve");
+yield* session.delete;
 ```
 
 `fork` starts up to four new sessions from a checkpoint, or from the session's state now. `resolve` answers a request the agent made for approval. `pause` and `resume` stop and restart the sandbox, keeping its state.
@@ -97,11 +97,10 @@ yield * session.delete;
 A template builds a sandbox image from one of DigitalOcean's base templates plus your image, which must be Debian- or Ubuntu-based:
 
 ```typescript
-yield *
-  DigitalOcean.Agents.Template("Tools", {
-    baseTemplate: "coding-claude-code",
-    image: "ghcr.io/acme/agent-tools:1.4.0",
-  });
+yield* DigitalOcean.Agents.Template("Tools", {
+  baseTemplate: "coding-claude-code",
+  image: "ghcr.io/acme/agent-tools:1.4.0",
+});
 ```
 
 ## Run on a schedule
@@ -109,17 +108,16 @@ yield *
 A trigger starts a session at each cron time and sends it a prompt:
 
 ```typescript
-yield *
-  DigitalOcean.Agents.Trigger("Standup", {
-    cron: { expression: "0 9 * * 1-5", timeZone: "America/New_York" },
-    prompt: "Summarize yesterday's merged pull requests.",
-    session: {
-      apiVersion: "agents.digitalocean.com/v1alpha1",
-      kind: "Agent",
-      spec: { runtime: { adapter: "opencode" }, permissions: { defaultAction: "allow" } },
-    },
-    output: { mode: "email", email: "team@example.com" },
-  });
+yield* DigitalOcean.Agents.Trigger("Standup", {
+  cron: { expression: "0 9 * * 1-5", timeZone: "America/New_York" },
+  prompt: "Summarize yesterday's merged pull requests.",
+  session: {
+    apiVersion: "agents.digitalocean.com/v1alpha1",
+    kind: "Agent",
+    spec: { runtime: { adapter: "opencode" }, permissions: { defaultAction: "allow" } },
+  },
+  output: { mode: "email", email: "team@example.com" },
+});
 ```
 
 No one answers approval requests in a scheduled session, so give it `permissions` up front.

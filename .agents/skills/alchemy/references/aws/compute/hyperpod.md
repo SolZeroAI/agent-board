@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/hyperpod
      upstream: website/src/content/docs/aws/compute/hyperpod.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # HyperPod
 
@@ -27,49 +27,43 @@ creates — a deploy-time `Action` uploads it, and the data flow
 (bucket → script → cluster) orders the deploy:
 
 ```typescript
-const bucket =
-  yield *
-  AWS.S3.Bucket("LifecycleScripts", {
-    forceDestroy: true,
-  });
+const bucket = yield* AWS.S3.Bucket("LifecycleScripts", {
+  forceDestroy: true,
+});
 
-const script =
-  yield *
-  UploadLifecycleScript({
-    bucketName: bucket.bucketName,
-  });
+const script = yield* UploadLifecycleScript({
+  bucketName: bucket.bucketName,
+});
 
-const role =
-  yield *
-  AWS.IAM.Role("HyperPodInstanceRole", {
-    assumeRolePolicyDocument: {
-      Version: "2012-10-17",
-      Statement: [
-        {
-          Effect: "Allow",
-          Principal: { Service: "sagemaker.amazonaws.com" },
-          Action: ["sts:AssumeRole"],
-        },
-      ],
-    },
-    managedPolicyArns: ["arn:aws:iam::aws:policy/AmazonSageMakerClusterInstanceRolePolicy"],
-  });
+const role = yield* AWS.IAM.Role("HyperPodInstanceRole", {
+  assumeRolePolicyDocument: {
+    Version: "2012-10-17",
+    Statement: [
+      {
+        Effect: "Allow",
+        Principal: { Service: "sagemaker.amazonaws.com" },
+        Action: ["sts:AssumeRole"],
+      },
+    ],
+  },
+  managedPolicyArns: [
+    "arn:aws:iam::aws:policy/AmazonSageMakerClusterInstanceRolePolicy",
+  ],
+});
 
-const cluster =
-  yield *
-  AWS.SageMaker.Cluster("TrainingCluster", {
-    instanceGroups: {
-      controller: {
-        InstanceType: "ml.t3.medium",
-        InstanceCount: 1,
-        ExecutionRole: role.roleArn,
-        LifeCycleConfig: {
-          SourceS3Uri: script.sourceS3Uri,
-          OnCreate: script.onCreate,
-        },
+const cluster = yield* AWS.SageMaker.Cluster("TrainingCluster", {
+  instanceGroups: {
+    controller: {
+      InstanceType: "ml.t3.medium",
+      InstanceCount: 1,
+      ExecutionRole: role.roleArn,
+      LifeCycleConfig: {
+        SourceS3Uri: script.sourceS3Uri,
+        OnCreate: script.onCreate,
       },
     },
-  });
+  },
+});
 ```
 
 Instance groups reconcile in place: change a count or add a group
@@ -115,38 +109,34 @@ enforces a few constraints, all encoded in the example:
   [`Kubernetes.HelmChart`](/providers/kubernetes/helmchart).
 
 ```typescript
-const eks =
-  yield *
-  AWS.EKS.Cluster("Orchestrator", {
-    roleArn: eksRole.roleArn,
-    version: "1.34",
-    resourcesVpcConfig: { subnetIds: network.privateSubnetIds },
-    accessConfig: {
-      authenticationMode: "API",
-      bootstrapClusterCreatorAdminPermissions: true,
-    },
-  });
+const eks = yield* AWS.EKS.Cluster("Orchestrator", {
+  roleArn: eksRole.roleArn,
+  version: "1.34",
+  resourcesVpcConfig: { subnetIds: network.privateSubnetIds },
+  accessConfig: {
+    authenticationMode: "API",
+    bootstrapClusterCreatorAdminPermissions: true,
+  },
+});
 
-const hyperpod =
-  yield *
-  AWS.SageMaker.Cluster("HyperPod", {
-    orchestrator: { Eks: { ClusterArn: eks.clusterArn } },
-    vpcConfig: {
-      SecurityGroupIds: [clusterSecurityGroupId],
-      Subnets: network.privateSubnetIds,
-    },
-    instanceGroups: {
-      workers: {
-        InstanceType: "ml.t3.medium",
-        InstanceCount: 1,
-        ExecutionRole: role.roleArn,
-        LifeCycleConfig: {
-          SourceS3Uri: script.sourceS3Uri,
-          OnCreate: script.onCreate,
-        },
+const hyperpod = yield* AWS.SageMaker.Cluster("HyperPod", {
+  orchestrator: { Eks: { ClusterArn: eks.clusterArn } },
+  vpcConfig: {
+    SecurityGroupIds: [clusterSecurityGroupId],
+    Subnets: network.privateSubnetIds,
+  },
+  instanceGroups: {
+    workers: {
+      InstanceType: "ml.t3.medium",
+      InstanceCount: 1,
+      ExecutionRole: role.roleArn,
+      LifeCycleConfig: {
+        SourceS3Uri: script.sourceS3Uri,
+        OnCreate: script.onCreate,
       },
     },
-  });
+  },
+});
 ```
 
 HyperPod nodes must live in **private subnets** — the
@@ -165,27 +155,25 @@ cluster's attributes as types, so the reference is typed per key
 connected to the fleet through the resource graph:
 
 ```typescript
-const train =
-  yield *
-  Kubernetes.Job(
-    "Train",
-    {
-      cluster: eks,
-      main: import.meta.url,
-      podTemplate: {
-        spec: {
-          nodeSelector: hyperpod.instanceGroups.workers.nodeSelector,
-        },
+const train = yield* Kubernetes.Job(
+  "Train",
+  {
+    cluster: eks,
+    main: import.meta.url,
+    podTemplate: {
+      spec: {
+        nodeSelector: hyperpod.instanceGroups.workers.nodeSelector,
       },
     },
-    Effect.gen(function* () {
-      return {
-        run: Effect.gen(function* () {
-          // training / eval logic; bindings land IAM on pod identity
-        }),
-      };
-    }),
-  );
+  },
+  Effect.gen(function* () {
+    return {
+      run: Effect.gen(function* () {
+        // training / eval logic; bindings land IAM on pod identity
+      }),
+    };
+  }),
+);
 ```
 
 For anything the typed surface doesn't cover — a Kubeflow
@@ -208,37 +196,32 @@ under the hood), a **scheduler policy** with priority classes,
 and per-team **compute quotas**:
 
 ```typescript
-yield *
-  AWS.EKS.Addon("TaskGovernance", {
-    clusterName: eks.clusterName,
-    addonName: "amazon-sagemaker-hyperpod-taskgovernance",
-  });
+yield* AWS.EKS.Addon("TaskGovernance", {
+  clusterName: eks.clusterName,
+  addonName: "amazon-sagemaker-hyperpod-taskgovernance",
+});
 
 // One policy per cluster — a second create fails with the typed
 // ClusterSchedulerConfigAlreadyExists error.
-const policy =
-  yield *
-  AWS.SageMaker.ClusterSchedulerConfig("Scheduler", {
-    clusterArn: hyperpod.clusterArn,
-    schedulerConfig: {
-      PriorityClasses: [
-        { Name: "inference", Weight: 100 },
-        { Name: "training", Weight: 75 },
-      ],
-      FairShare: "Enabled",
-    },
-  });
+const policy = yield* AWS.SageMaker.ClusterSchedulerConfig("Scheduler", {
+  clusterArn: hyperpod.clusterArn,
+  schedulerConfig: {
+    PriorityClasses: [
+      { Name: "inference", Weight: 100 },
+      { Name: "training", Weight: 75 },
+    ],
+    FairShare: "Enabled",
+  },
+});
 
 // Creates the hyperpod-ns-research namespace + its Kueue queue.
-const quota =
-  yield *
-  AWS.SageMaker.ComputeQuota("ResearchQuota", {
-    clusterArn: hyperpod.clusterArn,
-    computeQuotaTarget: { TeamName: "research", FairShareWeight: 10 },
-    computeQuotaConfig: {
-      ComputeQuotaResources: [{ InstanceType: "ml.t3.medium", Count: 1 }],
-    },
-  });
+const quota = yield* AWS.SageMaker.ComputeQuota("ResearchQuota", {
+  clusterArn: hyperpod.clusterArn,
+  computeQuotaTarget: { TeamName: "research", FairShareWeight: 10 },
+  computeQuotaConfig: {
+    ComputeQuotaResources: [{ InstanceType: "ml.t3.medium", Count: 1 }],
+  },
+});
 ```
 
 A workload submits through governance by referencing the quota's

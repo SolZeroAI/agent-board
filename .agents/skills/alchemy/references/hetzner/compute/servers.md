@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/compute/servers
      upstream: website/src/content/docs/hetzner/compute/servers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Servers
 
@@ -16,13 +16,11 @@ the host that [Services](/hetzner/compute/services) deploy onto.
 The minimal server is a type, an image, and a location:
 
 ```typescript
-const server =
-  yield *
-  Hetzner.Server("box", {
-    serverType: "cx22",
-    image: "ubuntu-24.04",
-    location: "nbg1",
-  });
+const server = yield* Hetzner.Server("box", {
+  serverType: "cx22",
+  image: "ubuntu-24.04",
+  location: "nbg1",
+});
 ```
 
 All three are create-only — changing any of them **replaces** the
@@ -35,9 +33,9 @@ accepts a name or numeric id and fails with a typed
 `CatalogNotFound` if it doesn't exist:
 
 ```typescript
-const serverType = yield * Hetzner.findServerType("cx22");
-const image = yield * Hetzner.findImage("ubuntu-24.04");
-const location = yield * Hetzner.findLocation("nbg1");
+const serverType = yield* Hetzner.findServerType("cx22");
+const image = yield* Hetzner.findImage("ubuntu-24.04");
+const location = yield* Hetzner.findLocation("nbg1");
 ```
 
 ## SSH keys
@@ -46,19 +44,15 @@ Register your public key as an [`SshKey`](/providers/hetzner/sshkey)
 and inject it at create time:
 
 ```typescript
-const key =
-  yield *
-  Hetzner.SshKey("laptop", {
-    publicKey: "ssh-ed25519 AAAA... you@laptop",
-  });
+const key = yield* Hetzner.SshKey("laptop", {
+  publicKey: "ssh-ed25519 AAAA... you@laptop",
+});
 
-const server =
-  yield *
-  Hetzner.Server("box", {
-    serverType: "cx22",
-    image: "ubuntu-24.04",
-    sshKeys: [key],
-  });
+const server = yield* Hetzner.Server("box", {
+  serverType: "cx22",
+  image: "ubuntu-24.04",
+  sshKeys: [key],
+});
 ```
 
 Hetzner applies injected keys only when the server is provisioned —
@@ -68,7 +62,8 @@ Separately from your keys, Alchemy generates a **deploy key** for
 every server it creates and injects it at boot. That key (persisted
 redacted in state) is how [`Hetzner.Ssh`](#run-commands-over-ssh)
 and [`Hetzner.Service`](/hetzner/compute/services) reach the box
-with zero SSH configuration on your side.
+with zero SSH configuration on your side. To create a server without
+it, see [Plain servers](#plain-servers).
 
 ## Run commands over SSH
 
@@ -77,10 +72,10 @@ server, from deploy-time Effects like
 [Actions](/infrastructure-as-code/action):
 
 ```typescript
-const ssh = yield * Hetzner.Ssh(server);
+const ssh = yield* Hetzner.Ssh(server);
 
-const { stdout } = yield * ssh.exec("uname -a");
-yield * ssh.scp("./assets.tar.gz", "/opt/app/assets.tar.gz");
+const { stdout } = yield* ssh.exec("uname -a");
+yield* ssh.scp("./assets.tar.gz", "/opt/app/assets.tar.gz");
 ```
 
 `exec` returns `{ stdout, stderr, code }` and **fails** with a typed
@@ -95,41 +90,38 @@ the server's deploy key and the `root` user by default; pass
 packages, write config files, or add users:
 
 ```typescript
-const server =
-  yield *
-  Hetzner.Server("box", {
-    serverType: "cx22",
-    image: "ubuntu-24.04",
-    userData: `#cloud-config
+const server = yield* Hetzner.Server("box", {
+  serverType: "cx22",
+  image: "ubuntu-24.04",
+  userData: `#cloud-config
 packages:
   - postgresql
 `,
-  });
+});
 ```
 
 A shell script works too, and so does a bare snippet — Alchemy adds the
 `#!/bin/bash` shebang cloud-init needs to execute one:
 
 ```typescript
-const server =
-  yield *
-  Hetzner.Server("box", {
-    serverType: "cx22",
-    image: "ubuntu-24.04",
-    userData: `#!/bin/bash
+const server = yield* Hetzner.Server("box", {
+  serverType: "cx22",
+  image: "ubuntu-24.04",
+  userData: `#!/bin/bash
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y nginx
 systemctl enable --now nginx
 `,
-  });
+});
 ```
 
-Alchemy has its own bootstrap script that pre-installs
-[Bun](https://bun.sh) for [Services](/hetzner/compute/services). Your
-`userData` does not replace it: the two are combined into a multipart
-cloud-init document and both run, Alchemy's first. To take over the
-whole payload, bootstrap included, pass a document that already starts
-with a `Content-Type:` header.
+Alchemy has its own bootstrap script that pre-installs Node 26 for
+[Services](/hetzner/compute/services). Your `userData` does not replace
+it: the two are combined into a multipart cloud-init document and both
+run, Alchemy's first. To take over the whole payload, bootstrap
+included, pass a document that already starts with a `Content-Type:`
+header, or skip the bootstrap entirely with
+[`bootstrap: false`](#plain-servers).
 
 The composed document is capped at 32 KiB (Hetzner's limit) — over that,
 the deploy fails with `Hetzner.ServerUserDataTooLarge`.
@@ -141,6 +133,34 @@ replaces the server**. Plan for it the way you would an `image` or
 at it, then the old one is deleted.
 :::
 
+## Plain servers
+
+If you provision servers with your own tooling, `bootstrap: false`
+skips both the bootstrap script and the deploy key. Only your
+`userData` and `sshKeys` are sent:
+
+```typescript
+const server = yield* Hetzner.Server("box", {
+  serverType: "cx22",
+  image: "ubuntu-24.04",
+  sshKeys: [key],
+  bootstrap: false,
+});
+```
+
+:::caution
+Without the deploy key, Alchemy can't reach the server:
+
+- **`Hetzner.Service` can't deploy to it.** The deploy fails with
+  `Hetzner.SshError` ("has no deploy SSH private key").
+- **`Hetzner.Ssh` needs a key from you**: pass `{ privateKey }` for one
+  of the `sshKeys` you injected.
+- **Pass `sshKeys`.** With no SSH key at all, Hetzner sets a root
+  password and emails it to the project owner.
+- **Changing `bootstrap` replaces the server**, like `userData`: both
+  only take effect on first boot.
+:::
+
 ## Attach infrastructure
 
 Networks, firewalls, volumes, and a placement group are all props —
@@ -148,16 +168,14 @@ each accepts the resource directly (yielded or module-scope) and is
 kept in sync on update:
 
 ```typescript
-const server =
-  yield *
-  Hetzner.Server("box", {
-    serverType: "cx22",
-    image: "ubuntu-24.04",
-    networks: [network],
-    firewalls: [firewall],
-    volumes: [volume],
-    placementGroup: group,
-  });
+const server = yield* Hetzner.Server("box", {
+  serverType: "cx22",
+  image: "ubuntu-24.04",
+  networks: [network],
+  firewalls: [firewall],
+  volumes: [volume],
+  placementGroup: group,
+});
 ```
 
 See [Networking](/hetzner/networking) for networks, firewalls, and
@@ -170,14 +188,12 @@ A [`PlacementGroup`](/providers/hetzner/placementgroup) of type
 cheap insurance for redundant pairs:
 
 ```typescript
-const spread =
-  yield *
-  Hetzner.PlacementGroup("spread", {
-    type: "spread",
-  });
+const spread = yield* Hetzner.PlacementGroup("spread", {
+  type: "spread",
+});
 
-const a = yield * Hetzner.Server("a", { /* ... */ placementGroup: spread });
-const b = yield * Hetzner.Server("b", { /* ... */ placementGroup: spread });
+const a = yield* Hetzner.Server("a", { /* ... */ placementGroup: spread });
+const b = yield* Hetzner.Server("b", { /* ... */ placementGroup: spread });
 ```
 
 ## Snapshots
@@ -186,13 +202,11 @@ const b = yield * Hetzner.Server("b", { /* ... */ placementGroup: spread });
 snapshot (or converts an existing backup):
 
 ```typescript
-const golden =
-  yield *
-  Hetzner.Image("golden", {
-    server,
-    type: "snapshot",
-    description: "app image v1",
-  });
+const golden = yield* Hetzner.Image("golden", {
+  server,
+  type: "snapshot",
+  description: "app image v1",
+});
 ```
 
 Boot new servers from it by passing the image to another Server's

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/data/volumes
      upstream: website/src/content/docs/hetzner/data/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -12,13 +12,13 @@ attachable to one Server at a time in the same location. Servers
 come and go; Volumes keep the data.
 
 <Tree
-nodes={[
-{ id: "loc", label: "fsn1", type: "location" },
-{ id: "s1", label: "web-1", type: "Server", parent: "loc" },
-{ id: "v1", label: "data", type: "Volume · 10 GB · attached", parent: "s1", tone: "accent" },
-{ id: "s2", label: "web-2", type: "Server · replacement", parent: "loc", tone: "muted" },
-]}
-caption="A Volume attaches to one Server at a time, in its own location. Replace the Server, and the Volume moves to the new one with its data."
+  nodes={[
+    { id: "loc", label: "fsn1", type: "location" },
+    { id: "s1", label: "web-1", type: "Server", parent: "loc" },
+    { id: "v1", label: "data", type: "Volume · 10 GB · attached", parent: "s1", tone: "accent" },
+    { id: "s2", label: "web-2", type: "Server · replacement", parent: "loc", tone: "muted" },
+  ]}
+  caption="A Volume attaches to one Server at a time, in its own location. Replace the Server, and the Volume moves to the new one with its data."
 />
 
 ## Create a Volume
@@ -94,12 +94,11 @@ Or as a standalone
 when the Volume and Server are declared far apart:
 
 ```typescript
-yield *
-  Hetzner.VolumeAttachment("data-on-box", {
-    volume: Data,
-    server: Box,
-    automount: true,
-  });
+yield* Hetzner.VolumeAttachment("data-on-box", {
+  volume: Data,
+  server: Box,
+  automount: true,
+});
 ```
 
 With `automount: true` Hetzner mounts the disk under

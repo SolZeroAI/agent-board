@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks
      upstream: website/src/content/docs/git/blocks/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Overview
 
@@ -53,15 +53,15 @@ use the same user and database services.
 
 ## The blocks
 
-| Block                                  | Decides                                                                                          | Ships with                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| [HTTP routes](/git/blocks/server)      | the HTTP surface: every plane as one `HttpApi` of routes you can replace, behind your middleware | `ApiHandlersLive`, `ApiLive`, `InternalApiLive`      |
-| [Repository](/git/blocks/repositories) | where refs and objects live, the jobs that keep a repository small                               | `ReposDurableObject`                                 |
-| [Registry](/git/blocks/registry)       | how `owner/name` resolves, and listings                                                          | `RegistryDurableObject`, `RegistryD1`                |
-| [Blob Store](/git/blocks/blob-store)   | where packs, bundles, and large pushes go                                                        | `BlobStoreR2`, `BlobStoreS3`                         |
-| [Hasher](/git/blocks/hasher)           | what verifies a push, and on which compute                                                       | `HasherInline`, `HasherWorkerLoader`, `HasherLambda` |
-| [Engine](/git/blocks/engine)           | repository operations and scoped prepare/commit                                                  | `EngineLive`                                         |
-| [Auth](/git/blocks/auth)               | application middleware and policy functions                                                      | native Effect HTTP middleware                        |
+| Block | Decides | Ships with |
+| --- | --- | --- |
+| [HTTP routes](/git/blocks/server) | the HTTP surface: every plane as one `HttpApi` of routes you can replace, behind your middleware | `ApiHandlersLive`, `ApiLive`, `InternalApiLive` |
+| [Repository](/git/blocks/repositories) | where refs and objects live, the jobs that keep a repository small | `ReposDurableObject` |
+| [Registry](/git/blocks/registry) | how `owner/name` resolves, and listings | `RegistryDurableObject`, `RegistryD1` |
+| [Blob Store](/git/blocks/blob-store) | where packs, bundles, and large pushes go | `BlobStoreR2`, `BlobStoreS3` |
+| [Hasher](/git/blocks/hasher) | what verifies a push, and on which compute | `HasherInline`, `HasherWorkerLoader`, `HasherLambda` |
+| [Engine](/git/blocks/engine) | repository operations and scoped prepare/commit | `EngineLive` |
+| [Auth](/git/blocks/auth) | application middleware and policy functions | native Effect HTTP middleware |
 
 ## Replacing a block
 

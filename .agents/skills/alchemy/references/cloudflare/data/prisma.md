@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/prisma
      upstream: website/src/content/docs/cloudflare/data/prisma.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Prisma ORM with Postgres
 
@@ -118,8 +118,8 @@ export default class Api extends Cloudflare.Worker<Api>()(
 ```typescript
 import { makeDatabase } from "./prisma/generated/client.ts";
 
-const conn = yield * Cloudflare.Hyperdrive.Connect(Hyperdrive);
-const db = yield * makeDatabase(conn.connectionString);
+const conn = yield* Cloudflare.Hyperdrive.Connect(Hyperdrive);
+const db = yield* makeDatabase(conn.connectionString);
 ```
 
 [Generate the PSL client](/sql/prisma/contracts#query-a-psl-contract) before compiling. The handler and binding layer stay the same.
@@ -139,7 +139,11 @@ import Api from "./src/api.ts";
 export default Alchemy.Stack(
   "PrismaWorker",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), Neon.providers(), Prisma.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      Neon.providers(),
+      Prisma.providers(),
+    ),
     state: Alchemy.localState(),
   },
   Effect.gen(function* () {

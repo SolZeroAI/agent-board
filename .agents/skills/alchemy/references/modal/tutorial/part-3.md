@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/tutorial/part-3
      upstream: website/src/content/docs/modal/tutorial/part-3.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 3: A Copy per User
 
@@ -27,7 +27,7 @@ The Worker writes the file straight to the volume. No sandbox runs.
 The `run` function from Part 2 already mounts the user's volume at `/home/user`, so their next command reads what they wrote:
 
 <PackageManagers
-script={`{run} alchemy deploy
+  script={`{run} alchemy deploy
 curl -X PUT "$URL/users/ada/files/notes.md" -d 'hello from ada'
 curl -X POST "$URL/users/ada/run" -d 'ls && cat /home/user/notes.md'`}
 />

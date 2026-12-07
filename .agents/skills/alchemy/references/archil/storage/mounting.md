@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/storage/mounting
      upstream: website/src/content/docs/archil/storage/mounting.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Mounting
 
@@ -13,8 +13,8 @@
 An [`Archil.Sandbox` with `main`](/archil/compute/programs) mounts the disk itself. The binding adds it to the sandbox's mounts, and the disk is there when the program starts:
 
 ```typescript
-const dataset = yield * Archil.MountDisk(Dataset, { path: "/data", mode: "read-only" });
-const names = yield * fs.readDirectory(dataset.path);
+const dataset = yield* Archil.MountDisk(Dataset, { path: "/data", mode: "read-only" });
+const names = yield* fs.readDirectory(dataset.path);
 ```
 
 ## Mount it on your own hosts
@@ -76,8 +76,8 @@ Without `enableInternet: true`, `mount` fails after 60 seconds with the client's
 `MountDisk()` takes the disk and its token per call, e.g. from a Worker that created the disk:
 
 ```typescript
-const archil = yield * Archil.MountDisk();
-const path = yield * archil.mount({ disk: job.diskId, token: job.token, path: "/work" });
+const archil = yield* Archil.MountDisk();
+const path = yield* archil.mount({ disk: job.diskId, token: job.token, path: "/work" });
 ```
 
 The Worker makes the token with `home.createToken(name)` and revokes it with `home.removeToken(id)`.
@@ -87,23 +87,23 @@ The Worker makes the token with `home.createToken(name)` and revokes it with `ho
 `mode` picks how this mount shares the disk. An `exclusive` mount, the default, locks the whole disk for one writer, and every other client can only mount it read-only:
 
 <Boundaries
-nodes={[
-{ id: "indexer", label: "Indexer", type: "exclusive", col: 0, row: 1, tone: "accent" },
-{ id: "job", label: "Job", type: "exclusive", col: 1, row: 0 },
-{ id: "api", label: "Api", type: "read-only", col: 2, row: 1 },
-{ id: "files", label: "/", type: "locked by Indexer", col: 1, row: 1 },
-]}
-zones={[{ id: "dataset", label: "Dataset", type: "disk", nodes: ["files"], labelAt: "right" }]}
-links={[
-{ from: "indexer", to: "files", label: "writes" },
-{ from: "api", to: "files", label: "reads" },
-{ from: "job", to: "dataset", kind: "blocked" },
-]}
-caption="The Indexer holds the disk's write lock, so the Api only reads it and the Job can't write until the Indexer unmounts. Mount both writers conditional and both can write."
+  nodes={[
+    { id: "indexer", label: "Indexer", type: "exclusive", col: 0, row: 1, tone: "accent" },
+    { id: "job", label: "Job", type: "exclusive", col: 1, row: 0 },
+    { id: "api", label: "Api", type: "read-only", col: 2, row: 1 },
+    { id: "files", label: "/", type: "locked by Indexer", col: 1, row: 1 },
+  ]}
+  zones={[{ id: "dataset", label: "Dataset", type: "disk", nodes: ["files"], labelAt: "right" }]}
+  links={[
+    { from: "indexer", to: "files", label: "writes" },
+    { from: "api", to: "files", label: "reads" },
+    { from: "job", to: "dataset", kind: "blocked" },
+  ]}
+  caption="The Indexer holds the disk's write lock, so the Api only reads it and the Job can't write until the Indexer unmounts. Mount both writers conditional and both can write."
 />
 
 ```typescript
-const dataset = yield * Archil.MountDisk(Dataset, { path: "/data", mode: "shared" });
+const dataset = yield* Archil.MountDisk(Dataset, { path: "/data", mode: "shared" });
 ```
 
 `exclusive` (the default) owns writes; `shared` lets many clients mount and write only paths they check out; `conditional` lets many clients write anywhere; `read-only` never writes. Mount a branch with `branch: "session-42"`. `shared`, `branch`, and `force` are FUSE-client options: a sandbox mounts with `exclusive`, `conditional`, or `read-only`, and takes `queueMs`.
@@ -113,9 +113,9 @@ const dataset = yield * Archil.MountDisk(Dataset, { path: "/data", mode: "shared
 A mount reference has the same fields as a sandbox `mounts` entry, so it goes straight into a sandbox created at run time:
 
 ```typescript
-const workspace = yield * Archil.MountDisk(Workspace, { path: "/workspace", mode: "conditional" });
-const sandboxes = yield * Archil.CreateSandbox();
-const sandbox = yield * sandboxes.create({ name: `task-${id}`, mounts: [workspace] });
+const workspace = yield* Archil.MountDisk(Workspace, { path: "/workspace", mode: "conditional" });
+const sandboxes = yield* Archil.CreateSandbox();
+const sandbox = yield* sandboxes.create({ name: `task-${id}`, mounts: [workspace] });
 ```
 
 ## Mount it in an ECS task

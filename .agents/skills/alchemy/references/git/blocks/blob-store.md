@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/blob-store
      upstream: website/src/content/docs/git/blocks/blob-store.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Blob Store
 
@@ -29,7 +29,7 @@ clone bundle and the Durable Object writing a pack.
 ```typescript
 export const GitObjects = Cloudflare.R2.Bucket("GitObjects");
 
-Layer.provide(Git.BlobStoreR2(GitObjects));
+Layer.provide(Git.BlobStoreR2(GitObjects))
 ```
 
 The default for a Cloudflare-hosted deployment. No egress fees and no
@@ -40,7 +40,7 @@ cross-internet hop on the serving path.
 ```typescript
 export const GitObjects = AWS.S3.Bucket("GitObjects");
 
-Layer.provide(Git.BlobStoreS3(GitObjects));
+Layer.provide(Git.BlobStoreS3(GitObjects))
 ```
 
 Compute stays on Cloudflare and bytes live in your S3 bucket.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/concurrency
      upstream: website/src/content/docs/rivet/concurrency.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Concurrency
 
@@ -26,19 +26,19 @@ join: () =>
 When two joins reach a lobby with 3 visitors at once, both read 3, and both write 4:
 
 <Timeline
-end={8}
-lanes={[
-{ id: "a", label: "join A" },
-{ id: "b", label: "join B" },
-]}
-bars={[
-{ lane: "a", start: 0, end: 2, label: "get → 3" },
-{ lane: "b", start: 1, end: 3, label: "get → 3" },
-{ lane: "a", start: 3, end: 5, label: "put 4", tone: "warn" },
-{ lane: "b", start: 4, end: 6, label: "put 4", tone: "warn" },
-]}
-ticks={[{ at: 0, label: "visitors = 3" }, { at: 8, label: "visitors = 4" }]}
-caption="Both calls read before either writes, so the second write repeats the first and one visitor is lost."
+  end={8}
+  lanes={[
+    { id: "a", label: "join A" },
+    { id: "b", label: "join B" },
+  ]}
+  bars={[
+    { lane: "a", start: 0, end: 2, label: "get → 3" },
+    { lane: "b", start: 1, end: 3, label: "get → 3" },
+    { lane: "a", start: 3, end: 5, label: "put 4", tone: "warn" },
+    { lane: "b", start: 4, end: 6, label: "put 4", tone: "warn" },
+  ]}
+  ticks={[{ at: 0, label: "visitors = 3" }, { at: 8, label: "visitors = 4" }]}
+  caption="Both calls read before either writes, so the second write repeats the first and one visitor is lost."
 />
 
 ## Keep a read and its write together

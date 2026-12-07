@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/networking/network
      upstream: website/src/content/docs/modal/networking/network.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Network & tunnels
 
@@ -9,26 +9,26 @@
 A Modal Sandbox reaches the internet unless you limit it. Modal enforces the limit outside the container, so code inside can't lift it. Traffic into a sandbox goes through **tunnels**: each port you open gets a URL of its own.
 
 <Boundaries
-nodes={[
-{ id: "server", label: "agent", type: "your code", col: 0, row: 0, tone: "accent" },
-{ id: "github", label: "github.com", type: "allowed", col: 1, row: 0 },
-{ id: "pypi", label: "pypi.org", type: "not listed", col: 1, row: 1 },
-]}
-zones={[
-{ id: "sbx", label: "session-sam", type: "Sandbox", nodes: ["server"] },
-{ id: "rest", label: "everything else", nodes: ["pypi"], labelAt: "right" },
-]}
-links={[
-{ from: "server", to: "github", label: "git clone" },
-{ from: "server", to: "rest", kind: "blocked", label: "pip install" },
-]}
-caption="With allowedDomains: ['github.com'], the sandbox reaches GitHub and nothing else. Modal stops the rest outside the container."
+  nodes={[
+    { id: "server", label: "agent", type: "your code", col: 0, row: 0, tone: "accent" },
+    { id: "github", label: "github.com", type: "allowed", col: 1, row: 0 },
+    { id: "pypi", label: "pypi.org", type: "not listed", col: 1, row: 1 },
+  ]}
+  zones={[
+    { id: "sbx", label: "session-sam", type: "Sandbox", nodes: ["server"] },
+    { id: "rest", label: "everything else", nodes: ["pypi"], labelAt: "right" },
+  ]}
+  links={[
+    { from: "server", to: "github", label: "git clone" },
+    { from: "server", to: "rest", kind: "blocked", label: "pip install" },
+  ]}
+  caption="With allowedDomains: ['github.com'], the sandbox reaches GitHub and nothing else. Modal stops the rest outside the container."
 />
 
 ## Block the network
 
 ```typescript
-const sandbox = yield * sandboxes.create({ blockNetwork: true });
+const sandbox = yield* sandboxes.create({ blockNetwork: true });
 ```
 
 Nothing leaves the sandbox. Commands, files and tunnels still work, because they go through Modal.
@@ -36,12 +36,10 @@ Nothing leaves the sandbox. Commands, files and tunnels still work, because they
 ## Allow only some destinations
 
 ```typescript
-const sandbox =
-  yield *
-  sandboxes.create({
-    allowedDomains: ["github.com", "registry.npmjs.org"],
-    cidrAllowlist: ["10.0.0.0/8"],
-  });
+const sandbox = yield* sandboxes.create({
+  allowedDomains: ["github.com", "registry.npmjs.org"],
+  cidrAllowlist: ["10.0.0.0/8"],
+});
 ```
 
 The sandbox reaches these domains and ranges, and nothing else.
@@ -51,9 +49,9 @@ The sandbox reaches these domains and ranges, and nothing else.
 Let an agent install its dependencies, then close the network before it runs the code it wrote:
 
 ```typescript
-yield * sandbox.exec(["pnpm", "install"], { cwd: "/work" });
-yield * sandbox.setNetworkAccess({ blockNetwork: true });
-yield * sandbox.exec(["node", "agent-output.mjs"], { cwd: "/work" });
+yield* sandbox.exec(["pnpm", "install"], { cwd: "/work" });
+yield* sandbox.setNetworkAccess({ blockNetwork: true });
+yield* sandbox.exec(["node", "agent-output.mjs"], { cwd: "/work" });
 ```
 
 The new policy replaces the old one, and Modal closes the connections it no longer allows. Pass an allow-list to narrow the network instead, or `{}` to open it again.
@@ -63,15 +61,15 @@ The new policy replaces the old one, and Modal closes the connections it no long
 List the ports when you create the sandbox. Each gets a tunnel, and `getTcpPort` returns its public URL and a client for it:
 
 ```typescript
-const sandbox = yield * sandboxes.create({ encryptedPorts: [3000] });
-const port = yield * sandbox.getTcpPort(3000);
-const response = yield * port.fetch(HttpClientRequest.get("/health"));
+const sandbox = yield* sandboxes.create({ encryptedPorts: [3000] });
+const port = yield* sandbox.getTcpPort(3000);
+const response = yield* port.fetch(HttpClientRequest.get("/health"));
 ```
 
 `port.url` is the tunnel's URL. A Worker in front of the sandbox can forward the request it received:
 
 ```typescript
-return yield * port.fetch(yield * HttpServerRequest.HttpServerRequest);
+return yield* port.fetch(yield* HttpServerRequest.HttpServerRequest);
 ```
 
 `encryptedPorts` terminate TLS at Modal. `unencryptedPorts` pass raw TCP, for a database or SSH; `port.connect()` opens a socket to either.
@@ -81,7 +79,7 @@ return yield * port.fetch(yield * HttpServerRequest.HttpServerRequest);
 A tunnel URL is public. To hand one port to a browser that shouldn't hold any Modal credentials, create a connect token for it:
 
 ```typescript
-const { url, token } = yield * sandbox.connectToken({ port: 8080, userMetadata: user });
+const { url, token } = yield* sandbox.connectToken({ port: 8080, userMetadata: user });
 ```
 
 The token opens that port and nothing else.
@@ -100,9 +98,9 @@ Read its id while the Worker is constructed, then pass it to `create`:
 
 ```typescript
 // construction phase
-const egressId = yield * (yield * Egress).proxyId;
+const egressId = yield* (yield* Egress).proxyId;
 // in a handler
-const sandbox = yield * sandboxes.create({ proxy: { proxyId: yield * egressId } });
+const sandbox = yield* sandboxes.create({ proxy: { proxyId: yield* egressId } });
 ```
 
 The Proxy's `ips` attribute lists the addresses to allow on the other side. Proxies need Modal's Team plan.

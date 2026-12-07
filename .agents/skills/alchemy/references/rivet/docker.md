@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/docker
      upstream: website/src/content/docs/rivet/docker.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Docker
 
@@ -32,12 +32,18 @@ Change `port` if 6420 is taken. One engine keeps its data on one disk, so use Do
 ## The pool
 
 ```typescript title="src/cluster.ts"
-export const Default = RivetDocker.SwarmPool("Default", { replicas: 2 }).pipe(
-  Layer.provide(Cluster),
-);
+export const Default = RivetDocker.SwarmPool("Default", { replicas: 2 }).pipe(Layer.provide(Cluster));
 ```
 
 Each deploy builds a node image with every class on the pool.
+
+## Reach a private control plane
+
+On a [`Rivet.ControlPlane`](/rivet/control-planes#reach-it-at-a-private-address) with a private address, `network` is the Docker network that address is on. `SwarmPool` and `ServicesPool` join it:
+
+```typescript
+network: RivetDocker.Network(Docker.Network.lookup({ name: "rivet" })),
+```
 
 ## Rivet Services
 

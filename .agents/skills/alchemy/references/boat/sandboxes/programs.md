@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/sandboxes/programs
      upstream: website/src/content/docs/boat/sandboxes/programs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Programs
 
@@ -55,18 +55,18 @@ The program listens on `port` (3000 unless you say otherwise), and reads `PORT` 
 A program's sandbox stays the same across deploys; only the process changes.
 
 <Timeline
-end={8}
-lanes={[
-{ id: "deploy", label: "alchemy deploy" },
-{ id: "process", label: "node index.mjs", type: "in sandbox Api" },
-]}
-bars={[
-{ lane: "deploy", start: 0, end: 1, label: "v1 upload" },
-{ lane: "process", start: 1, end: 4, label: "v1 serving", tone: "accent" },
-{ lane: "deploy", start: 4, end: 5, label: "v2 upload" },
-{ lane: "process", start: 5, end: 8, label: "v2 serving", tone: "accent" },
-]}
-caption="Each deploy that changes the code or the program's env uploads the new bundle and restarts the process. The sandbox, its disk and its URL stay the same."
+  end={8}
+  lanes={[
+    { id: "deploy", label: "alchemy deploy" },
+    { id: "process", label: "node index.mjs", type: "in sandbox Api" },
+  ]}
+  bars={[
+    { lane: "deploy", start: 0, end: 1, label: "v1 upload" },
+    { lane: "process", start: 1, end: 4, label: "v1 serving", tone: "accent" },
+    { lane: "deploy", start: 4, end: 5, label: "v2 upload" },
+    { lane: "process", start: 5, end: 8, label: "v2 serving", tone: "accent" },
+  ]}
+  caption="Each deploy that changes the code or the program's env uploads the new bundle and restarts the process. The sandbox, its disk and its URL stay the same."
 />
 
 An unchanged deploy leaves the process alone. A program sandbox never stops on its own unless you set `autoStop`. If it stopped anyway, or rebooted, the next deploy resumes it and starts the program again.
@@ -78,7 +78,7 @@ An unchanged deploy leaves the process alone. A program sandbox never stops on i
 A program's URL needs its token unless you set `public: true`. The token is `urlToken`, sent as the `_token` query parameter or the `_port_auth` cookie:
 
 ```typescript
-const api = yield * Api;
+const api = yield* Api;
 return { url: api.url, token: api.urlToken };
 ```
 
@@ -97,7 +97,9 @@ Effect.gen(function* () {
       return yield* HttpServerResponse.json({ count: running.length });
     }),
   };
-}).pipe(Effect.provide(Boat.CreateSandboxHttp));
+}).pipe(Effect.provide(Layer.mergeAll(Boat.CreateSandboxHttp, Gateway.Unprotected)));
 ```
+
+`Gateway.Unprotected` (from `alchemy/Gateway`) lets the binding's key live in the sandbox, which is fine while the sandbox runs only this program. For a sandbox that runs code you don't trust, give it a [gateway](/ai/sandbox-gateway) instead, and the deploy fails if you provide neither.
 
 To start sandboxes with a project already set up, see [Snapshots & forks](/boat/sandboxes/snapshots).

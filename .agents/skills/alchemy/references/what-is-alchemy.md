@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/what-is-alchemy
      upstream: website/src/content/docs/what-is-alchemy.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Alchemy?
 
@@ -49,7 +49,7 @@ On AWS the same kind of line writes the IAM policy and the environment
 variable for you:
 
 ```typescript
-const getItem = yield * AWS.DynamoDB.GetItem(Jobs);
+const getItem = yield* AWS.DynamoDB.GetItem(Jobs);
 // → { Action: ["dynamodb:GetItem"], Resource: [Jobs.tableArn] }
 // → Jobs_tableName=Jobs-a1b2c3
 ```
@@ -82,7 +82,9 @@ import type { ApiEnv } from "../alchemy.run.ts";
 export default {
   async fetch(request: Request, env: ApiEnv) {
     const obj = await env.Uploads.get("hello.txt");
-    return obj ? new Response(await obj.text()) : new Response("Not found", { status: 404 });
+    return obj
+      ? new Response(await obj.text())
+      : new Response("Not found", { status: 404 });
   },
 };
 ```
@@ -180,13 +182,12 @@ Bucket, a database, a queue, a Worker, a DNS record. Its outputs are
 typed values you can pass to other resources:
 
 ```typescript
-const bucket = yield * Cloudflare.R2.Bucket("Uploads");
+const bucket = yield* Cloudflare.R2.Bucket("Uploads");
 
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    env: { BUCKET_NAME: bucket.bucketName },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  env: { BUCKET_NAME: bucket.bucketName },
+});
 ```
 
 A **Provider** teaches Alchemy how to manage one kind of resource. Each

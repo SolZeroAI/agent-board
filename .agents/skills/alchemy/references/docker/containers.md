@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/containers
      upstream: website/src/content/docs/docker/containers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Containers
 
@@ -9,20 +9,20 @@
 A **container** is a running image: a process with its own filesystem, network and limits, isolated from the rest of the machine. Its filesystem is a thin writable layer over the image, gone when the container is removed. By default it can reach out to the network, but nothing outside can reach in until it **publishes** a port, which maps a port on the host to one inside the container.
 
 <Boundaries
-nodes={[
-{ id: "psql", label: "psql", type: "your machine", col: 0, row: 0 },
-{ id: "pg", label: "postgres", type: ":5432 as host :15432", col: 1, row: 0, tone: "accent" },
-{ id: "worker", label: "worker", type: "no ports", col: 1, row: 1 },
-]}
-zones={[
-{ id: "pgz", label: "container", nodes: ["pg"] },
-{ id: "wz", label: "container", nodes: ["worker"], labelAt: "right" },
-]}
-links={[
-{ from: "psql", to: "pg", label: "localhost:15432" },
-{ from: "psql", to: "wz", kind: "blocked", label: "nothing published" },
-]}
-caption="Only published ports are reachable from the host. Containers that talk to each other don't need published ports at all: they share a network instead."
+  nodes={[
+    { id: "psql", label: "psql", type: "your machine", col: 0, row: 0 },
+    { id: "pg", label: "postgres", type: ":5432 as host :15432", col: 1, row: 0, tone: "accent" },
+    { id: "worker", label: "worker", type: "no ports", col: 1, row: 1 },
+  ]}
+  zones={[
+    { id: "pgz", label: "container", nodes: ["pg"] },
+    { id: "wz", label: "container", nodes: ["worker"], labelAt: "right" },
+  ]}
+  links={[
+    { from: "psql", to: "pg", label: "localhost:15432" },
+    { from: "psql", to: "wz", kind: "blocked", label: "nothing published" },
+  ]}
+  caption="Only published ports are reachable from the host. Containers that talk to each other don't need published ports at all: they share a network instead."
 />
 
 ## Run a container
@@ -57,20 +57,18 @@ export default Alchemy.Stack(
 These settings override what the image declares, or set up the process's namespaces:
 
 ```typescript
-const job =
-  yield *
-  Docker.Container("job", {
-    image: "alpine:3.22",
-    platform: "linux/amd64",
-    entrypoint: "/bin/sh",
-    command: ["-c", "pwd && echo ready"],
-    workingDirectory: "/workspace",
-    ipcNamespace: "private",
-    sysctls: { "net.ipv4.ip_unprivileged_port_start": "1024" },
-    keepStdinOpen: true,
-    allocatePseudoTerminal: true,
-    start: true,
-  });
+const job = yield* Docker.Container("job", {
+  image: "alpine:3.22",
+  platform: "linux/amd64",
+  entrypoint: "/bin/sh",
+  command: ["-c", "pwd && echo ready"],
+  workingDirectory: "/workspace",
+  ipcNamespace: "private",
+  sysctls: { "net.ipv4.ip_unprivileged_port_start": "1024" },
+  keepStdinOpen: true,
+  allocatePseudoTerminal: true,
+  start: true,
+});
 ```
 
 `entrypoint` is the program and `command` its arguments. `platform` picks the image's architecture. `ipcNamespace` and `pidNamespace` share or isolate the container's IPC and process namespaces, and `sysctls` sets kernel parameters scoped to the container. Docker fixes all of these when it creates the container, so changing one replaces it.
@@ -82,13 +80,11 @@ const job =
 Each mapping publishes one container port on the host:
 
 ```typescript
-const api =
-  yield *
-  Docker.Container("api", {
-    image: "ghcr.io/acme/api:latest",
-    ports: [{ external: 0, internal: 3000 }],
-    start: true,
-  });
+const api = yield* Docker.Container("api", {
+  image: "ghcr.io/acme/api:latest",
+  ports: [{ external: 0, internal: 3000 }],
+  start: true,
+});
 
 const hostPort = api.ports["3000/tcp"];
 ```
@@ -100,16 +96,14 @@ const hostPort = api.ports["3000/tcp"];
 `environment` takes plain strings and `Redacted` values:
 
 ```typescript
-const db =
-  yield *
-  Docker.Container("postgres", {
-    image: "postgres:18-alpine",
-    environment: {
-      POSTGRES_DB: "app",
-      POSTGRES_PASSWORD: yield * Config.Redacted("POSTGRES_PASSWORD"),
-    },
-    start: true,
-  });
+const db = yield* Docker.Container("postgres", {
+  image: "postgres:18-alpine",
+  environment: {
+    POSTGRES_DB: "app",
+    POSTGRES_PASSWORD: yield* Config.Redacted("POSTGRES_PASSWORD"),
+  },
+  start: true,
+});
 ```
 
 Only the variable names go on the `docker` command line, so a password never shows in a process listing or shell history. Docker itself stores the values, and `docker inspect` shows them to anyone with access to the engine. See [Secrets](/environments/secrets) for where `Config` values come from.
@@ -117,13 +111,11 @@ Only the variable names go on the `docker` command line, so a password never sho
 Docker env files work too. Later files win, and `environment` wins over all of them:
 
 ```typescript
-const app =
-  yield *
-  Docker.Container("app", {
-    image: "ghcr.io/acme/app:latest",
-    envFiles: ["./config/base.env", "./config/production.env"],
-    environment: { LOG_LEVEL: "info" },
-  });
+const app = yield* Docker.Container("app", {
+  image: "ghcr.io/acme/app:latest",
+  envFiles: ["./config/base.env", "./config/production.env"],
+  environment: { LOG_LEVEL: "info" },
+});
 ```
 
 Editing an env file recreates the container on the next deploy. Alchemy keeps only a hash of the files, on the container's label, never their values.
@@ -131,20 +123,18 @@ Editing an env file recreates the container on the next deploy. Alchemy keeps on
 ## Check its health
 
 ```typescript
-const db =
-  yield *
-  Docker.Container("postgres", {
-    image: "postgres:18-alpine",
-    healthcheck: {
-      cmd: ["CMD-SHELL", "pg_isready -U postgres"],
-      interval: "5 seconds",
-      timeout: "5 seconds",
-      retries: 10,
-      startPeriod: "10 seconds",
-    },
-    restart: "unless-stopped",
-    start: true,
-  });
+const db = yield* Docker.Container("postgres", {
+  image: "postgres:18-alpine",
+  healthcheck: {
+    cmd: ["CMD-SHELL", "pg_isready -U postgres"],
+    interval: "5 seconds",
+    timeout: "5 seconds",
+    retries: 10,
+    startPeriod: "10 seconds",
+  },
+  restart: "unless-stopped",
+  start: true,
+});
 ```
 
 Docker runs the check inside the container and marks it `healthy` or `unhealthy`. A string `cmd` runs in the container's shell, and `["NONE"]` turns off a check the image defines. `restart` decides whether Docker restarts the container when it exits or the engine restarts: `"no"`, `"always"`, `"on-failure"` or `"unless-stopped"`.
@@ -154,14 +144,12 @@ Docker runs the check inside the container and marks it `healthy` or `unhealthy`
 A container's `localhost` is the container itself. To reach something on your machine, like a database you run outside Docker, add Docker's `host-gateway` name:
 
 ```typescript
-const api =
-  yield *
-  Docker.Container("api", {
-    image: "ghcr.io/acme/api:latest",
-    extraHosts: ["host.docker.internal:host-gateway"],
-    environment: { DATABASE_URL: "postgres://postgres@host.docker.internal:5432/app" },
-    start: true,
-  });
+const api = yield* Docker.Container("api", {
+  image: "ghcr.io/acme/api:latest",
+  extraHosts: ["host.docker.internal:host-gateway"],
+  environment: { DATABASE_URL: "postgres://postgres@host.docker.internal:5432/app" },
+  start: true,
+});
 ```
 
 On Linux the name resolves to the Docker bridge's gateway. A firewall that drops incoming traffic by default, as ufw does, then lets the name resolve but times out the connection. Allow the bridge subnet, for example `sudo ufw allow from 172.16.0.0/12`.
@@ -177,7 +165,7 @@ Two changes apply in place: `networks`, which connects and disconnects it, and `
 Each container's attributes, including `status` and `ports`, are outputs of the Stack. `Docker.inspectContainer` reads the same attributes fresh from the engine, for any container by name:
 
 ```typescript
-const live = yield * Docker.inspectContainer("app-postgres");
+const live = yield* Docker.inspectContainer("app-postgres");
 ```
 
 ## Use a container you didn't create
@@ -185,12 +173,10 @@ const live = yield * Docker.inspectContainer("app-postgres");
 A container with the same name that Alchemy didn't create stops the deploy, so a Stack never takes over someone else's by accident. To manage it from now on, adopt it:
 
 ```typescript
-const db =
-  yield *
-  Docker.Container("postgres", {
-    name: "postgres",
-    image: "postgres:18-alpine",
-  }).pipe(Alchemy.adopt(true));
+const db = yield* Docker.Container("postgres", {
+  name: "postgres",
+  image: "postgres:18-alpine",
+}).pipe(Alchemy.adopt(true));
 ```
 
 To refer to one without managing it, look it up. Alchemy reads it and never changes or removes it:

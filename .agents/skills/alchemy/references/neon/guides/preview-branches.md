@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/guides/preview-branches
      upstream: website/src/content/docs/neon/guides/preview-branches.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Preview branches per PR
 
@@ -22,11 +22,9 @@ owns it:
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const project =
-  yield *
-  Neon.Project("app-db", {
-    region: "aws-us-east-1",
-  });
+const project = yield* Neon.Project("app-db", {
+  region: "aws-us-east-1",
+});
 ```
 
 Deploy it with `alchemy deploy --stage staging`. The state for
@@ -42,7 +40,7 @@ service:
 ```typescript
 import * as Alchemy from "alchemy";
 
-const { stage } = yield * Alchemy.Stack;
+const { stage } = yield* Alchemy.Stack;
 ```
 
 `stage` is whatever was passed to
@@ -57,9 +55,8 @@ new one:
 
 ```typescript
 const project = stage.startsWith("pr-")
-  ? yield * Neon.Project.ref("app-db", { stage: "staging" })
-  : yield *
-    Neon.Project("app-db", {
+  ? yield* Neon.Project.ref("app-db", { stage: "staging" })
+  : yield* Neon.Project("app-db", {
       region: "aws-us-east-1",
     });
 ```
@@ -77,7 +74,7 @@ Below the project line, every stage — staging and previews alike —
 creates its own branch:
 
 ```typescript
-const branch = yield * Neon.Branch("app-branch", { project });
+const branch = yield* Neon.Branch("app-branch", { project });
 ```
 
 With no `name`, the branch gets a unique name generated from the
@@ -94,16 +91,14 @@ Point the branch at your migrations directory so its schema is
 converged as part of the deploy:
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("app-branch", {
-    project,
-    migrations: "./migrations",
-  });
+const branch = yield* Neon.Branch("app-branch", {
+  project,
+  migrations: "./migrations",
+});
 ```
 
 Because the branch forks from an already-migrated parent, it
-inherits the parent's schema _and_ its tracking table — only
+inherits the parent's schema *and* its tracking table — only
 migrations added after the fork are applied. See
 [Migrations](/neon/data/migrations) for ordering, hashing, and the
 tracking table.
@@ -115,12 +110,10 @@ timestamp — a safety net for previews that outlive their deploy
 (a PR abandoned without running `alchemy destroy`):
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("app-branch", {
-    project,
-    expiresAt: "2026-07-08T00:00:00Z",
-  });
+const branch = yield* Neon.Branch("app-branch", {
+  project,
+  expiresAt: "2026-07-08T00:00:00Z",
+});
 ```
 
 `expiresAt` is mutable, so pushing the timestamp forward on each

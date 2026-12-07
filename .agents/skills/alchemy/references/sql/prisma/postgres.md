@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/prisma/postgres
      upstream: website/src/content/docs/sql/prisma/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -58,7 +58,7 @@ For a PSL-first contract, replace the database construction with the
 ```typescript
 import { makeDatabase } from "./prisma/generated/client.ts";
 
-const db = yield * makeDatabase(connectionString);
+const db = yield* makeDatabase(connectionString);
 ```
 
 Neither factory connects at initialization. Construct the query service once,
@@ -88,14 +88,16 @@ terminal yields an Effect with typed errors. Queries are lazy and re-runnable:
 `Effect.retry` re-issues the query.
 
 ```typescript
-const user = yield * db.orm.public.User.where({ email }).include("posts").first();
+const user = yield* db.orm.public.User.where({ email })
+  .include("posts")
+  .first();
 
 if (user) {
-  yield * db.orm.public.Post.create({ title, authorId: user.id });
+  yield* db.orm.public.Post.create({ title, authorId: user.id });
 }
 
 // row types narrow with the chain: select projects, include augments
-const slim = yield * db.orm.public.User.select("id", "email").all();
+const slim = yield* db.orm.public.User.select("id", "email").all();
 ```
 
 `update` and `delete` require a prior `.where(...)` at compile time.
@@ -106,11 +108,11 @@ are `ConnectionError` with the driver's `transient` hint. Prisma's structured
 codes split into `OrmError` and `RuntimeError` with a typed `code` field:
 
 ```typescript
-const outcome =
-  yield *
-  db.orm.public.User.create({ email, name }).pipe(
-    Effect.catchTag("Prisma.UniqueViolationError", () => Effect.succeed("already registered")),
-  );
+const outcome = yield* db.orm.public.User.create({ email, name }).pipe(
+  Effect.catchTag("Prisma.UniqueViolationError", () =>
+    Effect.succeed("already registered"),
+  ),
+);
 ```
 
 ## Query polymorphic models
@@ -120,12 +122,10 @@ collection with `variant()`. Both single-table and multi-table variants use
 the same Effect terminals:
 
 ```typescript
-const bugs =
-  yield *
-  db.orm.public.Task.variant("Bug")
-    .where((bug) => bug.severity.eq("critical"))
-    .include("assignee")
-    .all();
+const bugs = yield* db.orm.public.Task.variant("Bug")
+  .where((bug) => bug.severity.eq("critical"))
+  .include("assignee")
+  .all();
 ```
 
 The narrowed row keeps its literal discriminator and variant fields. `include`
@@ -143,8 +143,8 @@ connection behind them — and `db.execute` / `db.stream` run them:
 
 ```typescript
 const plan = db.sql.public.User.select("id", "email").build();
-const rows = yield * db.execute(plan); // Effect<{id, email}[]>
-const feed = db.stream(plan); // Stream<{id, email}>
+const rows = yield* db.execute(plan);          // Effect<{id, email}[]>
+const feed = db.stream(plan);                  // Stream<{id, email}>
 ```
 
 The Stream surfaces consume Prisma's async iterators. Its long-lived Postgres
@@ -156,14 +156,13 @@ A prepared query retains its typed parameters and resolves the current
 execution's client each time it runs:
 
 ```typescript
-const findUser =
-  yield *
-  db.prepare({ email: "pg/text@1" }, (sql, params) =>
-    sql.public.User.select("id", "email")
-      .where((fields, fns) => fns.eq(fields.email, params.email))
-      .build(),
-  );
-const users = yield * findUser.query({ email: "alice@example.com" });
+const findUser = yield* db.prepare({ email: "pg/text@1" }, (sql, params) =>
+  sql.public.User
+    .select("id", "email")
+    .where((fields, fns) => fns.eq(fields.email, params.email))
+    .build(),
+);
+const users = yield* findUser.query({ email: "alice@example.com" });
 const stream = findUser.query({ email: "alice@example.com" }).stream;
 ```
 
@@ -178,14 +177,13 @@ success, rollback on failure or interruption. `tx.rollback()` aborts
 with a typed `Prisma.RollbackError`:
 
 ```typescript
-yield *
-  db.transaction((tx) =>
-    Effect.gen(function* () {
-      const user = yield* tx.orm.public.User.create({ email, name });
-      if (!invited) return yield* tx.rollback();
-      return user;
-    }),
-  );
+yield* db.transaction((tx) =>
+  Effect.gen(function* () {
+    const user = yield* tx.orm.public.User.create({ email, name });
+    if (!invited) return yield* tx.rollback();
+    return user;
+  }),
+);
 ```
 
 Native extensions or query surfaces outside the Effect facade remain available

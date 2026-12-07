@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/data/backups
      upstream: website/src/content/docs/planetscale/data/backups.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Backups & restores
 
@@ -16,17 +16,17 @@ Both `MySQLBranch` and `PostgresBranch` accept the same two props:
 branch's last successful backup.
 
 <BranchGraph
-end={10}
-branches={[
-{ id: "main", label: "main", type: "production", tone: "accent" },
-{ id: "restored", label: "restored", type: "backupId: backup-123", from: { branch: "main", at: 3 } },
-]}
-points={[
-{ branch: "main", at: 3, label: "backup-123" },
-{ branch: "main", at: 6.5, label: "bad migration" },
-{ branch: "restored", at: 7, label: "schema + data as of the backup", below: true },
-]}
-caption="A restored branch starts from the backup, not from main as it is now, so it comes up without the changes made after the backup."
+  end={10}
+  branches={[
+    { id: "main", label: "main", type: "production", tone: "accent" },
+    { id: "restored", label: "restored", type: "backupId: backup-123", from: { branch: "main", at: 3 } },
+  ]}
+  points={[
+    { branch: "main", at: 3, label: "backup-123" },
+    { branch: "main", at: 6.5, label: "bad migration" },
+    { branch: "restored", at: 7, label: "schema + data as of the backup", below: true },
+  ]}
+  caption="A restored branch starts from the backup, not from main as it is now, so it comes up without the changes made after the backup."
 />
 
 ## Restore a branch from a backup
@@ -35,15 +35,13 @@ Pass the backup's ID as `backupId`. `clusterSize` is required when
 restoring from a backup:
 
 ```typescript
-const restored =
-  yield *
-  Planetscale.MySQLBranch("restored", {
-    database,
-    parentBranch: "main",
-    isProduction: true,
-    backupId: "backup-123",
-    clusterSize: "PS_10",
-  });
+const restored = yield* Planetscale.MySQLBranch("restored", {
+  database,
+  parentBranch: "main",
+  isProduction: true,
+  backupId: "backup-123",
+  clusterSize: "PS_10",
+});
 ```
 
 The branch is created from `parentBranch` with the backup's schema and
@@ -58,14 +56,12 @@ When you don't care which backup — just "recent production data" —
 use `seedData` instead of pinning an ID:
 
 ```typescript
-const preview =
-  yield *
-  Planetscale.MySQLBranch("preview", {
-    database,
-    parentBranch: "main",
-    isProduction: false,
-    seedData: "last_successful_backup",
-  });
+const preview = yield* Planetscale.MySQLBranch("preview", {
+  database,
+  parentBranch: "main",
+  isProduction: false,
+  seedData: "last_successful_backup",
+});
 ```
 
 This is the usual choice for preview and development branches that

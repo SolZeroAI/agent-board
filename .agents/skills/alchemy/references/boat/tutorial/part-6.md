@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/tutorial/part-6
      upstream: website/src/content/docs/boat/tutorial/part-6.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 6: Stages and CI
 
@@ -15,7 +15,7 @@ Each stage builds its own `Golden` snapshot and its own Worker, with its own Boa
 Stages share your Boat account. Sandboxes a stage's Worker creates carry the stage as a label (`alchemy.stage`), so you can list one stage's sandboxes without touching another's:
 
 ```typescript
-const staging = yield * sandboxes.list({ labels: { "alchemy.stage": "staging" } });
+const staging = yield* sandboxes.list({ labels: { "alchemy.stage": "staging" } });
 ```
 
 Destroying a stage deletes its snapshot and its Worker's key, and leaves its sandboxes to stop on their timers.

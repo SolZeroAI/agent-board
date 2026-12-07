@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/fly
      upstream: website/src/content/docs/cluster/fly.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Fly
 
@@ -22,15 +22,15 @@ export const Default = ClusterFly.MachinePool("Default", { replicas: 2 }).pipe(
 Install `@alchemy.run/fly` and finish [Fly setup](/fly/setup).
 
 <Tree
-nodes={[
-{ id: "org", label: "Fly organization", type: "your profile's organization" },
-{ id: "net", label: "private network", type: "IPv6", parent: "org", dashed: true },
-{ id: "db", label: "Database", type: "App · one Machine", parent: "net", specs: [["data", "volume"]] },
-{ id: "pool", label: "Default", type: "Fly Service", parent: "net" },
-{ id: "m1", label: "Machine", type: "runner", parent: "pool" },
-{ id: "m2", label: "Machine", type: "runner", parent: "pool" },
-]}
-caption="Runners reach Postgres and each other over the private network. Nothing outside it reaches the database; callers reach the pool at its fly.dev address."
+  nodes={[
+    { id: "org", label: "Fly organization", type: "your profile's organization" },
+    { id: "net", label: "private network", type: "IPv6", parent: "org", dashed: true },
+    { id: "db", label: "Database", type: "App · one Machine", parent: "net", specs: [["data", "volume"]] },
+    { id: "pool", label: "Default", type: "Fly Service", parent: "net" },
+    { id: "m1", label: "Machine", type: "runner", parent: "pool" },
+    { id: "m2", label: "Machine", type: "runner", parent: "pool" },
+  ]}
+  caption="Runners reach Postgres and each other over the private network. Nothing outside it reaches the database; callers reach the pool at its fly.dev address."
 />
 
 ## The database

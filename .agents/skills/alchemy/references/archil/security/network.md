@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/security/network
      upstream: website/src/content/docs/archil/security/network.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Network
 
@@ -11,20 +11,20 @@ Every sandbox has an outbound policy. Archil enforces it outside the microVM, so
 ## The policy is enforced outside the microVM
 
 <Boundaries
-nodes={[
-{ id: "agent", label: "agent", type: "your code", col: 0, row: 0, tone: "accent" },
-{ id: "github", label: "api.github.com", type: "allowed · + Authorization", col: 0, row: 1 },
-{ id: "other", label: "example.com", type: "not listed", col: 2, row: 1 },
-]}
-zones={[
-{ id: "sandbox", label: "sandbox", type: "egress: deny", nodes: ["agent"] },
-{ id: "rest", label: "everything else", nodes: ["other"], tone: "warn", labelAt: "right" },
-]}
-links={[
-{ from: "agent", to: "github", label: "GET /user" },
-{ from: "agent", to: "rest", kind: "blocked" },
-]}
-caption="With default: deny, a sandbox reaches only the hosts it allows. The policy adds the Authorization header to requests for api.github.com, so the token never enters the sandbox."
+  nodes={[
+    { id: "agent", label: "agent", type: "your code", col: 0, row: 0, tone: "accent" },
+    { id: "github", label: "api.github.com", type: "allowed · + Authorization", col: 0, row: 1 },
+    { id: "other", label: "example.com", type: "not listed", col: 2, row: 1 },
+  ]}
+  zones={[
+    { id: "sandbox", label: "sandbox", type: "egress: deny", nodes: ["agent"] },
+    { id: "rest", label: "everything else", nodes: ["other"], tone: "warn", labelAt: "right" },
+  ]}
+  links={[
+    { from: "agent", to: "github", label: "GET /user" },
+    { from: "agent", to: "rest", kind: "blocked" },
+  ]}
+  caption="With default: deny, a sandbox reaches only the hosts it allows. The policy adds the Authorization header to requests for api.github.com, so the token never enters the sandbox."
 />
 
 ## Deny everything but a list of hosts
@@ -63,39 +63,37 @@ Archil has no secret store, so the value lives in the sandbox's policy.
 An allow entry can also forward matching requests to a URL of yours. Archil decrypts the request, applies the entry's headers, and sends it to `forwardUrl` with the original path and query. It names the original destination and the calling sandbox in `archil-forwarded-host`, `archil-forwarded-scheme`, `archil-forwarded-port`, `archil-forwarded-path` and `archil-sandbox-id` headers.
 
 <Boundaries
-nodes={[
-{ id: "agent", label: "agent", type: "your code", col: 0, row: 0, tone: "accent" },
-{ id: "gateway", label: "MyGateway", type: "Worker · + x-api-key", col: 1, row: 0 },
-{ id: "api", label: "api.example.com", type: "receives the key", col: 2, row: 0 },
-]}
-zones={[{ id: "sandbox", label: "sandbox", type: "egress: deny", nodes: ["agent"] }]}
-links={[
-{ from: "agent", to: "gateway", label: "forwarded · + token" },
-{ from: "gateway", to: "api", label: "calls" },
-]}
-caption="The agent calls api.example.com as usual. Archil forwards the request to the gateway and adds the token that proves it came from this policy. The gateway adds the API key and calls the real host. Neither secret enters the sandbox."
+  nodes={[
+    { id: "agent", label: "agent", type: "your code", col: 0, row: 0, tone: "accent" },
+    { id: "gateway", label: "MyGateway", type: "Worker · + x-api-key", col: 1, row: 0 },
+    { id: "api", label: "api.example.com", type: "receives the key", col: 2, row: 0 },
+  ]}
+  zones={[{ id: "sandbox", label: "sandbox", type: "egress: deny", nodes: ["agent"] }]}
+  links={[
+    { from: "agent", to: "gateway", label: "forwarded · + token" },
+    { from: "gateway", to: "api", label: "calls" },
+  ]}
+  caption="The agent calls api.example.com as usual. Archil forwards the request to the gateway and adds the token that proves it came from this policy. The gateway adds the API key and calls the real host. Neither secret enters the sandbox."
 />
 
 ### Forward the API's requests to the gateway
 
 ```typescript title="alchemy.run.ts"
-const gateway = yield * MyGateway;
-const sandbox =
-  yield *
-  Archil.Sandbox("MySandbox", {
-    network: {
-      egress: {
-        default: "deny",
-        allow: [
-          {
-            target: "api.example.com",
-            headers: { "X-Gateway-Token": Config.Redacted("GATEWAY_TOKEN") },
-            forwardUrl: gateway.url.as<string>(),
-          },
-        ],
-      },
+const gateway = yield* MyGateway;
+const sandbox = yield* Archil.Sandbox("MySandbox", {
+  network: {
+    egress: {
+      default: "deny",
+      allow: [
+        {
+          target: "api.example.com",
+          headers: { "X-Gateway-Token": Config.Redacted("GATEWAY_TOKEN") },
+          forwardUrl: gateway.url.as<string>(),
+        },
+      ],
     },
-  });
+  },
+});
 ```
 
 Requests for `api.example.com` now go to the gateway. Archil adds the gateway token on the way, so the gateway can tell they came through this policy.
@@ -121,8 +119,8 @@ A Cloudflare Worker makes a small gateway. It holds the token it expects and the
 ### Refuse requests without the token
 
 ```typescript title="src/Gateway.ts"
-const request = yield * HttpServerRequest;
-const env = yield * Cloudflare.Workers.WorkerEnvironment;
+const request = yield* HttpServerRequest;
+const env = yield* Cloudflare.Workers.WorkerEnvironment;
 if (request.headers["x-gateway-token"] !== env.GATEWAY_TOKEN) {
   return HttpServerResponse.text("forbidden", { status: 403 });
 }
@@ -145,15 +143,13 @@ Without the list, the gateway would add your key to requests for any host.
 
 ```typescript title="src/Gateway.ts"
 const { pathname, search } = new URL(request.originalUrl);
-const client = yield * HttpClient.HttpClient;
-const upstream =
-  yield *
-  client.execute(
-    HttpClientRequest.get(`https://${host}${pathname}${search}`).pipe(
-      HttpClientRequest.setHeader("x-api-key", env.API_KEY),
-    ),
-  );
-return HttpServerResponse.text(yield * upstream.text, { status: upstream.status });
+const client = yield* HttpClient.HttpClient;
+const upstream = yield* client.execute(
+  HttpClientRequest.get(`https://${host}${pathname}${search}`).pipe(
+    HttpClientRequest.setHeader("x-api-key", env.API_KEY),
+  ),
+);
+return HttpServerResponse.text(yield* upstream.text, { status: upstream.status });
 ```
 
 Archil appends the original path and query to `forwardUrl`, so the gateway rebuilds the URL from them. For other methods, bodies and headers, copy them from `request`, leaving out the `archil-` headers and the token.
@@ -163,7 +159,7 @@ The gateway holds the API key, so rotating it changes only the Worker. `archil-s
 ## Change the policy while it runs
 
 ```typescript
-yield * sandbox.setEgress({ default: "deny", allow: ["api.openai.com"] });
+yield* sandbox.setEgress({ default: "deny", allow: ["api.openai.com"] });
 ```
 
 The new policy applies at once. On a declared `Archil.Sandbox`, changing `network` updates it in place.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/runtime
      upstream: website/src/content/docs/infrastructure-as-effects/runtime.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Runtime
 
@@ -152,12 +152,12 @@ The `yield*` lines at the top of the constructor are Bindings. Each one
 connects a resource to this Runtime and hands back a client:
 
 ```typescript
-const bucket = yield * Cloudflare.R2.ReadWriteBucket(Uploads);
-const kv = yield * Cloudflare.KV.ReadWriteNamespace(Sessions);
+const bucket = yield* Cloudflare.R2.ReadWriteBucket(Uploads);
+const kv = yield* Cloudflare.KV.ReadWriteNamespace(Sessions);
 
 // inside fetch
-yield * bucket.put("key", "value");
-yield * kv.get("session-id");
+yield* bucket.put("key", "value");
+yield* kv.get("session-id");
 ```
 
 A Cloudflare R2 binding and an AWS S3 binding look the same from here.
@@ -306,7 +306,9 @@ import type { WorkerEnv } from "../alchemy.run.ts";
 export default {
   async fetch(request: Request, env: WorkerEnv) {
     const obj = await env.Uploads.get("hello.txt");
-    return obj ? new Response(await obj.text()) : new Response("Not found", { status: 404 });
+    return obj
+      ? new Response(await obj.text())
+      : new Response("Not found", { status: 404 });
   },
 };
 ```

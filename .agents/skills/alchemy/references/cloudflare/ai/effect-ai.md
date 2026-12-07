@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/ai/effect-ai
      upstream: website/src/content/docs/cloudflare/ai/effect-ai.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect AI
 
@@ -13,7 +13,7 @@ every model provider (OpenAI, Anthropic, Workers AI, …) ships as a
 (`generateText`, `streamText`, `Toolkit`, `Chat`, …) is
 provider-agnostic.
 
-On the _Alchemy_ side of that picture, the questions are how to build
+On the *Alchemy* side of that picture, the questions are how to build
 the `LanguageModel` layer inside a Worker or Lambda
 ([Runtime](/infrastructure-as-effects/runtime))
 (`Cloudflare.Worker`, `AWS.Lambda.Function`), where to read the API
@@ -67,7 +67,7 @@ automatically binds the value as a `secret_text` binding
 import * as Config from "effect/Config";
 
 // constructor — resolves the value AND records the binding
-const apiKey = yield * Config.Redacted("OPENAI_API_KEY");
+const apiKey = yield* Config.Redacted("OPENAI_API_KEY");
 ```
 
 `Config.Redacted("OPENAI_API_KEY")` reads `OPENAI_API_KEY` from your
@@ -84,7 +84,10 @@ import * as Layer from "effect/Layer";
 
 const languageModel = OpenAiLanguageModel.layer({
   model: "gpt-4o-mini",
-}).pipe(Layer.provide(OpenAiClient.layer({ apiKey })), Layer.provide(FetchHttpClient.layer));
+}).pipe(
+  Layer.provide(OpenAiClient.layer({ apiKey })),
+  Layer.provide(FetchHttpClient.layer),
+);
 ```
 
 ## In a Cloudflare Worker
@@ -111,7 +114,10 @@ export default Cloudflare.Worker(
 
     const languageModel = OpenAiLanguageModel.layer({
       model: "gpt-4o-mini",
-    }).pipe(Layer.provide(OpenAiClient.layer({ apiKey })), Layer.provide(FetchHttpClient.layer));
+    }).pipe(
+      Layer.provide(OpenAiClient.layer({ apiKey })),
+      Layer.provide(FetchHttpClient.layer),
+    );
 
     return {
       fetch: Effect.gen(function* () {
@@ -138,18 +144,18 @@ import { Chat } from "effect/ai";
 import * as Persistence from "effect/persistence/Persistence";
 
 // inside your handler:
-const chat = yield * (yield * Chat.Persistence).getOrCreate("session-id");
-yield * chat.generateText({ prompt: "Hello again." });
+const chat = yield* (yield* Chat.Persistence).getOrCreate("session-id");
+yield* chat.generateText({ prompt: "Hello again." });
 ```
 
 The `BackingPersistence` Layer is what makes the chat history
 durable. Pick the one that matches your platform:
 
-| Platform                            | Backing                                                                                                   |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Cloudflare Worker + Durable Object  | `Cloudflare.AI.DurableObjectChatPersistence` — bytes live in `state.storage`, one DO instance per session |
-| Any platform, in-memory (tests)     | `Persistence.layerBackingMemory` — lost on restart                                                        |
-| Anything else (KV, R2, DynamoDB, …) | Implement `BackingPersistence` against your store                                                         |
+| Platform | Backing |
+| --- | --- |
+| Cloudflare Worker + Durable Object | `Cloudflare.AI.DurableObjectChatPersistence` — bytes live in `state.storage`, one DO instance per session |
+| Any platform, in-memory (tests) | `Persistence.layerBackingMemory` — lost on restart |
+| Anything else (KV, R2, DynamoDB, …) | Implement `BackingPersistence` against your store |
 
 The `Chat.Persistence` API and handler code never change — only the
 backing layer does.
@@ -202,7 +208,7 @@ directly — no API key, no `Layer.unwrap`, since the gateway binding
 handles auth and the URL:
 
 ```typescript
-const aiGateway = yield * Cloudflare.AI.QueryGateway(Gateway);
+const aiGateway = yield* Cloudflare.AI.QueryGateway(Gateway);
 
 const languageModel = aiGateway.model({
   model: "@cf/meta/llama-3.1-8b-instruct",

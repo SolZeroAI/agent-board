@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/hibernatable-websockets
      upstream: website/src/content/docs/cloudflare/compute/hibernatable-websockets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Accept WebSockets
 
@@ -18,22 +18,22 @@ your `webSocketMessage` handler is invoked. Any per-instance state
 you held in JavaScript variables is gone — you have to put it back.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "ws", label: "WebSocket", type: "to the browser" },
-{ id: "do", label: "Room", type: "in memory" },
-]}
-bars={[
-{ lane: "ws", start: 0.4, end: 10, label: "open the whole time" },
-{ lane: "do", start: 0.4, end: 1.8, label: "running" },
-{ lane: "do", start: 1.8, end: 5.4, label: "hibernated · not billed", tone: "muted" },
-{ lane: "do", start: 5.4, end: 6.1, tone: "warn" },
-{ lane: "do", start: 6.1, end: 8.3, label: "webSocketMessage" },
-{ lane: "do", start: 8.3, end: 10, label: "hibernated", tone: "muted" },
-]}
-marks={[{ at: 5.4, label: "a message arrives" }]}
-legend={[{ tone: "warn", label: "constructor runs again" }, { tone: "muted", label: "evicted from memory" }]}
-caption="The connection stays open while the Room is evicted. A message brings the Room back: its constructor runs again, then webSocketMessage handles it."
+  end={10}
+  lanes={[
+    { id: "ws", label: "WebSocket", type: "to the browser" },
+    { id: "do", label: "Room", type: "in memory" },
+  ]}
+  bars={[
+    { lane: "ws", start: 0.4, end: 10, label: "open the whole time" },
+    { lane: "do", start: 0.4, end: 1.8, label: "running" },
+    { lane: "do", start: 1.8, end: 5.4, label: "hibernated · not billed", tone: "muted" },
+    { lane: "do", start: 5.4, end: 6.1, tone: "warn" },
+    { lane: "do", start: 6.1, end: 8.3, label: "webSocketMessage" },
+    { lane: "do", start: 8.3, end: 10, label: "hibernated", tone: "muted" },
+  ]}
+  marks={[{ at: 5.4, label: "a message arrives" }]}
+  legend={[{ tone: "warn", label: "constructor runs again" }, { tone: "muted", label: "evicted from memory" }]}
+  caption="The connection stays open while the Room is evicted. A message brings the Room back: its constructor runs again, then webSocketMessage handles it."
 />
 
 ## Accept a connection
@@ -218,7 +218,7 @@ current instance, and `deserializeAttachment` recovers the
 first message after hibernation would broadcast to nobody.
 
 :::note
-The `state` _reference_ is resolved in the outer (Construction) Effect, but
+The `state` *reference* is resolved in the outer (Construction) Effect, but
 `state.getWebSockets()` is
 [colored with `RuntimeContext`](/infrastructure-as-effects/layers#the-types-hold-the-boundary),
 so it can only run in the inner (runtime) Effect — which is exactly
@@ -249,8 +249,8 @@ it to a string for storage and back to a `Date` when you read it.
 Replace the `serializeAttachment` call in `fetch` with:
 
 ```typescript
-const joinedAt = yield * Effect.sync(() => new Date());
-yield * socket.setAttachment(Session, { id, joinedAt });
+const joinedAt = yield* Effect.sync(() => new Date());
+yield* socket.setAttachment(Session, { id, joinedAt });
 ```
 
 This saves the session on this connection, so it survives hibernation.
@@ -260,9 +260,9 @@ attachment must fit within 16,384 bytes, including serialization overhead.
 ## Read the session back
 
 ```typescript
-const session = yield * socket.getAttachment(Session);
+const session = yield* socket.getAttachment(Session);
 
-session.id; // string
+session.id;       // string
 session.joinedAt; // Date
 ```
 
@@ -276,12 +276,15 @@ methods remain available if you do not want schema validation.
 Use `getAttachment` in the restoration loop to validate surviving sockets:
 
 ```typescript
-for (const socket of yield * state.getWebSockets()) {
-  yield *
-    socket.getAttachment(Session).pipe(
-      Effect.tap((session) => Effect.sync(() => sessions.set(session.id, socket))),
-      Effect.catchTag("WebSocketAttachmentError", () => socket.close(1008, "Invalid session")),
-    );
+for (const socket of yield* state.getWebSockets()) {
+  yield* socket.getAttachment(Session).pipe(
+    Effect.tap((session) =>
+      Effect.sync(() => sessions.set(session.id, socket)),
+    ),
+    Effect.catchTag("WebSocketAttachmentError", () =>
+      socket.close(1008, "Invalid session"),
+    ),
+  );
 }
 ```
 
@@ -298,11 +301,11 @@ A stored `null` or `undefined` counts as missing.
 A handler can instead ignore an invalid attachment:
 
 ```typescript
-const session =
-  yield *
-  socket
-    .getAttachment(Session)
-    .pipe(Effect.catchTag("WebSocketAttachmentError", () => Effect.succeed(undefined)));
+const session = yield* socket.getAttachment(Session).pipe(
+  Effect.catchTag("WebSocketAttachmentError", () =>
+    Effect.succeed(undefined),
+  ),
+);
 if (session === undefined) return;
 ```
 
@@ -316,11 +319,9 @@ To message a subset of the room, tag sockets when you accept them
 instead of tracking group membership yourself:
 
 ```typescript
-const [response, socket] =
-  yield *
-  Cloudflare.upgrade({
-    tags: [`user:${userId}`, "role:admin"],
-  });
+const [response, socket] = yield* Cloudflare.upgrade({
+  tags: [`user:${userId}`, "role:admin"],
+});
 ```
 
 `state.getWebSockets("role:admin")` then returns only the sockets
@@ -633,6 +634,23 @@ The inner Effect registers this handler again after each hibernation.
 Alchemy invokes it when a persisted job is due, so this example does
 not need a custom `alarm` handler.
 
+## Keep callbacks in the Room's storage
+
+`makeCallback` needs an implementation. Provide
+`Cloudflare.DurableObjectCallbacks` to the inner Effect so jobs live in
+the Room's SQLite and fire from its alarm:
+
+```diff lang="typescript"
+// src/room.ts
+  return {
+    fetch: /* ... */,
+    webSocketMessage: /* ... */,
+    webSocketClose: /* ... */,
+  };
+-});
++}).pipe(Effect.provide(Cloudflare.DurableObjectCallbacks));
+```
+
 ## Schedule a future broadcast (alarms)
 
 Recognise `/remind <seconds> <message>` inside `webSocketMessage`
@@ -702,7 +720,10 @@ test(
     yield* peer.next;
     const reminder = yield* peer.next;
     expect(reminder).toContain("[reminder] hello");
-  }).pipe(Effect.scoped, Effect.provide(Socket.layerWebSocketConstructorGlobal)),
+  }).pipe(
+    Effect.scoped,
+    Effect.provide(Socket.layerWebSocketConstructorGlobal),
+  ),
   { timeout: 30_000 },
 );
 ```

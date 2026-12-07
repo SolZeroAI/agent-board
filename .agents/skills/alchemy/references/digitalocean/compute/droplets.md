@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/compute/droplets
      upstream: website/src/content/docs/digitalocean/compute/droplets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Droplets
 
@@ -11,24 +11,24 @@ A **Droplet** is a virtual machine. You choose its **size** (CPUs and memory, li
 A Droplet's disk goes with it. A **Volume** is a network disk that outlives the Droplet and attaches to one at a time in the same region, and a **snapshot** saves a disk as an image to start other Droplets from.
 
 <Tree
-nodes={[
-{
-id: "region", label: "nyc3", type: "region", icon: "map-pin", dashed: true, colGap: 4,
-areas: ["host data", "snap ."],
-phoneAreas: ["host", "data", "snap"],
-},
-{
-id: "host", label: "Host", type: "Droplet", parent: "region", tone: "accent", icon: "server",
-specs: [["size", "s-1vcpu-1gb"], ["image", "ubuntu-24-04-x64"]],
-},
-{ id: "data", label: "Data", type: "Volume · 10 GiB", parent: "region", icon: "hard-drive" },
-{ id: "snap", label: "Golden", type: "snapshot", parent: "region", icon: "package" },
-]}
-links={[
-{ from: "data", to: "host", label: "attached" },
-{ from: "host", to: "snap", label: "saved as" },
-]}
-caption="The Droplet's own disk goes when the Droplet does. A Volume keeps its data across replacements, and a snapshot starts new Droplets from a saved disk."
+  nodes={[
+    {
+      id: "region", label: "nyc3", type: "region", icon: "map-pin", dashed: true, colGap: 4,
+      areas: ["host data", "snap ."],
+      phoneAreas: ["host", "data", "snap"],
+    },
+    {
+      id: "host", label: "Host", type: "Droplet", parent: "region", tone: "accent", icon: "server",
+      specs: [["size", "s-1vcpu-1gb"], ["image", "ubuntu-24-04-x64"]],
+    },
+    { id: "data", label: "Data", type: "Volume · 10 GiB", parent: "region", icon: "hard-drive" },
+    { id: "snap", label: "Golden", type: "snapshot", parent: "region", icon: "package" },
+  ]}
+  links={[
+    { from: "data", to: "host", label: "attached" },
+    { from: "host", to: "snap", label: "saved as" },
+  ]}
+  caption="The Droplet's own disk goes when the Droplet does. A Volume keeps its data across replacements, and a snapshot starts new Droplets from a saved disk."
 />
 
 ## Create a Droplet
@@ -36,15 +36,13 @@ caption="The Droplet's own disk goes when the Droplet does. A Volume keeps its d
 In the Stack:
 
 ```typescript
-const key = yield * DigitalOcean.SshKey("Key", { publicKey: "ssh-ed25519 AAAA… you@laptop" });
-const host =
-  yield *
-  DigitalOcean.Droplet("Host", {
-    region: "nyc3",
-    size: "s-1vcpu-1gb",
-    image: "ubuntu-24-04-x64",
-    sshKeys: [key.fingerprint],
-  });
+const key = yield* DigitalOcean.SshKey("Key", { publicKey: "ssh-ed25519 AAAA… you@laptop" });
+const host = yield* DigitalOcean.Droplet("Host", {
+  region: "nyc3",
+  size: "s-1vcpu-1gb",
+  image: "ubuntu-24-04-x64",
+  sshKeys: [key.fingerprint],
+});
 ```
 
 `host.ipv4` is its public address. SSH in as `root` with the key.
@@ -73,21 +71,17 @@ A Droplet's `name`, `tags`, backups and turning on IPv6 change in place. A new r
 ## Keep data on a Volume
 
 ```typescript
-const data =
-  yield *
-  DigitalOcean.Volume("Data", {
-    region: "nyc3",
-    sizeGigabytes: 10,
-    filesystemType: "ext4",
-  });
-const host =
-  yield *
-  DigitalOcean.Droplet("Host", {
-    region: "nyc3",
-    size: "s-1vcpu-1gb",
-    image: "ubuntu-24-04-x64",
-    volumes: [data.volumeId],
-  });
+const data = yield* DigitalOcean.Volume("Data", {
+  region: "nyc3",
+  sizeGigabytes: 10,
+  filesystemType: "ext4",
+});
+const host = yield* DigitalOcean.Droplet("Host", {
+  region: "nyc3",
+  size: "s-1vcpu-1gb",
+  image: "ubuntu-24-04-x64",
+  volumes: [data.volumeId],
+});
 ```
 
 A Volume formatted with `filesystemType` mounts under `/mnt/` on Ubuntu images. `VolumeAttachment` attaches one to a Droplet that already exists.
@@ -108,7 +102,7 @@ Daily backups are kept a week, weekly ones four weeks, and the backup window sta
 ## Save a disk as a snapshot
 
 ```typescript
-const golden = yield * DigitalOcean.DropletSnapshot("Golden", { dropletId: host.dropletId });
+const golden = yield* DigitalOcean.DropletSnapshot("Golden", { dropletId: host.dropletId });
 ```
 
 Pass `golden.snapshotId` as another Droplet's `image` to start from it. `VolumeSnapshot` does the same for a Volume.
@@ -118,16 +112,15 @@ Pass `golden.snapshotId` as another Droplet's `image` to start from it. `VolumeS
 An autoscale pool keeps a group of identical Droplets, a fixed number or sized to their CPU and memory:
 
 ```typescript
-yield *
-  DigitalOcean.AutoscalePool("Web", {
-    scaling: { instances: 3 },
-    droplet: {
-      region: "nyc3",
-      size: "s-1vcpu-1gb",
-      image: "ubuntu-24-04-x64",
-      sshKeys: [key.fingerprint],
-    },
-  });
+yield* DigitalOcean.AutoscalePool("Web", {
+  scaling: { instances: 3 },
+  droplet: {
+    region: "nyc3",
+    size: "s-1vcpu-1gb",
+    image: "ubuntu-24-04-x64",
+    sshKeys: [key.fingerprint],
+  },
+});
 ```
 
 Destroying the pool destroys its Droplets.

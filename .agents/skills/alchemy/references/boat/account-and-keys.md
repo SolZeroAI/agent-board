@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/account-and-keys
      upstream: website/src/content/docs/boat/account-and-keys.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Account & API keys
 
@@ -13,19 +13,19 @@ Everything you create on Boat belongs to your **account**: its sandboxes, snapsh
 An **API key** can do only what you give it. It carries the **actions** it may take, and can be limited to some sandboxes or the sandboxes of some environments. The host that runs a Worker below gets a key that reaches one sandbox and can do nothing else.
 
 <Tree
-nodes={[
-{ id: "account", label: "acme", type: "account" },
-{ id: "box", label: "DevBox", type: "sandbox", parent: "account" },
-{ id: "cmd", label: "exec", type: "action", parent: "box" },
-{ id: "files", label: "file.read · file.write", type: "action", parent: "box" },
-{ id: "task", label: "task-42", type: "sandbox", parent: "account" },
-{ id: "env", label: "MyEnv", type: "environment", parent: "account" },
-]}
-scopes={[
-{ on: "account", label: "your key · admin" },
-{ on: "box", label: "the Worker's key" },
-]}
-caption="Your key reaches the whole account. The key Alchemy creates for the Worker that connects to DevBox reaches only DevBox, and only for the actions the binding needs."
+  nodes={[
+    { id: "account", label: "acme", type: "account" },
+    { id: "box", label: "DevBox", type: "sandbox", parent: "account" },
+    { id: "cmd", label: "exec", type: "action", parent: "box" },
+    { id: "files", label: "file.read · file.write", type: "action", parent: "box" },
+    { id: "task", label: "task-42", type: "sandbox", parent: "account" },
+    { id: "env", label: "MyEnv", type: "environment", parent: "account" },
+  ]}
+  scopes={[
+    { on: "account", label: "your key · admin" },
+    { on: "box", label: "the Worker's key" },
+  ]}
+  caption="Your key reaches the whole account. The key Alchemy creates for the Worker that connects to DevBox reaches only DevBox, and only for the actions the binding needs."
 />
 
 ## Sign in with a profile
@@ -34,9 +34,9 @@ Alchemy deploys with the credentials in a [profile](/environments/profiles):
 
 <PackageManagers run="alchemy profile edit --add Boat" />
 
-Pick **Browser sign-in** for most setups. It works with every way you can sign in to Boat: GitHub, Google or an email code. Boat issues an API key that lasts a year, and Alchemy renews it before it runs out.
+Pick **API key** to deploy, and paste an account key with `account.admin`: in the dashboard's **API Keys** tab, switch the organization select to your personal account before creating it. Deploying creates keys for your hosts, and creating keys, webhooks, credential profiles and the AI proxy setting are account settings; an organization's keys cannot change them, whatever actions they have.
 
-Pick **API key** to paste one from the dashboard's **API Keys** tab. Deploying creates keys for your hosts, which takes `account.admin`, so give it the `admin` preset.
+Pick **Browser sign-in** to work with sandboxes and environments only. It works with every way you can sign in to Boat: GitHub, Google or an email code. Boat issues a key that lasts an hour, and Alchemy renews it for 30 days, but Boat never gives a sign-in key `account.admin`.
 
 ## Work in an organization
 
@@ -74,7 +74,7 @@ Creating organizations, inviting members and buying seats stay on the dashboard 
 A [stage](/environments/stages) decides what you deploy. The profile decides where. Give production its own Boat account, and its own profile:
 
 <PackageManagers
-script={`{run} alchemy profile create prod
+  script={`{run} alchemy profile create prod
 {run} alchemy profile edit --profile prod --add Boat
 {run} alchemy deploy --stage prod --profile prod`}
 />
@@ -94,13 +94,11 @@ export const Ci = Boat.ApiKey("Ci", { preset: "ci", ttl: "90d" });
 Or one that only runs commands in one sandbox:
 
 ```typescript
-const box = yield * DevBox;
-const key =
-  yield *
-  Boat.ApiKey("BoxExec", {
-    actions: ["sandbox.read", "exec"],
-    sandboxIds: [box.sandboxId],
-  });
+const box = yield* DevBox;
+const key = yield* Boat.ApiKey("BoxExec", {
+  actions: ["sandbox.read", "exec"],
+  sandboxIds: [box.sandboxId],
+});
 ```
 
 `key.key` is the key, as a `Redacted` value. Boat shows a key only once, so Alchemy keeps it in state. A key can't be changed: new actions or sandboxes create a new key and delete the old one.

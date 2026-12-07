@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom/guides/alerting
      upstream: website/src/content/docs/axiom/guides/alerting.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Alerting: monitors & notifiers
 
@@ -22,14 +22,12 @@ Everything below runs inside your Stack's `Effect.gen` — see
 ```typescript
 import * as Axiom from "@alchemy.run/axiom";
 
-const slack =
-  yield *
-  Axiom.Notifier("ops-slack", {
-    name: "ops-channel",
-    properties: {
-      slack: { slackUrl: process.env.SLACK_WEBHOOK_URL! },
-    },
-  });
+const slack = yield* Axiom.Notifier("ops-slack", {
+  name: "ops-channel",
+  properties: {
+    slack: { slackUrl: process.env.SLACK_WEBHOOK_URL! },
+  },
+});
 ```
 
 Exactly one channel goes under `properties` — here `slack` with an
@@ -39,24 +37,23 @@ target.
 ## Threshold: alert when a value crosses a line
 
 ```typescript
-yield *
-  Axiom.Monitor("error-rate", {
-    name: "High error rate",
-    description: "Fires when error count exceeds 100/5m",
-    type: "Threshold",
-    aplQuery: `
+yield* Axiom.Monitor("error-rate", {
+  name: "High error rate",
+  description: "Fires when error count exceeds 100/5m",
+  type: "Threshold",
+  aplQuery: `
     ['app-traces']
     | where status >= 500
     | summarize count() by bin_auto(_time)
   `,
-    operator: "Above",
-    threshold: 100,
-    intervalMinutes: 5,
-    rangeMinutes: 5,
-    alertOnNoData: false,
-    resolvable: true,
-    notifierIds: [slack.id],
-  });
+  operator: "Above",
+  threshold: 100,
+  intervalMinutes: 5,
+  rangeMinutes: 5,
+  alertOnNoData: false,
+  resolvable: true,
+  notifierIds: [slack.id],
+});
 ```
 
 Every `intervalMinutes`, the monitor runs `aplQuery` over the last
@@ -71,35 +68,34 @@ attribute of the notifier flowing into the monitor's inputs, so
 alchemy deploys the notifier first and fills in the real id.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "runs", label: "error-rate", type: "every 5 minutes" },
-{ id: "alert", label: "notifier", type: "Slack" },
-]}
-bars={[
-{ lane: "runs", start: 0.2, end: 1.1, label: "42", tone: "default" },
-{ lane: "runs", start: 2.2, end: 3.1, label: "87", tone: "default" },
-{ lane: "runs", start: 4.2, end: 5.1, label: "131", tone: "danger" },
-{ lane: "runs", start: 6.2, end: 7.1, label: "156", tone: "danger" },
-{ lane: "runs", start: 8.2, end: 9.1, label: "64", tone: "default" },
-{ lane: "alert", start: 4.4, end: 5.4, label: "triggered", tone: "warn" },
-]}
-marks={[{ at: 4.2, label: "above 100" }]}
-caption="Each run queries the last 5 minutes and compares the result with the threshold. The first run above 100 triggers the monitor, and its notifier posts to Slack."
+  end={10}
+  lanes={[
+    { id: "runs", label: "error-rate", type: "every 5 minutes" },
+    { id: "alert", label: "notifier", type: "Slack" },
+  ]}
+  bars={[
+    { lane: "runs", start: 0.2, end: 1.1, label: "42", tone: "default" },
+    { lane: "runs", start: 2.2, end: 3.1, label: "87", tone: "default" },
+    { lane: "runs", start: 4.2, end: 5.1, label: "131", tone: "danger" },
+    { lane: "runs", start: 6.2, end: 7.1, label: "156", tone: "danger" },
+    { lane: "runs", start: 8.2, end: 9.1, label: "64", tone: "default" },
+    { lane: "alert", start: 4.4, end: 5.4, label: "triggered", tone: "warn" },
+  ]}
+  marks={[{ at: 4.2, label: "above 100" }]}
+  caption="Each run queries the last 5 minutes and compares the result with the threshold. The first run above 100 triggers the monitor, and its notifier posts to Slack."
 />
 
 ## MatchEvent: alert on every matching event
 
 ```typescript
-yield *
-  Axiom.Monitor("panics", {
-    name: "Service panic",
-    type: "MatchEvent",
-    aplQuery: `['app-logs'] | where message contains "panic:"`,
-    intervalMinutes: 1,
-    rangeMinutes: 1,
-    notifierIds: [slack.id],
-  });
+yield* Axiom.Monitor("panics", {
+  name: "Service panic",
+  type: "MatchEvent",
+  aplQuery: `['app-logs'] | where message contains "panic:"`,
+  intervalMinutes: 1,
+  rangeMinutes: 1,
+  notifierIds: [slack.id],
+});
 ```
 
 A `MatchEvent` monitor has no threshold — it fires for every event
@@ -110,17 +106,16 @@ a page.
 ## AnomalyDetection: alert on deviation from baseline
 
 ```typescript
-yield *
-  Axiom.Monitor("traffic-anomaly", {
-    name: "Traffic anomaly",
-    type: "AnomalyDetection",
-    aplQuery: `['app-traces'] | summarize count() by bin_auto(_time)`,
-    compareDays: 7,
-    tolerance: 25, // %
-    intervalMinutes: 15,
-    rangeMinutes: 15,
-    notifierIds: [slack.id],
-  });
+yield* Axiom.Monitor("traffic-anomaly", {
+  name: "Traffic anomaly",
+  type: "AnomalyDetection",
+  aplQuery: `['app-traces'] | summarize count() by bin_auto(_time)`,
+  compareDays: 7,
+  tolerance: 25, // %
+  intervalMinutes: 15,
+  rangeMinutes: 15,
+  notifierIds: [slack.id],
+});
 ```
 
 Instead of a static threshold, the monitor learns a baseline from the
@@ -135,20 +130,17 @@ updates in place.
 ## Fan out to multiple notifiers
 
 ```typescript
-const pagerduty =
-  yield *
-  Axiom.Notifier("pagerduty", {
-    name: "primary-oncall",
-    properties: {
-      pagerduty: { routingKey: process.env.PAGERDUTY_ROUTING_KEY!, token: "" },
-    },
-  });
+const pagerduty = yield* Axiom.Notifier("pagerduty", {
+  name: "primary-oncall",
+  properties: {
+    pagerduty: { routingKey: process.env.PAGERDUTY_ROUTING_KEY!, token: "" },
+  },
+});
 
-yield *
-  Axiom.Monitor("error-rate", {
-    // ...same props as above
-    notifierIds: [slack.id, pagerduty.id],
-  });
+yield* Axiom.Monitor("error-rate", {
+  // ...same props as above
+  notifierIds: [slack.id, pagerduty.id],
+});
 ```
 
 `notifierIds` takes any number of ids, so one monitor can post to the
@@ -159,18 +151,17 @@ Discord, Microsoft Teams, and generic webhooks.
 ## Custom webhook with a templated body
 
 ```typescript
-yield *
-  Axiom.Notifier("incident-webhook", {
-    name: "incident.io",
-    properties: {
-      customWebhook: {
-        url: "https://api.incident.io/v2/alert_events",
-        headers: { "Content-Type": "application/json" },
-        secretHeaders: { Authorization: `Bearer ${process.env.INCIDENT_TOKEN}` },
-        body: '{"title": "{{.Monitor.Name}}", "status": "firing"}',
-      },
+yield* Axiom.Notifier("incident-webhook", {
+  name: "incident.io",
+  properties: {
+    customWebhook: {
+      url: "https://api.incident.io/v2/alert_events",
+      headers: { "Content-Type": "application/json" },
+      secretHeaders: { Authorization: `Bearer ${process.env.INCIDENT_TOKEN}` },
+      body: '{"title": "{{.Monitor.Name}}", "status": "firing"}',
     },
-  });
+  },
+});
 ```
 
 For anything without a built-in channel, `customWebhook` gives you
@@ -181,14 +172,13 @@ credentials, and a `body` template with access to monitor fields like
 ## Derived alert fields with VirtualField
 
 ```typescript
-yield *
-  Axiom.VirtualField("status-class", {
-    dataset: "app-traces",
-    name: "status_class",
-    description: "HTTP response class bucket",
-    expression: 'strcat(tostring(toint(status / 100)), "xx")',
-    type: "string",
-  });
+yield* Axiom.VirtualField("status-class", {
+  dataset: "app-traces",
+  name: "status_class",
+  description: "HTTP response class bucket",
+  expression: 'strcat(tostring(toint(status / 100)), "xx")',
+  type: "string",
+});
 ```
 
 A `VirtualField` is a saved APL expression that appears as a derived
@@ -201,21 +191,20 @@ replacement.
 Monitors on that dataset can then query the derived column directly:
 
 ```typescript
-yield *
-  Axiom.Monitor("5xx-rate", {
-    name: "5xx rate",
-    type: "Threshold",
-    aplQuery: `
+yield* Axiom.Monitor("5xx-rate", {
+  name: "5xx rate",
+  type: "Threshold",
+  aplQuery: `
     ['app-traces']
     | where status_class == "5xx"
     | summarize count() by bin_auto(_time)
   `,
-    operator: "Above",
-    threshold: 50,
-    intervalMinutes: 5,
-    rangeMinutes: 5,
-    notifierIds: [slack.id],
-  });
+  operator: "Above",
+  threshold: 50,
+  intervalMinutes: 5,
+  rangeMinutes: 5,
+  notifierIds: [slack.id],
+});
 ```
 
 If the definition of "5xx" ever changes, you update the virtual

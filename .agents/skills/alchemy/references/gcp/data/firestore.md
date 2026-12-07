@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/data/firestore
      upstream: website/src/content/docs/gcp/data/firestore.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Firestore
 
@@ -15,17 +15,17 @@ read and write documents as plain JavaScript objects.
 Firestore stores **documents**: small sets of fields, each at its own path. Documents live in **collections**, and a document can hold collections of its own, so a path alternates the two: `links/aB3xY7z`, `users/ana/sessions/s1`.
 
 <Records
-title="Links · Firestore database"
-columns={["path", "fields"]}
-rows={[
-["links/aB3xY7z", "{ url: \"https://…\", clicks: 1 }"],
-["links/home", "{ url: \"https://…\", clicks: 42 }"],
-["links/q9Lm2Pd", "{ url: \"https://…\", clicks: 0 }"],
-["users/ana", "{ name: \"Ana\" }"],
-["users/ana/sessions/s1", "{ expires: 2026-12-01 }"],
-]}
-query={{ label: 'list("links")', rows: [0, 1, 2], prefix: "links/" }}
-caption="Every document has a path. Listing a collection reads the documents directly in it, and a query filters them by their fields."
+  title="Links · Firestore database"
+  columns={["path", "fields"]}
+  rows={[
+    ["links/aB3xY7z", "{ url: \"https://…\", clicks: 1 }"],
+    ["links/home", "{ url: \"https://…\", clicks: 42 }"],
+    ["links/q9Lm2Pd", "{ url: \"https://…\", clicks: 0 }"],
+    ["users/ana", "{ name: \"Ana\" }"],
+    ["users/ana/sessions/s1", "{ expires: 2026-12-01 }"],
+  ]}
+  query={{ label: 'list("links")', rows: [0, 1, 2], prefix: "links/" }}
+  caption="Every document has a path. Listing a collection reads the documents directly in it, and a query filters them by their fields."
 />
 
 ## Create a database
@@ -79,7 +79,7 @@ database. The service can't touch any other database in the project.
 missing:
 
 ```typescript
-const doc = yield * db.get("links/aB3xY7z");
+const doc = yield* db.get("links/aB3xY7z");
 const url = doc?.fields.url;
 ```
 
@@ -91,12 +91,11 @@ timestamps as `Date`.
 `set` creates or replaces a document:
 
 ```typescript
-yield *
-  db.set("links/aB3xY7z", {
-    url: "https://alchemy.run",
-    clicks: 0,
-    createdAt: new Date(),
-  });
+yield* db.set("links/aB3xY7z", {
+  url: "https://alchemy.run",
+  clicks: 0,
+  createdAt: new Date(),
+});
 ```
 
 ## Update some fields
@@ -104,7 +103,7 @@ yield *
 `update` changes only the keys you pass and leaves the rest alone:
 
 ```typescript
-yield * db.update("links/aB3xY7z", { clicks: 1 });
+yield* db.update("links/aB3xY7z", { clicks: 1 });
 ```
 
 ## Create only if missing
@@ -112,22 +111,20 @@ yield * db.update("links/aB3xY7z", { clicks: 1 });
 `create` fails with `DocumentAlreadyExists` instead of overwriting:
 
 ```typescript
-const created =
-  yield *
-  db.create(`links/${code}`, { url }).pipe(
-    Effect.as(true),
-    Effect.catchTag("GCP.Firestore.DocumentAlreadyExists", () => Effect.succeed(false)),
-  );
+const created = yield* db.create(`links/${code}`, { url }).pipe(
+  Effect.as(true),
+  Effect.catchTag("GCP.Firestore.DocumentAlreadyExists", () =>
+    Effect.succeed(false),
+  ),
+);
 ```
 
 ## List a collection
 
 ```typescript
-const { documents, nextPageToken } =
-  yield *
-  db.list("links", {
-    pageSize: 50,
-  });
+const { documents, nextPageToken } = yield* db.list("links", {
+  pageSize: 50,
+});
 ```
 
 ## Query
@@ -136,24 +133,22 @@ const { documents, nextPageToken } =
 Firestore's value shape:
 
 ```typescript
-const admins =
-  yield *
-  db.query({
-    from: [{ collectionId: "users" }],
-    where: {
-      fieldFilter: {
-        field: { fieldPath: "role" },
-        op: "EQUAL",
-        value: { stringValue: "admin" },
-      },
+const admins = yield* db.query({
+  from: [{ collectionId: "users" }],
+  where: {
+    fieldFilter: {
+      field: { fieldPath: "role" },
+      op: "EQUAL",
+      value: { stringValue: "admin" },
     },
-  });
+  },
+});
 ```
 
 ## Delete
 
 ```typescript
-yield * db.delete("links/aB3xY7z");
+yield* db.delete("links/aB3xY7z");
 ```
 
 Deleting a missing document succeeds.

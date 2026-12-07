@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/migrations
      upstream: website/src/content/docs/turso/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -11,12 +11,10 @@ Point `migrations` at a folder of `.sql` files. Each deploy runs the new ones, i
 ## Apply a folder
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    migrations: "./migrations",
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  migrations: "./migrations",
+});
 ```
 
 ```sql
@@ -29,34 +27,30 @@ If any statement in a file fails, none of that file's changes are kept and the d
 Alchemy keeps track of which files ran in the `__alchemy_migrations` table.
 
 <Records
-title="./migrations · against __alchemy_migrations"
-columns={["file", "in __alchemy_migrations"]}
-rows={[
-["0001_init.sql", "applied · hash a41f…"],
-["0002_orders.sql", "applied · hash 9c07…"],
-["0003_refunds.sql", "new"],
-]}
-query={{ label: "this deploy runs", rows: [2] }}
-caption="Each deploy compares the folder with the tracking table and runs only the new files. Editing an applied file fails the deploy instead of running it again."
+  title="./migrations · against __alchemy_migrations"
+  columns={["file", "in __alchemy_migrations"]}
+  rows={[
+    ["0001_init.sql", "applied · hash a41f…"],
+    ["0002_orders.sql", "applied · hash 9c07…"],
+    ["0003_refunds.sql", "new"],
+  ]}
+  query={{ label: "this deploy runs", rows: [2] }}
+  caption="Each deploy compares the folder with the tracking table and runs only the new files. Editing an applied file fails the deploy instead of running it again."
 />
 
 ## Make migrations with Drizzle
 
 ```typescript
-const schema =
-  yield *
-  Drizzle.Schema("Schema", {
-    schema: "./src/schema.ts",
-    out: "./migrations",
-    dialect: "sqlite",
-  });
+const schema = yield* Drizzle.Schema("Schema", {
+  schema: "./src/schema.ts",
+  out: "./migrations",
+  dialect: "sqlite",
+});
 
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    migrations: schema,
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  migrations: schema,
+});
 ```
 
 `Drizzle.Schema` writes a migration when `src/schema.ts` changes. Add `Drizzle.providers()` to your Stack and commit the `./migrations` folder.
@@ -74,13 +68,11 @@ migrations: { dir: "./migrations", table: "schema_migrations" },
 ## Seed with SQL files
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    migrations: "./migrations",
-    importFiles: ["./seed/users.sql"],
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  migrations: "./migrations",
+  importFiles: ["./seed/users.sql"],
+});
 ```
 
 `importFiles` run after migrations. A file runs again only if you change it.

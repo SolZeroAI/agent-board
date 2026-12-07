@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/apis/effect-http-api
      upstream: website/src/content/docs/aws/apis/effect-http-api.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect HTTP API on Lambda
 
@@ -32,7 +32,7 @@ The mental model:
 1. **Define the schema and API outside the Function.** Both are pure
    descriptions and can be imported by clients.
 2. **Bind resources and construct handlers inside the Function's
-   Construction phase.** The Construction phase runs at deploy time _and_ at cold
+   Construction phase.** The Construction phase runs at deploy time *and* at cold
    start, so we only do pure construction here — bindings, layers,
    never per-request work.
 3. **Return `{ fetch }`** where `fetch` is an `HttpEffect` produced
@@ -81,7 +81,7 @@ code to serialize it as.
 Endpoints are declarations — they describe `(method, path, query,
 payload, success, error)` without implementing anything yet. Putting
 them in their own file keeps the spec importable from both the
-server _and_ a typed client.
+server *and* a typed client.
 
 ```typescript
 // src/JobApi.ts
@@ -106,7 +106,9 @@ export const createJob = HttpApiEndpoint.post("createJob", "/", {
   }),
 });
 
-export const JobApi = HttpApi.make("JobApi").add(HttpApiGroup.make("Jobs").add(getJob, createJob));
+export const JobApi = HttpApi.make("JobApi").add(
+  HttpApiGroup.make("Jobs").add(getJob, createJob),
+);
 ```
 
 Nothing executes yet — `JobApi` is purely a value-level description.
@@ -131,9 +133,9 @@ export default class JobFunction extends AWS.Lambda.Function<JobFunction>()(
 ) {}
 ```
 
-The generator is the **Construction phase**. It runs at _deploy time_ (when
+The generator is the **Construction phase**. It runs at *deploy time* (when
 Alchemy plans the stack and collects bindings into IAM policies and
-environment variables) and again _inside the deployed Lambda_ at
+environment variables) and again *inside the deployed Lambda* at
 cold start, where the same yields resolve to live clients. Anything
 you `yield*` here must be safe in both contexts — resource bindings,
 layer construction, never per-request work.
@@ -189,7 +191,7 @@ credentials to wire up.
 
 ### 3c. Construct the handler group
 
-`HttpApiBuilder.group` _constructs_ a `Layer` that wires handlers
+`HttpApiBuilder.group` *constructs* a `Layer` that wires handlers
 into the API spec. It's pure — it doesn't run them — so it's safe to
 build inside the constructor. The handlers close over the `getItem` / `putItem`
 bindings from step 3a:
@@ -369,7 +371,7 @@ export default Alchemy.Stack(
 );
 ```
 
-Yielding `JobFunction` deploys the function _and_ everything it
+Yielding `JobFunction` deploys the function *and* everything it
 declared inside the constructor — the DynamoDB table, the generated IAM role
 with the two table-scoped statements, and the Function URL.
 
@@ -427,7 +429,9 @@ test(
     // a fresh Function URL can take a few seconds to start serving
     const jobId = yield* client.Jobs.createJob({
       payload: { content: "Ship the docs" },
-    }).pipe(Effect.retry({ schedule: Schedule.exponential("500 millis"), times: 10 }));
+    }).pipe(
+      Effect.retry({ schedule: Schedule.exponential("500 millis"), times: 10 }),
+    );
 
     const job = yield* client.Jobs.getJob({ query: { jobId } });
     expect(job.content).toBe("Ship the docs");

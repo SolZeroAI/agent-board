@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/frontend/sveltekit
      upstream: website/src/content/docs/fly/frontend/sveltekit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SvelteKit
 
@@ -160,11 +160,9 @@ to deploy the live App even during dev.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Fly.Website.SvelteKit("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Fly.Website.SvelteKit("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Alchemy requests an ACME [`Fly.Certificate`](/fly/networking) on the

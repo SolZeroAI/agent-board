@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/compute/images
      upstream: website/src/content/docs/archil/compute/images.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Images
 
@@ -84,11 +84,7 @@ export const MyImage = Archil.Image("MyImage", {
   context: "./agent",
   push: {
     repository: "ghcr.io/acme/agent",
-    credentials: {
-      server: "ghcr.io",
-      username: "acme-bot",
-      password: Config.Redacted("GHCR_TOKEN"),
-    },
+    credentials: { server: "ghcr.io", username: "acme-bot", password: Config.Redacted("GHCR_TOKEN") },
   },
 });
 ```
@@ -100,9 +96,9 @@ The credentials need to push to the repository and pull from it. A change to the
 `Archil.CreateImage` pulls images at run time, e.g. one per customer repository, with the same props as `Archil.Image`:
 
 ```typescript
-const images = yield * Archil.CreateImage();
-const image = yield * images.build({ image: `ghcr.io/acme/${tenant}:latest` });
-const sandbox = yield * sandboxes.create({ name: tenant, image: image.imageId });
+const images = yield* Archil.CreateImage();
+const image = yield* images.build({ image: `ghcr.io/acme/${tenant}:latest` });
+const sandbox = yield* sandboxes.create({ name: tenant, image: image.imageId });
 ```
 
 ## Programs that need a filesystem client

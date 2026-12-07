@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/compute/regions
      upstream: website/src/content/docs/fly/compute/regions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Regions
 
@@ -40,13 +40,11 @@ them.
 ## Pin a Machine
 
 ```typescript
-const web =
-  yield *
-  Fly.Machine("Web", {
-    app: Site,
-    region: "syd",
-    image: "nginx:alpine",
-  });
+const web = yield* Fly.Machine("Web", {
+  app: Site,
+  region: "syd",
+  image: "nginx:alpine",
+});
 ```
 
 Each Machine resource is one VM in one region. To run in two
@@ -84,18 +82,18 @@ export default class Api extends Fly.Service<Api>()(
 ```
 
 <WorldMap
-places={[
-{ id: "iad", label: "2 Machines", type: "iad · Ashburn", lat: 39, lon: -77.5, tone: "accent", place: "left" },
-{ id: "lhr", label: "2 Machines", type: "lhr · London", lat: 51.5, lon: -0.1, tone: "accent", place: "left" },
-{ id: "sao", label: "visitor", type: "São Paulo", lat: -23.5, lon: -46.6, place: "right" },
-{ id: "ber", label: "visitor", type: "Berlin", lat: 52.5, lon: 13.4, place: "right" },
-]}
-links={[
-{ from: "sao", to: "iad", bend: 0.25 },
-{ from: "ber", to: "lhr", bend: 0.4 },
-]}
-crop={{ west: -120, east: 50, north: 72, south: -40 }}
-caption="One hostname, Machines in two regions. Fly's Anycast proxy sends each visitor to the nearest healthy Machine."
+  places={[
+    { id: "iad", label: "2 Machines", type: "iad · Ashburn", lat: 39, lon: -77.5, tone: "accent", place: "left" },
+    { id: "lhr", label: "2 Machines", type: "lhr · London", lat: 51.5, lon: -0.1, tone: "accent", place: "left" },
+    { id: "sao", label: "visitor", type: "São Paulo", lat: -23.5, lon: -46.6, place: "right" },
+    { id: "ber", label: "visitor", type: "Berlin", lat: 52.5, lon: 13.4, place: "right" },
+  ]}
+  links={[
+    { from: "sao", to: "iad", bend: 0.25 },
+    { from: "ber", to: "lhr", bend: 0.4 },
+  ]}
+  crop={{ west: -120, east: 50, north: 72, south: -40 }}
+  caption="One hostname, Machines in two regions. Fly's Anycast proxy sends each visitor to the nearest healthy Machine."
 />
 
 This runs four Machines: two in `iad` and two in `lhr`. `api.regions`
@@ -114,7 +112,7 @@ Fly sets `FLY_REGION` on the Machine. Read it in a Service with
 ```typescript
 import * as Config from "effect/Config";
 
-const region = yield * Config.String("FLY_REGION");
+const region = yield* Config.String("FLY_REGION");
 ```
 
 ## Region codes
@@ -124,26 +122,26 @@ August 2026. Run `fly platform regions` or see
 [Fly's regions](https://fly.io/docs/reference/regions/) for the
 live set.
 
-| Code  | Location                     |
-| ----- | ---------------------------- |
-| `ams` | Amsterdam, Netherlands       |
-| `arn` | Stockholm, Sweden            |
-| `bom` | Mumbai, India                |
-| `cdg` | Paris, France                |
-| `dfw` | Dallas, Texas (US)           |
-| `ewr` | Secaucus, NJ (US)            |
-| `fra` | Frankfurt, Germany           |
-| `gru` | São Paulo, Brazil            |
-| `iad` | Ashburn, Virginia (US)       |
-| `jnb` | Johannesburg, South Africa   |
+| Code | Location |
+| --- | --- |
+| `ams` | Amsterdam, Netherlands |
+| `arn` | Stockholm, Sweden |
+| `bom` | Mumbai, India |
+| `cdg` | Paris, France |
+| `dfw` | Dallas, Texas (US) |
+| `ewr` | Secaucus, NJ (US) |
+| `fra` | Frankfurt, Germany |
+| `gru` | São Paulo, Brazil |
+| `iad` | Ashburn, Virginia (US) |
+| `jnb` | Johannesburg, South Africa |
 | `lax` | Los Angeles, California (US) |
-| `lhr` | London, United Kingdom       |
-| `nrt` | Tokyo, Japan                 |
-| `ord` | Chicago, Illinois (US)       |
-| `sin` | Singapore                    |
-| `sjc` | San Jose, California (US)    |
-| `syd` | Sydney, Australia            |
-| `yyz` | Toronto, Canada              |
+| `lhr` | London, United Kingdom |
+| `nrt` | Tokyo, Japan |
+| `ord` | Chicago, Illinois (US) |
+| `sin` | Singapore |
+| `sjc` | San Jose, California (US) |
+| `syd` | Sydney, Australia |
+| `yyz` | Toronto, Canada |
 
 A dedicated [`IpAssignment`](/fly/networking) can take `region`
 too. Shared Anycast (`shared_v4`) ignores it.
@@ -154,11 +152,9 @@ The cluster lives in one region. Pass `region` on
 [`Fly.Postgres`](/fly/data/postgres), not on the App.
 
 ```typescript
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+});
 ```
 
 :::caution[Changing `region` replaces the cluster]
@@ -172,12 +168,10 @@ deleted. Data is not copied.
 `iad`. Read replicas are extra regions on `readRegions`.
 
 ```typescript
-const cache =
-  yield *
-  Fly.Redis("Cache", {
-    primaryRegion: "iad",
-    readRegions: ["sjc"],
-  });
+const cache = yield* Fly.Redis("Cache", {
+  primaryRegion: "iad",
+  readRegions: ["sjc"],
+});
 ```
 
 :::caution[Changing `primaryRegion` replaces Redis]

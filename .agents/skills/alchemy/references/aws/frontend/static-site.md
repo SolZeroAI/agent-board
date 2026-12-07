@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/static-site
      upstream: website/src/content/docs/aws/frontend/static-site.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Static sites
 
@@ -60,18 +60,16 @@ For framework sites (Vite, Astro, etc.), add `build` so the framework's build
 runs before upload and the `output` directory is what gets deployed:
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.StaticSite("Web", {
-    path: "./frontend",
-    build: {
-      command: "bun run build",
-      output: "dist",
-      env: {
-        VITE_API_URL: api.url,
-      },
+const site = yield* AWS.Website.StaticSite("Web", {
+  path: "./frontend",
+  build: {
+    command: "bun run build",
+    output: "dist",
+    env: {
+      VITE_API_URL: api.url,
     },
-  });
+  },
+});
 ```
 
 The build step is a [Command.Build](/providers/command/build) resource —
@@ -92,21 +90,17 @@ and they are mutually exclusive:
 ```typescript
 // Single-page app: misses serve index.html with a 200 so the
 // client-side router takes over.
-const app =
-  yield *
-  AWS.Website.StaticSite("App", {
-    path: "./app",
-    build: { command: "bun run build", output: "dist" },
-    spa: true,
-  });
+const app = yield* AWS.Website.StaticSite("App", {
+  path: "./app",
+  build: { command: "bun run build", output: "dist" },
+  spa: true,
+});
 
 // Static site: misses return a real 404 status with your error page.
-const docs =
-  yield *
-  AWS.Website.StaticSite("Docs", {
-    path: "./docs/dist",
-    errorPage: "404.html",
-  });
+const docs = yield* AWS.Website.StaticSite("Docs", {
+  path: "./docs/dist",
+  errorPage: "404.html",
+});
 ```
 
 Pretty URLs work in both modes: `/about` serves `about.html` or
@@ -121,24 +115,20 @@ Create the router, then attach sites to it instead of giving each site its own
 distribution:
 
 ```typescript
-const router =
-  yield *
-  AWS.Website.Router("WebsiteRouter", {
-    // hosted zone inferred from the hostname; pass hostedZoneId to pin it, or
-    // dns: Cloudflare.DNS.Adapter() for a domain on Cloudflare DNS
-    // (see /infrastructure-as-code/dns-adapters)
-    domain: { name: "example.com" },
-  });
+const router = yield* AWS.Website.Router("WebsiteRouter", {
+  // hosted zone inferred from the hostname; pass hostedZoneId to pin it, or
+  // dns: Cloudflare.DNS.Adapter() for a domain on Cloudflare DNS
+  // (see /infrastructure-as-code/dns-adapters)
+  domain: { name: "example.com" },
+});
 
-const site =
-  yield *
-  AWS.Website.StaticSite("Docs", {
-    path: "./docs",
-    domain: {
-      router,
-      path: "/docs",
-    },
-  });
+const site = yield* AWS.Website.StaticSite("Docs", {
+  path: "./docs",
+  domain: {
+    router,
+    path: "/docs",
+  },
+});
 ```
 
 The site registers itself by writing its file manifest and metadata into the
@@ -154,13 +144,11 @@ The router also takes inline `routes` for origins that aren't managed by
 `StaticSite`, keyed by path pattern:
 
 ```typescript
-const router =
-  yield *
-  AWS.Website.Router("WebsiteRouter", {
-    routes: {
-      "/*": { url: api.functionUrl },
-    },
-  });
+const router = yield* AWS.Website.Router("WebsiteRouter", {
+  routes: {
+    "/*": { url: api.functionUrl },
+  },
+});
 ```
 
 A route value can be a URL (proxied as a custom origin) or a
@@ -178,15 +166,13 @@ of the uploaded assets, so deploys that change nothing don't invalidate
 anything. Tune it with `invalidation`:
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.StaticSite("MarketingSite", {
-    path: "./site",
-    invalidation: {
-      paths: "all",
-      wait: true,
-    },
-  });
+const site = yield* AWS.Website.StaticSite("MarketingSite", {
+  path: "./site",
+  invalidation: {
+    paths: "all",
+    wait: true,
+  },
+});
 ```
 
 - `paths: "all"` — invalidate `/*` (the default)
@@ -203,13 +189,11 @@ During `alchemy dev`, the `dev` prop replaces the build (and the whole
 S3 + CloudFront deployment) with your framework's own dev server:
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.StaticSite("Web", {
-    path: "./frontend",
-    build: { command: "bun run build", output: "dist" },
-    dev: { command: "bun run dev" },
-  });
+const site = yield* AWS.Website.StaticSite("Web", {
+  path: "./frontend",
+  build: { command: "bun run build", output: "dist" },
+  dev: { command: "bun run dev" },
+});
 ```
 
 `dev.command` is spawned as a long-lived sidecar process tied to the

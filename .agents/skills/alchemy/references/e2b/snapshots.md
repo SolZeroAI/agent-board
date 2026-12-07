@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/snapshots
      upstream: website/src/content/docs/e2b/snapshots.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Snapshots & forks
 
@@ -11,32 +11,33 @@ A **snapshot** saves a sandbox, memory and disk, as a template of its own. Sandb
 ## Copies start where the original was
 
 <BranchGraph
-end={10}
-branches={[
-{ id: "template", label: "MyTemplate", type: "template" },
-{ id: "warm", label: "Warm", type: "snapshot", from: { branch: "template", at: 1 } },
-{ id: "s42", label: "user-42", type: "sandbox", from: { branch: "warm", at: 3 }, tone: "accent" },
-{ id: "f1", label: "fork 1", type: "sandbox", from: { branch: "s42", at: 6 }, until: 9 },
-{ id: "f2", label: "fork 2", type: "sandbox", from: { branch: "s42", at: 6 }, until: 9 },
-]}
-points={[
-{ branch: "warm", at: 2, label: "npm ci" },
-{ branch: "s42", at: 4.5, label: "edit files" },
-{ branch: "f1", at: 7.5, label: "test shard 1" },
-{ branch: "f2", at: 7.5, label: "test shard 2" },
-]}
-caption="Warm is MyTemplate after npm ci. user-42 starts from Warm, and two forks copy user-42 as it is, edits included, to run test shards side by side."
+  end={10}
+  branches={[
+    { id: "template", label: "MyTemplate", type: "template" },
+    { id: "warm", label: "Warm", type: "snapshot", from: { branch: "template", at: 1 } },
+    { id: "s42", label: "user-42", type: "sandbox", from: { branch: "warm", at: 3 }, tone: "accent" },
+    { id: "f1", label: "fork 1", type: "sandbox", from: { branch: "s42", at: 6 }, until: 9 },
+    { id: "f2", label: "fork 2", type: "sandbox", from: { branch: "s42", at: 6 }, until: 9 },
+  ]}
+  points={[
+    { branch: "warm", at: 2, label: "npm ci" },
+    { branch: "s42", at: 4.5, label: "edit files" },
+    { branch: "f1", at: 7.5, label: "test shard 1" },
+    { branch: "f2", at: 7.5, label: "test shard 2" },
+  ]}
+  caption="Warm is MyTemplate after npm ci. user-42 starts from Warm, and two forks copy user-42 as it is, edits included, to run test shards side by side."
 />
 
 ## Build a warm base at deploy
 
 ```typescript title="alchemy.run.ts"
-const warm =
-  yield *
-  E2B.Snapshot("Warm", {
-    template: MyTemplate,
-    run: ["git clone https://github.com/my-org/app /home/user/app", "cd /home/user/app && npm ci"],
-  });
+const warm = yield* E2B.Snapshot("Warm", {
+  template: MyTemplate,
+  run: [
+    "git clone https://github.com/my-org/app /home/user/app",
+    "cd /home/user/app && npm ci",
+  ],
+});
 ```
 
 Alchemy boots the template, runs the commands, snapshots the sandbox with its memory, and kills it. A command that exits non-zero fails the deploy with `SnapshotSetupFailed`. A deploy runs the setup again only when the template or the commands change.
@@ -44,16 +45,16 @@ Alchemy boots the template, runs the commands, snapshots the sandbox with its me
 ## Start sandboxes from a snapshot
 
 ```typescript
-const sandboxes = yield * E2B.CreateSandbox(Warm);
-const sandbox = yield * sandboxes.create({ timeout: 600 });
-yield * sandbox.exec("cd app && npm test");
+const sandboxes = yield* E2B.CreateSandbox(Warm);
+const sandbox = yield* sandboxes.create({ timeout: 600 });
+yield* sandbox.exec("cd app && npm test");
 ```
 
 ## Snapshot a running sandbox
 
 ```typescript
-const snapshot = yield * sandbox.snapshot({ name: `session-${id}` });
-const restored = yield * sandboxes.create({ templateID: snapshot.snapshotID });
+const snapshot = yield* sandbox.snapshot({ name: `session-${id}` });
+const restored = yield* sandboxes.create({ templateID: snapshot.snapshotID });
 ```
 
 Pass `memory: false` to keep only the filesystem; sandboxes from it boot fresh.
@@ -61,9 +62,9 @@ Pass `memory: false` to keep only the filesystem; sandboxes from it boot fresh.
 ## Fork a running sandbox
 
 ```typescript
-const results = yield * sandbox.fork({ count: 3 });
+const results = yield* sandbox.fork({ count: 3 });
 for (const result of results) {
-  if (result._tag === "Forked") yield * result.sandbox.exec("npm test -- --shard");
+  if (result._tag === "Forked") yield* result.sandbox.exec("npm test -- --shard");
 }
 ```
 
@@ -72,9 +73,9 @@ E2B checkpoints the sandbox (it keeps running) and starts copies of it. Each for
 ## Take snapshots while your app runs
 
 ```typescript
-const snapshots = yield * E2B.CreateSnapshot();
-const info = yield * snapshots.create(`warm-${slug}`, { template: "node-22", run: ["npm ci"] });
-yield * snapshots.delete(`warm-${slug}`);
+const snapshots = yield* E2B.CreateSnapshot();
+const info = yield* snapshots.create(`warm-${slug}`, { template: "node-22", run: ["npm ci"] });
+yield* snapshots.delete(`warm-${slug}`);
 ```
 
 Runtime snapshots are not deleted when you destroy the Worker.

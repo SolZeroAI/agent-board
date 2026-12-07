@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/sandboxes/snapshots
      upstream: website/src/content/docs/modal/sandboxes/snapshots.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Snapshots
 
@@ -13,31 +13,31 @@ A **snapshot** saves a running sandbox so another can start where it was. Modal 
 The original keeps running after a snapshot. Every copy starts from the saved state, and changes only its own files:
 
 <BranchGraph
-end={6}
-branches={[
-{ id: "a", label: "session-sam", type: "sandbox", tone: "accent" },
-{ id: "b", label: "copy", type: "from the snapshot", from: { branch: "a", at: 2 } },
-]}
-points={[
-{ branch: "a", at: 1, label: "pnpm install" },
-{ branch: "a", at: 2, label: "snapshot" },
-{ branch: "a", at: 4, label: "agent edits" },
-{ branch: "b", at: 4.5, label: "pnpm test" },
-]}
-caption="session-sam installs dependencies and takes a snapshot. The copy starts with them installed, and the agent's later edits stay in session-sam."
+  end={6}
+  branches={[
+    { id: "a", label: "session-sam", type: "sandbox", tone: "accent" },
+    { id: "b", label: "copy", type: "from the snapshot", from: { branch: "a", at: 2 } },
+  ]}
+  points={[
+    { branch: "a", at: 1, label: "pnpm install" },
+    { branch: "a", at: 2, label: "snapshot" },
+    { branch: "a", at: 4, label: "agent edits" },
+    { branch: "b", at: 4.5, label: "pnpm test" },
+  ]}
+  caption="session-sam installs dependencies and takes a snapshot. The copy starts with them installed, and the agent's later edits stay in session-sam."
 />
 
 ## Save the filesystem as an image
 
 ```typescript
-yield * sandbox.exec(["pnpm", "install"], { cwd: "/work" });
-const image = yield * sandbox.snapshotFilesystem();
+yield* sandbox.exec(["pnpm", "install"], { cwd: "/work" });
+const image = yield* sandbox.snapshotFilesystem();
 ```
 
 The result is an image. Pass it to `create`:
 
 ```typescript
-const next = yield * sandboxes.create({ image });
+const next = yield* sandboxes.create({ image });
 ```
 
 ## Save memory and running processes
@@ -45,16 +45,16 @@ const next = yield * sandboxes.create({ image });
 A sandbox created with `enableSnapshot` can save its memory too. The copy resumes with its processes running:
 
 ```typescript
-const sandbox = yield * sandboxes.create({ enableSnapshot: true });
-const snapshot = yield * sandbox.snapshotMemory();
-const restored = yield * sandboxes.restore(snapshot, { name: `session-${user}` });
+const sandbox = yield* sandboxes.create({ enableSnapshot: true });
+const snapshot = yield* sandbox.snapshotMemory();
+const restored = yield* sandboxes.restore(snapshot, { name: `session-${user}` });
 ```
 
 ## Move one directory to another sandbox
 
 ```typescript
-const workspace = yield * sandbox.snapshotDirectory("/work");
-yield * other.mountDirectory("/work", workspace);
+const workspace = yield* sandbox.snapshotDirectory("/work");
+yield* other.mountDirectory("/work", workspace);
 ```
 
 `other` gets a copy of `/work` and nothing else from the original.

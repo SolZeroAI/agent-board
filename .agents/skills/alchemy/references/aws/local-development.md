@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/local-development
      upstream: website/src/content/docs/aws/local-development.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Local development
 
@@ -70,7 +70,9 @@ export default class Api extends AWS.Lambda.Function<Api>()(
         return yield* HttpServerResponse.text("ok");
       }).pipe(Effect.orDie),
     };
-  }).pipe(Effect.provide([AWS.S3.PutObjectHttp, AWS.SQS.SendMessageHttp])),
+  }).pipe(
+    Effect.provide([AWS.S3.PutObjectHttp, AWS.SQS.SendMessageHttp]),
+  ),
 ) {}
 ```
 
@@ -93,7 +95,7 @@ dev server under `alchemy dev`: native HMR, no cloud resources.
 The site's `url` is the local dev server's address:
 
 ```typescript
-const site = yield * AWS.Website.Vite("Web");
+const site = yield* AWS.Website.Vite("Web");
 // dev:    site.url = http://localhost:5173 — Vite's own dev server, HMR included
 // deploy: site.url = the CloudFront distribution
 ```
@@ -104,7 +106,7 @@ emulator signs with the authority in `~/.floci/ca.pem`, which
 `curl --cacert` or your system keychain can trust:
 
 ```typescript
-const api = yield * AWS.Lambda.WebFunction("Api", { main: "./src/server.ts" });
+const api = yield* AWS.Lambda.WebFunction("Api", { main: "./src/server.ts" });
 // dev:    api.url = https://<id>.001.lambda-web.us-east-1.localhost:4566
 // deploy: api.url = https://<id>.<shard>.lambda-web.<region>.on.aws
 ```
@@ -163,15 +165,15 @@ Lambda drains a local queue exactly like it would in the cloud.
 Close to 40 services and over 200 resource types run against the
 local emulator in dev:
 
-| Category            | Services                                                                                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Category            | Services                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Compute             | Lambda (functions, Web Functions, layers, versions, aliases, event source mappings, permissions), ECS, ECR, Batch, Auto Scaling, Application Auto Scaling |
-| APIs & delivery     | API Gateway (REST), API Gateway v2 (HTTP & WebSocket), AppSync, CloudFront (Distributions, Functions, KeyValueStore), WAFv2, ACM                          |
-| Storage & databases | S3, DynamoDB, RDS, Glue, Athena, S3 Vectors                                                                                                               |
-| Messaging & events  | SQS, SNS, EventBridge, Kinesis, Firehose, Pipes, Scheduler, Step Functions                                                                                |
-| Networking & DNS    | EC2 (VPCs, subnets, security groups, instances, …), ELBv2, Route 53, Cloud Map                                                                            |
-| Identity & security | IAM, Cognito, KMS, Secrets Manager                                                                                                                        |
-| Config & ops        | SSM Parameter Store, AppConfig, CloudWatch Logs, SES                                                                                                      |
+| APIs & delivery     | API Gateway (REST), API Gateway v2 (HTTP & WebSocket), AppSync, CloudFront (Distributions, Functions, KeyValueStore), WAFv2, ACM |
+| Storage & databases | S3, DynamoDB, RDS, Glue, Athena, S3 Vectors                                                                          |
+| Messaging & events  | SQS, SNS, EventBridge, Kinesis, Firehose, Pipes, Scheduler, Step Functions                                           |
+| Networking & DNS    | EC2 (VPCs, subnets, security groups, instances, …), ELBv2, Route 53, Cloud Map                                       |
+| Identity & security | IAM, Cognito, KMS, Secrets Manager                                                                                   |
+| Config & ops        | SSM Parameter Store, AppConfig, CloudWatch Logs, SES                                                                 |
 
 Resources without local emulation run against the real cloud in
 your personal [stage](/environments/stages) — a stack that mixes
@@ -215,6 +217,20 @@ ALCHEMY_FLOCI_IMAGE=floci:dev alchemy dev   # use your own emulator build
 
 The default image is our patched release
 (`ghcr.io/alchemy-run/floci`).
+
+Every `FLOCI_*` variable in your environment or `.env` is passed to
+the emulator, and the container is recreated when they change. Mock
+mode, for one, keeps EC2 instances and RDS databases as API state
+without starting a container for each:
+
+```sh
+FLOCI_SERVICES_EC2_MOCK=true FLOCI_SERVICES_RDS_MOCK=true alchemy dev
+```
+
+Instances still start, stop and report their status through the API.
+Floci's [environment variables](https://github.com/floci-io/floci/blob/main/docs/configuration/environment-variables.md)
+list the other settings. To drop a setting again, remove the
+container with `docker rm -f alchemy-floci`.
 
 To wipe everything inside the emulator without recreating the
 container, point [`nuke`](/cli/nuke) at the local providers:

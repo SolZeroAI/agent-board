@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/backfill
      upstream: website/src/content/docs/domain/backfill.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # History at scale
 
@@ -69,11 +69,11 @@ We measured it on Cloudflare: accounts with 10 deposits each, then a deploy that
 
 <BackfillChart chart="timeByWidth" />
 
-| Accounts  | Events     | The deploy waited |
-| --------- | ---------- | ----------------- |
-| 10,000    | 100,000    | 13 seconds        |
-| 100,000   | 1,000,000  | 58 seconds        |
-| 1,000,000 | 10,000,000 | 8 minutes         |
+| Accounts | Events | The deploy waited |
+| --- | --- | --- |
+| 10,000 | 100,000 | 13 seconds |
+| 100,000 | 1,000,000 | 58 seconds |
+| 1,000,000 | 10,000,000 | 8 minutes |
 
 Past about a hundred thousand accounts, the time grows with the number of accounts. That isn't the tree: a backfill creates one object per key, and Cloudflare caps how fast an account can create and call Durable Objects. Past the cap, calls fail with `Your account is generating too much load on Durable Objects`. The run paces itself to the cap: it sends more while the account keeps up, sends half as much when Cloudflare refuses calls, and sends the refused work again later. The million-account run held about 2,000 keys a second. If your Domain needs more, Cloudflare can raise an account's limits.
 
@@ -95,7 +95,7 @@ Every aggregate instance, view key and projection key is its own Durable Object,
 
 One object handles about 1,000 requests a second. A key that every instance feeds, like a global feed or a counter, tops out there, live as well as during a backfill. Partition it: key it by day, by region or by a hash of the source, and read the parts together.
 
-One object stores up to 10 GB. An aggregate instance keeps its whole event history, so give long-lived streams of events their own instances (an account per period, a ledger per month) rather than one instance that grows forever.
+One object stores up to 10 GB. An aggregate instance keeps its whole event history unless a [compaction](/domain/compaction) replaces it with a roll-up. Without one, give long-lived streams of events their own instances (an account per period, a ledger per month) rather than one instance that grows forever. See [Closing the books](/domain/closing-the-books).
 
 One request runs at most 6 calls at a time. A request that fans out to many instances, say a command sent to every member of a group, runs 6 at a time however many there are. Spread wide fan-out over many requests, or hand it to a saga or a workflow. The backfill fans out through its relays for the same reason.
 

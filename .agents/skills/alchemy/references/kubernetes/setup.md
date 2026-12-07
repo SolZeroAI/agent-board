@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/setup
      upstream: website/src/content/docs/kubernetes/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -78,20 +78,16 @@ If you don't have a cluster yet, let Alchemy create one.
 registry built in:
 
 ```typescript
-const cluster =
-  yield *
-  Kubernetes.LocalCluster("Cluster", {
-    name: "alchemy",
-  });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", {
+  name: "alchemy",
+});
 
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-    serviceType: "ClusterIP",
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+  serviceType: "ClusterIP",
+});
 ```
 
 Install kind first. On macOS run `brew install kind`, or see
@@ -114,13 +110,11 @@ Pass its name in your program:
 ```typescript
 const cluster = Kubernetes.KubeConfig({ context: "prod-us-east" });
 
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    image: "ghcr.io/acme/web:1.4.0",
-    port: 8080,
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  image: "ghcr.io/acme/web:1.4.0",
+  port: 8080,
+});
 ```
 
 Alchemy reads the kubeconfig at deploy time. It uses `path` if you
@@ -203,7 +197,7 @@ endpoint and an `auth` descriptor:
 ```typescript
 import * as Config from "effect/Config";
 
-const token = yield * Config.String("K8S_TOKEN");
+const token = yield* Config.String("K8S_TOKEN");
 
 const cluster: Kubernetes.Connection = {
   endpoint: "https://k8s.internal.example.com:6443",

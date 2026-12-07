@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/connections
      upstream: website/src/content/docs/turso/connections.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connections
 
@@ -11,7 +11,7 @@
 ## Connect the database
 
 ```typescript
-const conn = yield * Turso.Connect(Db);
+const conn = yield* Turso.Connect(Db);
 ```
 
 Add `Turso.ConnectHttp` to the Worker:
@@ -20,7 +20,7 @@ Add `Turso.ConnectHttp` to the Worker:
 Effect.gen(function* () {
   const conn = yield* Turso.Connect(Db);
   // ...
-}).pipe(Effect.provide(Turso.ConnectHttp));
+}).pipe(Effect.provide(Turso.ConnectHttp))
 ```
 
 `conn.url` and `conn.authToken` give you the URL and token while the Worker runs.
@@ -30,9 +30,9 @@ Effect.gen(function* () {
 ```typescript
 import * as SQL from "@alchemy.run/sql/SQLite";
 
-const sql = yield * SQL.LibSQL(conn);
+const sql = yield* SQL.LibSQL(conn);
 
-const users = yield * sql`SELECT * FROM users`;
+const users = yield* sql`SELECT * FROM users`;
 ```
 
 See [Effect SQL: libSQL](/sql/effect-sql/libsql).
@@ -42,9 +42,9 @@ See [Effect SQL: libSQL](/sql/effect-sql/libsql).
 ```typescript
 import * as Drizzle from "@alchemy.run/drizzle/LibSQL";
 
-const db = yield * Drizzle.LibSQL(conn);
+const db = yield* Drizzle.LibSQL(conn);
 
-const users = yield * db.select().from(Users);
+const users = yield* db.select().from(Users);
 ```
 
 Pass `{ relations }` to use `db.query`. See [Drizzle: libSQL](/sql/drizzle/libsql).
@@ -79,7 +79,7 @@ export default class Api extends Lambda.Function<Api>()(
 ## Connect read-only
 
 ```typescript
-const conn = yield * Turso.Connect(Db, { authorization: "read-only" });
+const conn = yield* Turso.Connect(Db, { authorization: "read-only" });
 ```
 
 Writes on this connection fail.
@@ -91,8 +91,8 @@ import { createClient } from "@libsql/client/web";
 import * as Redacted from "effect/Redacted";
 
 const client = createClient({
-  url: yield * conn.url,
-  authToken: Redacted.value(yield * conn.authToken),
+  url: yield* conn.url,
+  authToken: Redacted.value(yield* conn.authToken),
 });
 ```
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/repositories
      upstream: website/src/content/docs/git/blocks/repositories.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Repository
 
@@ -18,9 +18,9 @@ const GitLive = Git.ApiLive.pipe(
   Layer.provide(Authentication.layer),
   Layer.provide(Git.ReposDurableObject),
   // ReposDurableObject requires:
-  Layer.provide(Git.HasherInline), // push verification
+  Layer.provide(Git.HasherInline),            // push verification
   Layer.provide(Git.BlobStoreR2(GitObjects)), // packs, bundles, spilled pushes
-  Layer.provide(Git.RegistryDurableObject), // owner/name → repoId
+  Layer.provide(Git.RegistryDurableObject),   // owner/name → repoId
 );
 ```
 
@@ -33,7 +33,7 @@ push is a compare-and-swap on a ref inside one transaction.
 ## The service
 
 ```typescript
-const repos = yield * Git.RepoStore;
+const repos = yield* Git.RepoStore;
 const repo = repos.getByName(repoId); // a typed RPC stub over the Durable Object
 ```
 
@@ -93,23 +93,20 @@ export const AppRoutesLive = HttpApiBuilder.group(AppApi, "app", (h) =>
   Effect.gen(function* () {
     const registry = yield* Git.RegistryStore;
     const repos = yield* Git.RepoStore;
-    return h.handle(
-      "tip",
-      Effect.fn(function* ({ params }) {
-        const entry = yield* registry
-          .resolve(params.owner, params.repo)
-          .pipe(Effect.catchTag("StoreError", (error) => Effect.die(error)));
-        if (entry === undefined) return yield* new Git.RepoNotFound(params);
-        const repo = repos.getByName(entry.repoId);
-        const meta = yield* repo
-          .getRepoMeta()
-          .pipe(Effect.catchTag("StoreError", (error) => Effect.die(error)));
-        const ref = yield* repo
-          .getRef(`refs/heads/${meta.defaultBranch}`)
-          .pipe(Effect.catchTag("StoreError", (error) => Effect.die(error)));
-        return new Git.Ref({ name: ref.name, oid: ref.oid as Git.Oid });
-      }),
-    );
+    return h.handle("tip", Effect.fn(function* ({ params }) {
+      const entry = yield* registry
+        .resolve(params.owner, params.repo)
+        .pipe(Effect.catchTag("StoreError", (error) => Effect.die(error)));
+      if (entry === undefined) return yield* new Git.RepoNotFound(params);
+      const repo = repos.getByName(entry.repoId);
+      const meta = yield* repo
+        .getRepoMeta()
+        .pipe(Effect.catchTag("StoreError", (error) => Effect.die(error)));
+      const ref = yield* repo
+        .getRef(`refs/heads/${meta.defaultBranch}`)
+        .pipe(Effect.catchTag("StoreError", (error) => Effect.die(error)));
+      return new Git.Ref({ name: ref.name, oid: ref.oid as Git.Oid });
+    }));
   }),
 );
 ```
@@ -125,12 +122,12 @@ runs once per request behind the route middleware.
 Use `Git.Engine` to work with repository data from your own handler:
 
 ```typescript
-const git = yield * Git.Engine;
-const repo = yield * git.repositories.get({ owner: "alice", repo: "demo" });
-const prepared = yield * git.prepareRefRemoval(repo, { ref: "refs/heads/feature" });
-yield * checkRefChanges(repo, prepared.updates);
-yield * prepared.commit;
-yield * Effect.log("branch removed");
+const git = yield* Git.Engine;
+const repo = yield* git.repositories.get({ owner: "alice", repo: "demo" });
+const prepared = yield* git.prepareRefRemoval(repo, { ref: "refs/heads/feature" });
+yield* checkRefChanges(repo, prepared.updates);
+yield* prepared.commit;
+yield* Effect.log("branch removed");
 ```
 
 Run this inside `Effect.scoped`. `checkRefChanges` is your application function;
@@ -161,13 +158,13 @@ per-repository serialization point starts there.
 
 ## Where the bytes are
 
-| Objects              | Live in                              | Because                                                   |
-| -------------------- | ------------------------------------ | --------------------------------------------------------- |
-| commits, trees, tags | SQLite rows, deflated                | the tree walk behind every fetch runs on SQLite           |
-| fresh blobs          | SQLite rows, deflated                | a push commits as one transaction                         |
-| oversize blobs       | the blob store, one index row here   | never buffered in the object                              |
-| compacted blobs      | immutable packs in the blob store    | a busy repository's object stays small                    |
-| clone bundles        | the blob store, keyed by a refs hash | the Worker streams them, no pack byte transits the object |
+| Objects | Live in | Because |
+| --- | --- | --- |
+| commits, trees, tags | SQLite rows, deflated | the tree walk behind every fetch runs on SQLite |
+| fresh blobs | SQLite rows, deflated | a push commits as one transaction |
+| oversize blobs | the blob store, one index row here | never buffered in the object |
+| compacted blobs | immutable packs in the blob store | a busy repository's object stays small |
+| clone bundles | the blob store, keyed by a refs hash | the Worker streams them, no pack byte transits the object |
 
 A full clone whose refs have not moved is one object in the blob
 store; the Worker pipes it. Otherwise the clone is assembled from rows
@@ -179,12 +176,12 @@ deflated, so a pack is concatenation plus a checksum.
 Maintenance runs on the object's alarms, armed by the work itself.
 Every job is idempotent and resumable:
 
-| Job          | Armed by                                            | Does                                                  |
-| ------------ | --------------------------------------------------- | ----------------------------------------------------- |
-| compaction   | a push crossing a size threshold, or `startCompact` | rewrites loose blobs into a pack                      |
-| bundling     | refs moving                                         | cuts a fresh clone bundle                             |
-| purge        | `startPurge`                                        | drains rows and blobs, then frees the name            |
-| fork, import | `startFork`, `startImport`                          | copies from a sibling object or fetches from a remote |
+| Job | Armed by | Does |
+| --- | --- | --- |
+| compaction | a push crossing a size threshold, or `startCompact` | rewrites loose blobs into a pack |
+| bundling | refs moving | cuts a fresh clone bundle |
+| purge | `startPurge` | drains rows and blobs, then frees the name |
+| fork, import | `startFork`, `startImport` | copies from a sibling object or fetches from a remote |
 
 ```sh
 curl -u "x:$GIT_SECRET" -X POST "$HOST/api/v1/repos/acme/web/compact"
@@ -193,9 +190,9 @@ curl -u "x:$GIT_SECRET" -X POST "$HOST/api/v1/repos/acme/web/compact"
 ## What it reports
 
 ```typescript
-const repo = yield * client.repos.get({ params: { owner: "acme", repo: "web" } });
+const repo = yield* client.repos.get({ params: { owner: "acme", repo: "web" } });
 
-repo.objects; // { loose, resident, packed, r2, bytes }
+repo.objects;  // { loose, resident, packed, r2, bytes }
 repo.lastPush; // { ingestMs, stageMs, connectivityMs, finalizeMs, totalMs }
 ```
 

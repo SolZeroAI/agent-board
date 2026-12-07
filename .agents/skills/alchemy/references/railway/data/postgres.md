@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/postgres
      upstream: website/src/content/docs/railway/data/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -23,8 +23,8 @@ Pass a Project. Alchemy generates a unique name, password, volume,
 and a public TCP proxy.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const db = yield * Railway.Postgres("Db", { project: site });
+const site = yield* Railway.Project("Site");
+const db = yield* Railway.Postgres("Db", { project: site });
 ```
 
 :::caution[Changing `project` replaces Postgres]
@@ -78,12 +78,10 @@ and deploy-time migrations. In-service connections always use the
 private hostname.
 
 ```typescript
-const db =
-  yield *
-  Railway.Postgres("Db", {
-    project: site,
-    public: false,
-  });
+const db = yield* Railway.Postgres("Db", {
+  project: site,
+  public: false,
+});
 ```
 
 Attach a standalone [`TcpProxy`](/railway/networking#tcp-proxies)
@@ -95,12 +93,10 @@ with `public: false`.
 Default is Postgres 16 with SSL. Pass `image` to pin another tag.
 
 ```typescript
-const db =
-  yield *
-  Railway.Postgres("Db", {
-    project: site,
-    image: "ghcr.io/railwayapp-templates/postgres-ssl:17",
-  });
+const db = yield* Railway.Postgres("Db", {
+  project: site,
+  image: "ghcr.io/railwayapp-templates/postgres-ssl:17",
+});
 ```
 
 ## Superuser
@@ -112,14 +108,12 @@ a password is generated on first create.
 ```typescript
 import * as Redacted from "effect/Redacted";
 
-const db =
-  yield *
-  Railway.Postgres("Db", {
-    project: site,
-    user: "app",
-    database: "app",
-    password: Redacted.make("…"),
-  });
+const db = yield* Railway.Postgres("Db", {
+  project: site,
+  user: "app",
+  database: "app",
+  password: Redacted.make("…"),
+});
 ```
 
 ## Module-scope declarations

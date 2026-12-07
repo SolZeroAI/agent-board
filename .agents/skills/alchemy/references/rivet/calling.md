@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/calling
      upstream: website/src/content/docs/rivet/calling.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Calling a Durable Object
 
@@ -9,19 +9,19 @@
 A caller reaches a room by naming it. It doesn't need to know where the room runs, or whether it's running at all: it sends the call to the control plane, and the control plane finds the room or starts it.
 
 <Sequence
-actors={[
-{ id: "api", label: "Api", type: "Worker or Lambda" },
-{ id: "gateway", label: "Gateway", type: "control plane" },
-{ id: "lobby", label: "lobby", type: "Room, on a node" },
-]}
-steps={[
-{ from: "api", to: "gateway", label: "join() on lobby, with the token" },
-{ note: "lobby is asleep", over: "gateway" },
-{ from: "gateway", to: "lobby", label: "start on a free node" },
-{ from: "gateway", to: "lobby", label: "join()" },
-{ from: "lobby", to: "api", label: "4", dashed: true },
-]}
-caption="The caller names the room and the gateway does the rest: it starts the room if it's asleep, then passes the call on. The caller never needs a route to the nodes."
+  actors={[
+    { id: "api", label: "Api", type: "Worker or Lambda" },
+    { id: "gateway", label: "Gateway", type: "control plane" },
+    { id: "lobby", label: "lobby", type: "Room, on a node" },
+  ]}
+  steps={[
+    { from: "api", to: "gateway", label: "join() on lobby, with the token" },
+    { note: "lobby is asleep", over: "gateway" },
+    { from: "gateway", to: "lobby", label: "start on a free node" },
+    { from: "gateway", to: "lobby", label: "join()" },
+    { from: "lobby", to: "api", label: "4", dashed: true },
+  ]}
+  caption="The caller names the room and the gateway does the rest: it starts the room if it's asleep, then passes the call on. The caller never needs a route to the nodes."
 />
 
 ## Get the class
@@ -52,7 +52,7 @@ const lobby = rooms.getByName("lobby");
 ## Call a method
 
 ```typescript title="src/api.ts"
-const visitors = yield * lobby.join();
+const visitors = yield* lobby.join();
 ```
 
 The stub has the class's methods, typed from it, so `join()` returns an `Effect<number>` because the room's `join` does. Each call runs in the room, against the lobby's state, wherever the lobby is running.
@@ -76,7 +76,7 @@ history: () =>
 The caller consumes it like any other stream:
 
 ```typescript title="src/api.ts"
-yield * lobby.history().pipe(Stream.runForEach((message) => Effect.log(message.text)));
+yield* lobby.history().pipe(Stream.runForEach((message) => Effect.log(message.text)));
 ```
 
 ## Fail with a typed error
@@ -94,10 +94,9 @@ join: () => (visitors >= 50 ? Effect.fail(new RoomFull({ limit: 50 })) : admit()
 The error crosses the wire with its tag and its fields, so the caller catches it by name:
 
 ```typescript title="src/api.ts"
-yield *
-  lobby
-    .join()
-    .pipe(Effect.catchTag("RoomFull", (error) => Effect.log(`the lobby holds ${error.limit}`)));
+yield* lobby.join().pipe(
+  Effect.catchTag("RoomFull", (error) => Effect.log(`the lobby holds ${error.limit}`)),
+);
 ```
 
 ## Forward an HTTP request
@@ -105,8 +104,8 @@ yield *
 A room with a `fetch` handler answers HTTP requests. A caller forwards the request it received:
 
 ```typescript title="src/api.ts"
-const request = yield * HttpServerRequest.HttpServerRequest;
-return yield * lobby.fetch(request);
+const request = yield* HttpServerRequest.HttpServerRequest;
+return yield* lobby.fetch(request);
 ```
 
 The room sees the request as it arrived, and its response goes back to the caller unchanged.

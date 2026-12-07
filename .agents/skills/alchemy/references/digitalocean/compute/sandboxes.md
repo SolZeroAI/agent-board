@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/compute/sandboxes
      upstream: website/src/content/docs/digitalocean/compute/sandboxes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sandboxes
 
@@ -11,24 +11,24 @@ A **sandbox** is a MicroVM: a small virtual machine with its own kernel, disk an
 A **template** is a sandbox prepared ahead of time from a container image, with your setup commands already run. Every sandbox created from it boots from its saved state, so packages you installed are already there.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 6,
-areas: ["api .", "s1 s2", ". base"],
-phoneAreas: ["api .", "s1 s2", ". base"],
-},
-{ id: "base", label: "MyTemplate", type: "template · node:22-bookworm", parent: "team", icon: "package" },
-{ id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
-{ id: "s1", label: "sandbox-7f3a", type: "MicroVM · request 1", parent: "team", icon: "box" },
-{ id: "s2", label: "sandbox-c91e", type: "MicroVM · request 2", parent: "team", icon: "box" },
-]}
-links={[
-{ from: "api", to: "s1", label: "creates" },
-{ from: "api", to: "s2", label: "creates" },
-{ from: "base", to: "s1", label: "boots" },
-{ from: "base", to: "s2", label: "boots" },
-]}
-caption="The template is declared in the Stack. The App creates a sandbox per request, each booting from the template, and deletes it when the request ends."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 6,
+      areas: ["api .", "s1 s2", ". base"],
+      phoneAreas: ["api .", "s1 s2", ". base"],
+    },
+    { id: "base", label: "MyTemplate", type: "template · node:22-bookworm", parent: "team", icon: "package" },
+    { id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
+    { id: "s1", label: "sandbox-7f3a", type: "MicroVM · request 1", parent: "team", icon: "box" },
+    { id: "s2", label: "sandbox-c91e", type: "MicroVM · request 2", parent: "team", icon: "box" },
+  ]}
+  links={[
+    { from: "api", to: "s1", label: "creates" },
+    { from: "api", to: "s2", label: "creates" },
+    { from: "base", to: "s1", label: "boots" },
+    { from: "base", to: "s2", label: "boots" },
+  ]}
+  caption="The template is declared in the Stack. The App creates a sandbox per request, each booting from the template, and deletes it when the request ends."
 />
 
 ## Declare a template
@@ -79,8 +79,8 @@ export default class Api extends DigitalOcean.App<Api>()(
 ## Expose a port
 
 ```typescript
-const sandbox = yield * sandboxes.create({ httpPort: 3000, autoPauseSeconds: 300 });
-yield * sandbox.exec("npx serve -l 3000 &");
+const sandbox = yield* sandboxes.create({ httpPort: 3000, autoPauseSeconds: 300 });
+yield* sandbox.exec("npx serve -l 3000 &");
 sandbox.url; // public URL of port 3000
 ```
 
@@ -89,7 +89,7 @@ With `autoPauseSeconds`, an idle sandbox pauses, keeping its memory and disk, an
 ## Size a sandbox
 
 ```typescript
-yield * sandboxes.create({ size: { cpu: 2, memory: 4096 } });
+yield* sandboxes.create({ size: { cpu: 2, memory: 4096 } });
 ```
 
 Sizes come in fixed pairs: 1 vCPU and 2 GiB, 2 and 4, 8 and 16, 16 and 32.
@@ -99,7 +99,7 @@ Sizes come in fixed pairs: 1 vCPU and 2 GiB, 2 and 4, 8 and 16, 16 and 32.
 A `Sandbox` resource is one sandbox declared in the Stack, created at deploy and deleted with it:
 
 ```typescript
-yield * DigitalOcean.Sandboxes.Sandbox("Preview", { base: yield * MyTemplate, httpPort: 3000 });
+yield* DigitalOcean.Sandboxes.Sandbox("Preview", { base: yield* MyTemplate, httpPort: 3000 });
 ```
 
 ## Limits

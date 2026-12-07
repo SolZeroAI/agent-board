@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/clusters/local
      upstream: website/src/content/docs/kubernetes/clusters/local.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Local clusters
 
@@ -12,20 +12,16 @@ Kubernetes resources, develop against a real cluster without paying
 for one, or run tests.
 
 ```typescript
-const cluster =
-  yield *
-  Kubernetes.LocalCluster("Cluster", {
-    name: "alchemy",
-  });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", {
+  name: "alchemy",
+});
 
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-    serviceType: "ClusterIP",
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+  serviceType: "ClusterIP",
+});
 ```
 
 Unlike [`Kubernetes.KubeConfig`](/kubernetes/clusters/connecting),
@@ -69,17 +65,15 @@ needs, so pass the whole resource as `cluster`:
 Effect programs therefore run without extra setup:
 
 ```typescript
-const hello =
-  yield *
-  Kubernetes.Job(
-    "Hello",
-    { cluster, main: import.meta.url },
-    Effect.gen(function* () {
-      return {
-        run: Effect.log("hello from a Job"),
-      };
-    }),
-  );
+const hello = yield* Kubernetes.Job(
+  "Hello",
+  { cluster, main: import.meta.url },
+  Effect.gen(function* () {
+    return {
+      run: Effect.log("hello from a Job"),
+    };
+  }),
+);
 ```
 
 ## Use kubectl
@@ -95,12 +89,10 @@ Set `kubeconfig` to write the context to a different file instead
 of `$KUBECONFIG` or `~/.kube/config`:
 
 ```typescript
-const cluster =
-  yield *
-  Kubernetes.LocalCluster("Cluster", {
-    name: "alchemy",
-    kubeconfig: "./.alchemy/kubeconfig",
-  });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", {
+  name: "alchemy",
+  kubeconfig: "./.alchemy/kubeconfig",
+});
 ```
 
 ## Reach services
@@ -122,17 +114,15 @@ To reach a service without `port-forward`, forward a host port to the
 node. This maps `localhost:8080` to port 30080 on the node:
 
 ```typescript
-const cluster =
-  yield *
-  Kubernetes.LocalCluster("Cluster", {
-    name: "alchemy",
-    nodes: [
-      {
-        role: "control-plane",
-        extraPortMappings: [{ containerPort: 30080, hostPort: 8080 }],
-      },
-    ],
-  });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", {
+  name: "alchemy",
+  nodes: [
+    {
+      role: "control-plane",
+      extraPortMappings: [{ containerPort: 30080, hostPort: 8080 }],
+    },
+  ],
+});
 ```
 
 Then give the service a `NodePort` Service on that port. A Deployment
@@ -140,30 +130,27 @@ labels its pods `app.kubernetes.io/name: <name>`, so a
 [Manifest](/kubernetes/objects/manifests) can select them:
 
 ```typescript
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    name: "web",
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-    serviceType: "ClusterIP",
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  name: "web",
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+  serviceType: "ClusterIP",
+});
 
-yield *
-  Kubernetes.Manifest("WebNodePort", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "Service",
-      metadata: { name: "web-nodeport", namespace: web.namespace },
-      spec: {
-        type: "NodePort",
-        selector: { "app.kubernetes.io/name": web.deploymentName },
-        ports: [{ port: 9898, targetPort: 9898, nodePort: 30080 }],
-      },
+yield* Kubernetes.Manifest("WebNodePort", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "Service",
+    metadata: { name: "web-nodeport", namespace: web.namespace },
+    spec: {
+      type: "NodePort",
+      selector: { "app.kubernetes.io/name": web.deploymentName },
+      ports: [{ port: 9898, targetPort: 9898, nodePort: 30080 }],
     },
-  });
+  },
+});
 ```
 
 `curl localhost:8080` now reaches podinfo. The same approach puts an
@@ -183,12 +170,10 @@ registry needs.
 Worker nodes pull from the registry too:
 
 ```typescript
-const cluster =
-  yield *
-  Kubernetes.LocalCluster("Cluster", {
-    name: "alchemy",
-    nodes: [{ role: "control-plane" }, { role: "worker" }, { role: "worker" }],
-  });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", {
+  name: "alchemy",
+  nodes: [{ role: "control-plane" }, { role: "worker" }, { role: "worker" }],
+});
 ```
 
 kind can't change a running cluster, so changing any of these fields
@@ -200,12 +185,10 @@ replaces the cluster.
 version:
 
 ```typescript
-const cluster =
-  yield *
-  Kubernetes.LocalCluster("Cluster", {
-    name: "alchemy",
-    nodeImage: "kindest/node:v1.33.1",
-  });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", {
+  name: "alchemy",
+  nodeImage: "kindest/node:v1.33.1",
+});
 ```
 
 Without it, kind uses its default node image. Changing `nodeImage`
@@ -216,13 +199,11 @@ replaces the cluster.
 Each cluster needs its own registry port:
 
 ```typescript
-const blue = yield * Kubernetes.LocalCluster("Blue", { name: "blue" });
-const green =
-  yield *
-  Kubernetes.LocalCluster("Green", {
-    name: "green",
-    registryPort: 5002,
-  });
+const blue = yield* Kubernetes.LocalCluster("Blue", { name: "blue" });
+const green = yield* Kubernetes.LocalCluster("Green", {
+  name: "green",
+  registryPort: 5002,
+});
 ```
 
 `registryPort` defaults to `5001`. Changing it recreates the registry

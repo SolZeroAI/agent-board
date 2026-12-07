@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma
      upstream: website/src/content/docs/prisma/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Prisma
 
@@ -15,23 +15,21 @@ Prisma is best known for Prisma ORM, a TypeScript ORM that generates a typed cli
 A project with a database, and an app deployed next to it:
 
 ```typescript title="alchemy.run.ts"
-const project = yield * Prisma.Project("app", { region: "us-east-1" });
+const project = yield* Prisma.Project("app", { region: "us-east-1" });
 
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    path: "./app",
-    build: "auto",
-    healthCheck: { path: "/api/health" },
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  path: "./app",
+  build: "auto",
+  healthCheck: { path: "/api/health" },
+});
 ```
 
 The app receives the database's `DATABASE_URL` automatically. From any other runtime, bind a connection with `Prisma.Connect` and hand its URL to Prisma ORM, Effect SQL or Drizzle:
 
 ```typescript title="src/worker.ts"
-const db = yield * Prisma.Connect(connection);
-const sql = yield * SQL.Postgres({ url: db.databaseUrl });
+const db = yield* Prisma.Connect(connection);
+const sql = yield* SQL.Postgres({ url: db.databaseUrl });
 ```
 
 ## Where to start

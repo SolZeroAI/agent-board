@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/tutorial/part-6
      upstream: website/src/content/docs/e2b/tutorial/part-6.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 6: Stages and CI
 
@@ -15,7 +15,7 @@ Each stage builds its own template and snapshot, named after the stage, and its 
 Stages share your E2B team. Sandboxes a stage's Worker creates carry the stage in their metadata (`alchemy::stage`), so you can list one stage's sandboxes without touching another's:
 
 ```typescript
-const staging = yield * sandboxes.list({ metadata: { "alchemy::stage": "staging" } });
+const staging = yield* sandboxes.list({ metadata: { "alchemy::stage": "staging" } });
 ```
 
 Destroying a stage leaves its sandboxes running until they time out.

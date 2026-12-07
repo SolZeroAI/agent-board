@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/rate-limiting
      upstream: website/src/content/docs/cloudflare/compute/rate-limiting.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Rate limiting
 
@@ -38,7 +38,9 @@ export default Cloudflare.Worker(
         const request = yield* HttpServerRequest;
         const ip = request.headers["cf-connecting-ip"] ?? "unknown";
 
-        const { success } = yield* throttle.limit({ key: ip }).pipe(Effect.orDie);
+        const { success } = yield* throttle
+          .limit({ key: ip })
+          .pipe(Effect.orDie);
 
         return success
           ? HttpServerResponse.text("ok")
@@ -62,27 +64,27 @@ Every key passed to `limit` gets its own budget. With
 is denied, while `"bob"` still has a full budget:
 
 ```typescript
-const a1 = yield * throttle.limit({ key: "alice" }); // { success: true }
-const a2 = yield * throttle.limit({ key: "alice" }); // { success: true }
-const a3 = yield * throttle.limit({ key: "alice" }); // { success: false }
-const b1 = yield * throttle.limit({ key: "bob" }); // { success: true }
+const a1 = yield* throttle.limit({ key: "alice" }); // { success: true }
+const a2 = yield* throttle.limit({ key: "alice" }); // { success: true }
+const a3 = yield* throttle.limit({ key: "alice" }); // { success: false }
+const b1 = yield* throttle.limit({ key: "bob" });   // { success: true }
 ```
 
 <Timeline
-end={10}
-lanes={[
-{ id: "a", label: 'key: "alice"' },
-{ id: "b", label: 'key: "bob"' },
-]}
-bars={[
-{ lane: "a", start: 0.2, end: 1.3, label: "ok" },
-{ lane: "a", start: 1.5, end: 2.6, label: "ok" },
-{ lane: "a", start: 2.9, end: 4.3, label: "denied", tone: "danger" },
-{ lane: "a", start: 6.3, end: 7.4, label: "ok" },
-{ lane: "b", start: 3.1, end: 4.2, label: "ok" },
-]}
-marks={[{ at: 6, label: "next 10s period" }]}
-caption="With limit 2 per 10 seconds, alice's third call is denied until the next period. bob has a budget of his own."
+  end={10}
+  lanes={[
+    { id: "a", label: 'key: "alice"' },
+    { id: "b", label: 'key: "bob"' },
+  ]}
+  bars={[
+    { lane: "a", start: 0.2, end: 1.3, label: "ok" },
+    { lane: "a", start: 1.5, end: 2.6, label: "ok" },
+    { lane: "a", start: 2.9, end: 4.3, label: "denied", tone: "danger" },
+    { lane: "a", start: 6.3, end: 7.4, label: "ok" },
+    { lane: "b", start: 3.1, end: 4.2, label: "ok" },
+  ]}
+  marks={[{ at: 6, label: "next 10s period" }]}
+  caption="With limit 2 per 10 seconds, alice's third call is denied until the next period. bob has a budget of his own."
 />
 
 Counting is approximate and local to the Cloudflare location serving
@@ -98,12 +100,12 @@ the `success: false` case). It lives in the Effect error channel like
 any other tagged error:
 
 ```typescript
-const { success } =
-  yield *
-  throttle.limit({ key }).pipe(
-    // fail open: allow the request if the limiter itself errors
-    Effect.catchTag("RateLimitError", () => Effect.succeed({ success: true })),
-  );
+const { success } = yield* throttle.limit({ key }).pipe(
+  // fail open: allow the request if the limiter itself errors
+  Effect.catchTag("RateLimitError", () =>
+    Effect.succeed({ success: true }),
+  ),
+);
 ```
 
 ## Declare the binding as env metadata

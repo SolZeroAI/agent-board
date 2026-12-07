@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/astro
      upstream: website/src/content/docs/hetzner/frontend/astro.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Astro
 
@@ -28,7 +28,7 @@ only used at build time, so a dev dependency is enough:
 
 Your `astro.config.*` file loads natively — integrations, Vite
 plugins, and any other non-serializable options work exactly as they
-do outside Alchemy. Alchemy merges a programmatic config _over_ it:
+do outside Alchemy. Alchemy merges a programmatic config *over* it:
 the Node adapter is injected for you (don't declare an `adapter` in
 your config — that fails the build with an actionable error), and
 options passed via the `astro` prop override the file's — see
@@ -169,7 +169,7 @@ export default defineConfig({
 ```
 
 The `astro` prop on the resource exposes common serializable options
-for deploy-specific overrides; Astro merges them _over_ the config
+for deploy-specific overrides; Astro merges them *over* the config
 file (scalars override, arrays like `integrations` and
 `vite.plugins` concatenate after the file's):
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/organizations-and-tokens
      upstream: website/src/content/docs/planetscale/organizations-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organizations and tokens
 
@@ -9,16 +9,16 @@
 Everything on PlanetScale belongs to an **organization**: its databases and their branches, its members, and its bill. There are two kinds of access to keep apart. A deploy credential lets Alchemy create and change databases. A **database credential** lets your app connect to one branch.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization" },
-{ id: "db", label: "app", type: "database", parent: "org" },
-{ id: "main", label: "main", type: "branch · production", parent: "db" },
-{ id: "r1", label: "app_rw", type: "role · readwriter", parent: "main", tone: "accent" },
-{ id: "pr", label: "pr-42", type: "branch", parent: "db" },
-{ id: "r2", label: "app_rw", type: "role · readwriter", parent: "pr", tone: "accent" },
-]}
-scopes={[{ on: "org", label: "service token: deploys" }]}
-caption="The service token Alchemy deploys with reaches the organization. Your app gets a role on one branch, which reaches that branch's data and nothing else."
+  nodes={[
+    { id: "org", label: "acme", type: "organization" },
+    { id: "db", label: "app", type: "database", parent: "org" },
+    { id: "main", label: "main", type: "branch · production", parent: "db" },
+    { id: "r1", label: "app_rw", type: "role · readwriter", parent: "main", tone: "accent" },
+    { id: "pr", label: "pr-42", type: "branch", parent: "db" },
+    { id: "r2", label: "app_rw", type: "role · readwriter", parent: "pr", tone: "accent" },
+  ]}
+  scopes={[{ on: "org", label: "service token: deploys" }]}
+  caption="The service token Alchemy deploys with reaches the organization. Your app gets a role on one branch, which reaches that branch's data and nothing else."
 />
 
 ## Sign in with a profile

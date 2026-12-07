@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom/guides/dashboards
      upstream: website/src/content/docs/axiom/guides/dashboards.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Dashboards as code
 
@@ -21,20 +21,19 @@ a dataset to query ([ingest](/axiom/data/ingest)).
 ```typescript
 import * as Axiom from "@alchemy.run/axiom";
 
-yield *
-  Axiom.Dashboard("ops", {
-    dashboard: {
-      name: "Ops Overview",
-      owner: "", // org-shared — required for API tokens
-      description: "Top-level service health",
-      charts: [],
-      layout: [],
-      refreshTime: 60, // seconds: 15 | 60 | 300
-      schemaVersion: 2,
-      timeWindowStart: "qr-now-1h",
-      timeWindowEnd: "qr-now",
-    },
-  });
+yield* Axiom.Dashboard("ops", {
+  dashboard: {
+    name: "Ops Overview",
+    owner: "",                 // org-shared — required for API tokens
+    description: "Top-level service health",
+    charts: [],
+    layout: [],
+    refreshTime: 60,           // seconds: 15 | 60 | 300
+    schemaVersion: 2,
+    timeWindowStart: "qr-now-1h",
+    timeWindowEnd: "qr-now",
+  },
+});
 ```
 
 The resource takes the full dashboard document at `schemaVersion: 2`.
@@ -58,19 +57,18 @@ const errors: Chart = {
   },
 };
 
-yield *
-  Axiom.Dashboard("errors", {
-    dashboard: {
-      name: "Errors",
-      owner: "",
-      refreshTime: 60,
-      schemaVersion: 2,
-      timeWindowStart: "qr-now-24h",
-      timeWindowEnd: "qr-now",
-      charts: [errors],
-      layout: [{ i: errors.id, x: 0, y: 0, w: 12, h: 6 } satisfies LayoutCell],
-    },
-  });
+yield* Axiom.Dashboard("errors", {
+  dashboard: {
+    name: "Errors",
+    owner: "",
+    refreshTime: 60,
+    schemaVersion: 2,
+    timeWindowStart: "qr-now-24h",
+    timeWindowEnd: "qr-now",
+    charts: [errors],
+    layout: [{ i: errors.id, x: 0, y: 0, w: 12, h: 6 } satisfies LayoutCell],
+  },
+});
 ```
 
 `chart.id` is a free-form string you pick — the layout cell's `i`
@@ -158,20 +156,19 @@ Every chart in `charts` needs a matching cell.
 ## Compare against yesterday
 
 ```typescript
-yield *
-  Axiom.Dashboard("compare", {
-    dashboard: {
-      name: "Compare vs yesterday",
-      owner: "",
-      refreshTime: 300,
-      schemaVersion: 2,
-      timeWindowStart: "qr-now-1h",
-      timeWindowEnd: "qr-now",
-      against: "-1d", // overlay the same window from 24h ago
-      charts: [],
-      layout: [],
-    },
-  });
+yield* Axiom.Dashboard("compare", {
+  dashboard: {
+    name: "Compare vs yesterday",
+    owner: "",
+    refreshTime: 300,
+    schemaVersion: 2,
+    timeWindowStart: "qr-now-1h",
+    timeWindowEnd: "qr-now",
+    against: "-1d",            // overlay the same window from 24h ago
+    charts: [],
+    layout: [],
+  },
+});
 ```
 
 `against` overlays each chart with the same query shifted by the
@@ -196,18 +193,17 @@ worth knowing up front:
 ## Save a view
 
 ```typescript
-yield *
-  Axiom.View("recent-errors", {
-    name: "recent-errors",
-    description: "Last 100 5xx responses",
-    datasets: ["my-app-traces"],
-    aplQuery: `
+yield* Axiom.View("recent-errors", {
+  name: "recent-errors",
+  description: "Last 100 5xx responses",
+  datasets: ["my-app-traces"],
+  aplQuery: `
     ['my-app-traces']
     | where status >= 500
     | order by _time desc
     | take 100
   `,
-  });
+});
 ```
 
 A `View` is a named, shareable APL query — the investigation you keep
@@ -217,14 +213,13 @@ renaming a view is a replacement (delete old, create new).
 ## Mark deploys with annotations
 
 ```typescript
-yield *
-  Axiom.Annotation("deploy-1.2.3", {
-    type: "deploy",
-    title: "Release 1.2.3",
-    datasets: ["my-app-traces", "my-app-logs"],
-    time: new Date().toISOString(),
-    url: "https://github.com/acme/app/releases/tag/v1.2.3",
-  });
+yield* Axiom.Annotation("deploy-1.2.3", {
+  type: "deploy",
+  title: "Release 1.2.3",
+  datasets: ["my-app-traces", "my-app-logs"],
+  time: new Date().toISOString(),
+  url: "https://github.com/acme/app/releases/tag/v1.2.3",
+});
 ```
 
 An `Annotation` draws a vertical marker on every chart over the

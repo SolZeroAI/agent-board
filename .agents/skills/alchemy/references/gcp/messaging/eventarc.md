@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/messaging/eventarc
      upstream: website/src/content/docs/gcp/messaging/eventarc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Eventarc
 
@@ -16,13 +16,13 @@ each event.
 Google services report what happens in your project as **events**, in the CloudEvents format: a type, a source, attributes, and data. An Eventarc **trigger** delivers the events that match all of its filters to one service.
 
 <Fanout
-item={{ title: "CloudEvent", lines: ['"type": "…firestore.document.v1.created"', '"database": "shop"', '"document": "orders/o_104"'] }}
-group="Eventarc triggers"
-routes={[
-{ label: "OrderCreated", condition: ["type = …document.v1.created", "database = shop", "document matches orders/{id}"], target: { label: "Auditor", type: "Cloud Run service" } },
-{ label: "OrderDeleted", condition: ["type = …document.v1.deleted", "database = shop"], target: { label: "Cleanup", type: "Cloud Run service" }, match: false },
-]}
-caption="A new order document matches every filter of the OrderCreated trigger, so Auditor gets it. The trigger for deletions ignores it."
+  item={{ title: "CloudEvent", lines: ['"type": "…firestore.document.v1.created"', '"database": "shop"', '"document": "orders/o_104"'] }}
+  group="Eventarc triggers"
+  routes={[
+    { label: "OrderCreated", condition: ["type = …document.v1.created", "database = shop", "document matches orders/{id}"], target: { label: "Auditor", type: "Cloud Run service" } },
+    { label: "OrderDeleted", condition: ["type = …document.v1.deleted", "database = shop"], target: { label: "Cleanup", type: "Cloud Run service" }, match: false },
+  ]}
+  caption="A new order document matches every filter of the OrderCreated trigger, so Auditor gets it. The trigger for deletions ignores it."
 />
 
 ## React to new Firestore documents
@@ -52,9 +52,9 @@ export default class Auditor extends GCP.Function<Auditor>()(
         ],
       },
       (event) =>
-        db
-          .set(`audit/${event.id}`, { document: event.attributes.document ?? "" })
-          .pipe(Effect.orDie),
+        db.set(`audit/${event.id}`, { document: event.attributes.document ?? "" }).pipe(
+          Effect.orDie,
+        ),
     );
 
     return { fetch: Effect.succeed(HttpServerResponse.text("ok")) };

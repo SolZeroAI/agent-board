@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/rivetkit-rust
      upstream: website/src/content/docs/rivet/rivetkit-rust.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Rust Actors
 
@@ -162,7 +162,7 @@ Pools on container platforms build and run the image there: ECS, Kubernetes, Clo
 Callers use RivetKit's clients, as [Rivet's Rust quickstart](https://rivet.dev/actors/docs/quickstart/rust/) describes: `rivetkit::client` from Rust, or `rivetkit/client` from TypeScript, which calls a Rust Actor by name. The Durable Object's attributes give them what to connect with:
 
 ```typescript title="alchemy.run.ts"
-const counter = yield * Counter;
+const counter = yield* Counter;
 return { endpoint: counter.endpoint, namespace: counter.namespace, pool: counter.pool };
 ```
 

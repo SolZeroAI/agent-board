@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/nuke
      upstream: website/src/content/docs/cli/nuke.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # nuke
 
@@ -67,28 +67,28 @@ Each selected provider's local variant is built lazily, as it is scanned, so `--
 
 Deletion runs in passes: each pass attempts every remaining resource, failures are retried in the next pass, and dependency ordering emerges without a graph. The loop stops when a pass makes no progress and reports `N resource(s) could not be deleted`.
 
-`--concurrency` bounds how many providers are scanned/deleted in parallel (default 16; `0` = unbounded, which is usually _slower_ because it triggers provider-side rate limiting and retry backoff). Resources within a provider always delete concurrently.
+`--concurrency` bounds how many providers are scanned/deleted in parallel (default 16; `0` = unbounded, which is usually *slower* because it triggers provider-side rate limiting and retry backoff). Resources within a provider always delete concurrently.
 
 `--scan-timeout` bounds each provider's `list` call (default 60s) and `--timeout` each `delete` call (default 120s), so one slow or hanging provider can't stall the whole run. Scan failures are swallowed — the provider contributes 0 resources — and logged to the run log in `.alchemy/log`.
 
 ## Flags
 
-| Option                | Description                                                                                                                                                                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config, -c <file>` | Stack file to import (defaults to `alchemy.run.ts`); used only to discover which providers are registered                                                                                                                                             |
-| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                                                                                                                                                     |
-| `--env-file <path>`   | Load environment variables from a file                                                                                                                                                                                                                |
-| `--yes`               | Skip the confirmation prompt                                                                                                                                                                                                                          |
-| `--dry-run`           | Report what would be deleted, then exit without deleting                                                                                                                                                                                              |
+| Option                | Description                                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--config, -c <file>`              | Stack file to import (defaults to `alchemy.run.ts`); used only to discover which providers are registered                                                              |
+| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                                                               |
+| `--env-file <path>`   | Load environment variables from a file                                                                                                                                 |
+| `--yes`               | Skip the confirmation prompt                                                                                                                                           |
+| `--dry-run`           | Report what would be deleted, then exit without deleting                                                                                                               |
 | `--concurrency <n>`   | Max number of providers scanned/deleted in parallel (resources within a provider are always deleted concurrently). Use 0 for unbounded. Default: 16 — unbounded tends to be slower because it triggers provider-side rate limiting and retry backoff. |
-| `--timeout <s>`       | Per-provider timeout (seconds) for each delete call, so one slow or hanging provider can't stall the whole run. Default: 120.                                                                                                                         |
-| `--scan-timeout <s>`  | Per-provider timeout (seconds) for each list call during the scan. Default: 60.                                                                                                                                                                       |
-| `--include <glob>`    | Glob of provider IDs to include (e.g. `'Cloudflare.*'` or `'Cloudflare.Worker'`). Repeatable; when omitted, every provider is included.                                                                                                               |
-| `--exclude <glob>`    | Glob of provider IDs to exclude (applied after `--include`). Repeatable.                                                                                                                                                                              |
-| `--filter <expr>`     | JavaScript expression evaluated with `resource` in scope. Any resource for which an expression is truthy is **spared**. Repeatable.                                                                                                                   |
-| `--local`             | Enumerate and delete LOCAL (emulated) resources instead of real cloud ones. Only providers with a local implementation participate.                                                                                                                   |
-| `--independent`       | Delete each resource independently with per-resource retries and backoff instead of coordinated passes, where one slow delete delays the next pass for everything.                                                                                    |
-| `--retries <n>`       | With `--independent`: retries per resource after the initial delete attempt (each attempt still bounded by `--timeout`). Default: 10.                                                                                                                 |
+| `--timeout <s>`       | Per-provider timeout (seconds) for each delete call, so one slow or hanging provider can't stall the whole run. Default: 120.                                          |
+| `--scan-timeout <s>`  | Per-provider timeout (seconds) for each list call during the scan. Default: 60.                                                                                        |
+| `--include <glob>`    | Glob of provider IDs to include (e.g. `'Cloudflare.*'` or `'Cloudflare.Worker'`). Repeatable; when omitted, every provider is included.                                |
+| `--exclude <glob>`    | Glob of provider IDs to exclude (applied after `--include`). Repeatable.                                                                                               |
+| `--filter <expr>`     | JavaScript expression evaluated with `resource` in scope. Any resource for which an expression is truthy is **spared**. Repeatable.                                    |
+| `--local`             | Enumerate and delete LOCAL (emulated) resources instead of real cloud ones. Only providers with a local implementation participate.                                    |
+| `--independent`       | Delete each resource independently with per-resource retries and backoff instead of coordinated passes, where one slow delete delays the next pass for everything.     |
+| `--retries <n>`       | With `--independent`: retries per resource after the initial delete attempt (each attempt still bounded by `--timeout`). Default: 10.                                  |
 
 ## Debugging
 

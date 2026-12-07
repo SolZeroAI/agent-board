@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/effect-workflows
      upstream: website/src/content/docs/cloudflare/compute/effect-workflows.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect workflows
 
@@ -85,9 +85,7 @@ export default class AppWorker extends Cloudflare.Worker<AppWorker>()(
   Effect.gen(function* () {
     return {};
   }).pipe(
-    Effect.provide(
-      GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.layerDurableObjectEngine())),
-    ),
+    Effect.provide(GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.layerDurableObjectEngine()))),
   ),
 ) {}
 ```
@@ -126,9 +124,7 @@ export default class AppWorker extends Cloudflare.Worker<AppWorker>()(
       }),
     };
   }).pipe(
-    Effect.provide(
-      GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.layerDurableObjectEngine())),
-    ),
+    Effect.provide(GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.layerDurableObjectEngine()))),
   ),
 ) {}
 ```
@@ -146,7 +142,7 @@ Store the run's `executionId`, and get the run back with `get`:
 
 ```typescript
 const run = greet.get(executionId);
-const status = yield * run.status;
+const status = yield* run.status;
 ```
 
 `status` is `NotStarted`, `Running`, `Completed` with its result, `Failed`
@@ -161,7 +157,7 @@ all, and each run is one Workflow instance. Swap the engine and nothing else
 changes:
 
 ```typescript
-Effect.provide(GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.NativeEngine)));
+Effect.provide(GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.NativeEngine)))
 ```
 
 Steps run with `step.do`, sleeps with `step.sleep`, and signals are
@@ -169,13 +165,24 @@ Workflow events, so runs show up in the Cloudflare dashboard step by step.
 Cloudflare's limits apply: steps per instance, the size of each step's
 result, and a year at most for a wait.
 
+To keep runs' payloads, step results and outputs inside a jurisdiction, create
+the engine's Workflow there. Cloudflare fixes a Workflow's jurisdiction when it
+creates it, so set it before the first deploy: changing it later deletes the
+runs in flight.
+
+```typescript
+Effect.provide(
+  GreetLive.pipe(Layer.provideMerge(Cloudflare.Workflows.layerNativeEngine({ jurisdiction: "eu" }))),
+)
+```
+
 ## Sleep durably
 
 `DurableClock.sleep` waits on a Durable Object alarm or a Workflow sleep, so
 the wait survives restarts and costs nothing while it lasts:
 
 ```typescript
-yield * DurableClock.sleep({ name: "cool-off", duration: "1 hour" });
+yield* DurableClock.sleep({ name: "cool-off", duration: "1 hour" });
 ```
 
 Sleeps of a minute or less run in memory by default. Pass
@@ -190,13 +197,13 @@ it arrives.
 ```typescript
 export const Approval = DurableDeferred.make("approval", { success: Schema.String });
 
-const approvedBy = yield * DurableDeferred.await(Approval);
+const approvedBy = yield* DurableDeferred.await(Approval);
 ```
 
 Send it with the run's `signal`:
 
 ```typescript
-yield * greet.get(executionId).signal(Approval, "agent-7");
+yield* greet.get(executionId).signal(Approval, "agent-7");
 ```
 
 ## Undo a step when a later one fails
@@ -205,10 +212,9 @@ yield * greet.get(executionId).signal(Approval, "agent-7");
 succeeded. Compensations run last step first.
 
 ```typescript
-yield *
-  Activity.make({ name: "reserve", execute: reserve(order) }).pipe(
-    Checkout.withCompensation(() => Activity.make({ name: "release", execute: release(order) })),
-  );
+yield* Activity.make({ name: "reserve", execute: reserve(order) }).pipe(
+  Checkout.withCompensation(() => Activity.make({ name: "release", execute: release(order) })),
+);
 ```
 
 `run.interrupt` stops a run where it waits, and its compensations run too.
@@ -242,7 +248,9 @@ export const CheckoutLive = Workflows.layer(
     return Effect.fn(function* ({ orderId }) {
       yield* Activity.make({
         name: "receipt",
-        execute: receipts.put(`${orderId}.json`, JSON.stringify({ orderId })).pipe(Effect.orDie),
+        execute: receipts
+          .put(`${orderId}.json`, JSON.stringify({ orderId }))
+          .pipe(Effect.orDie),
       });
     });
   }),
@@ -257,7 +265,7 @@ Effect.provide(
     Layer.provideMerge(Cloudflare.Workflows.layerDurableObjectEngine()),
     Layer.provide(Cloudflare.R2.WriteBucketBinding),
   ),
-);
+)
 ```
 
 A Durable Object namespace works the same way: `yield* Journal` in the

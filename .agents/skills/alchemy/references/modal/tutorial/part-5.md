@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/tutorial/part-5
      upstream: website/src/content/docs/modal/tutorial/part-5.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 5: Testing
 
@@ -39,9 +39,7 @@ test(
   Effect.gen(function* () {
     const { url } = yield* stack;
     yield* Test.executeWhenReady(
-      HttpClientRequest.put(`${url}/users/ada/files/notes.md`).pipe(
-        HttpClientRequest.bodyText("hello"),
-      ),
+      HttpClientRequest.put(`${url}/users/ada/files/notes.md`).pipe(HttpClientRequest.bodyText("hello")),
     );
     const res = yield* HttpClient.execute(
       HttpClientRequest.post(`${url}/users/ada/run`).pipe(

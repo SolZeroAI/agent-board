@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/outputs
      upstream: website/src/content/docs/infrastructure-as-code/outputs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Inputs & Outputs
 
@@ -24,7 +24,7 @@ of how the graph deploys, see
 ## What an Output is
 
 ```typescript
-const bucket = yield * Cloudflare.R2.Bucket("Bucket");
+const bucket = yield* Cloudflare.R2.Bucket("Bucket");
 
 bucket.bucketName;
 // ^? Output<string>
@@ -49,10 +49,10 @@ Reading a property off a resource (or any `Output`) returns another
 `Output`:
 
 ```typescript
-const bucket = yield * Cloudflare.R2.Bucket("Bucket");
+const bucket = yield* Cloudflare.R2.Bucket("Bucket");
 
-bucket.bucketName; // Output<string>
-bucket.bucketArn; // Output<string>
+bucket.bucketName;        // Output<string>
+bucket.bucketArn;         // Output<string>
 bucket.tags?.environment; // Output<string | undefined>
 ```
 
@@ -66,9 +66,9 @@ When you need an `Output` shape but the value is already known:
 ```typescript
 import * as Output from "alchemy/Output";
 
-Output.literal("hello"); // Output<string>
-Output.literal(42); // Output<number>
-Output.literal({ a: 1 }); // Output<{ a: number }>
+Output.literal("hello");      // Output<string>
+Output.literal(42);           // Output<number>
+Output.literal({ a: 1 });     // Output<{ a: number }>
 ```
 
 Useful as a default for an optional output, or as a placeholder in
@@ -80,9 +80,9 @@ Lifts a plain value, an `Effect`, or an existing `Output` into an
 `Output`:
 
 ```typescript
-Output.asOutput("foo"); // wraps as a literal
-Output.asOutput(Effect.succeed(123)); // wraps as an EffectExpr
-Output.asOutput(existingOutput); // returns it unchanged
+Output.asOutput("foo");                  // wraps as a literal
+Output.asOutput(Effect.succeed(123));    // wraps as an EffectExpr
+Output.asOutput(existingOutput);         // returns it unchanged
 ```
 
 Use this when writing helpers that should accept "anything output-y."
@@ -95,7 +95,7 @@ services (cloud credentials, region, ...) provided — and never inside
 a deployed runtime:
 
 ```typescript
-Output.fromEffect(lookupLatestAmi()); // Output<string>
+Output.fromEffect(lookupLatestAmi());   // Output<string>
 ```
 
 This is the low-level seam for lookup helpers that read cloud state to
@@ -109,13 +109,11 @@ finders (`AWS.EC2.getAmi`, `AWS.EC2.amazonLinux2023()`,
 `AWS.EC2.ubuntu2404()`, ...) are built on:
 
 ```typescript
-const instance =
-  yield *
-  AWS.EC2.Instance("web", {
-    imageId: AWS.EC2.amazonLinux2023(),
-    instanceType: "t3.micro",
-    subnetId: subnet.subnetId,
-  });
+const instance = yield* AWS.EC2.Instance("web", {
+  imageId: AWS.EC2.amazonLinux2023(),
+  instanceType: "t3.micro",
+  subnetId: subnet.subnetId,
+});
 ```
 
 The effect must not fail (`E = never`) — die with a descriptive error
@@ -130,7 +128,9 @@ resolves:
 ```typescript
 import * as Output from "alchemy/Output";
 
-const upper = bucket.bucketName.pipe(Output.map((name) => name.toUpperCase()));
+const upper = bucket.bucketName.pipe(
+  Output.map((name) => name.toUpperCase()),
+);
 // Output<string>
 ```
 
@@ -196,7 +196,9 @@ to a tuple (preserving the input shape and types):
 const both = Output.all(bucket.bucketName, queue.queueUrl);
 // Output<[string, string]>
 
-const url = both.pipe(Output.map(([name, queue]) => `s3://${name}?dlq=${queue}`));
+const url = both.pipe(
+  Output.map(([name, queue]) => `s3://${name}?dlq=${queue}`),
+);
 ```
 
 If you pass an array of `Output<T>` of unknown length, the result
@@ -226,8 +228,8 @@ You rarely call this directly because resources already act like
 `Output`s, but it's how the conversion happens internally:
 
 ```typescript
-const bucketOut = Output.of(bucket); // Output<Bucket>
-const refOut = Output.of(Ref({ id: "B" })); // for cross-stack refs
+const bucketOut = Output.of(bucket);          // Output<Bucket>
+const refOut    = Output.of(Ref({ id: "B" })); // for cross-stack refs
 ```
 
 Use `Output.of(Ref(...))` (or [`Output.ref`](#ref))
@@ -254,18 +256,16 @@ collects upstream dependencies, and waits for them to resolve
 before calling the provider.
 
 ```typescript
-const queue =
-  yield *
-  AWS.SQS.Queue("Jobs", {
-    name: Output.interpolate`${bucket.bucketName}-events`,
-    tags: {
-      bucket: bucket.bucketName,
-      region: Output.literal("us-west-2"),
-    },
-    deadLetter: {
-      queueUrl: dlq.queueUrl,
-    },
-  });
+const queue = yield* AWS.SQS.Queue("Jobs", {
+  name: Output.interpolate`${bucket.bucketName}-events`,
+  tags: {
+    bucket: bucket.bucketName,
+    region: Output.literal("us-west-2"),
+  },
+  deadLetter: {
+    queueUrl: dlq.queueUrl,
+  },
+});
 ```
 
 Plain values, Outputs, nested objects, and arrays are all valid —
@@ -273,12 +273,12 @@ the engine evaluates them recursively.
 
 ## Helpers
 
-| Helper                        | Returns                                     |
-| ----------------------------- | ------------------------------------------- |
-| `Output.isOutput(v)`          | `true` if `v` is an `Output<T>`             |
-| `Output.isExpr(v)`            | `true` for any internal expression node     |
-| `Output.upstream(o)`          | Map of upstream resources `o` depends on    |
-| `Output.hasOutputs(v)`        | `true` if `v` (or anything inside) is lazy  |
+| Helper                 | Returns                                       |
+| ---------------------- | --------------------------------------------- |
+| `Output.isOutput(v)`   | `true` if `v` is an `Output<T>`               |
+| `Output.isExpr(v)`     | `true` for any internal expression node       |
+| `Output.upstream(o)`   | Map of upstream resources `o` depends on      |
+| `Output.hasOutputs(v)` | `true` if `v` (or anything inside) is lazy    |
 | `Output.toEnvKey(id, suffix)` | `"my-bucket" + "name"` → `"MY_BUCKET_NAME"` |
 
 `upstream` and `hasOutputs` power the dependency graph — most code
@@ -296,10 +296,9 @@ import * as Redacted from "effect/Redacted";
 
 const apiKey = Redacted.make(env.API_KEY);
 
-yield *
-  MyService("svc", {
-    apiKey, // stays Redacted in state and logs
-  });
+yield* MyService("svc", {
+  apiKey, // stays Redacted in state and logs
+});
 ```
 
 ## Evaluation semantics
@@ -328,17 +327,17 @@ declared.
 
 ## Cheat sheet
 
-| You want to…                                  | Use                                            |
-| --------------------------------------------- | ---------------------------------------------- |
-| Reference an attribute that doesn't exist yet | `resource.attr`                                |
-| Wrap a constant as an Output                  | `Output.literal(value)`                        |
-| Coerce a value / Effect / Output to Output    | `Output.asOutput(x)`                           |
-| Transform an Output                           | `output.pipe(Output.map(fn))`                  |
-| Transform with an Effect                      | `output.pipe(Output.mapEffect(fn))`            |
-| Combine several Outputs                       | `Output.all(a, b, c)`                          |
-| Build a string from Outputs                   | `` Output.interpolate`a/${b}/c` ``             |
-| Read a resource from another stack            | `Output.ref<typeof X>("id", { stack, stage })` |
-| Inspect dependencies                          | `Output.upstream(output)`                      |
+| You want to…                                | Use                                          |
+| ------------------------------------------- | -------------------------------------------- |
+| Reference an attribute that doesn't exist yet | `resource.attr`                            |
+| Wrap a constant as an Output                | `Output.literal(value)`                      |
+| Coerce a value / Effect / Output to Output  | `Output.asOutput(x)`                         |
+| Transform an Output                         | `output.pipe(Output.map(fn))`                |
+| Transform with an Effect                    | `output.pipe(Output.mapEffect(fn))`          |
+| Combine several Outputs                     | `Output.all(a, b, c)`                        |
+| Build a string from Outputs                 | `` Output.interpolate`a/${b}/c` ``           |
+| Read a resource from another stack          | `Output.ref<typeof X>("id", { stack, stage })` |
+| Inspect dependencies                        | `Output.upstream(output)`                    |
 
 ## Where next
 

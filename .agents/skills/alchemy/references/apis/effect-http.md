@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/apis/effect-http
      upstream: website/src/content/docs/apis/effect-http.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect HTTP
 
@@ -92,7 +92,9 @@ export const createTask = HttpApiEndpoint.post("createTask", "/", {
   success: Task,
 });
 
-export class TasksGroup extends HttpApiGroup.make("Tasks").add(getTask).add(createTask) {}
+export class TasksGroup extends HttpApiGroup.make("Tasks")
+  .add(getTask)
+  .add(createTask) {}
 
 export class TaskApi extends HttpApi.make("TaskApi").add(TasksGroup) {}
 ```
@@ -135,7 +137,7 @@ const tasksGroup = HttpApiBuilder.group(TaskApi, "Tasks", (handlers) =>
 );
 ```
 
-`HttpApiBuilder.group` _constructs_ a handler Layer — it runs
+`HttpApiBuilder.group` *constructs* a handler Layer — it runs
 nothing, which is what makes it safe at Construction/plan time
 ([Phases](/infrastructure-as-effects/phases)) — and each
 handler receives the typed request its endpoint declared:
@@ -156,11 +158,12 @@ import * as HttpRouter from "effect/http/HttpRouter";
 
 // platform = the host's platform service Layers — differs per host
 return {
-  fetch:
-    yield *
-    HttpRouter.toHttpEffect(
-      HttpApiBuilder.layer(TaskApi).pipe(Layer.provide(tasksGroup), Layer.provide(platform)),
+  fetch: yield* HttpRouter.toHttpEffect(
+    HttpApiBuilder.layer(TaskApi).pipe(
+      Layer.provide(tasksGroup),
+      Layer.provide(platform),
     ),
+  ),
 };
 ```
 
@@ -195,7 +198,7 @@ any HTTP library, against the same validated contract.
 
 ## A typed client
 
-For consumers that _are_ Effect programs, the same `TaskApi` value
+For consumers that *are* Effect programs, the same `TaskApi` value
 drives a fully typed client — no codegen, no string URLs:
 
 ```typescript

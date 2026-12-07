@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/services/operating
      upstream: website/src/content/docs/modal/services/operating.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Operate services
 
@@ -11,8 +11,8 @@ A running program can watch your Modal services and steer them: read a function'
 ## Watch a function's backlog
 
 ```typescript
-const embed = yield * Modal.ReadFunction(Embed);
-const { backlog, runningInputs } = yield * embed.stats();
+const embed = yield* Modal.ReadFunction(Embed);
+const { backlog, runningInputs } = yield* embed.stats();
 ```
 
 `timeRangeStats`, `metrics`, `calls` and `callCount` cover history.
@@ -20,8 +20,8 @@ const { backlog, runningInputs } = yield * embed.stats();
 ## Scale ahead of traffic
 
 ```typescript
-const generate = yield * Modal.ScaleFunction(Generate);
-yield * generate.update({ minContainers: 4, bufferContainers: 2 });
+const generate = yield* Modal.ScaleFunction(Generate);
+yield* generate.update({ minContainers: 4, bufferContainers: 2 });
 ```
 
 The override lasts until the next deploy.
@@ -29,16 +29,16 @@ The override lasts until the next deploy.
 ## Read a server's requests
 
 ```typescript
-const api = yield * Modal.ReadServer(Api);
-const recent = yield * api.requests({ limit: 20 });
-const stats = yield * api.stats({ since: new Date(Date.now() - 600_000) });
+const api = yield* Modal.ReadServer(Api);
+const recent = yield* api.requests({ limit: 20 });
+const stats = yield* api.stats({ since: new Date(Date.now() - 600_000) });
 ```
 
 ## Read an App's logs
 
 ```typescript
-const backend = yield * Modal.ReadApp(Backend);
-const errors = yield * backend.logs({ since: new Date(Date.now() - 3_600_000), stream: "stderr" });
+const backend = yield* Modal.ReadApp(Backend);
+const errors = yield* backend.logs({ since: new Date(Date.now() - 3_600_000), stream: "stderr" });
 ```
 
 Logs cover every function, server and sandbox in the App.
@@ -46,8 +46,8 @@ Logs cover every function, server and sandbox in the App.
 ## Roll a deploy back
 
 ```typescript
-const backend = yield * Modal.WriteApp(Backend);
-yield * backend.rollback();
+const backend = yield* Modal.WriteApp(Backend);
+yield* backend.rollback();
 ```
 
 `rollover`, `promote` and `stop` are on the same client.

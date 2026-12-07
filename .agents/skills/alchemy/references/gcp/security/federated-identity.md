@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/security/federated-identity
      upstream: website/src/content/docs/gcp/security/federated-identity.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Federated identity
 
@@ -61,23 +61,23 @@ principalSet://iam.googleapis.com/projects/123456789/locations/global/workloadId
 ```
 
 <Sequence
-actors={[
-{ id: "lambda", label: "Lambda", type: "IAM role" },
-{ id: "gsts", label: "Google STS", type: "workload identity pool" },
-{ id: "aws", label: "AWS STS" },
-{ id: "iam", label: "IAM Credentials", type: "Google" },
-{ id: "topic", label: "Events", type: "Pub/Sub topic", tone: "accent" },
-]}
-steps={[
-{ from: "lambda", to: "gsts", label: "signed GetCallerIdentity" },
-{ from: "gsts", to: "aws", label: "replay the request" },
-{ from: "aws", to: "gsts", label: "caller: the Lambda's role", dashed: true },
-{ from: "gsts", to: "lambda", label: "federated token", dashed: true },
-{ from: "lambda", to: "iam", label: "impersonate the service account" },
-{ from: "iam", to: "lambda", label: "access token · 1 hour", dashed: true },
-{ from: "lambda", to: "topic", label: "publish" },
-]}
-caption="The Lambda proves who it is with its own AWS credentials, and leaves with a short-lived Google token for the service account the binding created. No key is stored anywhere."
+  actors={[
+    { id: "lambda", label: "Lambda", type: "IAM role" },
+    { id: "gsts", label: "Google STS", type: "workload identity pool" },
+    { id: "aws", label: "AWS STS" },
+    { id: "iam", label: "IAM Credentials", type: "Google" },
+    { id: "topic", label: "Events", type: "Pub/Sub topic", tone: "accent" },
+  ]}
+  steps={[
+    { from: "lambda", to: "gsts", label: "signed GetCallerIdentity" },
+    { from: "gsts", to: "aws", label: "replay the request" },
+    { from: "aws", to: "gsts", label: "caller: the Lambda's role", dashed: true },
+    { from: "gsts", to: "lambda", label: "federated token", dashed: true },
+    { from: "lambda", to: "iam", label: "impersonate the service account" },
+    { from: "iam", to: "lambda", label: "access token · 1 hour", dashed: true },
+    { from: "lambda", to: "topic", label: "publish" },
+  ]}
+  caption="The Lambda proves who it is with its own AWS credentials, and leaves with a short-lived Google token for the service account the binding created. No key is stored anywhere."
 />
 
 At runtime the Lambda signs an STS `GetCallerIdentity` request with its

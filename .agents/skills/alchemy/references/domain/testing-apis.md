@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/testing-apis
      upstream: website/src/content/docs/domain/testing-apis.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Testing an Api
 
@@ -96,12 +96,8 @@ it.live("only the owner, or an agent, reads an account", () =>
 it.live("a request without a session is unauthorized", () =>
   inBank(
     Effect.gen(function* () {
-      const nobody = yield* CustomerApi.clientInProcess.pipe(
-        Effect.provide(sessionClient("nobody")),
-      );
-      const refused = yield* nobody.AccountSummary.get(AccountId.make("c-1-main")).pipe(
-        Effect.flip,
-      );
+      const nobody = yield* CustomerApi.clientInProcess.pipe(Effect.provide(sessionClient("nobody")));
+      const refused = yield* nobody.AccountSummary.get(AccountId.make("c-1-main")).pipe(Effect.flip);
       expect(refused._tag).toBe("Unauthorized");
     }),
   ),
@@ -123,7 +119,7 @@ it.live("a watch ends with NotOwner when the account changes hands", () =>
         Effect.forkChild,
       );
       yield* Effect.sleep("50 millis");
-      yield* support.ChangeOwner(accountId, { customerId: CustomerId.make("c-2") });
+      yield* support.ChangeOwner({ accountId, customerId: CustomerId.make("c-2") });
 
       const [first, second] = yield* Fiber.join(watched);
       expect(first).toMatchObject({ _tag: "Success", success: { state: { balance: 0 } } });
@@ -185,7 +181,7 @@ it.live("the CustomerApi round-trips over HTTP, including a streamed watch", () 
   Effect.gen(function* () {
     const sam = yield* CustomerApi.client;
     const accountId = yield* register(sam, "c-1", "sam");
-    yield* sam.DepositMoney(accountId, { amount: 70 });
+    yield* sam.DepositMoney({ accountId, amount: 70 });
     const dashboard = yield* sam.CustomerDashboard.watch(CustomerId.make("c-1")).pipe(
       Stream.map(({ state }) => state),
       Stream.filter((d) => d !== null && CustomerDashboard.computed.totalBalance(d) === 70),

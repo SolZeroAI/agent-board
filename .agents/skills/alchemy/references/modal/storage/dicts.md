@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/storage/dicts
      upstream: website/src/content/docs/modal/storage/dicts.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Dicts
 
@@ -13,16 +13,16 @@ A **Dict** is a key-value store in an environment. Functions, Servers, Sandboxes
 Keys and values are JSON, so Python reads them with `json.loads`. An entry expires 7 days after its last write:
 
 <Records
-title="Results · Modal Dict"
-columns={["key", "value"]}
-keys={1}
-rows={[
-["last-run", "{ ok: true }"],
-["a", "1"],
-["b", "2"],
-]}
-query={{ label: 'get("last-run")', rows: [0] }}
-caption="Each entry is one JSON key and one JSON value. get reads one entry by its key."
+  title="Results · Modal Dict"
+  columns={["key", "value"]}
+  keys={1}
+  rows={[
+    ["last-run", "{ ok: true }"],
+    ["a", "1"],
+    ["b", "2"],
+  ]}
+  query={{ label: 'get("last-run")', rows: [0] }}
+  caption="Each entry is one JSON key and one JSON value. get reads one entry by its key."
 />
 
 ## Declare a Dict
@@ -36,7 +36,7 @@ export const Results = Modal.Dict("Results", {});
 ## Bind it in a runtime
 
 ```typescript
-const results = yield * Modal.ReadWriteDict(Results);
+const results = yield* Modal.ReadWriteDict(Results);
 ```
 
 Provide `Modal.ReadWriteDictHttp`. Use `ReadDict` or `WriteDict` for one direction.
@@ -44,26 +44,22 @@ Provide `Modal.ReadWriteDictHttp`. Use `ReadDict` or `WriteDict` for one directi
 ## Write entries
 
 ```typescript
-yield * results.put("last-run", { ok: true });
-yield *
-  results.update([
-    ["a", 1],
-    ["b", 2],
-  ]);
+yield* results.put("last-run", { ok: true });
+yield* results.update([["a", 1], ["b", 2]]);
 ```
 
 ## Read entries
 
 ```typescript
-const last = yield * results.get<{ ok: boolean }>("last-run");
-const all = yield * results.entries();
+const last = yield* results.get<{ ok: boolean }>("last-run");
+const all = yield* results.entries();
 ```
 
 ## Remove entries
 
 ```typescript
-const popped = yield * results.pop("a");
-yield * results.clear();
+const popped = yield* results.pop("a");
+yield* results.clear();
 ```
 
 `pop` returns the value it removed.

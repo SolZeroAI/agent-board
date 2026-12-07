@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/sandboxes/persistent
      upstream: website/src/content/docs/modal/sandboxes/persistent.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Persistent sandboxes
 
@@ -11,15 +11,15 @@ A **persistent sandbox** is one sandbox whose files outlive the container that r
 ## Sessions come and go, the files stay
 
 <Timeline
-end={10}
-lanes={[{ id: "box", label: "DevBox", type: "persistent sandbox" }]}
-bars={[
-{ lane: "box", start: 0, end: 3, label: "session 1", tone: "accent" },
-{ lane: "box", start: 3, end: 6, label: "paused", tone: "muted" },
-{ lane: "box", start: 6, end: 10, label: "session 2", tone: "accent" },
-]}
-marks={[{ at: 3, label: "5 idle minutes" }, { at: 6, label: "session()" }]}
-caption="Session 1 pauses after five idle minutes. The next call to session() starts session 2 from the files session 1 left."
+  end={10}
+  lanes={[{ id: "box", label: "DevBox", type: "persistent sandbox" }]}
+  bars={[
+    { lane: "box", start: 0, end: 3, label: "session 1", tone: "accent" },
+    { lane: "box", start: 3, end: 6, label: "paused", tone: "muted" },
+    { lane: "box", start: 6, end: 10, label: "session 2", tone: "accent" },
+  ]}
+  marks={[{ at: 3, label: "5 idle minutes" }, { at: 6, label: "session()" }]}
+  caption="Session 1 pauses after five idle minutes. The next call to session() starts session 2 from the files session 1 left."
 />
 
 ## Declare a box
@@ -28,21 +28,17 @@ caption="Session 1 pauses after five idle minutes. The next call to session() st
 import * as Modal from "@alchemy.run/modal";
 import { Coder, Warm } from "./Coder.ts";
 
-export const DevBox = Modal.PersistentSandbox("DevBox", {
-  app: Coder,
-  image: Warm,
-  workdir: "/work",
-});
+export const DevBox = Modal.PersistentSandbox("DevBox", { app: Coder, image: Warm, workdir: "/work" });
 ```
 
 ## Resume it from a Worker
 
 ```typescript
 // construction phase
-const box = yield * Modal.ConnectSandbox(DevBox);
+const box = yield* Modal.ConnectSandbox(DevBox);
 // in fetch:
-const session = yield * box.session();
-const status = yield * session.exec("git status");
+const session = yield* box.session();
+const status = yield* session.exec("git status");
 ```
 
 `session()` returns the running session, or resumes the box from its last session's files.
@@ -50,7 +46,7 @@ const status = yield * session.exec("git status");
 ## Create one per user while your app runs
 
 ```typescript
-const box = yield * sandboxes.createPersistent({ image: "node:22-bookworm" });
+const box = yield* sandboxes.createPersistent({ image: "node:22-bookworm" });
 // store box.persistentSandboxId with the user
 ```
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/data/spaces
      upstream: website/src/content/docs/digitalocean/data/spaces.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Spaces
 
@@ -9,29 +9,29 @@
 **Spaces** is object storage that speaks the S3 API. A **bucket** holds objects in one region, each under a key like `notes/first.txt`. Spaces signs requests with its own **access keys**, separate from your team token, and a key can be limited to one bucket and to reading only.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 5,
-areas: ["api bucket", "cdn bucket"],
-phoneAreas: ["api", "bucket", "cdn"],
-},
-{
-id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server",
-specs: [["key", "Uploads · readwrite"]],
-},
-{ id: "cdn", label: "CDN endpoint", type: "uploads.example.com", parent: "team", icon: "globe" },
-{
-id: "bucket", label: "Uploads", type: "bucket · nyc3", parent: "team", icon: "archive",
-areas: ["o1", "o2"],
-},
-{ id: "o1", label: "notes/first.txt", type: "object", parent: "bucket" },
-{ id: "o2", label: "reports/latest.json", type: "object", parent: "bucket" },
-]}
-links={[
-{ from: "api", to: "bucket", label: "puts and gets" },
-{ from: "cdn", to: "bucket", label: "serves from" },
-]}
-caption="The App holds a key that reaches only this bucket. The CDN endpoint serves the bucket's public objects from DigitalOcean's edge."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 5,
+      areas: ["api bucket", "cdn bucket"],
+      phoneAreas: ["api", "bucket", "cdn"],
+    },
+    {
+      id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server",
+      specs: [["key", "Uploads · readwrite"]],
+    },
+    { id: "cdn", label: "CDN endpoint", type: "uploads.example.com", parent: "team", icon: "globe" },
+    {
+      id: "bucket", label: "Uploads", type: "bucket · nyc3", parent: "team", icon: "archive",
+      areas: ["o1", "o2"],
+    },
+    { id: "o1", label: "notes/first.txt", type: "object", parent: "bucket" },
+    { id: "o2", label: "reports/latest.json", type: "object", parent: "bucket" },
+  ]}
+  links={[
+    { from: "api", to: "bucket", label: "puts and gets" },
+    { from: "cdn", to: "bucket", label: "serves from" },
+  ]}
+  caption="The App holds a key that reaches only this bucket. The CDN endpoint serves the bucket's public objects from DigitalOcean's edge."
 />
 
 ## Create a bucket
@@ -81,12 +81,11 @@ export default class Api extends DigitalOcean.App<Api>()(
 ## Serve it through the CDN
 
 ```typescript
-const bucket = yield * Uploads;
-yield *
-  DigitalOcean.Spaces.CdnEndpoint("Cdn", {
-    origin: bucket.domainName,
-    ttl: 3600,
-  });
+const bucket = yield* Uploads;
+yield* DigitalOcean.Spaces.CdnEndpoint("Cdn", {
+  origin: bucket.domainName,
+  ttl: 3600,
+});
 ```
 
 `customDomain` with a `certificateId` serves it on your own domain. Only public objects are served: set `acl: "public-read"` on the bucket.
@@ -109,11 +108,9 @@ Versioning keeps every version of an object. A lifecycle rule deletes objects un
 For a program Alchemy doesn't deploy, create a key with the grants it needs:
 
 ```typescript
-const key =
-  yield *
-  DigitalOcean.Spaces.Key("Backup", {
-    grants: [{ bucket: bucket.bucketName, permission: "read" }],
-  });
+const key = yield* DigitalOcean.Spaces.Key("Backup", {
+  grants: [{ bucket: bucket.bucketName, permission: "read" }],
+});
 ```
 
 `key.accessKeyId` and `key.secretAccessKey` work with any S3 client pointed at `https://nyc3.digitaloceanspaces.com`.

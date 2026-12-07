@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/solidstart
      upstream: website/src/content/docs/prisma/frontend/solidstart.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SolidStart
 
@@ -132,17 +132,17 @@ production runtime: the deployed Node-target build runs on Bun.
 Opt into the live deployment during dev explicitly:
 
 ```typescript
-export const Website = Prisma.Website.SolidStart("Website").pipe(Alchemy.remote());
+export const Website = Prisma.Website.SolidStart("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.SolidStart("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.SolidStart("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `Prisma.CustomDomain` requires the app to be on the current default

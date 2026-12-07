@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/container-lifecycle
      upstream: website/src/content/docs/cloudflare/compute/container-lifecycle.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Container lifecycle
 
@@ -21,18 +21,18 @@ export class Sandbox extends Cloudflare.Container<Sandbox>()("Sandbox", {
 ```
 
 <StateMachine
-states={[
-{ id: "stopped", label: "stopped", col: 0, row: 1, start: true },
-{ id: "running", label: "running", type: "serving the DO", col: 1, row: 0, tone: "accent" },
-{ id: "exited", label: "exited", type: "crashed or killed", col: 2, row: 1, tone: "warn" },
-]}
-transitions={[
-{ from: "stopped", to: "running", label: "start()", bend: 0.3 },
-{ from: "running", to: "stopped", label: "idle or destroy()", bend: 0.3 },
-{ from: "running", to: "exited", label: "process exits", bend: 0.3 },
-{ from: "exited", to: "running", label: "next start()", bend: 0.3 },
-]}
-caption="Only the Durable Object moves its container between states. start() is safe to call before every operation: it does nothing when the container is already running, and starts it again after it stopped or exited."
+  states={[
+    { id: "stopped", label: "stopped", col: 0, row: 1, start: true },
+    { id: "running", label: "running", type: "serving the DO", col: 1, row: 0, tone: "accent" },
+    { id: "exited", label: "exited", type: "crashed or killed", col: 2, row: 1, tone: "warn" },
+  ]}
+  transitions={[
+    { from: "stopped", to: "running", label: "start()", bend: 0.3 },
+    { from: "running", to: "stopped", label: "idle or destroy()", bend: 0.3 },
+    { from: "running", to: "exited", label: "process exits", bend: 0.3 },
+    { from: "exited", to: "running", label: "next start()", bend: 0.3 },
+  ]}
+  caption="Only the Durable Object moves its container between states. start() is safe to call before every operation: it does nothing when the container is already running, and starts it again after it stopped or exited."
 />
 
 ## Bind the container
@@ -87,12 +87,11 @@ A container with `schedulingPolicy: "durable_object"` picks its size
 when it starts:
 
 ```typescript
-yield *
-  sandbox.start({
-    instance: "standard-1",
-    entrypoint: ["sleep", "infinity"],
-    enableInternet: false,
-  });
+yield* sandbox.start({
+  instance: "standard-1",
+  entrypoint: ["sleep", "infinity"],
+  enableInternet: false,
+});
 ```
 
 `start` starts the Container's own image. To run another image in the
@@ -134,7 +133,7 @@ never stops it.
 connections:
 
 ```typescript
-const { fetch } = yield * sandbox.getTcpPort(8080);
+const { fetch } = yield* sandbox.getTcpPort(8080);
 
 const health = Effect.gen(function* () {
   yield* start;
@@ -151,14 +150,12 @@ request fails with `ContainerNotRunningError`.
 `exec` runs a command in a started container:
 
 ```typescript
-const output =
-  yield *
-  Effect.scoped(
-    Effect.gen(function* () {
-      const child = yield* sandbox.exec(["npm", "test"]);
-      return yield* child.output();
-    }),
-  );
+const output = yield* Effect.scoped(
+  Effect.gen(function* () {
+    const child = yield* sandbox.exec(["npm", "test"]);
+    return yield* child.output();
+  }),
+);
 ```
 
 `exec` runs the command without a shell. Pass `["sh", "-c", command]`
@@ -168,7 +165,7 @@ running.
 ## Check whether it is running
 
 ```typescript
-if (yield * sandbox.running) {
+if (yield* sandbox.running) {
   // the process is up; its ports may not be ready yet
 }
 ```
@@ -178,14 +175,14 @@ if (yield * sandbox.running) {
 `destroy` stops the container immediately:
 
 ```typescript
-yield * sandbox.destroy();
+yield* sandbox.destroy();
 ```
 
 `signal` sends a signal to its main process instead, so it can shut
 down on its own:
 
 ```typescript
-yield * sandbox.signal(15); // SIGTERM
+yield* sandbox.signal(15); // SIGTERM
 ```
 
 ## Let it sleep
@@ -194,7 +191,7 @@ When nothing calls the Durable Object, it goes idle and its container
 stops. Change how long it waits with `setInactivityTimeout`:
 
 ```typescript
-yield * sandbox.setInactivityTimeout(10 * 60 * 1000); // 10 minutes
+yield* sandbox.setInactivityTimeout(10 * 60 * 1000); // 10 minutes
 ```
 
 The next operation that calls `start` starts the container again.
@@ -204,14 +201,11 @@ The next operation that calls `start` starts the container again.
 `monitor` waits until the container exits:
 
 ```typescript
-yield *
-  sandbox
-    .monitor()
-    .pipe(
-      Effect.catchTag("ContainerError", (error) =>
-        Effect.logError(`container exited: ${error.message}`),
-      ),
-    );
+yield* sandbox.monitor().pipe(
+  Effect.catchTag("ContainerError", (error) =>
+    Effect.logError(`container exited: ${error.message}`),
+  ),
+);
 ```
 
 A crash fails with `ContainerError`; a clean exit succeeds.
@@ -221,8 +215,8 @@ A crash fails with `ContainerError`; a clean exit succeeds.
 `snapshotContainer` saves the container's filesystem:
 
 ```typescript
-const snapshot = yield * sandbox.snapshotContainer({ name: "workspace" });
-yield * state.storage.put("snapshot", snapshot);
+const snapshot = yield* sandbox.snapshotContainer({ name: "workspace" });
+yield* state.storage.put("snapshot", snapshot);
 ```
 
 Store the snapshot in the Durable Object's storage so you can restore
@@ -237,14 +231,13 @@ Snapshots need `schedulingPolicy: "durable_object"`.
 Pass the snapshot to `start` to begin from that filesystem:
 
 ```typescript
-const snapshot = yield * state.storage.get<Cloudflare.Containers.ContainerSnapshot>("snapshot");
+const snapshot = yield* state.storage.get<Cloudflare.Containers.ContainerSnapshot>("snapshot");
 
-yield *
-  sandbox.start({
-    ...(snapshot ? { containerSnapshot: snapshot } : {}),
-    entrypoint: ["sleep", "infinity"],
-    enableInternet: false,
-  });
+yield* sandbox.start({
+  ...(snapshot ? { containerSnapshot: snapshot } : {}),
+  entrypoint: ["sleep", "infinity"],
+  enableInternet: false,
+});
 ```
 
 Without a snapshot, `start` uses the Container's image. The entrypoint

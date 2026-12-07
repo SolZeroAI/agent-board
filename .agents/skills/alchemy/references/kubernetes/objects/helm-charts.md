@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/objects/helm-charts
      upstream: website/src/content/docs/kubernetes/objects/helm-charts.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Helm charts
 
@@ -13,17 +13,15 @@ the same server-side apply machinery as a
 [Manifest](/kubernetes/objects/manifests).
 
 ```typescript
-const metricsServer =
-  yield *
-  Kubernetes.HelmChart("MetricsServer", {
-    cluster,
-    chart: "metrics-server",
-    repo: "https://kubernetes-sigs.github.io/metrics-server/",
-    version: "3.14.0",
-    releaseName: "metrics-server",
-    namespace: "kube-system",
-    values: { replicas: 2 },
-  });
+const metricsServer = yield* Kubernetes.HelmChart("MetricsServer", {
+  cluster,
+  chart: "metrics-server",
+  repo: "https://kubernetes-sigs.github.io/metrics-server/",
+  version: "3.14.0",
+  releaseName: "metrics-server",
+  namespace: "kube-system",
+  values: { replicas: 2 },
+});
 ```
 
 ## Requirements
@@ -54,20 +52,18 @@ so editing a template triggers an update on the next deploy.
 `values.yaml`:
 
 ```typescript
-const podinfo =
-  yield *
-  Kubernetes.HelmChart("Podinfo", {
-    cluster,
-    chart: "oci://ghcr.io/stefanprodan/charts/podinfo",
-    version: "6.15.0",
-    releaseName: "podinfo",
-    namespace: ns.name,
-    values: {
-      replicaCount: 2,
-      ui: { message: "rendered by Alchemy" },
-      redis: { enabled: true },
-    },
-  });
+const podinfo = yield* Kubernetes.HelmChart("Podinfo", {
+  cluster,
+  chart: "oci://ghcr.io/stefanprodan/charts/podinfo",
+  version: "6.15.0",
+  releaseName: "podinfo",
+  namespace: ns.name,
+  values: {
+    replicaCount: 2,
+    ui: { message: "rendered by Alchemy" },
+    redis: { enabled: true },
+  },
+});
 ```
 
 Values can include Outputs from other resources. Any change to the

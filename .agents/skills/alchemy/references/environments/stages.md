@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/stages
      upstream: website/src/content/docs/environments/stages.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Stages
 
@@ -53,14 +53,14 @@ The resolution order is:
 
 ## Common stage patterns
 
-| Stage         | Purpose                                                 |
-| ------------- | ------------------------------------------------------- |
-| `live_<user>` | Per-developer cloud sandbox (`alchemy deploy` default)  |
-| `dev_<user>`  | Per-developer local-dev sandbox (`alchemy dev` default) |
-| `test_<user>` | Per-developer test sandbox (`Test.make` default)        |
-| `pr-<n>`      | Per-pull-request preview environment                    |
-| `staging`     | Shared pre-production                                   |
-| `prod`        | Production                                              |
+| Stage             | Purpose                                              |
+| ----------------- | ---------------------------------------------------- |
+| `live_<user>`     | Per-developer cloud sandbox (`alchemy deploy` default) |
+| `dev_<user>`      | Per-developer local-dev sandbox (`alchemy dev` default) |
+| `test_<user>`     | Per-developer test sandbox (`Test.make` default)     |
+| `pr-<n>`          | Per-pull-request preview environment                 |
+| `staging`         | Shared pre-production                                |
+| `prod`            | Production                                           |
 
 Stage names must match `[a-z0-9][-_a-z0-9]*`.
 
@@ -101,7 +101,9 @@ import { Stack } from "alchemy/Stack";
 Effect.gen(function* () {
   const stack = yield* Stack;
 
-  const queue = yield* SQS.Queue("Jobs").pipe(RemovalPolicy.retain(stack.stage === "prod"));
+  const queue = yield* SQS.Queue("Jobs").pipe(
+    RemovalPolicy.retain(stack.stage === "prod"),
+  );
 });
 ```
 

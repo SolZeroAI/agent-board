@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona
      upstream: website/src/content/docs/daytona/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Daytona
 
@@ -17,12 +17,7 @@ A warm snapshot is built once, at deploy: an image pulled into a snapshot, then 
 ```typescript title="src/Images.ts"
 import * as Daytona from "@alchemy.run/daytona";
 
-export const Base = Daytona.Snapshot("Base", {
-  image: "node:22-bookworm",
-  cpu: 1,
-  memory: 1,
-  disk: 3,
-});
+export const Base = Daytona.Snapshot("Base", { image: "node:22-bookworm", cpu: 1, memory: 1, disk: 3 });
 
 export const Warm = Daytona.Snapshot("Warm", {
   from: Base,

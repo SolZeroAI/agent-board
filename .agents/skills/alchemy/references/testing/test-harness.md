@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/testing/test-harness
      upstream: website/src/content/docs/testing/test-harness.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Test harness
 
@@ -17,23 +17,24 @@ testing, see [Testing Providers](/testing/testing-providers).
 A single call returns a self-contained API for the file:
 
 ```typescript
-const { test, beforeAll, beforeEach, afterAll, afterEach, deploy, destroy } = Test.make({
-  providers: Cloudflare.providers(),
-  state: Cloudflare.state(),
-});
+const { test, beforeAll, beforeEach, afterAll, afterEach, deploy, destroy } =
+  Test.make({
+    providers: Cloudflare.providers(),
+    state: Cloudflare.state(),
+  });
 ```
 
-| Helper                                                  | Purpose                                                                                  |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `test(name, effect)`                                    | Effect-aware test. `HttpClient` and your providers Layer are in scope.                   |
-| `test.skip` / `test.skipIf` / `test.only` / `test.todo` | Skip / focus / todo modifiers (same shape as `bun.test`).                                |
-| `test.provider(name, fn)`                               | [Provider-lifecycle test](/testing/testing-providers) against a scratch in-memory stack. |
-| `beforeAll(effect)`                                     | Run an Effect once. Returns a lazy accessor (`yield* result`) usable inside tests.       |
-| `beforeEach(effect)`                                    | Run an Effect before every test.                                                         |
-| `afterAll(effect)` / `afterAll.skipIf(predicate)`       | Cleanup hook with conditional teardown.                                                  |
-| `afterEach(effect)`                                     | Run an Effect after every test.                                                          |
-| `deploy(Stack, opts?)`                                  | Plan + apply a stack, resolve to its outputs.                                            |
-| `destroy(Stack, opts?)`                                 | Plan + apply against an empty desired state.                                             |
+| Helper | Purpose |
+|---|---|
+| `test(name, effect)` | Effect-aware test. `HttpClient` and your providers Layer are in scope. |
+| `test.skip` / `test.skipIf` / `test.only` / `test.todo` | Skip / focus / todo modifiers (same shape as `bun.test`). |
+| `test.provider(name, fn)` | [Provider-lifecycle test](/testing/testing-providers) against a scratch in-memory stack. |
+| `beforeAll(effect)` | Run an Effect once. Returns a lazy accessor (`yield* result`) usable inside tests. |
+| `beforeEach(effect)` | Run an Effect before every test. |
+| `afterAll(effect)` / `afterAll.skipIf(predicate)` | Cleanup hook with conditional teardown. |
+| `afterEach(effect)` | Run an Effect after every test. |
+| `deploy(Stack, opts?)` | Plan + apply a stack, resolve to its outputs. |
+| `destroy(Stack, opts?)` | Plan + apply against an empty desired state. |
 
 `Test.getWhenReady` / `Test.executeWhenReady` are module-level HTTP
 cold-start helpers, taught in [Testing a Stack](/testing/testing-a-stack).
@@ -45,13 +46,13 @@ cold-start helpers, taught in [Testing a Stack](/testing/testing-a-stack).
 
 ```typescript
 Test.make({
-  providers, // required
-  state, // optional
-  profile, // optional
-  stage, // optional
-  dev, // optional — run the suite against local emulators
-  adopt, // optional
-  sidecar, // optional — defaults to dev
+  providers,   // required
+  state,       // optional
+  profile,     // optional
+  stage,       // optional
+  dev,         // optional — run the suite against local emulators
+  adopt,       // optional
+  sidecar,     // optional — defaults to dev
 });
 ```
 
@@ -136,7 +137,7 @@ account is touched for emulated resources.
 ```typescript
 Test.make({
   providers: Cloudflare.providers(),
-  dev: true, // deploy(Stack) boots workerd / Docker simulators
+  dev: true,  // deploy(Stack) boots workerd / Docker simulators
 });
 ```
 
@@ -185,12 +186,10 @@ any test or other hook returns the resolved value:
 
 ```typescript
 const stack = beforeAll(deploy(Stack));
-const seed = beforeAll(
-  Effect.gen(function* () {
-    yield* DynamoDB.putItem({/* ... */});
-    return Date.now();
-  }),
-);
+const seed = beforeAll(Effect.gen(function* () {
+  yield* DynamoDB.putItem({ /* ... */ });
+  return Date.now();
+}));
 
 test(
   "uses both",
@@ -219,9 +218,9 @@ side-effect setup only (truncate a table, reset a feature flag,
 Cleanup hook with conditional teardown:
 
 ```typescript
-afterAll(destroy(Stack)); // always destroy
-afterAll.skipIf(!process.env.CI)(destroy(Stack)); // CI only
-afterAll.skipIf(true)(destroy(Stack)); // never (debugging)
+afterAll(destroy(Stack));                          // always destroy
+afterAll.skipIf(!process.env.CI)(destroy(Stack));  // CI only
+afterAll.skipIf(true)(destroy(Stack));             // never (debugging)
 ```
 
 `afterAll.skipIf(true)` short-circuits without registering a
@@ -236,25 +235,16 @@ test-isolated fixtures.
 ## Test variants
 
 ```typescript
-test.skip(
-  "not ready yet",
-  Effect.gen(function* () {
-    /* ... */
-  }),
-);
+test.skip("not ready yet", Effect.gen(function* () { /* ... */ }));
 
 test.skipIf(process.env.CI)(
   "local-only smoke test",
-  Effect.gen(function* () {
-    /* ... */
-  }),
+  Effect.gen(function* () { /* ... */ }),
 );
 
 test.only(
   "the one I'm debugging",
-  Effect.gen(function* () {
-    /* ... */
-  }),
+  Effect.gen(function* () { /* ... */ }),
 );
 
 test.todo("backfill once R2 has multipart helper");

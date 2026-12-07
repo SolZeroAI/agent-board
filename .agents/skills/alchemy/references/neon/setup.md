@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/setup
      upstream: website/src/content/docs/neon/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -37,12 +37,10 @@ intended account before deploying; this example is a region selection, not an
 entitlement grant:
 
 ```typescript
-const project =
-  yield *
-  Neon.Project("Application", {
-    orgId: "org-example",
-    region: "aws-us-east-2",
-  });
+const project = yield* Neon.Project("Application", {
+  orgId: "org-example",
+  region: "aws-us-east-2",
+});
 ```
 
 Changing a project's region requires replacement. Choose it before storing
@@ -54,12 +52,12 @@ Create a management API key following Neon's
 [API key guide](https://neon.com/docs/manage/api-keys). Select a key whose scope
 covers the entire lifecycle, including destruction, rather than only reads.
 
-| Key                                           | Intended use                          | Boundary                                                                                                                        |
-| --------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Personal management key                       | Deploy with the user's granted access | Inherits that user's permissions; an organization admin's personal key is required to create organization API keys              |
-| Organization management key                   | Organization-wide automation          | Broad administrative authority; keep it in the deployment environment                                                           |
-| Project-restricted organization key           | Work within one existing project      | Editor access does not include deleting the project or managing project access; unsuitable for a stack that owns that lifecycle |
-| Branch service credential (`Neon.Credential`) | Runtime storage or AI access          | Separate from management keys; scopes cover the branch and descendants                                                          |
+| Key | Intended use | Boundary |
+| --- | --- | --- |
+| Personal management key | Deploy with the user's granted access | Inherits that user's permissions; an organization admin's personal key is required to create organization API keys |
+| Organization management key | Organization-wide automation | Broad administrative authority; keep it in the deployment environment |
+| Project-restricted organization key | Work within one existing project | Editor access does not include deleting the project or managing project access; unsuitable for a stack that owns that lifecycle |
+| Branch service credential (`Neon.Credential`) | Runtime storage or AI access | Separate from management keys; scopes cover the branch and descendants |
 
 Database passwords and end-user Auth JWTs are separate credentials again. Never
 place a management key in Function/Website `env`, browser code, or a runtime
@@ -113,14 +111,14 @@ than requiring you to assemble a stack from reference snippets.
 
 ## Complete feature-specific setup
 
-| Feature                     | Manual prerequisite                                                                                                     | Guide                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| AI inference                | Paid-plan access, approved credit purchase, and access to the selected model                                            | [AI Gateway](/neon/guides/ai-gateway)                 |
-| Production sign-in          | Verified email sender, SMTP credentials, OAuth apps/callbacks, and trusted production origins                           | [Production Auth](/neon/guides/production-auth)       |
-| Governance                  | Existing organization, authorized deployment identity, membership IDs, and explicit approval for access/billing changes | [Organization governance](/neon/governance)           |
-| Private database networking | Entitled organization, same-region AWS VPC endpoints, and private DNS                                                   | [Private networking](/neon/guides/private-networking) |
-| Custom HTTPS hostname       | DNS control, DNS-only CNAME, compatible CAA policy, and HTTPS verification                                              | [Custom domains](/neon/guides/custom-domains)         |
-| Safe updates and cleanup    | Durable state, protected backups, and consistent stack/stage selection                                                  | [State and recovery](/neon/guides/state-recovery)     |
+| Feature | Manual prerequisite | Guide |
+| --- | --- | --- |
+| AI inference | Paid-plan access, approved credit purchase, and access to the selected model | [AI Gateway](/neon/guides/ai-gateway) |
+| Production sign-in | Verified email sender, SMTP credentials, OAuth apps/callbacks, and trusted production origins | [Production Auth](/neon/guides/production-auth) |
+| Governance | Existing organization, authorized deployment identity, membership IDs, and explicit approval for access/billing changes | [Organization governance](/neon/governance) |
+| Private database networking | Entitled organization, same-region AWS VPC endpoints, and private DNS | [Private networking](/neon/guides/private-networking) |
+| Custom HTTPS hostname | DNS control, DNS-only CNAME, compatible CAA policy, and HTTPS verification | [Custom domains](/neon/guides/custom-domains) |
+| Safe updates and cleanup | Durable state, protected backups, and consistent stack/stage selection | [State and recovery](/neon/guides/state-recovery) |
 
 These are optional feature prerequisites, not requirements to use Postgres. The
 upload tutorial does not require AI access or a credit purchase. Alchemy does not

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom/data/ingest
      upstream: website/src/content/docs/axiom/data/ingest.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Datasets & ingest
 
@@ -16,15 +16,13 @@ same Stack as the Workers and Functions that emit the data.
 ```typescript
 import * as Axiom from "@alchemy.run/axiom";
 
-const logs =
-  yield *
-  Axiom.Dataset("logs", {
-    name: "my-app-logs",
-    kind: "otel:logs:v1",
-    description: "Application logs from prod workers",
-    retentionDays: 30,
-    useRetentionPeriod: true,
-  });
+const logs = yield* Axiom.Dataset("logs", {
+  name: "my-app-logs",
+  kind: "otel:logs:v1",
+  description: "Application logs from prod workers",
+  retentionDays: 30,
+  useRetentionPeriod: true,
+});
 ```
 
 `description`, `retentionDays`, and `useRetentionPeriod` update in
@@ -44,9 +42,9 @@ about.
 UI. For OTel pipelines, create one dataset per signal:
 
 ```typescript
-const traces = yield * Axiom.Dataset("traces", { name: "app-traces", kind: "otel:traces:v1" });
-const logs = yield * Axiom.Dataset("logs", { name: "app-logs", kind: "otel:logs:v1" });
-const metrics = yield * Axiom.Dataset("metrics", { name: "app-metrics", kind: "otel:metrics:v1" });
+const traces  = yield* Axiom.Dataset("traces",  { name: "app-traces",  kind: "otel:traces:v1"  });
+const logs    = yield* Axiom.Dataset("logs",    { name: "app-logs",    kind: "otel:logs:v1"    });
+const metrics = yield* Axiom.Dataset("metrics", { name: "app-metrics", kind: "otel:metrics:v1" });
 ```
 
 The default `kind` is `axiom:events:v1` — Axiom's general-purpose
@@ -63,12 +61,12 @@ Function/Worker:
 ```typescript
 // src/observability.ts — declared at module scope so the Worker can import them
 export const Traces = Axiom.Dataset("Traces", { name: "app-traces", kind: "otel:traces:v1" });
-export const Logs = Axiom.Dataset("Logs", { name: "app-logs", kind: "otel:logs:v1" });
+export const Logs   = Axiom.Dataset("Logs",   { name: "app-logs",   kind: "otel:logs:v1"   });
 export const Ingest = Axiom.ApiToken("Ingest", {
   name: "app-ingest",
   datasetCapabilities: {
     "app-traces": { ingest: ["create"] },
-    "app-logs": { ingest: ["create"] },
+    "app-logs":   { ingest: ["create"] },
   },
 });
 
@@ -78,7 +76,7 @@ Effect.provide(
     Cloudflare.R2.ReadWriteBucketBinding,
     Axiom.Telemetry({ token: Ingest, traces: Traces, logs: Logs }),
   ),
-);
+)
 ```
 
 Building the layer binds each dataset's endpoint and the ingest
@@ -104,29 +102,26 @@ An `ApiToken` scoped with `datasetCapabilities` can ingest into
 exactly the datasets you list and nothing else:
 
 ```typescript
-const ingest =
-  yield *
-  Axiom.ApiToken("ingest", {
-    name: "prod-ingest",
-    description: "OTEL collector ingest",
-    datasetCapabilities: {
-      "my-app-traces": { ingest: ["create"] },
-    },
-  });
+const ingest = yield* Axiom.ApiToken("ingest", {
+  name: "prod-ingest",
+  description: "OTEL collector ingest",
+  datasetCapabilities: {
+    "my-app-traces": { ingest: ["create"] },
+  },
+});
 ```
 
 The same shape covers read-side credentials — for example a
 query-only token for Grafana:
 
 ```typescript
-yield *
-  Axiom.ApiToken("query", {
-    name: "grafana-reader",
-    datasetCapabilities: {
-      "my-app-traces": { query: ["read"] },
-      "my-app-logs": { query: ["read"] },
-    },
-  });
+yield* Axiom.ApiToken("query", {
+  name: "grafana-reader",
+  datasetCapabilities: {
+    "my-app-traces": { query: ["read"] },
+    "my-app-logs":   { query: ["read"] },
+  },
+});
 ```
 
 ## Token rotation

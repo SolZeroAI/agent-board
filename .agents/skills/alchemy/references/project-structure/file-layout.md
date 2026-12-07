@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/project-structure/file-layout
      upstream: website/src/content/docs/project-structure/file-layout.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # File layout
 
@@ -160,13 +160,11 @@ When a Resource's props differ by stage, read the stage where the
 Resource is declared:
 
 ```typescript
-const { stage } = yield * Alchemy.Stack;
+const { stage } = yield* Alchemy.Stack;
 
-const sandbox =
-  yield *
-  Cloudflare.Container("Sandbox", {
-    instanceType: stage === "prod" ? "standard-1" : "dev",
-  });
+const sandbox = yield* Cloudflare.Container("Sandbox", {
+  instanceType: stage === "prod" ? "standard-1" : "dev",
+});
 ```
 
 The decision lives next to the Resource it affects, not in
@@ -193,7 +191,11 @@ import { Hyperdrive, NeonDb } from "./src/Db.ts";
 export default Alchemy.Stack(
   "CloudflareNeonDrizzleExample",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), Drizzle.providers(), Neon.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      Drizzle.providers(),
+      Neon.providers(),
+    ),
     state: Alchemy.localState(),
   },
   Effect.gen(function* () {

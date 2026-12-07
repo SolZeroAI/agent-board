@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/workflows
      upstream: website/src/content/docs/cluster/workflows.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Workflows
 
@@ -11,20 +11,20 @@ A workflow is a durable function. Each step, an **activity**, is persisted when 
 A run's steps are written to the database as they finish, so the run doesn't belong to any one runner. When it waits, for a signal or a sleep, it holds no runner at all, and whichever runner owns its shard when it wakes carries on:
 
 <Timeline
-end={10}
-lanes={[
-{ id: "r1", label: "Runner 1" },
-{ id: "db", label: "Database" },
-{ id: "r2", label: "Runner 2" },
-]}
-bars={[
-{ lane: "r1", start: 0, end: 1.5, label: "start", tone: "accent" },
-{ lane: "db", start: 1.5, end: 7, label: "waiting for Answer", tone: "muted" },
-{ lane: "r1", start: 3, end: 5, label: "stopped", tone: "warn" },
-{ lane: "r2", start: 7, end: 9, label: "join", tone: "accent" },
-]}
-marks={[{ at: 7, label: "answer: true" }]}
-caption="An Invite run waits for the guest's answer in the database. Runner 1 stops meanwhile, and the run finishes on Runner 2 without starting over."
+  end={10}
+  lanes={[
+    { id: "r1", label: "Runner 1" },
+    { id: "db", label: "Database" },
+    { id: "r2", label: "Runner 2" },
+  ]}
+  bars={[
+    { lane: "r1", start: 0, end: 1.5, label: "start", tone: "accent" },
+    { lane: "db", start: 1.5, end: 7, label: "waiting for Answer", tone: "muted" },
+    { lane: "r1", start: 3, end: 5, label: "stopped", tone: "warn" },
+    { lane: "r2", start: 7, end: 9, label: "join", tone: "accent" },
+  ]}
+  marks={[{ at: 7, label: "answer: true" }]}
+  caption="An Invite run waits for the guest's answer in the database. Runner 1 stops meanwhile, and the run finishes on Runner 2 without starting over."
 />
 
 ## Declare and implement it

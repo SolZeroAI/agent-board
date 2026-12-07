@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/certificate-authorities
      upstream: website/src/content/docs/acme/certificate-authorities.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Certificate authorities
 
@@ -12,13 +12,13 @@ replaces the dependent certificate resource.
 
 ## Choose a directory
 
-| Preset                            | Intended use                             | External account binding |
-| --------------------------------- | ---------------------------------------- | ------------------------ |
-| `ACME.LetsEncryptStaging`         | Development; untrusted certificates      | No                       |
-| `ACME.LetsEncrypt`                | Publicly trusted production certificates | No                       |
-| `ACME.ZeroSSL`                    | ZeroSSL ACME issuance                    | Required                 |
-| `ACME.GoogleTrustServicesStaging` | Google Trust Services staging            | Required                 |
-| `ACME.GoogleTrustServices`        | Google Trust Services production         | Required                 |
+| Preset | Intended use | External account binding |
+| --- | --- | --- |
+| `ACME.LetsEncryptStaging` | Development; untrusted certificates | No |
+| `ACME.LetsEncrypt` | Publicly trusted production certificates | No |
+| `ACME.ZeroSSL` | ZeroSSL ACME issuance | Required |
+| `ACME.GoogleTrustServicesStaging` | Google Trust Services staging | Required |
+| `ACME.GoogleTrustServices` | Google Trust Services production | Required |
 
 A preset selects a directory URL, not an Alchemy subscription. CA eligibility,
 issuance limits, validity periods, and terms still apply. Check the CA's current
@@ -30,13 +30,11 @@ Google account or external binding credentials are provisioned for you.
 Inside the stack from [Getting started](/acme/getting-started):
 
 ```typescript
-const account =
-  yield *
-  ACME.Account("Issuer", {
-    ca: ACME.LetsEncryptStaging,
-    contact: ["mailto:ops@example.com"],
-    termsOfServiceAgreed: true,
-  });
+const account = yield* ACME.Account("Issuer", {
+  ca: ACME.LetsEncryptStaging,
+  contact: ["mailto:ops@example.com"],
+  termsOfServiceAgreed: true,
+});
 ```
 
 Staging exercises real account registration and DNS-01 validation. Its certificate
@@ -84,16 +82,14 @@ credentials obtained from Google.
 ## Reuse an existing account resource
 
 ```typescript
-const account = yield * Issuer;
-const certificate =
-  yield *
-  ACME.Certificate("Api", {
-    account,
-    identifiers: ["api.example.com"],
-    solver: Cloudflare.ACME.ZoneSolver({
-      zoneId: Config.String("CLOUDFLARE_ZONE_ID"),
-    }),
-  });
+const account = yield* Issuer;
+const certificate = yield* ACME.Certificate("Api", {
+  account,
+  identifiers: ["api.example.com"],
+  solver: Cloudflare.ACME.ZoneSolver({
+    zoneId: Config.String("CLOUDFLARE_ZONE_ID"),
+  }),
+});
 ```
 
 Referencing the same account resource reuses its persisted signing key and account

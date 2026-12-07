@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/messaging/cron
      upstream: website/src/content/docs/cloudflare/messaging/cron.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Scheduled jobs with Cron Triggers
 
@@ -10,7 +10,7 @@ Cron Triggers invoke a Worker on a schedule — nightly cleanups,
 periodic syncs, heartbeats. In alchemy, a single call declares both
 halves of a scheduled Worker: `Cloudflare.Workers.cron(expression,
 handler)` attaches the cron expression to the Worker at deploy time
-_and_ registers the runtime `scheduled` listener that runs your
+*and* registers the runtime `scheduled` listener that runs your
 Effect on each fire.
 
 To run a [Workflow](/cloudflare/compute/workflows#schedule-a-workflow)
@@ -63,28 +63,28 @@ Register `cron` once per schedule; each handler only runs for fires
 of its own expression:
 
 ```typescript
-yield * Cloudflare.Workers.cron("*/5 * * * *", () => syncFeeds);
-yield * Cloudflare.Workers.cron("0 0 * * *", () => purgeExpired);
+yield* Cloudflare.Workers.cron("*/5 * * * *", () => syncFeeds);
+yield* Cloudflare.Workers.cron("0 0 * * *", () => purgeExpired);
 ```
 
 <Timeline
-end={12}
-lanes={[
-{ id: "a", label: "*/5 * * * *", type: "syncFeeds" },
-{ id: "b", label: "0 0 * * *", type: "purgeExpired" },
-]}
-bars={[
-{ lane: "a", start: 0.2, end: 1.2, label: "run" },
-{ lane: "a", start: 2.2, end: 3.2, label: "run" },
-{ lane: "a", start: 4.2, end: 5.2, label: "run" },
-{ lane: "a", start: 6.2, end: 7.2, label: "run" },
-{ lane: "a", start: 8.2, end: 9.2, label: "run" },
-{ lane: "a", start: 10.2, end: 11.2, label: "run" },
-{ lane: "b", start: 6.2, end: 9.6, label: "purgeExpired" },
-]}
-marks={[{ at: 6.2, label: "00:00 UTC" }]}
-ticks={[{ at: 0.2, label: "23:50" }, { at: 6.2, label: "00:00" }, { at: 12, label: "00:10" }]}
-caption="Both expressions fire the same Worker's scheduled handler. At midnight both fire, and each fire runs only the handler registered for its expression."
+  end={12}
+  lanes={[
+    { id: "a", label: "*/5 * * * *", type: "syncFeeds" },
+    { id: "b", label: "0 0 * * *", type: "purgeExpired" },
+  ]}
+  bars={[
+    { lane: "a", start: 0.2, end: 1.2, label: "run" },
+    { lane: "a", start: 2.2, end: 3.2, label: "run" },
+    { lane: "a", start: 4.2, end: 5.2, label: "run" },
+    { lane: "a", start: 6.2, end: 7.2, label: "run" },
+    { lane: "a", start: 8.2, end: 9.2, label: "run" },
+    { lane: "a", start: 10.2, end: 11.2, label: "run" },
+    { lane: "b", start: 6.2, end: 9.6, label: "purgeExpired" },
+  ]}
+  marks={[{ at: 6.2, label: "00:00 UTC" }]}
+  ticks={[{ at: 0.2, label: "23:50" }, { at: 6.2, label: "00:00" }, { at: 12, label: "00:10" }]}
+  caption="Both expressions fire the same Worker's scheduled handler. At midnight both fire, and each fire runs only the handler registered for its expression."
 />
 
 The listener checks `controller.cron` against the expression it was

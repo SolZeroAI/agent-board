@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/data/postgres
      upstream: website/src/content/docs/planetscale/data/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -17,14 +17,14 @@ New here? [Set up credentials](/planetscale/setup) first. For the
 MySQL (Vitess) family, see [MySQL](/planetscale/data/mysql).
 
 <Tree
-nodes={[
-{ id: "db", label: "app", type: "PostgresDatabase · PS_10" },
-{ id: "main", label: "main", type: "branch · production", parent: "db" },
-{ id: "r1", label: "app_rw", type: "PostgresRole", parent: "main", tone: "accent" },
-{ id: "pr", label: "pr-42", type: "branch · preview stage", parent: "db" },
-{ id: "r2", label: "app_rw", type: "PostgresRole", parent: "pr", tone: "accent" },
-]}
-caption="The database is the long-lived cluster. Each branch is its own Postgres with its own roles, so a preview stage forks a branch, connects with a role on it, and deletes both when it goes."
+  nodes={[
+    { id: "db", label: "app", type: "PostgresDatabase · PS_10" },
+    { id: "main", label: "main", type: "branch · production", parent: "db" },
+    { id: "r1", label: "app_rw", type: "PostgresRole", parent: "main", tone: "accent" },
+    { id: "pr", label: "pr-42", type: "branch · preview stage", parent: "db" },
+    { id: "r2", label: "app_rw", type: "PostgresRole", parent: "pr", tone: "accent" },
+  ]}
+  caption="The database is the long-lived cluster. Each branch is its own Postgres with its own roles, so a preview stage forks a branch, connects with a role on it, and deletes both when it goes."
 />
 
 ## Create a database
@@ -38,12 +38,10 @@ SKU using the target region and architecture:
 ```typescript
 import * as Planetscale from "@alchemy.run/planetscale";
 
-const database =
-  yield *
-  Planetscale.PostgresDatabase("app-db", {
-    region: { slug: "us-east" },
-    clusterSize: "PS_10",
-  });
+const database = yield* Planetscale.PostgresDatabase("app-db", {
+  region: { slug: "us-east" },
+  clusterSize: "PS_10",
+});
 ```
 
 [PlanetScale Metal](https://planetscale.com/docs/metal) is supported
@@ -55,13 +53,11 @@ your org's `list_cluster_size_skus` response; hyphens from the docs
 are normalized to underscores:
 
 ```typescript
-const metal =
-  yield *
-  Planetscale.PostgresDatabase("app-db-metal", {
-    region: { slug: "us-east" },
-    clusterSize: "M1_10_AWS_ARM_D_METAL_10",
-    arch: "arm",
-  });
+const metal = yield* Planetscale.PostgresDatabase("app-db-metal", {
+  region: { slug: "us-east" },
+  clusterSize: "M1_10_AWS_ARM_D_METAL_10",
+  arch: "arm",
+});
 ```
 
 No name required — alchemy generates a unique one from the app,
@@ -78,12 +74,10 @@ replaces the database.
 plain string name) and, optionally, a parent branch:
 
 ```typescript
-const branch =
-  yield *
-  Planetscale.PostgresBranch("app-branch", {
-    database,
-    parentBranch: "main",
-  });
+const branch = yield* Planetscale.PostgresBranch("app-branch", {
+  database,
+  parentBranch: "main",
+});
 ```
 
 `parentBranch` defaults to `"main"` and also accepts another
@@ -101,25 +95,21 @@ Permissions come from `inheritedRoles` — built-in roles like
 `postgres` or the `pg_*` family:
 
 ```typescript
-const role =
-  yield *
-  Planetscale.PostgresRole("app-role", {
-    database,
-    branch,
-    inheritedRoles: ["postgres"],
-  });
+const role = yield* Planetscale.PostgresRole("app-role", {
+  database,
+  branch,
+  inheritedRoles: ["postgres"],
+});
 ```
 
 Scope roles down to what each consumer needs:
 
 ```typescript
-const reader =
-  yield *
-  Planetscale.PostgresRole("reader", {
-    database,
-    branch,
-    inheritedRoles: ["pg_read_all_data", "pg_read_all_settings"],
-  });
+const reader = yield* Planetscale.PostgresRole("reader", {
+  database,
+  branch,
+  inheritedRoles: ["pg_read_all_data", "pg_read_all_settings"],
+});
 ```
 
 Pass `ttl` (seconds) for short-lived credentials. PlanetScale returns
@@ -136,12 +126,10 @@ Every branch comes with a built-in default role. `PostgresDefaultRole`
 captures it as a resource:
 
 ```typescript
-const defaultRole =
-  yield *
-  Planetscale.PostgresDefaultRole("main-role", {
-    database,
-    forceReset: true,
-  });
+const defaultRole = yield* Planetscale.PostgresDefaultRole("main-role", {
+  database,
+  forceReset: true,
+});
 ```
 
 Two caveats, both consequences of the password being returned only at
@@ -173,12 +161,10 @@ into consumers like [Cloudflare Hyperdrive](/cloudflare/data/hyperdrive):
 ```typescript
 import * as Cloudflare from "@alchemy.run/cloudflare";
 
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
-    origin: role.origin, // direct — Hyperdrive pools at the edge
-    dev: role.pooledOrigin, // local dev bypasses Hyperdrive, so pool at PlanetScale
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
+  origin: role.origin, // direct — Hyperdrive pools at the edge
+  dev: role.pooledOrigin, // local dev bypasses Hyperdrive, so pool at PlanetScale
+});
 ```
 
 If you need a URL instead of components, `connectionUrl` and
@@ -195,16 +181,14 @@ an Interface VPC endpoint. With private DNS enabled, use
 ```typescript
 import * as AWS from "@alchemy.run/aws";
 
-const endpoint =
-  yield *
-  AWS.EC2.VpcEndpoint("postgres-private-link", {
-    vpcId: vpc.vpcId,
-    serviceName: role.privateConnectionServiceName,
-    vpcEndpointType: "Interface",
-    subnetIds: [privateSubnet.subnetId],
-    securityGroupIds: [databaseSecurityGroup.groupId],
-    privateDnsEnabled: true,
-  });
+const endpoint = yield* AWS.EC2.VpcEndpoint("postgres-private-link", {
+  vpcId: vpc.vpcId,
+  serviceName: role.privateConnectionServiceName,
+  vpcEndpointType: "Interface",
+  subnetIds: [privateSubnet.subnetId],
+  securityGroupIds: [databaseSecurityGroup.groupId],
+  privateDnsEnabled: true,
+});
 ```
 
 For GCP Private Service Connect, `privateHost` is the private DNS zone;

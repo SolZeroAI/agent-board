@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/lifecycle-events
      upstream: website/src/content/docs/e2b/lifecycle-events.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Lifecycle events
 
@@ -11,27 +11,27 @@ E2B reports what happens to each sandbox in the team to a **webhook**: a URL you
 ## Each event is a sandbox changing state
 
 <Timeline
-end={10}
-lanes={[
-{ id: "s", label: "user-42", type: "sandbox" },
-{ id: "w", label: "Events", type: "Worker" },
-]}
-bars={[
-{ lane: "s", start: 0, end: 4, label: "running" },
-{ lane: "s", start: 4, end: 7, label: "paused", tone: "muted" },
-{ lane: "s", start: 7, end: 9, label: "running" },
-{ lane: "w", start: 0, end: 0.6 },
-{ lane: "w", start: 4, end: 4.6 },
-{ lane: "w", start: 7, end: 7.6 },
-{ lane: "w", start: 9, end: 9.6 },
-]}
-marks={[
-{ at: 0, label: "created" },
-{ at: 4, label: "paused" },
-{ at: 7, label: "resumed" },
-{ at: 9, label: "killed" },
-]}
-caption="Each change in the sandbox's state is one event, and E2B calls the Worker once for each."
+  end={10}
+  lanes={[
+    { id: "s", label: "user-42", type: "sandbox" },
+    { id: "w", label: "Events", type: "Worker" },
+  ]}
+  bars={[
+    { lane: "s", start: 0, end: 4, label: "running" },
+    { lane: "s", start: 4, end: 7, label: "paused", tone: "muted" },
+    { lane: "s", start: 7, end: 9, label: "running" },
+    { lane: "w", start: 0, end: 0.6 },
+    { lane: "w", start: 4, end: 4.6 },
+    { lane: "w", start: 7, end: 7.6 },
+    { lane: "w", start: 9, end: 9.6 },
+  ]}
+  marks={[
+    { at: 0, label: "created" },
+    { at: 4, label: "paused" },
+    { at: 7, label: "resumed" },
+    { at: 9, label: "killed" },
+  ]}
+  caption="Each change in the sandbox's state is one event, and E2B calls the Worker once for each."
 />
 
 ## Subscribe a Worker to events
@@ -61,13 +61,12 @@ Deploying creates an E2B webhook that points at the Worker. Destroying the Worke
 `sandbox.lifecycle.created`, `updated`, `paused`, `resumed`, `checkpointed`, and `killed`. Leave out `events` to get all of them:
 
 ```typescript
-yield *
-  E2B.consumeSandboxEvents({}, (event) =>
-    Effect.log(`${event.type} for ${event.event_data?.sandbox_metadata?.user}`),
-  );
+yield* E2B.consumeSandboxEvents({}, (event) =>
+  Effect.log(`${event.type} for ${event.event_data?.sandbox_metadata?.user}`),
+);
 ```
 
-`event.event_data.sandbox_metadata` holds the sandbox's metadata, so you can tell whose sandbox it was.
+ `event.event_data.sandbox_metadata` holds the sandbox's metadata, so you can tell whose sandbox it was.
 
 ## The Worker checks every delivery
 

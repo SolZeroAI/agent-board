@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/deadlines
      upstream: website/src/content/docs/domain/deadlines.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Deadlines
 
@@ -24,7 +24,7 @@ import { TransferId } from "./Transfer.id.ts";
  * was approved in time.
  */
 export class ExpireTransfer extends Domain.Command("ExpireTransfer", {
-  target: TransferId,
+  input: { transferId: TransferId },
   events: [TransferFailed],
 }) {}
 ```
@@ -59,7 +59,7 @@ export const TransferApprovalDeadlineLive = TransferApprovalDeadline.toLayer(
     const transfers = yield* Transfer;
     return Effect.fn(function* ({ source, event }) {
       if (!event.needsApproval) return;
-      yield* transfers.schedule(source, new ExpireTransfer(), { after: APPROVAL_WINDOW });
+      yield* transfers.schedule(new ExpireTransfer({ transferId: source.id }), { after: APPROVAL_WINDOW });
     });
   }),
 );
@@ -119,14 +119,13 @@ When the deadline no longer applies, cancel it. Schedule the command with a comm
 
 ```typescript
 // when the waiting starts
-yield *
-  transfers.schedule(source, new ExpireTransfer(), {
-    after: APPROVAL_WINDOW,
-    commandId: `expire:${source.id}`,
-  });
+yield* transfers.schedule(new ExpireTransfer({ transferId: source.id }), {
+  after: APPROVAL_WINDOW,
+  commandId: `expire:${source.id}`,
+});
 
 // when the transfer is approved
-yield * transfers.unschedule(source, `expire:${source.id}`);
+yield* transfers.unschedule(source, `expire:${source.id}`);
 ```
 
 `schedule` returns a `ScheduleReceipt` with the command id and when the command is due (`at`), so code that schedules without its own id can still cancel by `receipt.commandId`.
@@ -136,10 +135,9 @@ Unscheduling is durable, like scheduling. Once it succeeds, the command never fi
 A policy cancels after the approval is recorded, so the expiry can still arrive in between. Keep the guard in `decide` for that case. A policy can also run again for the same event, and then finds the expiry already cancelled:
 
 ```typescript
-yield *
-  transfers
-    .unschedule(source, `expire:${source.id}`)
-    .pipe(Effect.catchTag(["AlreadyExecuted", "AlreadyCancelled"], () => Effect.void));
+yield* transfers.unschedule(source, `expire:${source.id}`).pipe(
+  Effect.catchTag(["AlreadyExecuted", "AlreadyCancelled"], () => Effect.void),
+);
 ```
 
 ## Arm it again
@@ -147,11 +145,10 @@ yield *
 A deadline can need to start over. A ticket stalls an hour after it opens or resumes, unless it's paused first. Arm the stall timer under one id per ticket, from both events:
 
 ```typescript
-yield *
-  tickets.schedule(source, new MarkStalled(), {
-    after: "1 hour",
-    commandId: `stall:${source.id}`,
-  });
+yield* tickets.schedule(new MarkStalled({ ticketId: source.id }), {
+  after: "1 hour",
+  commandId: `stall:${source.id}`,
+});
 ```
 
 A resume before the hour replaces the pending timer, so the ticket never stalls early. A ticket paused through the hour gets the timer as a no-op, and `MarkStalled` records nothing. When it resumes, scheduling `stall:<id>` again arms a new timer, which fires an hour later.
@@ -169,12 +166,12 @@ Story.clock("2026-01-02T09:00:00Z"),
 Story.then(transfer, new TransferFailed({ transferId: transfer.id, reason: "not approved in time" })),
 // Approval now comes too late.
 Story.provide(CurrentActor, agent("support-7")),
-Story.when(transfer, new ApproveTransfer()),
+Story.when(new ApproveTransfer({ transferId: transfer.id })),
 Story.rejected(new NotAwaitingApproval()),
 ```
 
 `Story.then(transfer)` with no events checks that nothing new was recorded.
 
 :::note
-Scheduling is covered in [Command](/domain/command#send-it-later). A [saga](/domain/saga) waits for the decision.
+Scheduling is covered in [Command](/domain/command#send-it-later). A [saga](/domain/saga) waits for the approval.
 :::

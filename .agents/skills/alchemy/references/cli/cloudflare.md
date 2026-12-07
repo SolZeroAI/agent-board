@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/cloudflare
      upstream: website/src/content/docs/cli/cloudflare.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # cloudflare
 
@@ -59,12 +59,12 @@ cfut_pMtBzTOGHWyFC2RSNvfw8f7p2cc...
 Store this value now — Cloudflare only shows it once. Use it as CLOUDFLARE_API_TOKEN.
 ```
 
-| Option              | Description                                                                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--all-permissions` | Grant every Cloudflare permission group (a "superuser" token). Prompts for confirmation.                                                       |
-| `--name <name>`     | Token name. Prompted (required) if omitted.                                                                                                    |
+| Option              | Description                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--all-permissions` | Grant every Cloudflare permission group (a "superuser" token). Prompts for confirmation.                             |
+| `--name <name>`     | Token name. Prompted (required) if omitted.                                                                          |
 | `--account-id <id>` | Account ID(s) to scope the token to — comma-separated for multiple. If omitted, you'll be prompted with a multi-select spanning your accounts. |
-| `--env-file <path>` | Load environment variables (e.g. `CLOUDFLARE_API_KEY`, `CLOUDFLARE_EMAIL`) from a file                                                         |
+| `--env-file <path>` | Load environment variables (e.g. `CLOUDFLARE_API_KEY`, `CLOUDFLARE_EMAIL`) from a file                               |
 
 The permission groups are resolved **live** from your account (so the
 token always uses IDs valid for that account), and the freshly minted

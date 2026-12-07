@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/compute/deployments
      upstream: website/src/content/docs/fly/compute/deployments.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Blue/green deployments
 
@@ -28,20 +28,20 @@ export default class Api extends Fly.Service<Api>()(
 You still declare one Service. Alchemy creates the temporary replacement Machines during each rollout.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "blue", label: "blue", type: "current Machines" },
-{ id: "green", label: "green", type: "replacement Machines" },
-]}
-bars={[
-{ lane: "blue", start: 0, end: 6.4, label: "serving traffic" },
-{ lane: "blue", start: 6.4, end: 7.6, label: "stopping", tone: "muted" },
-{ lane: "green", start: 2, end: 3.6, label: "starting", tone: "warn" },
-{ lane: "green", start: 3.6, end: 6.4, label: "health checks" , tone: "default" },
-{ lane: "green", start: 6.4, end: 10, label: "serving traffic" },
-]}
-marks={[{ at: 2, label: "deploy" }, { at: 6.4, label: "checks pass: promote" }]}
-caption="The old Machines keep serving while the new ones start and pass their checks. Only then does traffic move, and the old Machines stop. A failed check leaves blue serving."
+  end={10}
+  lanes={[
+    { id: "blue", label: "blue", type: "current Machines" },
+    { id: "green", label: "green", type: "replacement Machines" },
+  ]}
+  bars={[
+    { lane: "blue", start: 0, end: 6.4, label: "serving traffic" },
+    { lane: "blue", start: 6.4, end: 7.6, label: "stopping", tone: "muted" },
+    { lane: "green", start: 2, end: 3.6, label: "starting", tone: "warn" },
+    { lane: "green", start: 3.6, end: 6.4, label: "health checks" , tone: "default" },
+    { lane: "green", start: 6.4, end: 10, label: "serving traffic" },
+  ]}
+  marks={[{ at: 2, label: "deploy" }, { at: 6.4, label: "checks pass: promote" }]}
+  caption="The old Machines keep serving while the new ones start and pass their checks. Only then does traffic move, and the old Machines stop. A failed check leaves blue serving."
 />
 
 ## Deploy named containers as a group
@@ -55,27 +55,21 @@ Alchemy's deployment readiness checks.
 A Machine runs in a [`Fly.App`](/fly/compute/apps) you declare:
 
 ```typescript
-const app = yield * Fly.App("Previews");
+const app = yield* Fly.App("Previews");
 
-const preview =
-  yield *
-  Fly.Machine("Preview", {
-    app,
-    deploy: { strategy: "bluegreen" },
-    containers: [
-      { name: "api", image: apiDigest, healthChecks: [{ http: { port: 3000, path: "/health" } }] },
-      {
-        name: "worker",
-        image: workerDigest,
-        dependsOn: [{ name: "api", condition: "healthy" }],
-        healthChecks: [{ http: { port: 3001, path: "/health" } }],
-      },
-    ],
-    checks: {
-      apiReady: { type: "http", port: 3000, path: "/health" },
-      workerReady: { type: "http", port: 3001, path: "/health" },
-    },
-  });
+const preview = yield* Fly.Machine("Preview", {
+  app,
+  deploy: { strategy: "bluegreen" },
+  containers: [
+    { name: "api", image: apiDigest, healthChecks: [{ http: { port: 3000, path: "/health" } }] },
+    { name: "worker", image: workerDigest, dependsOn: [{ name: "api", condition: "healthy" }],
+      healthChecks: [{ http: { port: 3001, path: "/health" } }] },
+  ],
+  checks: {
+    apiReady: { type: "http", port: 3000, path: "/health" },
+    workerReady: { type: "http", port: 3001, path: "/health" },
+  },
+});
 ```
 
 The worker image in this example exposes `/health` on port 3001. Alchemy
@@ -252,13 +246,11 @@ export default class Jobs extends Fly.Service<Jobs>()(
     const host = yield* Config.String("REDIS_HOST");
     const ready = yield* Ref.make(false);
     return {
-      fetch: Ref.get(ready).pipe(
-        Effect.map((value) =>
-          HttpServerResponse.text(value ? "ready" : "starting", {
-            status: value ? 200 : 503,
-          }),
-        ),
-      ),
+      fetch: Ref.get(ready).pipe(Effect.map((value) =>
+        HttpServerResponse.text(value ? "ready" : "starting", {
+          status: value ? 200 : 503,
+        }),
+      )),
       run: runJobs(host, ready),
     };
   }),
@@ -286,11 +278,9 @@ import { processJob } from "./process-job.ts";
 export const runJobs = (host: string, ready: Ref.Ref<boolean>) =>
   Effect.gen(function* () {
     const worker = yield* Effect.acquireRelease(
-      Effect.sync(() =>
-        new Worker("jobs", processJob, {
-          connection: { host },
-        }).on("error", console.error),
-      ),
+      Effect.sync(() => new Worker("jobs", processJob, {
+        connection: { host },
+      }).on("error", console.error)),
       (worker) => Effect.promise(() => worker.close()),
     );
     yield* Effect.promise(() => worker.waitUntilReady());

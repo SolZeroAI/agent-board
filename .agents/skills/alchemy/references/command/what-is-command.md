@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/command/what-is-command
      upstream: website/src/content/docs/command/what-is-command.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # How commands work
 
@@ -11,21 +11,21 @@ Not everything a deploy needs happens in a cloud. A frontend has to be built bef
 A build runs before the site that uploads its output. An exec runs before what depends on its effects. A dev server runs only under `alchemy dev`.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "build", label: "vite-build", type: "Command.Build" },
-{ id: "site", label: "Site", type: "uploads dist/" },
-{ id: "codegen", label: "codegen", type: "Command.Exec" },
-{ id: "api", label: "Api", type: "imports the code" },
-]}
-bars={[
-{ lane: "build", start: 0, end: 5, label: "npm run build" },
-{ lane: "site", start: 5, end: 8, label: "upload dist/" },
-{ lane: "codegen", start: 0, end: 2.5, label: "generate" },
-{ lane: "api", start: 2.5, end: 6.5, label: "bundle and deploy" },
-]}
-ticks={[{ at: 0, label: "alchemy deploy" }, { at: 10, label: "" }]}
-caption="Whatever uses a command's result waits for it, and independent commands run at the same time. A dev server only runs under alchemy dev."
+  end={10}
+  lanes={[
+    { id: "build", label: "vite-build", type: "Command.Build" },
+    { id: "site", label: "Site", type: "uploads dist/" },
+    { id: "codegen", label: "codegen", type: "Command.Exec" },
+    { id: "api", label: "Api", type: "imports the code" },
+  ]}
+  bars={[
+    { lane: "build", start: 0, end: 5, label: "npm run build" },
+    { lane: "site", start: 5, end: 8, label: "upload dist/" },
+    { lane: "codegen", start: 0, end: 2.5, label: "generate" },
+    { lane: "api", start: 2.5, end: 6.5, label: "bundle and deploy" },
+  ]}
+  ticks={[{ at: 0, label: "alchemy deploy" }, { at: 10, label: "" }]}
+  caption="Whatever uses a command's result waits for it, and independent commands run at the same time. A dev server only runs under alchemy dev."
 />
 
 ## Builds produce an asset
@@ -33,9 +33,7 @@ caption="Whatever uses a command's result waits for it, and independent commands
 A **build** runs a command that writes an output directory, like `npm run build` writing `dist`. The directory is the build's result, and other resources take it as an input:
 
 ```typescript title="alchemy.run.ts"
-const build =
-  yield *
-  Command.Build("vite-build", { command: "npm run build", cwd: "./frontend", outdir: "dist" });
+const build = yield* Command.Build("vite-build", { command: "npm run build", cwd: "./frontend", outdir: "dist" });
 ```
 
 The output's hash is recorded too, so whatever uploads it knows when the files actually changed.
@@ -45,7 +43,7 @@ The output's hash is recorded too, so whatever uploads it knows when the files a
 An **exec** runs a command for what it does, not what it writes: generate code, seed a database, call a script. It succeeds when the command exits with code `0`.
 
 ```typescript title="alchemy.run.ts"
-yield * Command.Exec("codegen", { command: "npm run codegen", cwd: "./packages/api" });
+yield* Command.Exec("codegen", { command: "npm run codegen", cwd: "./packages/api" });
 ```
 
 Destroying an exec doesn't undo what it did.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/aws
      upstream: website/src/content/docs/cli/aws.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # aws
 
@@ -32,11 +32,11 @@ Re-running is a no-op:
 ✓ Assets bucket already exists: alchemy-assets-123456789012-us-west-2-an
 ```
 
-| Option                 | Description                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `--aws-profile <name>` | AWS CLI/SSO profile to use for credentials (default: `default`)                      |
+| Option                 | Description                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `--aws-profile <name>` | AWS CLI/SSO profile to use for credentials (default: `default`)                  |
 | `--region <region>`    | AWS region to bootstrap. Defaults to the AWS CLI profile's region, then `us-east-1`. |
-| `--env-file <path>`    | Load environment variables from a file                                               |
+| `--env-file <path>`    | Load environment variables from a file                                           |
 
 Bootstrap requires an AWS CLI profile that is either **SSO**
 (`sso_account_id`) or **console login** (`login_session` from

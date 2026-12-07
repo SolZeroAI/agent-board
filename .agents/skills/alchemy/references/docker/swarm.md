@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/swarm
      upstream: website/src/content/docs/docker/swarm.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Swarms
 
@@ -9,20 +9,20 @@
 **Swarm** is the orchestrator built into the Docker engine. A swarm is a group of engines, called **nodes**, that run [services](/docker/services) together. **Managers** hold the swarm's state and take commands, and every node runs **tasks**, the containers a service asks for. When a task or a whole node fails, the managers start replacements elsewhere. It's orchestration without installing anything beyond Docker.
 
 <Tree
-areas={["cli swarm"]}
-phoneAreas={["cli", "swarm"]}
-colGap={7}
-nodes={[
-{ id: "cli", label: "alchemy deploy", type: "your machine", icon: "square-terminal" },
-{ id: "swarm", label: "swarm", type: "Docker.Swarm", icon: "brand:docker", areas: ["manager worker"], colGap: 2 },
-{ id: "manager", label: "vps", type: "node · manager", parent: "swarm", dashed: true, areas: ["t1", "t2"] },
-{ id: "t1", label: "web.1", type: "task", parent: "manager", tone: "accent", icon: "box" },
-{ id: "t2", label: "web.2", type: "task", parent: "manager", tone: "accent", icon: "box" },
-{ id: "worker", label: "node-2", type: "node · worker", parent: "swarm", dashed: true, areas: ["t3"] },
-{ id: "t3", label: "web.3", type: "task", parent: "worker", tone: "accent", icon: "box" },
-]}
-links={[{ from: "cli", to: "manager", label: "context: vps" }]}
-caption="Alchemy talks only to a manager. The swarm places a service's tasks on every node, including nodes you joined to it by hand."
+  areas={["cli swarm"]}
+  phoneAreas={["cli", "swarm"]}
+  colGap={7}
+  nodes={[
+    { id: "cli", label: "alchemy deploy", type: "your machine", icon: "square-terminal" },
+    { id: "swarm", label: "swarm", type: "Docker.Swarm", icon: "brand:docker", areas: ["manager worker"], colGap: 2 },
+    { id: "manager", label: "vps", type: "node · manager", parent: "swarm", dashed: true, areas: ["t1", "t2"] },
+    { id: "t1", label: "web.1", type: "task", parent: "manager", tone: "accent", icon: "box" },
+    { id: "t2", label: "web.2", type: "task", parent: "manager", tone: "accent", icon: "box" },
+    { id: "worker", label: "node-2", type: "node · worker", parent: "swarm", dashed: true, areas: ["t3"] },
+    { id: "t3", label: "web.3", type: "task", parent: "worker", tone: "accent", icon: "box" },
+  ]}
+  links={[{ from: "cli", to: "manager", label: "context: vps" }]}
+  caption="Alchemy talks only to a manager. The swarm places a service's tasks on every node, including nodes you joined to it by hand."
 />
 
 ## Create a swarm
@@ -60,18 +60,14 @@ export default Alchemy.Stack(
 Point a [context](/docker/engines-and-contexts) at the server, and create the swarm there:
 
 ```typescript
-const vps =
-  yield *
-  Docker.Context("vps", {
-    docker: "host=ssh://deploy@example.com",
-  });
+const vps = yield* Docker.Context("vps", {
+  docker: "host=ssh://deploy@example.com",
+});
 
-const swarm =
-  yield *
-  Docker.Swarm("swarm", {
-    context: vps,
-    advertiseAddr: "10.0.0.1",
-  });
+const swarm = yield* Docker.Swarm("swarm", {
+  context: vps,
+  advertiseAddr: "10.0.0.1",
+});
 ```
 
 `advertiseAddr` is the address other nodes use to reach this manager, and Docker requires it when the server has more than one network interface. `listenAddr`, `defaultAddrPool` and `subnetSize` set the swarm's own networking. All four apply only when the swarm is first created.
@@ -81,19 +77,15 @@ const swarm =
 A service only needs its engine to be a swarm manager, so you can skip `Docker.Swarm` and point services at the context:
 
 ```typescript
-const vps =
-  yield *
-  Docker.Context("vps", {
-    docker: "host=ssh://deploy@example.com",
-  });
+const vps = yield* Docker.Context("vps", {
+  docker: "host=ssh://deploy@example.com",
+});
 
-const web =
-  yield *
-  Docker.Service("web", {
-    context: vps,
-    image: "nginx:alpine",
-    replicas: 3,
-  });
+const web = yield* Docker.Service("web", {
+  context: vps,
+  image: "nginx:alpine",
+  replicas: 3,
+});
 ```
 
 The swarm stays someone else's. Destroying the Stack removes its services and leaves the swarm alone.
@@ -101,7 +93,7 @@ The swarm stays someone else's. Destroying the Stack removes its services and le
 To make the Stack own an existing swarm instead, adopt it:
 
 ```typescript
-const swarm = yield * Docker.Swarm("swarm").pipe(Alchemy.adopt(true));
+const swarm = yield* Docker.Swarm("swarm").pipe(Alchemy.adopt(true));
 ```
 
 Without `adopt`, a deploy to an engine that is already a swarm fails with `OwnedBySomeoneElse`.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/recipes
      upstream: website/src/content/docs/git/recipes/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Overview
 
@@ -23,17 +23,17 @@ const GitLive = Git.ApiLive.pipe(
 );
 ```
 
-| You need                                                 | Change                              | Where                                                                                                   |
-| -------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Everything on one Cloudflare account                     | nothing                             | [All on Cloudflare](/git/recipes/cloudflare)                                                            |
-| Large pushes verified fast, still on one cloud           | `HasherWorkerLoader()`              | [Scaling](/git/recipes/scaling)                                                                         |
-| Bytes stored in AWS                                      | `BlobStoreS3(bucket)`               | [Bytes in S3, hashing on Lambda](/git/recipes/cloudflare-aws)                                           |
-| The widest push parallelism                              | `HasherLambda(HasherFunction)`      | [Bytes in S3, hashing on Lambda](/git/recipes/cloudflare-aws)                                           |
-| Bytes somewhere that is neither R2 nor S3                | your own `BlobStore`                | [Bring your own store](/git/recipes/your-own-store)                                                     |
-| Registry reads near users everywhere, SQL over the index | `RegistryD1(RepoIndex)`             | [Registry](/git/blocks/registry)                                                                        |
-| Your own users and credentials                           | your `HttpRouter` middleware        | [Tutorial Part 4](/git/tutorial/part-4)                                                                 |
-| Branch rules                                             | application handlers + `Git.Engine` | [Tutorial Part 6](/git/tutorial/part-6)                                                                 |
-| Your web app and git on one domain                       | a front-door Worker                 | [Application example](https://github.com/alchemy-run/alchemy/tree/main/examples/cloudflare-git-service) |
+| You need | Change | Where |
+| --- | --- | --- |
+| Everything on one Cloudflare account | nothing | [All on Cloudflare](/git/recipes/cloudflare) |
+| Large pushes verified fast, still on one cloud | `HasherWorkerLoader()` | [Scaling](/git/recipes/scaling) |
+| Bytes stored in AWS | `BlobStoreS3(bucket)` | [Bytes in S3, hashing on Lambda](/git/recipes/cloudflare-aws) |
+| The widest push parallelism | `HasherLambda(HasherFunction)` | [Bytes in S3, hashing on Lambda](/git/recipes/cloudflare-aws) |
+| Bytes somewhere that is neither R2 nor S3 | your own `BlobStore` | [Bring your own store](/git/recipes/your-own-store) |
+| Registry reads near users everywhere, SQL over the index | `RegistryD1(RepoIndex)` | [Registry](/git/blocks/registry) |
+| Your own users and credentials | your `HttpRouter` middleware | [Tutorial Part 4](/git/tutorial/part-4) |
+| Branch rules | application handlers + `Git.Engine` | [Tutorial Part 6](/git/tutorial/part-6) |
+| Your web app and git on one domain | a front-door Worker | [Application example](https://github.com/alchemy-run/alchemy/tree/main/examples/cloudflare-git-service) |
 
 Every row is independent. Bytes in S3 with the loader hasher and a D1
 registry is three changed lines, and the type checker confirms the

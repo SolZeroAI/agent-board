@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/messaging/storage-events
      upstream: website/src/content/docs/gcp/messaging/storage-events.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Storage events
 
@@ -61,20 +61,20 @@ pushes it to the service. That's why the service provides
 `GCP.Run.TopicEventSource` as well.
 
 <Sequence
-actors={[
-{ id: "api", label: "Api", type: "Cloud Run service" },
-{ id: "bucket", label: "Uploads", type: "Bucket" },
-{ id: "topic", label: "notifications", type: "Pub/Sub topic" },
-{ id: "indexer", label: "Indexer", type: "Cloud Run service", tone: "accent" },
-]}
-steps={[
-{ from: "api", to: "bucket", label: "put uploads/scan.pdf" },
-{ from: "bucket", to: "topic", label: "OBJECT_FINALIZE", dashed: true },
-{ from: "topic", to: "indexer", label: "push (signed)" },
-{ from: "indexer", to: "bucket", label: "get(object, generation)" },
-{ from: "indexer", to: "topic", label: "200: acknowledged", dashed: true },
-]}
-caption="The upload returns as soon as the object is written. The notification travels through Pub/Sub to the Indexer, which reads the exact version the event names."
+  actors={[
+    { id: "api", label: "Api", type: "Cloud Run service" },
+    { id: "bucket", label: "Uploads", type: "Bucket" },
+    { id: "topic", label: "notifications", type: "Pub/Sub topic" },
+    { id: "indexer", label: "Indexer", type: "Cloud Run service", tone: "accent" },
+  ]}
+  steps={[
+    { from: "api", to: "bucket", label: "put uploads/scan.pdf" },
+    { from: "bucket", to: "topic", label: "OBJECT_FINALIZE", dashed: true },
+    { from: "topic", to: "indexer", label: "push (signed)" },
+    { from: "indexer", to: "bucket", label: "get(object, generation)" },
+    { from: "indexer", to: "topic", label: "200: acknowledged", dashed: true },
+  ]}
+  caption="The upload returns as soon as the object is written. The notification travels through Pub/Sub to the Indexer, which reads the exact version the event names."
 />
 
 ## Read the exact version

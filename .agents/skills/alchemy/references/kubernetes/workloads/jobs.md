@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/workloads/jobs
      upstream: website/src/content/docs/kubernetes/workloads/jobs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Jobs & CronJobs
 
@@ -12,19 +12,19 @@ applies a **ServiceAccount** and a Kubernetes **Job**. When you set
 `schedule`, it applies a **CronJob** instead.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "p1", label: "pod 1" },
-{ id: "p2", label: "pod 2", type: "retry" },
-{ id: "c1", label: "CronJob", type: "0 3 * * *" },
-]}
-bars={[
-{ lane: "p1", start: 0, end: 2.4, label: "fails", tone: "danger" },
-{ lane: "p2", start: 3, end: 6, label: "succeeds" },
-{ lane: "c1", start: 7, end: 9, label: "tonight's Job" },
-]}
-marks={[{ at: 0, label: "applied" }, { at: 7, label: "03:00" }]}
-caption="A Job runs a pod until one succeeds, retrying up to backoffLimit. A CronJob creates a new Job on every schedule."
+  end={10}
+  lanes={[
+    { id: "p1", label: "pod 1" },
+    { id: "p2", label: "pod 2", type: "retry" },
+    { id: "c1", label: "CronJob", type: "0 3 * * *" },
+  ]}
+  bars={[
+    { lane: "p1", start: 0, end: 2.4, label: "fails", tone: "danger" },
+    { lane: "p2", start: 3, end: 6, label: "succeeds" },
+    { lane: "c1", start: 7, end: 9, label: "tonight's Job" },
+  ]}
+  marks={[{ at: 0, label: "applied" }, { at: 7, label: "03:00" }]}
+  caption="A Job runs a pod until one succeeds, retrying up to backoffLimit. A CronJob creates a new Job on every schedule."
 />
 
 A Job runs one of two things:
@@ -41,17 +41,15 @@ A Job runs one of two things:
 Pass `image`, and optionally `command` and `args`:
 
 ```typescript
-const migrate =
-  yield *
-  Kubernetes.Job("Migrate", {
-    cluster,
-    name: "migrate",
-    namespace: "apps",
-    image: "ghcr.io/acme/migrator:v3",
-    args: ["up"],
-    env: { DATABASE_URL: db.connectionString },
-    backoffLimit: 2,
-  });
+const migrate = yield* Kubernetes.Job("Migrate", {
+  cluster,
+  name: "migrate",
+  namespace: "apps",
+  image: "ghcr.io/acme/migrator:v3",
+  args: ["up"],
+  env: { DATABASE_URL: db.connectionString },
+  backoffLimit: 2,
+});
 ```
 
 The cluster's nodes pull the image as written, so this works on any
@@ -166,12 +164,11 @@ cluster defines. On EKS Auto Mode, `isolated-sandbox` runs it in its
 own Nitro Sandbox, a good fit for code you didn't write:
 
 ```typescript
-yield *
-  Kubernetes.Job("RunGeneratedCode", {
-    cluster,
-    image: "ghcr.io/acme/runner:1",
-    runtimeClassName: "isolated-sandbox",
-  });
+yield* Kubernetes.Job("RunGeneratedCode", {
+  cluster,
+  image: "ghcr.io/acme/runner:1",
+  runtimeClassName: "isolated-sandbox",
+});
 ```
 
 See [EKS: Run each pod in its own VM](/aws/compute/eks#run-each-pod-in-its-own-vm).
@@ -227,16 +224,14 @@ applies a `CronJob` instead. It works for both kinds of Job:
 
 ```typescript
 // an image
-const nightly =
-  yield *
-  Kubernetes.Job("NightlyReport", {
-    cluster,
-    name: "nightly-report",
-    image: "ghcr.io/acme/reports:v2",
-    schedule: "0 3 * * *",
-    backoffLimit: 1,
-    ttlSecondsAfterFinished: 86_400,
-  });
+const nightly = yield* Kubernetes.Job("NightlyReport", {
+  cluster,
+  name: "nightly-report",
+  image: "ghcr.io/acme/reports:v2",
+  schedule: "0 3 * * *",
+  backoffLimit: 1,
+  ttlSecondsAfterFinished: 86_400,
+});
 ```
 
 ```typescript

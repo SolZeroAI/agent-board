@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/guides/ai-gateway
      upstream: website/src/content/docs/neon/guides/ai-gateway.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # AI Gateway setup
 
@@ -27,7 +27,7 @@ Inside your stack, using an existing `branch`:
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const gateway = yield * Neon.AIGateway("AI", { branch });
+const gateway = yield* Neon.AIGateway("AI", { branch });
 ```
 
 This discovers the endpoint without sending an inference request or changing
@@ -39,7 +39,7 @@ project/branch IDs and an optional credential reference.
 Inside a Function's initialization Effect:
 
 ```typescript
-const ai = yield * Neon.QueryAIGateway(gateway);
+const ai = yield* Neon.QueryAIGateway(gateway);
 ```
 
 Provide `Neon.QueryAIGatewayHttp` on the application. It uses the injected
@@ -59,18 +59,14 @@ configured string:
 import * as Effect from "effect/Effect";
 import { LanguageModel } from "effect/ai";
 
-const reply =
-  yield *
-  LanguageModel.generateText({
-    prompt: "Reply with hello.",
-  }).pipe(
-    Effect.provide(
-      ai.model({
-        model: modelId,
-        parameters: { maxTokens: 16 },
-      }),
-    ),
-  );
+const reply = yield* LanguageModel.generateText({
+  prompt: "Reply with hello.",
+}).pipe(
+  Effect.provide(ai.model({
+    model: modelId,
+    parameters: { maxTokens: 16 },
+  })),
+);
 ```
 
 Call the deployed route once, confirm it returns model text, and check the
@@ -87,13 +83,13 @@ alone does not verify any of these behaviors. See
 
 ## Diagnose access failures
 
-| Symptom                                         | Check                                                          | Action                                                                                                                    |
-| ----------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `403` with `ai gateway not enabled for account` | Correct organization, paid-plan access, and account enablement | Resolve access in the Console or with Neon Support before retrying; redeploying the Function does not enable the account  |
-| Model access denied                             | Approval for that model, not just gateway access               | Select an accessible model or request foundation-model access                                                             |
-| Authentication failure                          | Credential scope and target branch                             | Use an `ai_gateway:invoke` service credential or the same-branch Function's injected credential, not a management API key |
-| `429` / `REQUEST_LIMIT_EXCEEDED`                | Token rate, daily cap, and credit balance                      | Inspect rate-limit headers and Billing; distinguish transient rate limiting from a quota requiring operator action        |
-| Incompatible request or model                   | Chat Completions versus Responses/Anthropic API                | Match the model to the adapter or use the appropriate bound SDK URL                                                       |
+| Symptom | Check | Action |
+| --- | --- | --- |
+| `403` with `ai gateway not enabled for account` | Correct organization, paid-plan access, and account enablement | Resolve access in the Console or with Neon Support before retrying; redeploying the Function does not enable the account |
+| Model access denied | Approval for that model, not just gateway access | Select an accessible model or request foundation-model access |
+| Authentication failure | Credential scope and target branch | Use an `ai_gateway:invoke` service credential or the same-branch Function's injected credential, not a management API key |
+| `429` / `REQUEST_LIMIT_EXCEEDED` | Token rate, daily cap, and credit balance | Inspect rate-limit headers and Billing; distinguish transient rate limiting from a quota requiring operator action |
+| Incompatible request or model | Chat Completions versus Responses/Anthropic API | Match the model to the adapter or use the appropriate bound SDK URL |
 
 Preserve request IDs and sanitized errors when contacting
 [Neon Support](https://neon.com/docs/introduction/support). Exclude bearer tokens,

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/data/credentials
      upstream: website/src/content/docs/planetscale/data/credentials.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Credentials
 
@@ -15,21 +15,21 @@ in place mints a fresh credential whose new plaintext propagates to
 downstream resources automatically.
 
 <Sequence
-actors={[
-{ id: "ps", label: "PlanetScale" },
-{ id: "alchemy", label: "Alchemy", type: "state" },
-{ id: "hd", label: "Hyperdrive", type: "or any consumer", tone: "accent" },
-]}
-steps={[
-{ from: "alchemy", to: "ps", label: "create PostgresRole" },
-{ from: "ps", to: "alchemy", label: "user + password, shown once", dashed: true },
-{ note: "stored Redacted", over: "alchemy" },
-{ from: "alchemy", to: "hd", label: "password as a typed output" },
-{ divider: "a change that can't apply in place" },
-{ from: "alchemy", to: "ps", label: "create a new role" },
-{ from: "alchemy", to: "hd", label: "the new password, on the same deploy" },
-]}
-caption="PlanetScale never shows a password again, so Alchemy keeps it, redacted, and hands it on. A replaced credential reaches its consumers in the same deploy."
+  actors={[
+    { id: "ps", label: "PlanetScale" },
+    { id: "alchemy", label: "Alchemy", type: "state" },
+    { id: "hd", label: "Hyperdrive", type: "or any consumer", tone: "accent" },
+  ]}
+  steps={[
+    { from: "alchemy", to: "ps", label: "create PostgresRole" },
+    { from: "ps", to: "alchemy", label: "user + password, shown once", dashed: true },
+    { note: "stored Redacted", over: "alchemy" },
+    { from: "alchemy", to: "hd", label: "password as a typed output" },
+    { divider: "a change that can't apply in place" },
+    { from: "alchemy", to: "ps", label: "create a new role" },
+    { from: "alchemy", to: "hd", label: "the new password, on the same deploy" },
+  ]}
+  caption="PlanetScale never shows a password again, so Alchemy keeps it, redacted, and hands it on. A replaced credential reaches its consumers in the same deploy."
 />
 
 ## Postgres roles
@@ -40,13 +40,11 @@ permissions come from `inheritedRoles`:
 ```typescript
 import * as Planetscale from "@alchemy.run/planetscale";
 
-const reader =
-  yield *
-  Planetscale.PostgresRole("reader", {
-    database,
-    branch, // defaults to "main"
-    inheritedRoles: ["pg_read_all_data", "pg_read_all_settings"],
-  });
+const reader = yield* Planetscale.PostgresRole("reader", {
+  database,
+  branch, // defaults to "main"
+  inheritedRoles: ["pg_read_all_data", "pg_read_all_settings"],
+});
 ```
 
 Only `name` and `successor` (the role that inherits ownership when
@@ -59,13 +57,11 @@ needs the `REPLICATION` attribute, which Postgres never grants through
 role membership. PlanetScale issues it only alongside `postgres`:
 
 ```typescript
-const replicator =
-  yield *
-  Planetscale.PostgresRole("replicator", {
-    database,
-    inheritedRoles: ["postgres"],
-    withReplication: true,
-  });
+const replicator = yield* Planetscale.PostgresRole("replicator", {
+  database,
+  inheritedRoles: ["postgres"],
+  withReplication: true,
+});
 ```
 
 ## The default role
@@ -74,12 +70,10 @@ Every Postgres branch ships with a built-in default role;
 `PostgresDefaultRole` captures it as a resource:
 
 ```typescript
-const defaultRole =
-  yield *
-  Planetscale.PostgresDefaultRole("main-role", {
-    database,
-    forceReset: true,
-  });
+const defaultRole = yield* Planetscale.PostgresDefaultRole("main-role", {
+  database,
+  forceReset: true,
+});
 ```
 
 The default role cannot be adopted: if it already exists and your
@@ -97,13 +91,11 @@ it). Prefer `PostgresRole` for application access.
 `"reader"`, `"writer"`, `"admin"`, or `"readwriter"`:
 
 ```typescript
-const password =
-  yield *
-  Planetscale.MySQLPassword("app-password", {
-    database,
-    branch, // defaults to "main"
-    role: "reader",
-  });
+const password = yield* Planetscale.MySQLPassword("app-password", {
+  database,
+  branch, // defaults to "main"
+  role: "reader",
+});
 ```
 
 `name` and `cidrs` update in place (same id, no new plaintext);
@@ -117,14 +109,12 @@ their own; `MySQLPassword` additionally takes `cidrs` to restrict
 which IP ranges may connect:
 
 ```typescript
-const admin =
-  yield *
-  Planetscale.MySQLPassword("admin-password", {
-    database,
-    role: "admin",
-    ttl: 86400,
-    cidrs: ["203.0.113.0/24"],
-  });
+const admin = yield* Planetscale.MySQLPassword("admin-password", {
+  database,
+  role: "admin",
+  ttl: 86400,
+  cidrs: ["203.0.113.0/24"],
+});
 ```
 
 Changing `ttl` is a replacement on both roles and passwords (the
@@ -141,12 +131,10 @@ consumers like [Cloudflare Hyperdrive](/cloudflare/data/hyperdrive).
 ```typescript
 import * as Cloudflare from "@alchemy.run/cloudflare";
 
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
-    origin: role.origin, // direct — Hyperdrive pools at the edge
-    dev: role.pooledOrigin, // local dev bypasses Hyperdrive, so pool at PlanetScale
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
+  origin: role.origin, // direct — Hyperdrive pools at the edge
+  dev: role.pooledOrigin, // local dev bypasses Hyperdrive, so pool at PlanetScale
+});
 ```
 
 `MySQLPassword` exposes a single `origin`, and `PostgresDefaultRole`

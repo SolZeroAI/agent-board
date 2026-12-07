@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/observability/axiom-observability
      upstream: website/src/content/docs/cloudflare/observability/axiom-observability.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Ship Worker telemetry to Axiom
 
@@ -106,8 +106,8 @@ export const Ingest = Axiom.ApiToken("Ingest", {
   name: "prod-ingest",
   description: "Worker OTEL ingest",
   datasetCapabilities: {
-    "app-traces": { ingest: ["create"] },
-    "app-logs": { ingest: ["create"] },
+    "app-traces":  { ingest: ["create"] },
+    "app-logs":    { ingest: ["create"] },
     "app-metrics": { ingest: ["create"] },
   },
 });
@@ -174,18 +174,17 @@ import * as Output from "alchemy/Output";
 import * as Redacted from "effect/Redacted";
 import { Ingest, Traces } from "./src/observability.ts";
 
-const traces = yield * Traces;
-const ingest = yield * Ingest;
+const traces = yield* Traces;
+const ingest = yield* Ingest;
 
-yield *
-  Cloudflare.Workers.ObservabilityDestination("TracesExport", {
-    url: traces.otelTracesEndpoint,
-    headers: {
-      authorization: Output.map(ingest.token, (t) => Redacted.make(`Bearer ${Redacted.value(t)}`)),
-      "x-axiom-dataset": traces.name,
-    },
-    logpushDataset: "opentelemetry-traces",
-  });
+yield* Cloudflare.Workers.ObservabilityDestination("TracesExport", {
+  url: traces.otelTracesEndpoint,
+  headers: {
+    authorization: Output.map(ingest.token, (t) => Redacted.make(`Bearer ${Redacted.value(t)}`)),
+    "x-axiom-dataset": traces.name,
+  },
+  logpushDataset: "opentelemetry-traces",
+});
 ```
 
 One destination exports one dataset — `opentelemetry-traces`,
@@ -206,12 +205,10 @@ Workers Logs is on by default, but Workers **Traces** are opt-in per
 Worker:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/worker.ts",
-    observability: { traces: { enabled: true } },
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/worker.ts",
+  observability: { traces: { enabled: true } },
+});
 ```
 
 ## Alert on what you ship
@@ -221,24 +218,21 @@ destination (Slack, email, PagerDuty, webhook); a `Monitor` is a
 scheduled APL query that fires it:
 
 ```typescript
-const slack =
-  yield *
-  Axiom.Notifier("ops-slack", {
-    name: "ops-channel",
-    properties: {
-      slack: { slackUrl: process.env.SLACK_WEBHOOK_URL! },
-    },
-  });
+const slack = yield* Axiom.Notifier("ops-slack", {
+  name: "ops-channel",
+  properties: {
+    slack: { slackUrl: process.env.SLACK_WEBHOOK_URL! },
+  },
+});
 
-yield *
-  Axiom.Monitor("panics", {
-    name: "Service panic",
-    type: "MatchEvent",
-    aplQuery: `['app-logs'] | where message contains "panic:"`,
-    intervalMinutes: 1,
-    rangeMinutes: 1,
-    notifierIds: [slack.id],
-  });
+yield* Axiom.Monitor("panics", {
+  name: "Service panic",
+  type: "MatchEvent",
+  aplQuery: `['app-logs'] | where message contains "panic:"`,
+  intervalMinutes: 1,
+  rangeMinutes: 1,
+  notifierIds: [slack.id],
+});
 ```
 
 `MatchEvent` fires for every matching event; `Threshold` and

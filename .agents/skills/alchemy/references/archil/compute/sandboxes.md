@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/compute/sandboxes
      upstream: website/src/content/docs/archil/compute/sandboxes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sandboxes
 
@@ -11,20 +11,20 @@ A sandbox is a Firecracker microVM that stays around between calls. Its root fil
 ## A sandbox pauses when idle and resumes on the next connection
 
 <StateMachine
-states={[
-{ id: "running", label: "running", type: "billed", col: 0, row: 0, start: true, tone: "accent" },
-{ id: "paused", label: "paused", type: "memory kept", col: 1, row: 0 },
-{ id: "stopped", label: "stopped", type: "disk kept", col: 0, row: 1 },
-{ id: "deleted", label: "deleted", col: 1, row: 1, end: true },
-]}
-transitions={[
-{ from: "running", to: "paused", label: "idle · pause()", bend: 0.5 },
-{ from: "paused", to: "running", label: "connect · resume()", bend: 0.5 },
-{ from: "running", to: "stopped", label: "stop()", bend: 0.5 },
-{ from: "stopped", to: "running", label: "boot()", bend: 0.5 },
-{ from: "stopped", to: "deleted", label: "delete" },
-]}
-caption="A paused sandbox keeps its memory and running processes. A stopped one keeps only its disks. Neither is billed for compute."
+  states={[
+    { id: "running", label: "running", type: "billed", col: 0, row: 0, start: true, tone: "accent" },
+    { id: "paused", label: "paused", type: "memory kept", col: 1, row: 0 },
+    { id: "stopped", label: "stopped", type: "disk kept", col: 0, row: 1 },
+    { id: "deleted", label: "deleted", col: 1, row: 1, end: true },
+  ]}
+  transitions={[
+    { from: "running", to: "paused", label: "idle · pause()", bend: 0.5 },
+    { from: "paused", to: "running", label: "connect · resume()", bend: 0.5 },
+    { from: "running", to: "stopped", label: "stop()", bend: 0.5 },
+    { from: "stopped", to: "running", label: "boot()", bend: 0.5 },
+    { from: "stopped", to: "deleted", label: "delete" },
+  ]}
+  caption="A paused sandbox keeps its memory and running processes. A stopped one keeps only its disks. Neither is billed for compute."
 />
 
 ## Declare a long-lived dev box
@@ -65,14 +65,12 @@ Bind an image, then create a sandbox per task. A mount's disk is a handle, such 
 ```typescript
 export const MyImage = Archil.Image("MyImage", { image: "node:24-bookworm" });
 
-const sandboxes = yield * Archil.CreateSandbox(MyImage);
-const sandbox =
-  yield *
-  sandboxes.create({
-    name: "task-1",
-    mounts: [{ disk: home, path: "/home/user" }],
-    idleTtlSeconds: 300,
-  });
+const sandboxes = yield* Archil.CreateSandbox(MyImage);
+const sandbox = yield* sandboxes.create({
+  name: "task-1",
+  mounts: [{ disk: home, path: "/home/user" }],
+  idleTtlSeconds: 300,
+});
 ```
 
 ## Run commands
@@ -80,8 +78,8 @@ const sandbox =
 `exec` runs a command to completion. A non-zero exit comes back in `exitCode`:
 
 ```typescript
-const result = yield * sandbox.exec("npm test", { cwd: "/home/user/app" });
-const upper = yield * sandbox.exec(["tr", "a-z", "A-Z"], { stdin: "hello" });
+const result = yield* sandbox.exec("npm test", { cwd: "/home/user/app" });
+const upper = yield* sandbox.exec(["tr", "a-z", "A-Z"], { stdin: "hello" });
 ```
 
 ## Start a background process
@@ -89,8 +87,8 @@ const upper = yield * sandbox.exec(["tr", "a-z", "A-Z"], { stdin: "hello" });
 `start` returns a process whose output you can stream. Closing the scope detaches; the process keeps running, and `attach` picks it up again by id:
 
 ```typescript
-const server = yield * sandbox.start("npm run dev", { cwd: "/home/user/app" });
-yield * server.output.pipe(Stream.take(10), Stream.runDrain);
+const server = yield* sandbox.start("npm run dev", { cwd: "/home/user/app" });
+yield* server.output.pipe(Stream.take(10), Stream.runDrain);
 ```
 
 ## Open a terminal
@@ -98,16 +96,16 @@ yield * server.output.pipe(Stream.take(10), Stream.runDrain);
 `pty.open` runs a shell on a pseudo-terminal:
 
 ```typescript
-const pty = yield * sandbox.pty.open({ cols: 120, rows: 40 });
-yield * pty.write("ls -la\n");
-yield * pty.resize({ cols: 160, rows: 50 });
+const pty = yield* sandbox.pty.open({ cols: 120, rows: 40 });
+yield* pty.write("ls -la\n");
+yield* pty.resize({ cols: 160, rows: 50 });
 ```
 
 ## Move files in and out
 
 ```typescript
-yield * sandbox.files.write("/home/user/app/.env", "MODE=test");
-const env = yield * sandbox.files.readText("/home/user/app/.env");
+yield* sandbox.files.write("/home/user/app/.env", "MODE=test");
+const env = yield* sandbox.files.readText("/home/user/app/.env");
 ```
 
 Archil's process API moves whole files. List, remove or create directories with `exec`.
@@ -115,9 +113,9 @@ Archil's process API moves whole files. List, remove or create directories with 
 ## Pause, resume or fork it
 
 ```typescript
-yield * sandbox.pause();
-yield * sandbox.resume();
-const copy = yield * sandbox.fork({ name: "task-1-retry" });
+yield* sandbox.pause();
+yield* sandbox.resume();
+const copy = yield* sandbox.fork({ name: "task-1-retry" });
 ```
 
 A fork copies the sandbox's memory and disk into a new one. Archil only forks a sandbox with mounts while it is stopped. `stop()` and `boot()` stop and start it.
@@ -127,21 +125,21 @@ A fork copies the sandbox's memory and disk into a new one. Archil only forks a 
 A declared sandbox's `ports`, or `exposePort` on any sandbox, serves a port at its own `https://<port>-<id>.<region>.archil.app` hostname. `getTcpPort` returns that port, and its `fetch` sends a request to it:
 
 ```typescript
-yield * sandbox.exposePort(3000);
-const port = yield * sandbox.getTcpPort(3000);
-const response = yield * port.fetch(HttpClientRequest.get("/health"));
+yield* sandbox.exposePort(3000);
+const port = yield* sandbox.getTcpPort(3000);
+const response = yield* port.fetch(HttpClientRequest.get("/health"));
 ```
 
 Pass `fetch` the request a handler received, and it proxies the method, path, query, headers and body, then returns the response:
 
 ```typescript
-return yield * port.fetch(yield * HttpServerRequest);
+return yield* port.fetch(yield* HttpServerRequest);
 ```
 
 Anyone with the URL can call a public port. Give a browser a port token instead, which it sends in the `X-Archil-Token` header:
 
 ```typescript
-const token = yield * sandbox.createPortToken(3000, "1h");
+const token = yield* sandbox.createPortToken(3000, "1h");
 ```
 
 ## Drive a declared sandbox from a Worker
@@ -149,8 +147,8 @@ const token = yield * sandbox.createPortToken(3000, "1h");
 `ConnectSandbox` returns the same handle for a sandbox in your Stack:
 
 ```typescript
-const devbox = yield * Archil.ConnectSandbox(DevBox);
-yield * devbox.exec("pnpm build", { cwd: "/workspace" });
+const devbox = yield* Archil.ConnectSandbox(DevBox);
+yield* devbox.exec("pnpm build", { cwd: "/workspace" });
 ```
 
 ## Boot an image

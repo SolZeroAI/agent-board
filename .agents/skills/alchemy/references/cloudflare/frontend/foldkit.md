@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/frontend/foldkit
      upstream: website/src/content/docs/cloudflare/frontend/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Foldkit
 
@@ -99,7 +99,8 @@ The same `renderPage` and `renderDocument` exports serve both delivery policies.
 
 The same Website declaration deploys the generated handler and client assets.
 Prerendered pages are served as files. Requests that match no file reach the
-handler, where `renderPage` chooses whether to render a page, redirect or return 404. For an SSG-only application, return 404 for URLs outside its generated
+handler, where `renderPage` chooses whether to render a page, redirect or return
+404. For an SSG-only application, return 404 for URLs outside its generated
 route set. Rendering those URLs on request makes the deployment hybrid.
 
 Foldkit generates the shared client/server build identity automatically.

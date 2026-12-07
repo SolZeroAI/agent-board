@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/custom-auth-provider
      upstream: website/src/content/docs/environments/custom-auth-provider.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom Auth Provider
 
@@ -75,7 +75,8 @@ export const { layer: StripeAuth, storedSchema: StripeStoredCredentials } =
         name: "apiKey",
         label: "Stripe Secret API Key",
         secret: true,
-        validate: (value) => (value.startsWith("sk_") ? undefined : "Expected an sk_... key"),
+        validate: (value) =>
+          value.startsWith("sk_") ? undefined : "Expected an sk_... key",
       },
     ],
     toResolved: (values, source) => ({
@@ -119,7 +120,10 @@ first use, caches the result, and maps it onto the service's shape:
 // src/stripe/Credentials.ts (additions)
 import { lazyCredentials } from "alchemy/Auth/Resolve";
 import * as Layer from "effect/Layer";
-import { STRIPE_AUTH_PROVIDER_NAME, type StripeResolvedCredentials } from "./AuthProvider.ts";
+import {
+  STRIPE_AUTH_PROVIDER_NAME,
+  type StripeResolvedCredentials,
+} from "./AuthProvider.ts";
 
 export const fromAuthProvider = () =>
   Layer.effect(
@@ -158,7 +162,9 @@ import { StripeAuth } from "./AuthProvider.ts";
 import * as Credentials from "./Credentials.ts";
 import { StripeProduct, StripeProductProvider } from "./Product.ts";
 
-export class Providers extends Provider.ProviderCollection<Providers>()("Stripe") {}
+export class Providers extends Provider.ProviderCollection<Providers>()(
+  "Stripe",
+) {}
 
 export const providers = () =>
   Layer.effect(Providers, Provider.collection([StripeProduct])).pipe(

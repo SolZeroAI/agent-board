@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/references
      upstream: website/src/content/docs/infrastructure-as-code/references.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # References
 
@@ -19,11 +19,11 @@ downstream always sees whatever was actually last deployed.
 `stage` to read that Resource from a different stage of this stack:
 
 ```typescript
-const { stage } = yield * Alchemy.Stack;
+const { stage } = yield* Alchemy.Stack;
 
 const project = stage.startsWith("pr-")
-  ? yield * Neon.Project.ref("app-db", { stage: "staging" })
-  : yield * Neon.Project("app-db", { region: "aws-us-east-1" });
+  ? yield* Neon.Project.ref("app-db", { stage: "staging" })
+  : yield* Neon.Project("app-db", { region: "aws-us-east-1" });
 ```
 
 The ref has the same type as `yield* Neon.Project("app-db", { … })`
@@ -36,12 +36,10 @@ never touches the Resources it references.
 Pass `stack` too for a Resource in a different Stack:
 
 ```typescript
-const sharedBucket =
-  yield *
-  Storage.Bucket.ref("Assets", {
-    stack: "shared-infra",
-    stage: "prod",
-  });
+const sharedBucket = yield* Storage.Bucket.ref("Assets", {
+  stack: "shared-infra",
+  stage: "prod",
+});
 ```
 
 `{ stack, stage, id }` is the full address; anything you omit
@@ -56,25 +54,30 @@ yield it:
 
 ```typescript
 // backend/src/Stack.ts
-export class Backend extends Alchemy.Stack<Backend, { url: string }>()("Backend") {}
+export class Backend extends Alchemy.Stack<
+  Backend,
+  { url: string }
+>()("Backend") {}
 ```
 
 ```typescript
 // inside the frontend Stack's Effect.gen
-const a = yield * Backend; // current stage
-const b = yield * Backend.stage.prod; // pinned to "prod"
-const c = yield * Backend.stage["pr-42"]; // any stage name
+const a = yield* Backend;                // current stage
+const b = yield* Backend.stage.prod;     // pinned to "prod"
+const c = yield* Backend.stage["pr-42"]; // any stage name
 ```
 
 Declare the stages as a third type parameter and a misspelled
 stage becomes a type error:
 
 ```typescript
-export class Backend extends Alchemy.Stack<Backend, { url: string }, "prod" | `pr-${number}`>()(
-  "Backend",
-) {}
+export class Backend extends Alchemy.Stack<
+  Backend,
+  { url: string },
+  "prod" | `pr-${number}`
+>()("Backend") {}
 
-const d = yield * Backend.stage[`pr-${pr}`];
+const d = yield* Backend.stage[`pr-${pr}`];
 ```
 
 Every successful `apply` persists what the Stack's effect returned
@@ -90,14 +93,12 @@ such as a Worker deployed with Wrangler or from the dashboard. Each
 resource defines what it is found by. A Worker is found by its name:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    env: {
-      AUTH: Cloudflare.Worker.lookup({ name: "auth-service" }),
-    },
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  env: {
+    AUTH: Cloudflare.Worker.lookup({ name: "auth-service" }),
+  },
+});
 ```
 
 The lookup has the same type as a declared Worker, so `env.AUTH` is
@@ -112,7 +113,7 @@ configuration can take its local dev origin from a database the
 stack creates:
 
 ```typescript
-const project = yield * Neon.Project("Db");
+const project = yield* Neon.Project("Db");
 const db = Cloudflare.Hyperdrive.Connection.lookup({
   name: "shared-postgres",
   dev: project.origin,
@@ -142,20 +143,53 @@ When a typed Stack handle isn't in scope, `Output.stackRef` reads
 the output record directly:
 
 ```typescript
-const backend =
-  yield *
-  Output.stackRef<{ url: string }>("Backend", {
-    stage: "prod",
-  });
+const backend = yield* Output.stackRef<{ url: string }>("Backend", {
+  stage: "prod",
+});
 ```
 
 Prefer `Resource.ref` and `yield* MyStack` — same lookups, real
 type bindings.
 
+## Reference a resource declared in this stack
+
+A ref whose `{ stack, stage, id }` names another resource this
+program declares, in this stack and stage, binds to that declaration instead
+of reading state. It is ordered like a direct reference and resolves
+to the target's fresh attributes. It needs no earlier deploy.
+
+For two async Workers that bind each other, a ref breaks the cycle their
+props would otherwise form: the Worker provider moves a ref in `env`
+into a binding, so the pair deploys create-then-wire. Declare one
+normally, and reach it from the other by its id (its logical id,
+prefixed with its namespace path when it is declared inside one):
+
+```typescript
+const auth = yield* Cloudflare.Worker("Auth", {
+  main: "./src/auth.ts",
+  env: {
+    DISPATCHER: Cloudflare.WorkerEntrypoint(
+      yield* Cloudflare.Worker.ref("Dispatcher"),
+      "Dispatch",
+    ),
+  },
+});
+const dispatcher = yield* Cloudflare.Worker("Dispatcher", {
+  main: "./src/dispatcher.ts",
+  env: { AUTH: Cloudflare.WorkerEntrypoint(auth, "Verify") },
+});
+```
+
+Both Workers deploy together, on a fresh account, in one deploy.
+For other resources a ref is still a prop: a ref that closes a cycle
+through props fails with `RefCycleError`, and declarations whose props
+yield each other fail with `DeclarationCycleError`. Bind one of them
+instead ([Circular references](/infrastructure-as-code/resource#circular-references)).
+
 ## Deploy order
 
-The upstream must already be deployed to the exact
-`{ stack, stage }` the reference names, or the plan fails fast
+A reference to another stack or stage needs its upstream already
+deployed to the exact `{ stack, stage }` it names, or the plan fails fast
 with a typed `InvalidReferenceError` — there is no
 deploy-and-hope path:
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/previews
      upstream: website/src/content/docs/cloudflare/compute/previews.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Worker Previews
 
@@ -16,57 +16,55 @@ version. Versions are for gradual rollouts and canaries — see
 [Gradual deployments](/cloudflare/compute/gradual-deployments).
 
 <Tree
-nodes={[
-{ id: "w", label: "Api", type: "Worker" },
-{
-id: "live",
-label: "live",
-type: "deployment",
-parent: "w",
-tone: "accent",
-specs: [
-["url", "api.example.com"],
-["DO state", "production"],
-],
-},
-{
-id: "pr",
-label: "pr-123",
-type: "Preview",
-parent: "w",
-specs: [
-["url", "pr-123-api.….workers.dev"],
-["DO state", "its own"],
-],
-},
-{
-id: "feat",
-label: "feat-login",
-type: "Preview",
-parent: "w",
-specs: [
-["url", "feat-login-api.….workers.dev"],
-["DO state", "its own"],
-],
-},
-]}
-caption="Previews live under the Worker next to its live deployment, each with its own URL, bindings and Durable Object state. Destroying one leaves the rest alone."
+  nodes={[
+    { id: "w", label: "Api", type: "Worker" },
+    {
+      id: "live",
+      label: "live",
+      type: "deployment",
+      parent: "w",
+      tone: "accent",
+      specs: [
+        ["url", "api.example.com"],
+        ["DO state", "production"],
+      ],
+    },
+    {
+      id: "pr",
+      label: "pr-123",
+      type: "Preview",
+      parent: "w",
+      specs: [
+        ["url", "pr-123-api.….workers.dev"],
+        ["DO state", "its own"],
+      ],
+    },
+    {
+      id: "feat",
+      label: "feat-login",
+      type: "Preview",
+      parent: "w",
+      specs: [
+        ["url", "feat-login-api.….workers.dev"],
+        ["DO state", "its own"],
+      ],
+    },
+  ]}
+  caption="Previews live under the Worker next to its live deployment, each with its own URL, bindings and Durable Object state. Destroying one leaves the rest alone."
 />
 
 ## Preview another stage's Worker
 
 ```typescript
-const parent = yield * Cloudflare.Worker.ref("Api", { stage: "prod" });
+const parent = yield* Cloudflare.Worker.ref("Api", { stage: "prod" });
 
-const api =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    preview: {
-      of: parent,
-      message: `PR #${process.env.PR_NUMBER}`,
-    },
-  });
+const api = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  preview: {
+    of: parent,
+    message: `PR #${process.env.PR_NUMBER}`,
+  },
+});
 
 // https://<stage>-<worker>.<account>.workers.dev
 api.url;
@@ -76,7 +74,7 @@ The Preview name defaults to a DNS-safe form of the stack stage
 (`pr-123`, `feat-login`). Override with `preview.name`. Destroying
 the Preview Worker deletes the Preview; the parent stays up.
 
-Bindings are whatever _this_ Worker declares. Point them at staging
+Bindings are whatever *this* Worker declares. Point them at staging
 resources, or let a PR stage create its own KV / D1 / R2. Same-Worker
 [Durable Object](/cloudflare/compute/durable-objects) classes are
 isolated automatically — each Preview gets its own namespace, deleted
@@ -88,14 +86,13 @@ Durable Object classes; Previews can.
 Enable Previews on the **parent** Worker's custom domain:
 
 ```typescript
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: {
-      name: "app.example.com",
-      previews: true,
-    },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: {
+    name: "app.example.com",
+    previews: true,
+  },
+});
 ```
 
 A Preview of that Worker is then at
@@ -108,13 +105,13 @@ with `docs.example.com`.
 
 ## Preview, version, or stage?
 
-| What you want                                                                               | Use                                  |
-| ------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Branch / PR with its own URL and isolated DOs                                               | `preview.of`                         |
-| Canary a percentage of live traffic                                                         | `version.parent` + `version.traffic` |
-| Gradual rollout of this Worker                                                              | `version.traffic`                    |
-| Inspect one upload without routing                                                          | `version.traffic: 0`                 |
-| Persistent env, or infra that must be fully isolated (new table, matching service bindings) | A separate Alchemy **stage**         |
+| What you want | Use |
+|---|---|
+| Branch / PR with its own URL and isolated DOs | `preview.of` |
+| Canary a percentage of live traffic | `version.parent` + `version.traffic` |
+| Gradual rollout of this Worker | `version.traffic` |
+| Inspect one upload without routing | `version.traffic: 0` |
+| Persistent env, or infra that must be fully isolated (new table, matching service bindings) | A separate Alchemy **stage** |
 
 `preview` and `version.parent` cannot be set together.
 

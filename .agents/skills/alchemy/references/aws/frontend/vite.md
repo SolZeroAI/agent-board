@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/vite
      upstream: website/src/content/docs/aws/frontend/vite.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vite
 
@@ -106,7 +106,7 @@ live directly under `rootDir`. See Vite's
 Your `vite.config.*` is the home for Vite configuration. The `vite`
 bag is for the exception: a value decided by the deployment rather
 than the project — config files can't consume alchemy `Output`s.
-Overrides merge _over_ the config file, so the deploy-time value wins:
+Overrides merge *over* the config file, so the deploy-time value wins:
 
 ```typescript
 export const Website = AWS.Website.Vite("Docs", {
@@ -257,7 +257,7 @@ Attach the site to an existing
 [`AWS.Website.Router`](/aws/frontend/static-site#compose-sites-with-a-router)
 to serve it through one shared distribution instead of its own:
 
-The site takes the Router's _outputs_, so both are yielded inside the
+The site takes the Router's *outputs*, so both are yielded inside the
 Stack generator:
 
 ```typescript

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/stripe/guides/subscriptions
      upstream: website/src/content/docs/stripe/guides/subscriptions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sell a subscription
 
@@ -26,25 +26,25 @@ Worker. Every snippet below is a piece of
 the whole file is at the end.
 
 <StateMachine
-states={[
-{ id: "none", label: "none", col: 0, row: 0, start: true },
-{ id: "active", label: "active", type: "or trialing", col: 1, row: 0, tone: "accent" },
-{ id: "pastdue", label: "past_due", type: "payment failed", col: 1, row: 1, tone: "warn" },
-{ id: "canceled", label: "canceled", col: 2, row: 0, end: true },
-]}
-transitions={[
-{ from: "none", to: "active", label: "checkout" },
-{ from: "active", to: "pastdue", label: "payment fails", bend: 0.6 },
-{ from: "pastdue", to: "active", label: "paid", bend: 0.6 },
-{ from: "active", to: "canceled", label: "deleted" },
-]}
-caption="Your app never decides these states. Stripe moves the subscription and tells you with a webhook: checkout.session.completed, invoice.payment_failed, customer.subscription.updated or .deleted. You write the new status to your own store, which the rest of the app reads."
+  states={[
+    { id: "none", label: "none", col: 0, row: 0, start: true },
+    { id: "active", label: "active", type: "or trialing", col: 1, row: 0, tone: "accent" },
+    { id: "pastdue", label: "past_due", type: "payment failed", col: 1, row: 1, tone: "warn" },
+    { id: "canceled", label: "canceled", col: 2, row: 0, end: true },
+  ]}
+  transitions={[
+    { from: "none", to: "active", label: "checkout" },
+    { from: "active", to: "pastdue", label: "payment fails", bend: 0.6 },
+    { from: "pastdue", to: "active", label: "paid", bend: 0.6 },
+    { from: "active", to: "canceled", label: "deleted" },
+  ]}
+  caption="Your app never decides these states. Stripe moves the subscription and tells you with a webhook: checkout.session.completed, invoice.payment_failed, customer.subscription.updated or .deleted. You write the new status to your own store, which the rest of the app reads."
 />
 
 ## The catalog lives on the Worker
 
 The Product, its Price, a launch Coupon, and the Billing Portal
-configuration are Stack resources declared _inside_ the Worker's
+configuration are Stack resources declared *inside* the Worker's
 Effect. They deploy with the Worker and are destroyed with it.
 
 ```typescript
@@ -90,8 +90,8 @@ created. Yielding an `Output` inside the Worker's Effect gives you an
 accessor you can yield again from a request handler:
 
 ```typescript
-const priceId = yield * price.id;
-const portalConfigId = yield * portalConfig.id;
+    const priceId = yield* price.id;
+    const portalConfigId = yield* portalConfig.id;
 ```
 
 That's the whole mechanism for getting a resource's id into a route.
@@ -105,16 +105,16 @@ runtime. Each one adds its permission (`customers_write`,
 Stripe token and returns a callable:
 
 ```typescript
-const createCustomer = yield * Stripe.CreateCustomer();
-const createCheckout = yield * Stripe.CreateCheckoutSession();
-const createPortal = yield * Stripe.CreateBillingPortalSession();
+    const createCustomer = yield* Stripe.CreateCustomer();
+    const createCheckout = yield* Stripe.CreateCheckoutSession();
+    const createPortal = yield* Stripe.CreateBillingPortalSession();
 ```
 
 And the store the webhook handler writes to:
 
 ```typescript
-const entitlements = yield * Cloudflare.KV.Namespace("Entitlements");
-const kv = yield * Cloudflare.KV.ReadWriteNamespace(entitlements);
+    const entitlements = yield* Cloudflare.KV.Namespace("Entitlements");
+    const kv = yield* Cloudflare.KV.ReadWriteNamespace(entitlements);
 ```
 
 ## Subscribe to what Stripe tells you
@@ -125,62 +125,64 @@ secret. The handler runs once per verified delivery with a typed
 `event`.
 
 ```typescript
-yield *
-  Stripe.consumeEvents(
-    "Events",
-    {
-      events: [
-        Stripe.CheckoutSessionCompleted,
-        Stripe.CustomerSubscriptionCreated,
-        Stripe.CustomerSubscriptionUpdated,
-        Stripe.CustomerSubscriptionDeleted,
-        Stripe.InvoicePaymentFailed,
-      ],
-    },
-    Effect.fn(function* (event) {
-      const write = (entitlement: Entitlement) =>
-        kv.put(entitlement.customerId, JSON.stringify(entitlement)).pipe(Effect.orDie);
+    yield* Stripe.consumeEvents(
+      "Events",
+      {
+        events: [
+          Stripe.CheckoutSessionCompleted,
+          Stripe.CustomerSubscriptionCreated,
+          Stripe.CustomerSubscriptionUpdated,
+          Stripe.CustomerSubscriptionDeleted,
+          Stripe.InvoicePaymentFailed,
+        ],
+      },
+      Effect.fn(function* (event) {
+        const write = (entitlement: Entitlement) =>
+          kv
+            .put(entitlement.customerId, JSON.stringify(entitlement))
+            .pipe(Effect.orDie);
 
-      switch (event.type) {
-        case "checkout.session.completed": {
-          const session = event.object;
-          const customerId = idOf(session.customer);
-          if (customerId === null) return;
-          yield* write({
-            customerId,
-            status: "active",
-            priceId: yield* priceId,
-            subscriptionId: idOf(session.subscription),
-            updatedAt: Date.now(),
-          });
-          return;
+        switch (event.type) {
+          case "checkout.session.completed": {
+            const session = event.object;
+            const customerId = idOf(session.customer);
+            if (customerId === null) return;
+            yield* write({
+              customerId,
+              status: "active",
+              priceId: yield* priceId,
+              subscriptionId: idOf(session.subscription),
+              updatedAt: Date.now(),
+            });
+            return;
+          }
+          case "customer.subscription.created":
+          case "customer.subscription.updated": {
+            const subscription = event.object;
+            yield* write({
+              customerId: idOf(subscription.customer)!,
+              status:
+                subscription.status === "active" ||
+                subscription.status === "trialing"
+                  ? "active"
+                  : subscription.status === "past_due"
+                    ? "past_due"
+                    : "canceled",
+              priceId: subscription.items.data[0]?.price.id ?? null,
+              subscriptionId: subscription.id,
+              updatedAt: Date.now(),
+            });
+            return;
+          }
+          case "customer.subscription.deleted": {
+            // ... status: "canceled"
+          }
+          case "invoice.payment_failed": {
+            // ... status: "past_due" — Stripe retries; nudge to the portal
+          }
         }
-        case "customer.subscription.created":
-        case "customer.subscription.updated": {
-          const subscription = event.object;
-          yield* write({
-            customerId: idOf(subscription.customer)!,
-            status:
-              subscription.status === "active" || subscription.status === "trialing"
-                ? "active"
-                : subscription.status === "past_due"
-                  ? "past_due"
-                  : "canceled",
-            priceId: subscription.items.data[0]?.price.id ?? null,
-            subscriptionId: subscription.id,
-            updatedAt: Date.now(),
-          });
-          return;
-        }
-        case "customer.subscription.deleted": {
-          // ... status: "canceled"
-        }
-        case "invoice.payment_failed": {
-          // ... status: "past_due" — Stripe retries; nudge to the portal
-        }
-      }
-    }),
-  );
+      }),
+    );
 ```
 
 The `Entitlement` record is deliberately small — customer, status, which
@@ -208,29 +210,32 @@ stable `cus_…` id you can key on, then create the Checkout Session
 for the deployed Price and hand back the hosted URL:
 
 ```typescript
-if (request.method === "POST" && url.pathname === "/checkout") {
-  const body = (yield * request.json) as { email?: string };
-  if (!body.email) {
-    return yield * HttpServerResponse.json({ error: "email is required" }, { status: 400 });
-  }
+        if (request.method === "POST" && url.pathname === "/checkout") {
+          const body = (yield* request.json) as { email?: string };
+          if (!body.email) {
+            return yield* HttpServerResponse.json(
+              { error: "email is required" },
+              { status: 400 },
+            );
+          }
 
-  const customer = yield * createCustomer({ email: body.email }).pipe(Effect.orDie);
-  const session =
-    yield *
-    createCheckout({
-      mode: "subscription",
-      customer: customer.id,
-      line_items: [{ price: yield * priceId, quantity: 1 }],
-      allow_promotion_codes: true,
-      success_url: `${url.origin}/welcome?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${url.origin}/pricing`,
-    }).pipe(Effect.orDie);
+          const customer = yield* createCustomer({ email: body.email }).pipe(
+            Effect.orDie,
+          );
+          const session = yield* createCheckout({
+            mode: "subscription",
+            customer: customer.id,
+            line_items: [{ price: yield* priceId, quantity: 1 }],
+            allow_promotion_codes: true,
+            success_url: `${url.origin}/welcome?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${url.origin}/pricing`,
+          }).pipe(Effect.orDie);
 
-  return (
-    yield *
-    HttpServerResponse.json({ customerId: customer.id, checkoutUrl: session.url }, { status: 201 })
-  );
-}
+          return yield* HttpServerResponse.json(
+            { customerId: customer.id, checkoutUrl: session.url },
+            { status: 201 },
+          );
+        }
 ```
 
 Your frontend redirects to `checkoutUrl`. Stripe collects the card and
@@ -239,18 +244,16 @@ sends the buyer to `success_url`.
 ### `POST /portal` — let them manage it
 
 ```typescript
-if (request.method === "POST" && url.pathname === "/portal") {
-  const body = (yield * request.json) as { customerId?: string };
-  // ...
-  const session =
-    yield *
-    createPortal({
-      customer: body.customerId,
-      configuration: yield * portalConfigId,
-      return_url: `${url.origin}/account`,
-    }).pipe(Effect.orDie);
-  return yield * HttpServerResponse.json({ portalUrl: session.url });
-}
+        if (request.method === "POST" && url.pathname === "/portal") {
+          const body = (yield* request.json) as { customerId?: string };
+          // ...
+          const session = yield* createPortal({
+            customer: body.customerId,
+            configuration: yield* portalConfigId,
+            return_url: `${url.origin}/account`,
+          }).pipe(Effect.orDie);
+          return yield* HttpServerResponse.json({ portalUrl: session.url });
+        }
 ```
 
 The portal honours the `BillingPortalConfiguration` declared above:
@@ -259,11 +262,18 @@ invoice history, card update, email update, cancel at period end.
 ### `GET /subscription/:customerId` — what to gate on
 
 ```typescript
-if (request.method === "GET" && url.pathname.startsWith("/subscription/")) {
-  const customerId = url.pathname.slice("/subscription/".length);
-  const entitlement = yield * kv.get<Entitlement>(customerId, "json").pipe(Effect.orDie);
-  return yield * HttpServerResponse.json(entitlement ?? { customerId, status: "none" });
-}
+        if (
+          request.method === "GET" &&
+          url.pathname.startsWith("/subscription/")
+        ) {
+          const customerId = url.pathname.slice("/subscription/".length);
+          const entitlement = yield* kv
+            .get<Entitlement>(customerId, "json")
+            .pipe(Effect.orDie);
+          return yield* HttpServerResponse.json(
+            entitlement ?? { customerId, status: "none" },
+          );
+        }
 ```
 
 This is a KV read. It's what your app calls on every authenticated
@@ -390,7 +400,9 @@ export default class Api extends Cloudflare.Worker<Api>()(
       },
       Effect.fn(function* (event) {
         const write = (entitlement: Entitlement) =>
-          kv.put(entitlement.customerId, JSON.stringify(entitlement)).pipe(Effect.orDie);
+          kv
+            .put(entitlement.customerId, JSON.stringify(entitlement))
+            .pipe(Effect.orDie);
 
         switch (event.type) {
           case "checkout.session.completed": {
@@ -412,7 +424,8 @@ export default class Api extends Cloudflare.Worker<Api>()(
             yield* write({
               customerId: idOf(subscription.customer)!,
               status:
-                subscription.status === "active" || subscription.status === "trialing"
+                subscription.status === "active" ||
+                subscription.status === "trialing"
                   ? "active"
                   : subscription.status === "past_due"
                     ? "past_due"
@@ -438,7 +451,9 @@ export default class Api extends Cloudflare.Worker<Api>()(
             const invoice = event.object;
             const customerId = idOf(invoice.customer);
             if (customerId === null) return;
-            const current = yield* kv.get<Entitlement>(customerId, "json").pipe(Effect.orDie);
+            const current = yield* kv
+              .get<Entitlement>(customerId, "json")
+              .pipe(Effect.orDie);
             yield* write({
               customerId,
               status: "past_due",
@@ -460,10 +475,15 @@ export default class Api extends Cloudflare.Worker<Api>()(
         if (request.method === "POST" && url.pathname === "/checkout") {
           const body = (yield* request.json) as { email?: string };
           if (!body.email) {
-            return yield* HttpServerResponse.json({ error: "email is required" }, { status: 400 });
+            return yield* HttpServerResponse.json(
+              { error: "email is required" },
+              { status: 400 },
+            );
           }
 
-          const customer = yield* createCustomer({ email: body.email }).pipe(Effect.orDie);
+          const customer = yield* createCustomer({ email: body.email }).pipe(
+            Effect.orDie,
+          );
           const session = yield* createCheckout({
             mode: "subscription",
             customer: customer.id,
@@ -495,19 +515,31 @@ export default class Api extends Cloudflare.Worker<Api>()(
           return yield* HttpServerResponse.json({ portalUrl: session.url });
         }
 
-        if (request.method === "GET" && url.pathname.startsWith("/subscription/")) {
+        if (
+          request.method === "GET" &&
+          url.pathname.startsWith("/subscription/")
+        ) {
           const customerId = url.pathname.slice("/subscription/".length);
-          const entitlement = yield* kv.get<Entitlement>(customerId, "json").pipe(Effect.orDie);
-          return yield* HttpServerResponse.json(entitlement ?? { customerId, status: "none" });
+          const entitlement = yield* kv
+            .get<Entitlement>(customerId, "json")
+            .pipe(Effect.orDie);
+          return yield* HttpServerResponse.json(
+            entitlement ?? { customerId, status: "none" },
+          );
         }
 
         if (url.pathname === "/welcome" || url.pathname === "/pricing") {
           return HttpServerResponse.text(
-            url.pathname === "/welcome" ? "Thanks — your subscription is active." : "Pricing page.",
+            url.pathname === "/welcome"
+              ? "Thanks — your subscription is active."
+              : "Pricing page.",
           );
         }
 
-        return yield* HttpServerResponse.json({ error: "Not found" }, { status: 404 });
+        return yield* HttpServerResponse.json(
+          { error: "Not found" },
+          { status: 404 },
+        );
       }),
     };
   }).pipe(
@@ -521,7 +553,9 @@ export default class Api extends Cloudflare.Worker<Api>()(
   ),
 ) {}
 
-const idOf = (ref: string | { id: string } | { id?: string } | null | undefined): string | null =>
+const idOf = (
+  ref: string | { id: string } | { id?: string } | null | undefined,
+): string | null =>
   ref == null ? null : typeof ref === "string" ? ref : (ref.id ?? null);
 ```
 
@@ -531,6 +565,6 @@ const idOf = (ref: string | { id: string } | { id?: string } | null | undefined)
 
 - [Connect](/stripe/guides/connect) — onboard other businesses and pay
   them out.
-- [BillingPortalConfiguration](/providers/stripe/billingportalconfiguration),
-  [Price](/providers/stripe/price),
-  [WebhookEndpoint](/providers/stripe/webhookendpoint) reference.
+- [BillingPortalConfiguration](/providers/stripe/reference/billing#billingportalconfiguration),
+  [Price](/providers/stripe/reference/product#price),
+  [WebhookEndpoint](/providers/stripe/reference/webhook#webhookendpoint) reference.

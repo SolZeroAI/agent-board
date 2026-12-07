@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/what-is-better-auth
      upstream: website/src/content/docs/better-auth/what-is-better-auth.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Better Auth?
 
@@ -11,23 +11,23 @@
 Take one small app: a Worker with email and password sign-in, GitHub sign-in, and an API that only signed-in users may call. A browser signs in through the auth routes. Better Auth checks the credentials, stores a session in your database and sets a cookie. Your API's middleware reads the cookie and gives each handler the current user.
 
 <Tree
-nodes={[
-{ id: "app", label: "Api", type: "your Worker or Lambda", icon: "brand:betterauth", areas: ["routes", "mw", "api"], phoneAreas: ["routes routes", "mw api"], colGap: 2.5 },
-{ id: "routes", label: "/api/auth/*", type: "auth routes", parent: "app", tone: "accent", icon: "log-in" },
-{ id: "mw", label: "middleware", type: "current user", parent: "app", icon: "shield-check" },
-{ id: "api", label: "/api/notes", type: "your handler", parent: "app", icon: "file-code" },
-{ id: "db", label: "AuthDb", type: "your database", icon: "database", areas: ["user", "session"], phoneAreas: ["user session"] },
-{ id: "user", label: "user", type: "table", parent: "db", icon: "table" },
-{ id: "session", label: "session", type: "table", parent: "db", icon: "table" },
-]}
-areas={["app db"]}
-colGap={4}
-links={[
-{ from: "routes", to: "db", label: "writes" },
-{ from: "mw", to: "db", label: "reads" },
-{ from: "mw", to: "api", label: "then" },
-]}
-caption="Better Auth runs inside your app and keeps its tables in your database. Signing in from the browser writes a session cookie, and every later request's middleware reads the session back before your handler runs."
+  nodes={[
+    { id: "app", label: "Api", type: "your Worker or Lambda", icon: "brand:betterauth", areas: ["routes", "mw", "api"], phoneAreas: ["routes routes", "mw api"], colGap: 2.5 },
+    { id: "routes", label: "/api/auth/*", type: "auth routes", parent: "app", tone: "accent", icon: "log-in" },
+    { id: "mw", label: "middleware", type: "current user", parent: "app", icon: "shield-check" },
+    { id: "api", label: "/api/notes", type: "your handler", parent: "app", icon: "file-code" },
+    { id: "db", label: "AuthDb", type: "your database", icon: "database", areas: ["user", "session"], phoneAreas: ["user session"] },
+    { id: "user", label: "user", type: "table", parent: "db", icon: "table" },
+    { id: "session", label: "session", type: "table", parent: "db", icon: "table" },
+  ]}
+  areas={["app db"]}
+  colGap={4}
+  links={[
+    { from: "routes", to: "db", label: "writes" },
+    { from: "mw", to: "db", label: "reads" },
+    { from: "mw", to: "api", label: "then" },
+  ]}
+  caption="Better Auth runs inside your app and keeps its tables in your database. Signing in from the browser writes a session cookie, and every later request's middleware reads the session back before your handler runs."
 />
 
 ## The auth server

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/observability/monitoring
      upstream: website/src/content/docs/digitalocean/observability/monitoring.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Monitoring and Insights
 
@@ -9,40 +9,37 @@
 DigitalOcean watches your resources in two ways. **Monitoring** collects metrics from Droplets, runs **uptime checks** against your URLs from several regions, and alerts when a check fails or a metric crosses a line. **Insights** stores metrics, logs and traces for every kind of resource, and its **alert rules** notify a **notification channel**: an email address, a Slack channel or a webhook.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "east", label: "us_east", type: "uptime probe" },
-{ id: "west", label: "eu_west", type: "uptime probe" },
-{ id: "alert", label: "ApiDown", type: "alert · down for 2m" },
-]}
-bars={[
-{ lane: "east", start: 0, end: 4, label: "200" },
-{ lane: "east", start: 4, end: 10, label: "timeout", tone: "warn" },
-{ lane: "west", start: 0, end: 4, label: "200" },
-{ lane: "west", start: 4, end: 10, label: "timeout", tone: "warn" },
-{ lane: "alert", start: 6, end: 10, label: "emails ops@example.com" },
-]}
-marks={[{ at: 4, label: "Api stops answering" }, { at: 6, label: "2m later" }]}
-caption="Probes in several regions check the URL. The alert fires once the check has failed for its whole period, not on one bad probe."
+  end={10}
+  lanes={[
+    { id: "east", label: "us_east", type: "uptime probe" },
+    { id: "west", label: "eu_west", type: "uptime probe" },
+    { id: "alert", label: "ApiDown", type: "alert · down for 2m" },
+  ]}
+  bars={[
+    { lane: "east", start: 0, end: 4, label: "200" },
+    { lane: "east", start: 4, end: 10, label: "timeout", tone: "warn" },
+    { lane: "west", start: 0, end: 4, label: "200" },
+    { lane: "west", start: 4, end: 10, label: "timeout", tone: "warn" },
+    { lane: "alert", start: 6, end: 10, label: "emails ops@example.com" },
+  ]}
+  marks={[{ at: 4, label: "Api stops answering" }, { at: 6, label: "2m later" }]}
+  caption="Probes in several regions check the URL. The alert fires once the check has failed for its whole period, not on one bad probe."
 />
 
 ## Check a URL
 
 ```typescript
-const check =
-  yield *
-  DigitalOcean.Monitoring.UptimeCheck("Api", {
-    type: "https",
-    target: api.url,
-    regions: ["us_east", "eu_west"],
-  });
-yield *
-  DigitalOcean.Monitoring.UptimeAlert("ApiDown", {
-    checkId: check.checkId,
-    type: "down",
-    period: "2m",
-    notifications: { email: ["ops@example.com"] },
-  });
+const check = yield* DigitalOcean.Monitoring.UptimeCheck("Api", {
+  type: "https",
+  target: api.url,
+  regions: ["us_east", "eu_west"],
+});
+yield* DigitalOcean.Monitoring.UptimeAlert("ApiDown", {
+  checkId: check.checkId,
+  type: "down",
+  period: "2m",
+  notifications: { email: ["ops@example.com"] },
+});
 ```
 
 `type: "latency"` with a `threshold` in milliseconds alerts on slow answers, and `"ssl_expiry"` before a certificate expires. Alert emails must be verified on the team.
@@ -50,16 +47,15 @@ yield *
 ## Alert on Droplet metrics
 
 ```typescript
-yield *
-  DigitalOcean.Monitoring.AlertPolicy("HighCpu", {
-    type: "v1/insights/droplet/cpu",
-    description: "CPU above 80% for 5 minutes",
-    compare: "GreaterThan",
-    value: 80,
-    window: "5m",
-    tags: ["web"],
-    email: ["ops@example.com"],
-  });
+yield* DigitalOcean.Monitoring.AlertPolicy("HighCpu", {
+  type: "v1/insights/droplet/cpu",
+  description: "CPU above 80% for 5 minutes",
+  compare: "GreaterThan",
+  value: 80,
+  window: "5m",
+  tags: ["web"],
+  email: ["ops@example.com"],
+});
 ```
 
 A policy covers the Droplets in `entities`, or every Droplet with one of its `tags`.
@@ -69,18 +65,15 @@ A policy covers the Droplets in `entities`, or every Droplet with one of its `ta
 Insights alert rules cover any resource's metrics and notify a channel:
 
 ```typescript
-const oncall =
-  yield *
-  DigitalOcean.Insights.NotificationChannel("OnCall", {
-    email: { to: "oncall@example.com" },
-  });
-yield *
-  DigitalOcean.Insights.AlertRule("HighCpu", {
-    metric: "do.droplets.cpu_utilization",
-    resourceUrns: [host.urn],
-    thresholds: { operator: "THRESHOLD_OPERATOR_GREATER_THAN", warning: 80, critical: 95 },
-    notify: [{ channelId: oncall.channelId }],
-  });
+const oncall = yield* DigitalOcean.Insights.NotificationChannel("OnCall", {
+  email: { to: "oncall@example.com" },
+});
+yield* DigitalOcean.Insights.AlertRule("HighCpu", {
+  metric: "do.droplets.cpu_utilization",
+  resourceUrns: [host.urn],
+  thresholds: { operator: "THRESHOLD_OPERATOR_GREATER_THAN", warning: 80, critical: 95 },
+  notify: [{ channelId: oncall.channelId }],
+});
 ```
 
 A channel can be `slack` with a webhook URL, or `webhook` to POST alerts as JSON. `Insights.Dashboard` declares a dashboard from its JSON definition.

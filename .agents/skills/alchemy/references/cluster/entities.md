@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/entities
      upstream: website/src/content/docs/cluster/entities.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Entities
 
@@ -11,17 +11,17 @@ An entity is a class with one instance per id. Every instance runs the same code
 Each instance has a mailbox. Messages to one id queue in the order they arrive, and the instance takes the next only when it has finished the last. Two instances never wait on each other:
 
 <Queue
-title="Room · two instances"
-producer={{ label: "callers", send: "getByName" }}
-consumers={[
-{ id: "lobby", label: "lobby", type: "Room instance" },
-{ id: "kitchen", label: "kitchen", type: "Room instance" },
-]}
-groups={[
-{ label: "lobby", messages: [{ label: "Join sam", to: "lobby" }, { label: "Join ada" }, { label: "Members" }] },
-{ label: "kitchen", messages: [{ label: "Join kim", to: "kitchen" }] },
-]}
-caption="The lobby handles Join sam while Join ada and Members wait behind it. The kitchen handles its own message at the same time."
+  title="Room · two instances"
+  producer={{ label: "callers", send: "getByName" }}
+  consumers={[
+    { id: "lobby", label: "lobby", type: "Room instance" },
+    { id: "kitchen", label: "kitchen", type: "Room instance" },
+  ]}
+  groups={[
+    { label: "lobby", messages: [{ label: "Join sam", to: "lobby" }, { label: "Join ada" }, { label: "Members" }] },
+    { label: "kitchen", messages: [{ label: "Join kim", to: "kitchen" }] },
+  ]}
+  caption="The lobby handles Join sam while Join ada and Members wait behind it. The kitchen handles its own message at the same time."
 />
 
 ## Declare and implement it
@@ -105,29 +105,29 @@ Effect.gen(function* () {
 Every room on a runner reads the same `capacity`. Each room gets its own `members`:
 
 <Timeline
-end={10}
-lanes={[
-{ id: "runner", label: "runner" },
-{ id: "lobby", label: "lobby" },
-{ id: "kitchen", label: "kitchen" },
-]}
-bars={[
-{ lane: "runner", start: 0.2, end: 1.4, label: "outer", tone: "warn" },
-{ lane: "lobby", start: 2, end: 2.8, label: "inner", tone: "warn" },
-{ lane: "lobby", start: 2.8, end: 4.2, label: "Join" },
-{ lane: "lobby", start: 4.2, end: 5.6, label: "Join" },
-{ lane: "kitchen", start: 5, end: 5.8, label: "inner", tone: "warn" },
-{ lane: "kitchen", start: 5.8, end: 7.4, label: "Join" },
-{ lane: "lobby", start: 7.6, end: 9.4, label: "Members" },
-]}
-legend={[{ tone: "warn", label: "phase runs" }, { tone: "accent", label: "message" }]}
-caption="The runner builds the outer Effect once. Each room builds the inner Effect on its first message, then handles every later message with the state it made."
+  end={10}
+  lanes={[
+    { id: "runner", label: "runner" },
+    { id: "lobby", label: "lobby" },
+    { id: "kitchen", label: "kitchen" },
+  ]}
+  bars={[
+    { lane: "runner", start: 0.2, end: 1.4, label: "outer", tone: "warn" },
+    { lane: "lobby", start: 2, end: 2.8, label: "inner", tone: "warn" },
+    { lane: "lobby", start: 2.8, end: 4.2, label: "Join" },
+    { lane: "lobby", start: 4.2, end: 5.6, label: "Join" },
+    { lane: "kitchen", start: 5, end: 5.8, label: "inner", tone: "warn" },
+    { lane: "kitchen", start: 5.8, end: 7.4, label: "Join" },
+    { lane: "lobby", start: 7.6, end: 9.4, label: "Members" },
+  ]}
+  legend={[{ tone: "warn", label: "phase runs" }, { tone: "accent", label: "message" }]}
+  caption="The runner builds the outer Effect once. Each room builds the inner Effect on its first message, then handles every later message with the state it made."
 />
 
 Inside the inner Effect, `Entity.CurrentAddress`, from `effect/cluster`, holds the instance's id and shard:
 
 ```typescript
-const { entityId } = yield * Entity.CurrentAddress;
+const { entityId } = yield* Entity.CurrentAddress;
 ```
 
 ## How long an instance lives
@@ -135,17 +135,17 @@ const { entityId } = yield * Entity.CurrentAddress;
 An instance stops after sitting idle for a minute. Its next message starts it again, from the inner Effect, with fresh state:
 
 <Timeline
-end={10}
-lanes={[{ id: "lobby", label: "lobby" }]}
-bars={[
-{ lane: "lobby", start: 0.2, end: 1, label: "inner", tone: "warn" },
-{ lane: "lobby", start: 1, end: 2.4, label: "Join" },
-{ lane: "lobby", start: 2.4, end: 5.6, label: "idle", tone: "muted" },
-{ lane: "lobby", start: 7, end: 7.8, label: "inner", tone: "warn" },
-{ lane: "lobby", start: 7.8, end: 9.2, label: "Join" },
-]}
-marks={[{ at: 5.6, label: "maxIdleTime" }]}
-caption="After maxIdleTime with no messages, the lobby stops and its members are gone. The next Join builds the inner Effect again and starts from an empty room."
+  end={10}
+  lanes={[{ id: "lobby", label: "lobby" }]}
+  bars={[
+    { lane: "lobby", start: 0.2, end: 1, label: "inner", tone: "warn" },
+    { lane: "lobby", start: 1, end: 2.4, label: "Join" },
+    { lane: "lobby", start: 2.4, end: 5.6, label: "idle", tone: "muted" },
+    { lane: "lobby", start: 7, end: 7.8, label: "inner", tone: "warn" },
+    { lane: "lobby", start: 7.8, end: 9.2, label: "Join" },
+  ]}
+  marks={[{ at: 5.6, label: "maxIdleTime" }]}
+  caption="After maxIdleTime with no messages, the lobby stops and its members are gone. The next Join builds the inner Effect again and starts from an empty room."
 />
 
 Set how long it waits, and how many of its messages may run at once, next to `main`:

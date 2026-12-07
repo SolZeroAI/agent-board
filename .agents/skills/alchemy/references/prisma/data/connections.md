@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/data/connections
      upstream: website/src/content/docs/prisma/data/connections.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connections
 
@@ -15,11 +15,9 @@ so nothing prints in logs or plan output.
 ```typescript
 import * as Prisma from "@alchemy.run/prisma";
 
-const connection =
-  yield *
-  Prisma.Connection("api", {
-    database: postgres,
-  });
+const connection = yield* Prisma.Connection("api", {
+  database: postgres,
+});
 ```
 
 ## Connection outputs
@@ -40,16 +38,14 @@ Accelerate. For a standalone database under a project created with
 tooling) straight into an app's env:
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    path: "./app",
-    env: {
-      DATABASE_URL: connection.databaseUrl,
-      DIRECT_URL: connection.directConnectionString,
-    },
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  path: "./app",
+  env: {
+    DATABASE_URL: connection.databaseUrl,
+    DIRECT_URL: connection.directConnectionString,
+  },
+});
 ```
 
 If `Prisma.Project` created the project's default database, omit
@@ -77,11 +73,9 @@ type PostgresOrigin = {
 Hyperdrive is itself a pooler, so hand it the **direct** origin:
 
 ```typescript
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("api-hd", {
-    origin: connection.origin.as<Prisma.PostgresOrigin>(),
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("api-hd", {
+  origin: connection.origin.as<Prisma.PostgresOrigin>(),
+});
 ```
 
 (The `.as<...>()` narrows the output: a connection to a legacy
@@ -125,12 +119,10 @@ Change `rotate` from `false` to `true` to mint fresh credentials on
 the next deploy while keeping the connection's identity:
 
 ```typescript
-const connection =
-  yield *
-  Prisma.Connection("api", {
-    database: postgres,
-    rotate: true,
-  });
+const connection = yield* Prisma.Connection("api", {
+  database: postgres,
+  rotate: true,
+});
 ```
 
 Prisma attempts to revoke the previous credentials on a best-effort

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/ai/genai-agents
      upstream: website/src/content/docs/digitalocean/ai/genai-agents.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # GenAI agents
 
@@ -9,40 +9,38 @@
 The **GenAI Platform** hosts **agents**: a model with your instructions, answering on a private endpoint. An agent retrieves from **knowledge bases** built from your Spaces buckets or websites, calls your **Functions** when it needs live data, and hands a conversation to another agent when it matches a **route**. Each agent belongs to a project.
 
 <Tree
-nodes={[
-{
-id: "project", label: "Support", type: "project", icon: "folder", dashed: true, colGap: 7,
-areas: ["api api api", "agent agent agent", "docs lookup billing"],
-},
-{ id: "api", label: "Api", type: "App · your app", parent: "project", tone: "accent", icon: "server" },
-{
-id: "agent", label: "Helpdesk", type: "agent", parent: "project", icon: "bot",
-specs: [["model", "Ministral 3 14B"]],
-},
-{ id: "docs", label: "Docs", type: "knowledge base", parent: "project", icon: "book-open" },
-{ id: "lookup", label: "lookup_order", type: "Functions action", parent: "project", icon: "square-function" },
-{ id: "billing", label: "Billing", type: "agent", parent: "project", icon: "bot" },
-]}
-links={[
-{ from: "api", to: "agent", label: "asks" },
-{ from: "agent", to: "docs", label: "retrieves" },
-{ from: "agent", to: "lookup", label: "calls" },
-{ from: "agent", to: "billing", label: "routes" },
-]}
-caption="The App asks Helpdesk with a key of its own. Helpdesk answers from its knowledge base, calls a function for order data, and hands billing questions to another agent."
+  nodes={[
+    {
+      id: "project", label: "Support", type: "project", icon: "folder", dashed: true, colGap: 7,
+      areas: ["api api api", "agent agent agent", "docs lookup billing"],
+    },
+    { id: "api", label: "Api", type: "App · your app", parent: "project", tone: "accent", icon: "server" },
+    {
+      id: "agent", label: "Helpdesk", type: "agent", parent: "project", icon: "bot",
+      specs: [["model", "Ministral 3 14B"]],
+    },
+    { id: "docs", label: "Docs", type: "knowledge base", parent: "project", icon: "book-open" },
+    { id: "lookup", label: "lookup_order", type: "Functions action", parent: "project", icon: "square-function" },
+    { id: "billing", label: "Billing", type: "agent", parent: "project", icon: "bot" },
+  ]}
+  links={[
+    { from: "api", to: "agent", label: "asks" },
+    { from: "agent", to: "docs", label: "retrieves" },
+    { from: "agent", to: "lookup", label: "calls" },
+    { from: "agent", to: "billing", label: "routes" },
+  ]}
+  caption="The App asks Helpdesk with a key of its own. Helpdesk answers from its knowledge base, calls a function for order data, and hands billing questions to another agent."
 />
 
 ## Create an agent
 
 ```typescript
-const project = yield * DigitalOcean.Project("Support", {});
-const agent =
-  yield *
-  DigitalOcean.GenAI.Agent("Helpdesk", {
-    projectId: project.projectId,
-    model: "Ministral 3 14B",
-    instruction: "Answer questions about Example Corp. Be brief.",
-  });
+const project = yield* DigitalOcean.Project("Support", {});
+const agent = yield* DigitalOcean.GenAI.Agent("Helpdesk", {
+  projectId: project.projectId,
+  model: "Ministral 3 14B",
+  instruction: "Answer questions about Example Corp. Be brief.",
+});
 ```
 
 `model` is a model name from the GenAI catalog. Deploy waits until the agent is running. `temperature` and `maxTokens` tune its answers, and every prop updates in place.
@@ -52,14 +50,12 @@ const agent =
 A knowledge base indexes a Spaces bucket or a website so the agent can retrieve from it:
 
 ```typescript
-const docs =
-  yield *
-  DigitalOcean.GenAI.KnowledgeBase("Docs", {
-    projectId: project.projectId,
-    embeddingModel: "GTE Large EN v1.5",
-    sources: [{ webCrawler: { baseUrl: "https://docs.example.com" } }],
-    indexingSchedule: { days: [1, 4], time: "03:00" },
-  });
+const docs = yield* DigitalOcean.GenAI.KnowledgeBase("Docs", {
+  projectId: project.projectId,
+  embeddingModel: "GTE Large EN v1.5",
+  sources: [{ webCrawler: { baseUrl: "https://docs.example.com" } }],
+  indexingSchedule: { days: [1, 4], time: "03:00" },
+});
 ```
 
 Then add `knowledgeBaseIds: [docs.knowledgeBaseId]` to the agent. The first deploy creates an OpenSearch cluster for the index and runs the first indexing job; `indexingSchedule` re-indexes on those days. `{ spaces: { bucketName, region } }` indexes a bucket instead.
@@ -85,11 +81,7 @@ The agent calls the [Functions](/digitalocean/compute/functions) action with the
 ## Route to other agents
 
 ```typescript
-{
-  routes: [
-    { agentId: billing.agentId, name: "billing", when: "The user asks about invoices or payments" },
-  ];
-}
+{ routes: [{ agentId: billing.agentId, name: "billing", when: "The user asks about invoices or payments" }] }
 ```
 
 `when` is plain language; the agent hands the conversation over when it matches.
@@ -127,8 +119,8 @@ export default class Api extends DigitalOcean.App<Api>()(
 Agents on OpenAI or Anthropic models need your key with that provider:
 
 ```typescript
-const apiKey = yield * Config.Redacted("ANTHROPIC_API_KEY");
-yield * DigitalOcean.GenAI.ProviderKey("Anthropic", { provider: "anthropic", apiKey });
+const apiKey = yield* Config.Redacted("ANTHROPIC_API_KEY");
+yield* DigitalOcean.GenAI.ProviderKey("Anthropic", { provider: "anthropic", apiKey });
 ```
 
 ## More on the GenAI Platform

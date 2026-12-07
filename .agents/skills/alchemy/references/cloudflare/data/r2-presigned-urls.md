@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/r2-presigned-urls
      upstream: website/src/content/docs/cloudflare/data/r2-presigned-urls.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # R2 presigned URLs
 
@@ -12,19 +12,19 @@ Worker mints the URL, and the same code works deployed and under
 `alchemy dev`.
 
 <Sequence
-actors={[
-{ id: "browser", label: "browser" },
-{ id: "worker", label: "Api", type: "Worker" },
-{ id: "r2", label: "Uploads", type: "R2 bucket", tone: "accent" },
-]}
-steps={[
-{ from: "browser", to: "worker", label: "POST /upload-url" },
-{ note: "sign a PUT for one key, 60s", over: "worker" },
-{ from: "worker", to: "browser", label: "presigned URL", dashed: true },
-{ from: "browser", to: "r2", label: "PUT the file, straight to R2" },
-{ from: "r2", to: "browser", label: "200", dashed: true },
-]}
-caption="The Worker only signs. The file goes from the browser to R2 directly, and the URL works for one object until it expires."
+  actors={[
+    { id: "browser", label: "browser" },
+    { id: "worker", label: "Api", type: "Worker" },
+    { id: "r2", label: "Uploads", type: "R2 bucket", tone: "accent" },
+  ]}
+  steps={[
+    { from: "browser", to: "worker", label: "POST /upload-url" },
+    { note: "sign a PUT for one key, 60s", over: "worker" },
+    { from: "worker", to: "browser", label: "presigned URL", dashed: true },
+    { from: "browser", to: "r2", label: "PUT the file, straight to R2" },
+    { from: "r2", to: "browser", label: "200", dashed: true },
+  ]}
+  caption="The Worker only signs. The file goes from the browser to R2 directly, and the URL works for one object until it expires."
 />
 
 ## Effect-native Workers
@@ -66,7 +66,10 @@ export default Cloudflare.Worker(
     };
   }).pipe(
     Effect.provide(
-      Layer.mergeAll(Cloudflare.R2.PresignPutObjectToken, Cloudflare.R2.PresignGetObjectToken),
+      Layer.mergeAll(
+        Cloudflare.R2.PresignPutObjectToken,
+        Cloudflare.R2.PresignGetObjectToken,
+      ),
     ),
   ),
 );
@@ -93,20 +96,18 @@ await fetch(url, {
 Both functions accept a few options:
 
 ```typescript
-yield *
-  presignPut({
-    key: "avatars/me.png",
-    expiresIn: 300, // seconds, 900 by default, 7 days at most
-    contentType: "image/png", // the uploader must send this header
-  });
+yield* presignPut({
+  key: "avatars/me.png",
+  expiresIn: 300, // seconds, 900 by default, 7 days at most
+  contentType: "image/png", // the uploader must send this header
+});
 
-yield *
-  presignGet({
-    key: "reports/2026-09.pdf",
-    expiresIn: 60,
-    contentType: "application/pdf", // served with this Content-Type
-    contentDisposition: 'attachment; filename="report.pdf"', // force a download
-  });
+yield* presignGet({
+  key: "reports/2026-09.pdf",
+  expiresIn: 60,
+  contentType: "application/pdf", // served with this Content-Type
+  contentDisposition: 'attachment; filename="report.pdf"', // force a download
+});
 ```
 
 ## Async Workers
@@ -147,7 +148,9 @@ export default {
     const client = new AwsClient({ ...s3, service: "s3" });
 
     const path = key.split("/").map(encodeURIComponent).join("/");
-    const url = new URL(`${s3.endpoint}/${encodeURIComponent(s3.bucketName)}/${path}`);
+    const url = new URL(
+      `${s3.endpoint}/${encodeURIComponent(s3.bucketName)}/${path}`,
+    );
     url.searchParams.set("X-Amz-Expires", "900");
     const signed = await client.sign(url.toString(), {
       method: "PUT",

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/networks
      upstream: website/src/content/docs/docker/networks.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Networks
 
@@ -9,22 +9,22 @@
 A Docker **network** is a private network on one engine. Containers on the same network reach each other by container name or by an **alias** you give them, on any port, with nothing published to the host. Containers on different networks can't reach each other at all. Each network gets its own subnet, and Docker runs a DNS server for it, so names resolve to whichever container holds them now.
 
 <Boundaries
-nodes={[
-{ id: "api", label: "api", type: "container", col: 0, row: 0 },
-{ id: "pg", label: "postgres", type: "alias postgres", col: 1, row: 0, tone: "accent" },
-{ id: "worker", label: "worker", type: "container", col: 0, row: 1 },
-{ id: "web", label: "registry.npmjs.org", type: "the internet", col: 1, row: 1 },
-]}
-zones={[
-{ id: "app", label: "app-network", type: "bridge", nodes: ["api", "pg"] },
-{ id: "jobs", label: "jobs", type: "internal: true", nodes: ["worker"], tone: "warn" },
-{ id: "out", label: "outside the engine", nodes: ["web"], labelAt: "right" },
-]}
-links={[
-{ from: "api", to: "pg", label: "postgres:5432" },
-{ from: "worker", to: "out", kind: "blocked", label: "no route out" },
-]}
-caption="On app-network, api reaches Postgres by its alias. The jobs network is internal, so a container that is only on it can't reach the internet, or anything else."
+  nodes={[
+    { id: "api", label: "api", type: "container", col: 0, row: 0 },
+    { id: "pg", label: "postgres", type: "alias postgres", col: 1, row: 0, tone: "accent" },
+    { id: "worker", label: "worker", type: "container", col: 0, row: 1 },
+    { id: "web", label: "registry.npmjs.org", type: "the internet", col: 1, row: 1 },
+  ]}
+  zones={[
+    { id: "app", label: "app-network", type: "bridge", nodes: ["api", "pg"] },
+    { id: "jobs", label: "jobs", type: "internal: true", nodes: ["worker"], tone: "warn" },
+    { id: "out", label: "outside the engine", nodes: ["web"], labelAt: "right" },
+  ]}
+  links={[
+    { from: "api", to: "pg", label: "postgres:5432" },
+    { from: "worker", to: "out", kind: "blocked", label: "no route out" },
+  ]}
+  caption="On app-network, api reaches Postgres by its alias. The jobs network is internal, so a container that is only on it can't reach the internet, or anything else."
 />
 
 ## Connect two containers
@@ -72,7 +72,7 @@ A container can be on several networks, and `networks` changes apply without rec
 ## Cut a network off from the internet
 
 ```typescript
-const jobs = yield * Docker.Network("jobs", { internal: true });
+const jobs = yield* Docker.Network("jobs", { internal: true });
 ```
 
 An **internal** network has no route out. A container that is only on it can talk to its neighbours and nothing else. A container also on another network can still reach out through that one.
@@ -82,13 +82,11 @@ An **internal** network has no route out. A container that is only on it can tal
 Docker picks each network's subnet and gateway. Set `ipam` to pin them, for example to avoid a range your VPN uses:
 
 ```typescript
-const network =
-  yield *
-  Docker.Network("private", {
-    ipam: {
-      config: [{ subnet: "10.50.0.0/24", gateway: "10.50.0.1", ipRange: "10.50.0.128/25" }],
-    },
-  });
+const network = yield* Docker.Network("private", {
+  ipam: {
+    config: [{ subnet: "10.50.0.0/24", gateway: "10.50.0.1", ipRange: "10.50.0.128/25" }],
+  },
+});
 ```
 
 Containers then get addresses from `ipRange`. A subnet is a network prefix: `10.50.0.0/24`, not `10.50.0.1/24`. A bad value fails with `InvalidNetworkOptions`, naming the field, before anything is changed.
@@ -96,17 +94,15 @@ Containers then get addresses from `ipRange`. A subnet is a network prefix: `10.
 For IPv6, set `enableIPv6` and declare a subnet of each family:
 
 ```typescript
-const dualStack =
-  yield *
-  Docker.Network("dual-stack", {
-    enableIPv6: true,
-    ipam: {
-      config: [
-        { subnet: "10.51.0.0/24", gateway: "10.51.0.1" },
-        { subnet: "fd51:3456:789a::/64", gateway: "fd51:3456:789a::1" },
-      ],
-    },
-  });
+const dualStack = yield* Docker.Network("dual-stack", {
+  enableIPv6: true,
+  ipam: {
+    config: [
+      { subnet: "10.51.0.0/24", gateway: "10.51.0.1" },
+      { subnet: "fd51:3456:789a::/64", gateway: "fd51:3456:789a::1" },
+    ],
+  },
+});
 ```
 
 `driver` picks the kind of network: `bridge` by default on one engine, `overlay` across a [swarm](/docker/swarm), or `macvlan` for addresses on the host's own network. `driverOpts` passes driver settings through as they are.
@@ -116,22 +112,20 @@ const dualStack =
 How a container joins a network is set on the container. Each entry in `networks` can pin addresses from the network's subnets:
 
 ```typescript
-const api =
-  yield *
-  Docker.Container("api", {
-    image: "nginx:alpine",
-    hostname: "api",
-    networks: [
-      {
-        name: dualStack.name,
-        aliases: ["api"],
-        ipv4Address: "10.51.0.10",
-        ipv6Address: "fd51:3456:789a::10",
-        gatewayPriority: 1,
-      },
-    ],
-    start: true,
-  });
+const api = yield* Docker.Container("api", {
+  image: "nginx:alpine",
+  hostname: "api",
+  networks: [
+    {
+      name: dualStack.name,
+      aliases: ["api"],
+      ipv4Address: "10.51.0.10",
+      ipv6Address: "fd51:3456:789a::10",
+      gatewayPriority: 1,
+    },
+  ],
+  start: true,
+});
 ```
 
 Leave the addresses out and Docker assigns them. `gatewayPriority` picks which network carries the default route, highest first. An entry's `driverOpts` configures this one attachment, not the network.
@@ -151,12 +145,10 @@ Attach to a network that Docker Compose or another tool made, by looking it up:
 ```typescript
 const shared = Docker.Network.lookup({ name: "compose_default" });
 
-const api =
-  yield *
-  Docker.Container("api", {
-    image: "nginx:alpine",
-    networks: [{ name: shared.name }],
-  });
+const api = yield* Docker.Container("api", {
+  image: "nginx:alpine",
+  networks: [{ name: shared.name }],
+});
 ```
 
 Alchemy reads it and never changes or removes it. To manage an existing network instead, declare it with its `name` and pipe it through `Alchemy.adopt(true)`.

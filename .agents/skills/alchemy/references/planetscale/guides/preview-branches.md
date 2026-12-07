@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/guides/preview-branches
      upstream: website/src/content/docs/planetscale/guides/preview-branches.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Preview branches per PR
 
@@ -27,7 +27,7 @@ which the `Stack` service exposes:
 ```typescript
 import * as Alchemy from "alchemy";
 
-const { stage } = yield * Alchemy.Stack;
+const { stage } = yield* Alchemy.Stack;
 ```
 
 `stage` is whatever was passed to `alchemy deploy --stage <name>` —
@@ -42,12 +42,10 @@ other stage creates it:
 import * as Planetscale from "@alchemy.run/planetscale";
 
 const database = stage.startsWith("pr-")
-  ? yield *
-    Planetscale.PostgresDatabase.ref("app-db", {
+  ? yield* Planetscale.PostgresDatabase.ref("app-db", {
       stage: `staging-${stage}`,
     })
-  : yield *
-    Planetscale.PostgresDatabase("app-db", {
+  : yield* Planetscale.PostgresDatabase("app-db", {
       region: { slug: "us-east" },
       clusterSize: "PS_10",
     });
@@ -70,12 +68,10 @@ Below the database line, nothing is conditional. Every stage —
 including each PR stage — forks its own branch:
 
 ```typescript
-const branch =
-  yield *
-  Planetscale.PostgresBranch("app-branch", {
-    database,
-    migrations: "./migrations",
-  });
+const branch = yield* Planetscale.PostgresBranch("app-branch", {
+  database,
+  migrations: "./migrations",
+});
 ```
 
 Branches fork from `main` by default and carry their own
@@ -91,13 +87,11 @@ branch.
 The credential is scoped to the branch, so it's per-stage too:
 
 ```typescript
-const role =
-  yield *
-  Planetscale.PostgresRole("app-role", {
-    database,
-    branch,
-    inheritedRoles: ["postgres"],
-  });
+const role = yield* Planetscale.PostgresRole("app-role", {
+  database,
+  branch,
+  inheritedRoles: ["postgres"],
+});
 ```
 
 `role.origin` (direct) and `role.pooledOrigin` (PSBouncer) are what
@@ -113,31 +107,25 @@ and a `MySQLPassword` in place of the Postgres role:
 
 ```typescript
 const database = stage.startsWith("pr-")
-  ? yield *
-    Planetscale.MySQLDatabase.ref("app-db", {
+  ? yield* Planetscale.MySQLDatabase.ref("app-db", {
       stage: `staging-${stage}`,
     })
-  : yield *
-    Planetscale.MySQLDatabase("app-db", {
+  : yield* Planetscale.MySQLDatabase("app-db", {
       region: { slug: "us-east" },
       clusterSize: "PS_10",
     });
 
-const branch =
-  yield *
-  Planetscale.MySQLBranch("app-branch", {
-    database,
-    isProduction: false,
-    migrations: "./migrations",
-  });
+const branch = yield* Planetscale.MySQLBranch("app-branch", {
+  database,
+  isProduction: false,
+  migrations: "./migrations",
+});
 
-const password =
-  yield *
-  Planetscale.MySQLPassword("app-password", {
-    database,
-    branch,
-    role: "readwriter",
-  });
+const password = yield* Planetscale.MySQLPassword("app-password", {
+  database,
+  branch,
+  role: "readwriter",
+});
 ```
 
 Non-production branches run on the `PS_DEV` size, and the password's

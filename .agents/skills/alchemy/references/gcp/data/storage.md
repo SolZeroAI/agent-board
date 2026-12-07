@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/data/storage
      upstream: website/src/content/docs/gcp/data/storage.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloud Storage
 
@@ -24,11 +24,11 @@ Alchemy generates a globally unique name.
 
 Ask for the least access you need:
 
-| Binding           | Methods               | Role on the bucket           |
-| ----------------- | --------------------- | ---------------------------- |
-| `ReadBucket`      | `head`, `get`, `list` | `roles/storage.objectViewer` |
-| `WriteBucket`     | `put`, `delete`       | `roles/storage.objectUser`   |
-| `ReadWriteBucket` | all of the above      | `roles/storage.objectUser`   |
+| Binding | Methods | Role on the bucket |
+| --- | --- | --- |
+| `ReadBucket` | `head`, `get`, `list` | `roles/storage.objectViewer` |
+| `WriteBucket` | `put`, `delete` | `roles/storage.objectUser` |
+| `ReadWriteBucket` | all of the above | `roles/storage.objectUser` |
 
 ```typescript
 // src/Api.ts
@@ -76,7 +76,7 @@ export default class Api extends GCP.Function<Api>()(
 object is missing:
 
 ```typescript
-const object = yield * files.get("reports/2026.json");
+const object = yield* files.get("reports/2026.json");
 const text = object && new TextDecoder().decode(object.body);
 ```
 
@@ -85,10 +85,9 @@ const text = object && new TextDecoder().decode(object.body);
 ## Write objects
 
 ```typescript
-yield *
-  files.put("reports/2026.json", JSON.stringify(report), {
-    contentType: "application/json",
-  });
+yield* files.put("reports/2026.json", JSON.stringify(report), {
+  contentType: "application/json",
+});
 ```
 
 `put` takes a string or bytes and overwrites any existing object.
@@ -96,25 +95,23 @@ yield *
 ## List objects
 
 ```typescript
-const { objects, prefixes, nextPageToken } =
-  yield *
-  files.list({
-    prefix: "reports/",
-    delimiter: "/",
-  });
+const { objects, prefixes, nextPageToken } = yield* files.list({
+  prefix: "reports/",
+  delimiter: "/",
+});
 ```
 
 <Records
-title="Uploads · Bucket"
-columns={["name", "size"]}
-rows={[
-["avatars/ana.png", "48 KB"],
-["reports/2025.json", "12 KB"],
-["reports/2026.json", "14 KB"],
-["uploads/scan-0412.pdf", "2.1 MB"],
-]}
-query={{ label: 'list({ prefix: "reports/" })', rows: [1, 2], prefix: "reports/" }}
-caption="A Bucket stores objects flat, by name. A folder is only a shared prefix, and listing one reads the names that start with it."
+  title="Uploads · Bucket"
+  columns={["name", "size"]}
+  rows={[
+    ["avatars/ana.png", "48 KB"],
+    ["reports/2025.json", "12 KB"],
+    ["reports/2026.json", "14 KB"],
+    ["uploads/scan-0412.pdf", "2.1 MB"],
+  ]}
+  query={{ label: 'list({ prefix: "reports/" })', rows: [1, 2], prefix: "reports/" }}
+  caption="A Bucket stores objects flat, by name. A folder is only a shared prefix, and listing one reads the names that start with it."
 />
 
 ## Signed download URLs
@@ -122,9 +119,9 @@ caption="A Bucket stores objects flat, by name. A folder is only a shared prefix
 `SignGetObjectUrl` gives a browser a link to a private object:
 
 ```typescript
-const sign = yield * GCP.Storage.SignGetObjectUrl(Uploads);
+const sign = yield* GCP.Storage.SignGetObjectUrl(Uploads);
 // …
-const url = yield * sign({ object: "reports/2026.pdf", expiresIn: 3600 });
+const url = yield* sign({ object: "reports/2026.pdf", expiresIn: 3600 });
 ```
 
 The URL is signed with the service's own identity. There's no key

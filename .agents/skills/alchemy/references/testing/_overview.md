@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/testing
      upstream: website/src/content/docs/testing/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Testing
 
@@ -45,8 +45,8 @@ Import it from the adapter for your runner:
 
 ```typescript
 import * as Test from "@alchemy.run/test/Alchemy"; // alchemy-test
-import * as Test from "@alchemy.run/test/Bun"; // bun test
-import * as Test from "@alchemy.run/test/Vitest"; // Vitest
+import * as Test from "@alchemy.run/test/Bun";     // bun test
+import * as Test from "@alchemy.run/test/Vitest";  // Vitest
 ```
 
 `alchemy-test` runs every file in one bun process with tests in flight concurrently, built for slow tests against real clouds. Install and run each one as shown in [Test harness → Runners](/testing/test-harness#runners).

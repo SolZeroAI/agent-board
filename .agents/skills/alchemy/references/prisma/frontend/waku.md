@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/waku
      upstream: website/src/content/docs/prisma/frontend/waku.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Waku
 
@@ -116,17 +116,17 @@ The RSC server runs on Bun. Server components and API routes can read
 The Website creates no Prisma resources. Opt into the live path with:
 
 ```typescript
-export const Website = Prisma.Website.Waku("Website").pipe(Alchemy.remote());
+export const Website = Prisma.Website.Waku("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Waku("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.Waku("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `domain` creates `Prisma.CustomDomain` and makes `site.url` the HTTPS

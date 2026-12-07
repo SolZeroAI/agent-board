@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/what-is-modal
      upstream: website/src/content/docs/modal/what-is-modal.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Modal?
 
@@ -11,34 +11,34 @@ Modal runs your code in containers, with GPUs when you ask for them. A **workspa
 Take one small app: a Cloudflare Worker gives each user a Sandbox from the `Warm` image, with a Volume of their own as `/home/user`. An `Embed` Function on an L4 GPU turns their text into vectors. The `Coder` and `Inference` apps hold the code, and the `MyEnv` environment holds both apps with their Volume and Secret.
 
 <Tree
-nodes={[
-{ id: "worker", label: "Api", type: "your Cloudflare Worker", icon: "square-function" },
-{ id: "ws", label: "acme", type: "workspace", icon: "brand:modal" },
-{
-id: "env", label: "MyEnv", type: "environment", parent: "ws", dashed: true, icon: "folder", colGap: 3.5,
-areas: ["coder coder", "hsam hana", "hf inference"],
-phoneAreas: ["coder coder", "hsam hana", "hf hf", "inference inference"],
-},
-{ id: "coder", label: "Coder", type: "app", parent: "env", icon: "app-window", areas: ["warm warm", "sam ana"], phoneAreas: ["warm warm", "sam ana"] },
-{ id: "warm", label: "Warm", type: "image", parent: "coder", icon: "package" },
-{ id: "sam", label: "session-sam", type: "Sandbox", parent: "coder", tone: "accent", icon: "box" },
-{ id: "ana", label: "session-ana", type: "Sandbox", parent: "coder", tone: "accent", icon: "box" },
-{ id: "hsam", label: "home-sam", type: "Volume", parent: "env", icon: "hard-drive" },
-{ id: "hana", label: "home-ana", type: "Volume", parent: "env", icon: "hard-drive" },
-{ id: "hf", label: "HuggingFace", type: "Secret", parent: "env", icon: "key-round" },
-{ id: "inference", label: "Inference", type: "app", parent: "env", icon: "app-window" },
-{ id: "embed", label: "Embed", type: "Function", parent: "inference", icon: "square-function", specs: [["gpu", "L4"]] },
-]}
-areas={["worker", "ws"]}
-links={[
-{ from: "worker", to: "coder", label: "creates one per person" },
-{ from: "warm", to: "sam", label: "boots" },
-{ from: "warm", to: "ana", label: "boots" },
-{ from: "hsam", to: "sam", label: "/home/user" },
-{ from: "hana", to: "ana", label: "/home/user" },
-{ from: "hf", to: "embed", label: "HF_TOKEN" },
-]}
-caption="Your Worker creates a Sandbox and a Volume for each person using your app, here sam and ana, and there can be as many as you need. Every Sandbox boots from the one Warm image and mounts its own Volume. The apps, the image, the Embed Function and its HuggingFace Secret are deployed once, in one environment of the workspace."
+  nodes={[
+    { id: "worker", label: "Api", type: "your Cloudflare Worker", icon: "square-function" },
+    { id: "ws", label: "acme", type: "workspace", icon: "brand:modal" },
+    {
+      id: "env", label: "MyEnv", type: "environment", parent: "ws", dashed: true, icon: "folder", colGap: 3.5,
+      areas: ["coder coder", "hsam hana", "hf inference"],
+      phoneAreas: ["coder coder", "hsam hana", "hf hf", "inference inference"],
+    },
+    { id: "coder", label: "Coder", type: "app", parent: "env", icon: "app-window", areas: ["warm warm", "sam ana"], phoneAreas: ["warm warm", "sam ana"] },
+    { id: "warm", label: "Warm", type: "image", parent: "coder", icon: "package" },
+    { id: "sam", label: "session-sam", type: "Sandbox", parent: "coder", tone: "accent", icon: "box" },
+    { id: "ana", label: "session-ana", type: "Sandbox", parent: "coder", tone: "accent", icon: "box" },
+    { id: "hsam", label: "home-sam", type: "Volume", parent: "env", icon: "hard-drive" },
+    { id: "hana", label: "home-ana", type: "Volume", parent: "env", icon: "hard-drive" },
+    { id: "hf", label: "HuggingFace", type: "Secret", parent: "env", icon: "key-round" },
+    { id: "inference", label: "Inference", type: "app", parent: "env", icon: "app-window" },
+    { id: "embed", label: "Embed", type: "Function", parent: "inference", icon: "square-function", specs: [["gpu", "L4"]] },
+  ]}
+  areas={["worker", "ws"]}
+  links={[
+    { from: "worker", to: "coder", label: "creates one per person" },
+    { from: "warm", to: "sam", label: "boots" },
+    { from: "warm", to: "ana", label: "boots" },
+    { from: "hsam", to: "sam", label: "/home/user" },
+    { from: "hana", to: "ana", label: "/home/user" },
+    { from: "hf", to: "embed", label: "HF_TOKEN" },
+  ]}
+  caption="Your Worker creates a Sandbox and a Volume for each person using your app, here sam and ana, and there can be as many as you need. Every Sandbox boots from the one Warm image and mounts its own Volume. The apps, the image, the Embed Function and its HuggingFace Secret are deployed once, in one environment of the workspace."
 />
 
 ## Workspaces: who owns and pays
@@ -94,23 +94,23 @@ See [Images](/modal/sandboxes/images).
 A **Function** is code Modal runs when it's called. Each call is an **input**. Modal starts containers as inputs arrive, runs several at once when calls pile up, and stops them once they've been idle for the scale-down window. With no inputs, nothing runs and nothing is billed.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "c1", label: "container 1" },
-{ id: "c2", label: "container 2" },
-]}
-bars={[
-{ lane: "c1", start: 0.4, end: 1.4, tone: "warn" },
-{ lane: "c1", start: 1.4, end: 3.2, label: "embed", tone: "accent" },
-{ lane: "c1", start: 3.4, end: 5.2, label: "embed", tone: "accent" },
-{ lane: "c1", start: 5.2, end: 7.2, label: "idle", tone: "muted" },
-{ lane: "c2", start: 3.0, end: 4.0, tone: "warn" },
-{ lane: "c2", start: 4.0, end: 5.8, label: "embed", tone: "accent" },
-{ lane: "c2", start: 5.8, end: 7.8, label: "idle", tone: "muted" },
-]}
-marks={[{ at: 3, label: "calls pile up" }]}
-legend={[{ tone: "accent", label: "call" }, { tone: "warn", label: "cold start" }, { tone: "muted", label: "idle" }]}
-caption="The first call starts a container. When calls arrive faster than one container serves them, Modal starts another. Each stops after it has been idle for the scale-down window, and with no calls nothing runs."
+  end={10}
+  lanes={[
+    { id: "c1", label: "container 1" },
+    { id: "c2", label: "container 2" },
+  ]}
+  bars={[
+    { lane: "c1", start: 0.4, end: 1.4, tone: "warn" },
+    { lane: "c1", start: 1.4, end: 3.2, label: "embed", tone: "accent" },
+    { lane: "c1", start: 3.4, end: 5.2, label: "embed", tone: "accent" },
+    { lane: "c1", start: 5.2, end: 7.2, label: "idle", tone: "muted" },
+    { lane: "c2", start: 3.0, end: 4.0, tone: "warn" },
+    { lane: "c2", start: 4.0, end: 5.8, label: "embed", tone: "accent" },
+    { lane: "c2", start: 5.8, end: 7.8, label: "idle", tone: "muted" },
+  ]}
+  marks={[{ at: 3, label: "calls pile up" }]}
+  legend={[{ tone: "accent", label: "call" }, { tone: "warn", label: "cold start" }, { tone: "muted", label: "idle" }]}
+  caption="The first call starts a container. When calls arrive faster than one container serves them, Modal starts another. Each stops after it has been idle for the scale-down window, and with no calls nothing runs."
 />
 
 In Alchemy, a Function is a class that holds its own code. Every function it returns is a method callers reach by name:
@@ -154,9 +154,9 @@ See [Servers](/modal/services/servers) and [Choosing a runtime](/modal/compute/c
 A **Sandbox** is a container your code creates while it runs, to execute code it doesn't trust: an agent's commands, a user's script. It runs until its timeout (five minutes unless you ask for up to 24 hours) or until it's been idle for its idle timeout, and you run commands in it, read and write its files, and reach its ports through tunnels.
 
 ```typescript
-const sandboxes = yield * Modal.CreateSandbox(Warm);
-const sandbox = yield * sandboxes.create({ timeout: "10 minutes" });
-const result = yield * sandbox.exec(["ls", "/work"]);
+const sandboxes = yield* Modal.CreateSandbox(Warm);
+const sandbox = yield* sandboxes.create({ timeout: "10 minutes" });
+const result = yield* sandbox.exec(["ls", "/work"]);
 ```
 
 A Sandbox's filesystem, or its memory too, can be snapshotted and started again elsewhere.
@@ -176,8 +176,8 @@ export const Jobs = Modal.Queue("Jobs", { environment: MyEnv });
 A Volume per user is created by name while your app runs:
 
 ```typescript
-const volumes = yield * Modal.CreateVolume(MyEnv);
-const home = yield * volumes.getOrCreate(`home-${user}`);
+const volumes = yield* Modal.CreateVolume(MyEnv);
+const home = yield* volumes.getOrCreate(`home-${user}`);
 ```
 
 See [Volumes](/modal/storage/volumes), [Dicts](/modal/storage/dicts) and [Queues](/modal/storage/queues).
@@ -200,8 +200,7 @@ See [Secrets](/modal/security/secrets).
 A Sandbox reaches the internet unless you limit it. Block its network, or allow only some domains and address ranges, and change either while it runs. Its ports reach the outside through **tunnels**, at a public URL per port.
 
 ```typescript
-const sandbox =
-  yield * sandboxes.create({ allowedDomains: ["github.com"], encryptedPorts: [3000] });
+const sandbox = yield* sandboxes.create({ allowedDomains: ["github.com"], encryptedPorts: [3000] });
 ```
 
 See [Network & tunnels](/modal/networking/network).

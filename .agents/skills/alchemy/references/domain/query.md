@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/query
      upstream: website/src/content/docs/domain/query.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Query
 
@@ -133,12 +133,12 @@ export class CustomerApi extends Domain.Api("CustomerApi", {
 Its client calls the query as a method. Most calls are plain reads, a screen loading or the next page, and get what the store holds now:
 
 ```typescript
-const page = yield * bank.AccountLedger({ account: accountId }, { take: 20 });
+const page = yield* bank.AccountLedger({ account: accountId }, { take: 20 });
 ```
 
 The result is decoded from the `success` schema. The error type lists the query's rejections, its middleware's errors, `ConsistencyTimeout` when it has `waitsFor`, and `RpcClientError`, so `Effect.catchTag` handles each.
 
-A Foldkit app asks a query through a Command from `@alchemy.run/domain/Foldkit`. See [Integrate with Foldkit: Ask a query](/domain/foldkit#ask-a-query).
+An Effect UI app declares a query in a component's `queries`, from `@alchemy.run/domain/EffectUI`. See [Integrate with Effect UI: Ask a query](/domain/effect-ui#ask-a-query). A Foldkit app asks it through a Command: see [Integrate with Foldkit: Ask a query](/domain/foldkit#ask-a-query).
 
 List the query's name in `expose` to publish it beyond the typed client: as `QUERY /AccountLedger` with [`toHttpApi`](/domain/http-api#paths-and-methods), as `bank account-ledger --account a-1` with [`toCli`](/domain/cli#ask-a-query), or as a read-only tool with [`toToolkit`](/domain/mcp#tools-from-an-api).
 
@@ -147,22 +147,19 @@ List the query's name in `expose` to publish it beyond the typed client: as `QUE
 Paging is by cursor. The handler returns `cursor: null` on the last page; otherwise the client passes the cursor back as `after`.
 
 ```typescript
-const first = yield * bank.AccountLedger({ account: accountId }, { take: 20 });
+const first = yield* bank.AccountLedger({ account: accountId }, { take: 20 });
 if (first.cursor) {
-  const next =
-    yield * bank.AccountLedger({ account: accountId }, { after: first.cursor, take: 20 });
+  const next = yield* bank.AccountLedger({ account: accountId }, { after: first.cursor, take: 20 });
 }
 ```
 
 To read past one page, stream it. `entries` follows each cursor to the last page and yields every entry in order; `pages` yields the pages themselves. Both fetch a page only when the stream needs it, so `Stream.take` stops early:
 
 ```typescript
-const latest =
-  yield *
-  bank.AccountLedger.entries({ account: accountId }, { take: 100 }).pipe(
-    Stream.take(10),
-    Stream.runCollect,
-  );
+const latest = yield* bank.AccountLedger.entries({ account: accountId }, { take: 100 }).pipe(
+  Stream.take(10),
+  Stream.runCollect,
+);
 ```
 
 `after` starts the stream mid-way, and `atLeast` waits before the first page.
@@ -196,14 +193,8 @@ Each order needs its own index (here on `account_id, amount, id`). That is why a
 A cursor only means something under the order that produced it, so make it carry the order, and give it a schema rather than joining values with a separator: ids such as `Account/a-1:3` may contain any separator. Encode the cursor as base64url JSON, so the client sees an opaque string:
 
 ```typescript
-const LargestFirst = Schema.Struct({
-  order: Schema.Literal("largest"),
-  amount: Cents,
-  id: Schema.String,
-});
-const LargestFirstCursor = Schema.StringFromBase64Url.pipe(
-  Schema.decodeTo(Schema.fromJsonString(LargestFirst)),
-);
+const LargestFirst = Schema.Struct({ order: Schema.Literal("largest"), amount: Cents, id: Schema.String });
+const LargestFirstCursor = Schema.StringFromBase64Url.pipe(Schema.decodeTo(Schema.fromJsonString(LargestFirst)));
 
 // the last row of a page → the next page's `after`
 const cursorOf = (row: LedgerRow) =>
@@ -260,12 +251,12 @@ For its history, or to follow it live, read a [view](/domain/view) of it instead
 
 ## Read your own write
 
-A projection writes its store after the command commits, so a plain read can be a moment behind. Right after its own command, a client passes the command's receipt as `atLeast`, and the query waits until that write is in the store before it reads:
+A projection writes its store after the command commits, often in batches, so a plain read can be a moment behind. Even a [strong](/domain/command#choose-when-it-answers) command doesn't wait for it. Right after its own command, a client passes the command's receipt as `atLeast`, and the query waits until that write is in the store before it reads:
 
 ```typescript
-const receipt = yield * bank.WithdrawMoney(accountId, { amount: 30 }, mfa);
+const receipt = yield* bank.WithdrawMoney({ accountId, amount: 30 }, mfa);
 // receipt: { stream: "Account/a-1", version: 7 }
-const page = yield * bank.AccountLedger({ account: accountId }, { atLeast: receipt });
+const page = yield* bank.AccountLedger({ account: accountId }, { atLeast: receipt });
 ```
 
 `atLeast` is optional, and only for this moment. A read with no write behind it, a screen loading or the next page, leaves it out.
@@ -289,8 +280,8 @@ export class BranchActivity extends Domain.Query("BranchActivity", {
   waitsFor: [Ledger, BranchTotals],
 }) {}
 
-const receipt = yield * bank.DepositMoney(accountId, { amount: 100, branchId: "b-9" });
-const page = yield * bank.BranchActivity({ branch: "b-9" }, { atLeast: receipt });
+const receipt = yield* bank.DepositMoney({ accountId, amount: 100, branchId: "b-9" });
+const page = yield* bank.BranchActivity({ branch: "b-9" }, { atLeast: receipt });
 ```
 
 The deposit's one event, `MoneyDeposited { branchId: "b-9" }`, lands on `Ledger` key `a-1` and on `BranchTotals` key `b-9`, and the query waits for both. A projection that doesn't consume the receipt's aggregate, directly or through a view, has nothing to wait for.
@@ -312,10 +303,9 @@ The handler then reads `summaries.get(ref)` and `cards.peek(ref)` plainly: the e
 After commands to two aggregate instances, pass both receipts. The query waits for each, through every projection in `waitsFor`:
 
 ```typescript
-const out = yield * bank.WithdrawMoney(checking, { amount: 30 }, mfa);
-const into = yield * bank.DepositMoney(savings, { amount: 30 });
-const total =
-  yield * bank.CombinedBalance({ accounts: [checking, savings] }, { atLeast: [out, into] });
+const out = yield* bank.WithdrawMoney({ accountId: checking, amount: 30 }, mfa);
+const into = yield* bank.DepositMoney({ accountId: savings, amount: 30 });
+const total = yield* bank.CombinedBalance({ accounts: [checking, savings] }, { atLeast: [out, into] });
 ```
 
 A wait longer than 10 seconds fails with `ConsistencyTimeout`, typed, so the client can retry or show that the data is behind.

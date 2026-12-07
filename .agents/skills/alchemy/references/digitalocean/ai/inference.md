@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/ai/inference
      upstream: website/src/content/docs/digitalocean/ai/inference.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Inference
 
@@ -9,27 +9,27 @@
 DigitalOcean runs models two ways. **Serverless Inference** calls a model by name on shared GPUs, with an OpenAI-compatible API, billed per token. **Dedicated Inference** serves an open-weight model from Hugging Face on GPUs reserved for you, at its own endpoint, billed by the hour whether or not you call it.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 8,
-areas: ["api serverless", ". llm"],
-phoneAreas: ["api", "serverless", "llm"],
-},
-{ id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
-{
-id: "serverless", label: "Serverless Inference", type: "inference.do-ai.run", parent: "team", icon: "sparkles",
-specs: [["models", "mistral-3-14B · qwen3-embedding-0.6b · …"]],
-},
-{
-id: "llm", label: "Llm", type: "Dedicated Inference · tor1", parent: "team", icon: "cpu",
-specs: [["model", "Mistral-7B-Instruct-v0.3"], ["GPU", "1 × H100"]],
-},
-]}
-links={[
-{ from: "api", to: "serverless", label: "per token" },
-{ from: "api", to: "llm", label: "own endpoint" },
-]}
-caption="Serverless Inference is one shared endpoint for every catalog model. A Dedicated Inference endpoint serves one model on GPUs only you use."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 8,
+      areas: ["api serverless", ". llm"],
+      phoneAreas: ["api", "serverless", "llm"],
+    },
+    { id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
+    {
+      id: "serverless", label: "Serverless Inference", type: "inference.do-ai.run", parent: "team", icon: "sparkles",
+      specs: [["models", "mistral-3-14B · qwen3-embedding-0.6b · …"]],
+    },
+    {
+      id: "llm", label: "Llm", type: "Dedicated Inference · tor1", parent: "team", icon: "cpu",
+      specs: [["model", "Mistral-7B-Instruct-v0.3"], ["GPU", "1 × H100"]],
+    },
+  ]}
+  links={[
+    { from: "api", to: "serverless", label: "per token" },
+    { from: "api", to: "llm", label: "own endpoint" },
+  ]}
+  caption="Serverless Inference is one shared endpoint for every catalog model. A Dedicated Inference endpoint serves one model on GPUs only you use."
 />
 
 ## Call a model by name
@@ -77,9 +77,9 @@ Each kind of call has its own binding, all taking the same `{ key }`:
 A batch runs a file of requests at a lower price, finishing within a day:
 
 ```typescript
-const upload = yield * DigitalOcean.Inference.CreateBatchFile({ key });
-const createBatch = yield * DigitalOcean.Inference.CreateBatch({ key });
-const getBatch = yield * DigitalOcean.Inference.GetBatch({ key });
+const upload = yield* DigitalOcean.Inference.CreateBatchFile({ key });
+const createBatch = yield* DigitalOcean.Inference.CreateBatch({ key });
+const getBatch = yield* DigitalOcean.Inference.GetBatch({ key });
 ```
 
 `GetBatchResults` reads the answers once `getBatch` reports the batch completed; `CancelBatch` stops one.
@@ -88,19 +88,17 @@ const getBatch = yield * DigitalOcean.Inference.GetBatch({ key });
 
 ```typescript
 const vpcId = "<your region's default VPC id>";
-const llm =
-  yield *
-  DigitalOcean.Inference.DedicatedInference("Llm", {
-    region: "tor1",
-    vpcId,
-    publicEndpoint: true,
-    models: [
-      {
-        model: "mistralai/Mistral-7B-Instruct-v0.3",
-        accelerators: [{ gpu: "gpu-h100x1-80gb" }],
-      },
-    ],
-  });
+const llm = yield* DigitalOcean.Inference.DedicatedInference("Llm", {
+  region: "tor1",
+  vpcId,
+  publicEndpoint: true,
+  models: [
+    {
+      model: "mistralai/Mistral-7B-Instruct-v0.3",
+      accelerators: [{ gpu: "gpu-h100x1-80gb" }],
+    },
+  ],
+});
 ```
 
 Deploy waits while the GPUs start and the weights load, ten to thirty minutes. `llm.publicEndpoint` serves `/v1/chat/completions`, and `llm.token` authorizes calls to it. Without `publicEndpoint`, it answers only inside its VPC.

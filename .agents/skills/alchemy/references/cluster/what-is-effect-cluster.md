@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/what-is-effect-cluster
      upstream: website/src/content/docs/cluster/what-is-effect-cluster.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Effect Cluster?
 
@@ -11,24 +11,24 @@
 Take one small app: chat rooms. Each room is an instance of the `Room` entity, and an Api container calls a room by its name. Two runners, in a **pool** called `Default`, hold the rooms between them, and the database records which runner owns each room's shard. With Alchemy all of it deploys from one Stack, here on a Docker swarm:
 
 <Tree
-nodes={[
-{ id: "swarm", label: "Docker swarm", type: "your cloud", icon: "brand:docker", areas: ["api cluster"], colGap: 3.5 },
-{ id: "api", label: "Api", type: "your app · Docker Service", parent: "swarm", icon: "server" },
-{ id: "cluster", label: "cluster", type: "runners + database", parent: "swarm", dashed: true, icon: "network", areas: ["pool", "db"] },
-{ id: "pool", label: "Default", type: "pool", parent: "cluster", icon: "layers", areas: ["gw gw", "r1 r2"], phoneAreas: ["gw gw", "r1 r2"] },
-{ id: "gw", label: "gateway", type: "HTTP · the pool's name", parent: "pool", icon: "globe" },
-{ id: "r1", label: "Runner 1", type: "shards 1–150", parent: "pool", dashed: true, icon: "server" },
-{ id: "lobby", label: "lobby", type: "Room", parent: "r1", icon: "circle-user-round" },
-{ id: "r2", label: "Runner 2", type: "shards 151–300", parent: "pool", dashed: true, icon: "server" },
-{ id: "kitchen", label: "kitchen", type: "Room", parent: "r2", icon: "circle-user-round" },
-{ id: "db", label: "Database", type: "Postgres", parent: "cluster", icon: "brand:postgresql", specs: [["messages", "persisted"]] },
-]}
-links={[
-{ from: "api", to: "gw", label: "calls lobby" },
-{ from: "gw", to: "r1", label: "routes" },
-{ from: "pool", to: "db", label: "shard locks" },
-]}
-caption="Api is your own service. It calls a room through the pool's gateway, reached by the pool's name, which routes the call to the runner holding the room. Each room runs inside the runner that owns its shard. The database records the owners, so either runner can take over the other's shards."
+  nodes={[
+    { id: "swarm", label: "Docker swarm", type: "your cloud", icon: "brand:docker", areas: ["api cluster"], colGap: 3.5 },
+    { id: "api", label: "Api", type: "your app · Docker Service", parent: "swarm", icon: "server" },
+    { id: "cluster", label: "cluster", type: "runners + database", parent: "swarm", dashed: true, icon: "network", areas: ["pool", "db"] },
+    { id: "pool", label: "Default", type: "pool", parent: "cluster", icon: "layers", areas: ["gw gw", "r1 r2"], phoneAreas: ["gw gw", "r1 r2"] },
+    { id: "gw", label: "gateway", type: "HTTP · the pool's name", parent: "pool", icon: "globe" },
+    { id: "r1", label: "Runner 1", type: "shards 1–150", parent: "pool", dashed: true, icon: "server" },
+    { id: "lobby", label: "lobby", type: "Room", parent: "r1", icon: "circle-user-round" },
+    { id: "r2", label: "Runner 2", type: "shards 151–300", parent: "pool", dashed: true, icon: "server" },
+    { id: "kitchen", label: "kitchen", type: "Room", parent: "r2", icon: "circle-user-round" },
+    { id: "db", label: "Database", type: "Postgres", parent: "cluster", icon: "brand:postgresql", specs: [["messages", "persisted"]] },
+  ]}
+  links={[
+    { from: "api", to: "gw", label: "calls lobby" },
+    { from: "gw", to: "r1", label: "routes" },
+    { from: "pool", to: "db", label: "shard locks" },
+  ]}
+  caption="Api is your own service. It calls a room through the pool's gateway, reached by the pool's name, which routes the call to the runner holding the room. Each room runs inside the runner that owns its shard. The database records the owners, so either runner can take over the other's shards."
 />
 
 ## Entities: a class and its instances
@@ -55,26 +55,26 @@ See [Entities](/cluster/entities).
 You never create an instance. Every id exists from the start, and the first message to an id brings its instance to life. Inside any runtime's Effect, `yield* Room` (the class [below](#an-instances-code-and-its-state)) returns the entity's client. A caller gets a room by its name and sends it messages:
 
 ```typescript
-const rooms = yield * Room;
-const lobby = yield * rooms.getByName("lobby");
-yield * lobby.Join({ name: "sam" });
+const rooms = yield* Room;
+const lobby = yield* rooms.getByName("lobby");
+yield* lobby.Join({ name: "sam" });
 ```
 
 However many callers message the lobby, from however many servers, they reach the same instance, and it handles their messages one at a time. Other rooms run beside it:
 
 <Timeline
-end={10}
-lanes={[
-{ id: "lobby", label: "lobby" },
-{ id: "kitchen", label: "kitchen" },
-]}
-bars={[
-{ lane: "lobby", start: 0.4, end: 3, label: "Join sam" },
-{ lane: "lobby", start: 3, end: 5.6, label: "Join ada" },
-{ lane: "lobby", start: 5.6, end: 8, label: "Members" },
-{ lane: "kitchen", start: 1.2, end: 3.8, label: "Join kim" },
-]}
-caption="Sam and Ada join the lobby at the same moment from two servers. The lobby takes Join sam, then Join ada. The kitchen handles its own message meanwhile."
+  end={10}
+  lanes={[
+    { id: "lobby", label: "lobby" },
+    { id: "kitchen", label: "kitchen" },
+  ]}
+  bars={[
+    { lane: "lobby", start: 0.4, end: 3, label: "Join sam" },
+    { lane: "lobby", start: 3, end: 5.6, label: "Join ada" },
+    { lane: "lobby", start: 5.6, end: 8, label: "Members" },
+    { lane: "kitchen", start: 1.2, end: 3.8, label: "Join kim" },
+  ]}
+  caption="Sam and Ada join the lobby at the same moment from two servers. The lobby takes Join sam, then Join ada. The kitchen handles its own message meanwhile."
 />
 
 That's what lets a room keep its members in a plain `Ref` without locks: nothing else ever touches them.
@@ -180,7 +180,7 @@ A persisted message survives its runner restarting: whichever runner owns the sh
 
 ## The gateway
 
-Callers outside the cluster, like a Worker or a Lambda function, don't reach the database or the runners. They reach the **gateway**: each pool serves its classes over HTTP, behind a token every caller is given. On AWS, GCP and Hetzner a load balancer puts it on the internet; on Fly it's the pool's `fly.dev` address. On [Cloudflare](/cluster/cloudflare) the pool is one Worker and each instance is a Durable Object, so there are no shards and no database.
+Callers outside the cluster, like a Worker or a Lambda function, don't reach the database or the runners. They reach the **gateway**: each pool serves its classes over HTTP, behind a token every caller is given. On AWS, GCP and Hetzner a load balancer puts it on the internet (on AWS, it can stay inside the VPC, or sit behind CloudFront); on Fly it's the pool's `fly.dev` address. On [Cloudflare](/cluster/cloudflare) the pool is one Worker and each instance is a Durable Object, so there are no shards and no database.
 
 Inside the cluster, one entity calling another skips the gateway: the call goes straight from runner to runner.
 

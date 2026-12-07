@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/frontend/octane
      upstream: website/src/content/docs/railway/frontend/octane.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Octane
 
@@ -160,17 +160,15 @@ default — there is nothing to configure. The Service healthcheck is
 in-process SSR middleware serves rendering, server routes, and RPC
 with full HMR. `site.url` is the local address and no Railway
 resources are created (`service` and `project` are `undefined`;
-Wrap the site in `Alchemy.remote()` to deploy
+ Wrap the site in `Alchemy.remote()` to deploy
 the real infrastructure even during dev.
 
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Railway.Website.Octane("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Railway.Website.Octane("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Alchemy attaches a `Railway.CustomDomain` (`targetPort` 3000) and

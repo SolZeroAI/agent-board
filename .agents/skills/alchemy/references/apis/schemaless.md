@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/apis/schemaless
      upstream: website/src/content/docs/apis/schemaless.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Schemaless RPC
 
@@ -96,10 +96,10 @@ There is no schema because the class itself carries the type. `class Greeter ext
 
 ```typescript
 // in another resource's Effectful Constructor:
-const target = yield * Cloudflare.Workers.bindWorker(Greeter);
+const target = yield* Cloudflare.Workers.bindWorker(Greeter);
 
 // in the interface it returns:
-const greeting = yield * target.greet(name); // typed from Greeter's Shape
+const greeting = yield* target.greet(name); // typed from Greeter's Shape
 ```
 
 `bindWorker` is the Cloudflare Worker-to-Worker binder; each runtime pair has its own bind callable — the hub pages list them, with full callers per pairing. The mental model is the same everywhere: the stub is a Proxy whose get-trap dispatches over the wire. Every property access is a remote call — the only exceptions are the host's own `fetch`/`connect` surface, which pass through to the underlying binding.
@@ -120,11 +120,11 @@ Per-call protocol overhead is sub-millisecond — benchmarked in the wire-protoc
 
 ## Streams
 
-A stub call's return value is _both_ an Effect and a Stream. The stub can't know synchronously which one the remote method returns — the call is asynchronous — yet its declared type mirrors the remote Shape verbatim, so the single value it hands back satisfies both interfaces:
+A stub call's return value is *both* an Effect and a Stream. The stub can't know synchronously which one the remote method returns — the call is asynchronous — yet its declared type mirrors the remote Shape verbatim, so the single value it hands back satisfies both interfaces:
 
 ```typescript
 // one stub, both call shapes:
-const greeting = stub.greet(name); // value method — yield* it as an Effect
+const greeting = stub.greet(name);                  // value method — yield* it as an Effect
 const firstFive = stub.tick(n).pipe(Stream.take(5)); // streaming method — pipe it as a Stream
 ```
 

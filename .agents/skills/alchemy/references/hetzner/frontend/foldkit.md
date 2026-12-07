@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/foldkit
      upstream: website/src/content/docs/hetzner/frontend/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Foldkit
 
@@ -233,12 +233,10 @@ Server's public IPv4. `url` becomes `http://{domain}:3000`. There is
 no TLS on the Service.
 
 ```typescript
-const site =
-  yield *
-  Hetzner.Website.Foldkit("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const site = yield* Hetzner.Website.Foldkit("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 ## Where next

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/observability/telemetry
      upstream: website/src/content/docs/daytona/observability/telemetry.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Telemetry, webhooks and audit
 
@@ -11,17 +11,17 @@ Daytona records what happens in your organization in three places. Sandboxes sen
 ## Three records of what happened
 
 <Records
-title="Audit log · acme"
-columns={["time", "action", "target"]}
-keys={1}
-rows={[
-["10:02", "create", "sandbox user-sam"],
-["10:05", "update_network_settings", "sandbox user-sam"],
-["10:20", "auto_stop", "sandbox user-sam"],
-["11:41", "start", "sandbox user-sam"],
-["+7 days", "auto_archive", "sandbox user-sam"],
-]}
-query={{ label: "Daytona's own actions", rows: [2, 4] }}
+  title="Audit log · acme"
+  columns={["time", "action", "target"]}
+  keys={1}
+  rows={[
+    ["10:02", "create", "sandbox user-sam"],
+    ["10:05", "update_network_settings", "sandbox user-sam"],
+    ["10:20", "auto_stop", "sandbox user-sam"],
+    ["11:41", "start", "sandbox user-sam"],
+    ["+7 days", "auto_archive", "sandbox user-sam"],
+  ]}
+  query={{ label: "Daytona's own actions", rows: [2, 4] }}
 />
 
 ## Export telemetry to your backend
@@ -41,7 +41,7 @@ Every sandbox in the organization sends its logs, traces and metrics to your bac
 ## Read a sandbox's logs
 
 ```typescript
-const logs = yield * sandbox.getSandboxLogs({ from, to });
+const logs = yield* sandbox.getSandboxLogs({ from, to });
 ```
 
 ## Turn on webhooks
@@ -57,8 +57,8 @@ Add endpoints in Daytona's webhook portal. A Worker gets a link to the portal fr
 ## Read usage
 
 ```typescript
-const usage = yield * Daytona.ReadUsage();
-const rows = yield * usage.listOrganizationUsageSandbox({ from, to });
+const usage = yield* Daytona.ReadUsage();
+const rows = yield* usage.listOrganizationUsageSandbox({ from, to });
 ```
 
 The Worker's key has `read:billing`, and the rows break down usage per sandbox.
@@ -66,8 +66,8 @@ The Worker's key has `read:billing`, and the rows break down usage per sandbox.
 ## Read the audit log
 
 ```typescript
-const audit = yield * Daytona.ReadAuditLogs();
-const page = yield * audit.getOrganizationAuditLogs({ limit: 50 });
+const audit = yield* Daytona.ReadAuditLogs();
+const page = yield* audit.getOrganizationAuditLogs({ limit: 50 });
 ```
 
 Each entry has the actor (an email, or the prefix of the API key used), the action, the target and its id, and the response status. The Worker's key has `read:audit_logs`.

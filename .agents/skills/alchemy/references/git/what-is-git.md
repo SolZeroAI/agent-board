@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/what-is-git
      upstream: website/src/content/docs/git/what-is-git.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is a git host?
 
@@ -11,7 +11,7 @@ A git host is the server your `git clone` and `git push` talk to. It stores repo
 Take one host: a Worker serving git over HTTP, with each repository in a Durable Object and its bulk bytes in R2. A client speaks git's HTTP protocol to the Worker. The Worker checks who's calling, resolves the name to a repository, and the repository stores objects and moves refs, keeping large packs in a blob store.
 
 <Shell
-shell={{
+  shell={{
     label: "Worker",
     icon: "brand:cloudflare",
     children: [{
@@ -25,7 +25,7 @@ shell={{
       ],
     }],
   }}
-caption="Git's API runs inside your Worker, over a Repository, Registry, Blob Store and Hasher."
+  caption="Git's API runs inside your Worker, over a Repository, Registry, Blob Store and Hasher."
 />
 
 ## Objects

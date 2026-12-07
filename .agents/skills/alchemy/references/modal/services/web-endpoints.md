@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/services/web-endpoints
      upstream: website/src/content/docs/modal/services/web-endpoints.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Web endpoints
 
@@ -13,17 +13,17 @@ A Function with `web` serves its `fetch` handler at a `*.modal.run` URL. Modal s
 A web endpoint answers anyone unless it requires proxy auth. Then Modal's proxy checks each request's token before it reaches a container:
 
 <Boundaries
-nodes={[
-{ id: "anyone", label: "anyone", type: "no token", col: 0, row: 0 },
-{ id: "worker", label: "Api", type: "Worker · FetchServer", col: 0, row: 1 },
-{ id: "site", label: "Site", type: "Function · web", col: 1, row: 1, tone: "accent" },
-]}
-zones={[{ id: "proxy", label: "acme--site.modal.run", type: "requiresProxyAuth", nodes: ["site"], tone: "warn" }]}
-links={[
-{ from: "worker", to: "site", label: "Modal-Key · Modal-Secret" },
-{ from: "anyone", to: "proxy", kind: "blocked", label: "401" },
-]}
-caption="With requiresProxyAuth, a request reaches Site only with a webhook token's Modal-Key and Modal-Secret headers. FetchServer adds them for the Worker."
+  nodes={[
+    { id: "anyone", label: "anyone", type: "no token", col: 0, row: 0 },
+    { id: "worker", label: "Api", type: "Worker · FetchServer", col: 0, row: 1 },
+    { id: "site", label: "Site", type: "Function · web", col: 1, row: 1, tone: "accent" },
+  ]}
+  zones={[{ id: "proxy", label: "acme--site.modal.run", type: "requiresProxyAuth", nodes: ["site"], tone: "warn" }]}
+  links={[
+    { from: "worker", to: "site", label: "Modal-Key · Modal-Secret" },
+    { from: "anyone", to: "proxy", kind: "blocked", label: "401" },
+  ]}
+  caption="With requiresProxyAuth, a request reaches Site only with a webhook token's Modal-Key and Modal-Secret headers. FetchServer adds them for the Worker."
 />
 
 ## Serve fetch
@@ -64,8 +64,8 @@ Callers then send the `Modal-Key` and `Modal-Secret` headers of a [`Modal.Webhoo
 ## Call it from a Worker
 
 ```typescript
-const site = yield * Modal.FetchServer(Site);
-const response = yield * site.fetch(HttpClientRequest.get("/"));
+const site = yield* Modal.FetchServer(Site);
+const response = yield* site.fetch(HttpClientRequest.get("/"));
 ```
 
 `FetchServer` adds the proxy auth headers for you.

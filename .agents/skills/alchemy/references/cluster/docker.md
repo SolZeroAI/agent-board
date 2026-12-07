@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/docker
      upstream: website/src/content/docs/cluster/docker.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Docker
 
@@ -22,16 +22,16 @@ export const Default = ClusterDocker.SwarmPool("Default", { replicas: 2 }).pipe(
 Install `@alchemy.run/docker`, and turn swarm mode on once with `docker swarm init`.
 
 <Tree
-nodes={[
-{ id: "swarm", label: "Docker swarm", type: "your machine" },
-{ id: "net", label: "overlay network", parent: "swarm", dashed: true },
-{ id: "db", label: "Database", type: "swarm service", parent: "net", specs: [["data", "named volume"]] },
-{ id: "pool", label: "Default", type: "SwarmPool · service", parent: "net" },
-{ id: "t1", label: "task 1", type: "runner", parent: "pool" },
-{ id: "t2", label: "task 2", type: "runner", parent: "pool" },
-{ id: "api", label: "Api", type: "Docker Service", parent: "net" },
-]}
-caption="The database, the pool's tasks and the Api share one overlay network. The Api reaches the gateway by the pool's name."
+  nodes={[
+    { id: "swarm", label: "Docker swarm", type: "your machine" },
+    { id: "net", label: "overlay network", parent: "swarm", dashed: true },
+    { id: "db", label: "Database", type: "swarm service", parent: "net", specs: [["data", "named volume"]] },
+    { id: "pool", label: "Default", type: "SwarmPool · service", parent: "net" },
+    { id: "t1", label: "task 1", type: "runner", parent: "pool" },
+    { id: "t2", label: "task 2", type: "runner", parent: "pool" },
+    { id: "api", label: "Api", type: "Docker Service", parent: "net" },
+  ]}
+  caption="The database, the pool's tasks and the Api share one overlay network. The Api reaches the gateway by the pool's name."
 />
 
 ## The database

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/existing-programs
      upstream: website/src/content/docs/cluster/existing-programs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Existing programs
 
@@ -11,15 +11,15 @@ An Effect Cluster program you already have deploys as it is. Alchemy bundles it,
 Your program runs on a pool of its own, beside the pools Alchemy builds, on the same database, so the two are one cluster:
 
 <Tree
-nodes={[
-{ id: "swarm", label: "Docker swarm", type: "your cloud" },
-{ id: "default", label: "Default", type: "pool", parent: "swarm" },
-{ id: "room", label: "Room", type: "Cluster.Entity", parent: "default" },
-{ id: "legacy", label: "Legacy", type: "pool", parent: "swarm" },
-{ id: "program", label: "runner.ts", type: "your program", parent: "legacy", specs: [["entity", "Tally"]] },
-{ id: "db", label: "Database", type: "Postgres", parent: "swarm", side: true },
-]}
-caption="The Legacy pool runs your program unchanged, as its own shard group. Its runners and the Default pool's share one database."
+  nodes={[
+    { id: "swarm", label: "Docker swarm", type: "your cloud" },
+    { id: "default", label: "Default", type: "pool", parent: "swarm" },
+    { id: "room", label: "Room", type: "Cluster.Entity", parent: "default" },
+    { id: "legacy", label: "Legacy", type: "pool", parent: "swarm" },
+    { id: "program", label: "runner.ts", type: "your program", parent: "legacy", specs: [["entity", "Tally"]] },
+    { id: "db", label: "Database", type: "Postgres", parent: "swarm", side: true },
+  ]}
+  caption="The Legacy pool runs your program unchanged, as its own shard group. Its runners and the Default pool's share one database."
 />
 
 ## Your program

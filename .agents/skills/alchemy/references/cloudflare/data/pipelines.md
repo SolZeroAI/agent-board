@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/pipelines
      upstream: website/src/content/docs/cloudflare/data/pipelines.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Pipelines
 
@@ -21,17 +21,17 @@ Take a Worker that sends page views to a stream, and a pipeline that writes
 them to an Iceberg table.
 
 <Records
-title="PageViews stream → PageViewEtl → PageViewTable"
-columns={["userId", "path", "at"]}
-rows={[
-["anon", "/", "09:12:04"],
-["u_17", "/pricing", "09:12:09"],
-["anon", "/health", "09:12:10"],
-["u_17", "/checkout", "09:12:31"],
-["anon", "/healthz", "09:12:40"],
-]}
-query={{ label: "WHERE path NOT LIKE '/health%'", rows: [0, 1, 3] }}
-caption="Producers send every event to the stream. The pipeline's SQL keeps the highlighted rows and commits them to the Iceberg table in batches. The health checks never land."
+  title="PageViews stream → PageViewEtl → PageViewTable"
+  columns={["userId", "path", "at"]}
+  rows={[
+    ["anon", "/", "09:12:04"],
+    ["u_17", "/pricing", "09:12:09"],
+    ["anon", "/health", "09:12:10"],
+    ["u_17", "/checkout", "09:12:31"],
+    ["anon", "/healthz", "09:12:40"],
+  ]}
+  query={{ label: "WHERE path NOT LIKE '/health%'", rows: [0, 1, 3] }}
+  caption="Producers send every event to the stream. The pipeline's SQL keeps the highlighted rows and commits them to the Iceberg table in batches. The health checks never land."
 />
 
 ## Create a typed stream
@@ -102,8 +102,8 @@ To drain an Effect `Stream` into the pipeline, use
 `Cloudflare.Pipelines.StreamSink`. It packs events into requests of up to 5 MB:
 
 ```typescript
-const sink = yield * Cloudflare.Pipelines.StreamSink(PageViews);
-yield * Stream.fromIterable(events).pipe(Stream.run(sink));
+const sink = yield* Cloudflare.Pipelines.StreamSink(PageViews);
+yield* Stream.fromIterable(events).pipe(Stream.run(sink));
 ```
 
 Provide `Cloudflare.Pipelines.StreamSinkBinding` alongside `WriteStreamBinding`.
@@ -216,21 +216,19 @@ An `r2` sink writes events to a bucket as JSON or Parquet files, without a
 catalog:
 
 ```typescript
-const archive =
-  yield *
-  Cloudflare.Pipelines.Sink("EventArchive", {
-    type: "r2",
-    config: {
-      bucket: lake.bucketName,
-      credentials: {
-        accessKeyId: yield * Config.Redacted("R2_ACCESS_KEY_ID"),
-        secretAccessKey: yield * Config.Redacted("R2_SECRET_ACCESS_KEY"),
-      },
-      path: "events",
-      rollingPolicy: { intervalSeconds: 60 },
+const archive = yield* Cloudflare.Pipelines.Sink("EventArchive", {
+  type: "r2",
+  config: {
+    bucket: lake.bucketName,
+    credentials: {
+      accessKeyId: yield* Config.Redacted("R2_ACCESS_KEY_ID"),
+      secretAccessKey: yield* Config.Redacted("R2_SECRET_ACCESS_KEY"),
     },
-    format: { type: "parquet", compression: "zstd" },
-  });
+    path: "events",
+    rollingPolicy: { intervalSeconds: 60 },
+  },
+  format: { type: "parquet", compression: "zstd" },
+});
 ```
 
 `rollingPolicy` decides when the sink closes a file and starts the next one:

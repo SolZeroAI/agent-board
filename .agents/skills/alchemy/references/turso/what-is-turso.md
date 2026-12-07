@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/what-is-turso
      upstream: website/src/content/docs/turso/what-is-turso.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Turso?
 
@@ -11,16 +11,16 @@ Turso hosts SQLite databases for you. Each database is a whole SQLite file, run 
 Take one small app: a Worker with a database of its own, plus a database per customer. An organization holds a group in one location. The group holds the app's database and one database per tenant, and Workers reach them with tokens.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization", icon: "brand:turso" },
-{ id: "us", label: "default", type: "group · aws-us-east-1", parent: "org", dashed: true, icon: "map-pin" },
-{ id: "app", label: "app", type: "database", parent: "us", tone: "accent", icon: "database" },
-{ id: "a", label: "tenant-a", type: "database", parent: "us", icon: "database" },
-{ id: "b", label: "tenant-b", type: "database", parent: "us", icon: "database" },
-{ id: "eu", label: "eu", type: "group · aws-eu-west-1", parent: "org", dashed: true, icon: "map-pin" },
-{ id: "c", label: "tenant-c", type: "database", parent: "eu", icon: "database" },
-]}
-caption="An organization holds groups, and a group decides where its databases run. Every database in a group shares its location, so a tenant that must stay in Europe gets a database in a European group. A Worker holding the default group's token reaches every database in it."
+  nodes={[
+    { id: "org", label: "acme", type: "organization", icon: "brand:turso" },
+    { id: "us", label: "default", type: "group · aws-us-east-1", parent: "org", dashed: true, icon: "map-pin" },
+    { id: "app", label: "app", type: "database", parent: "us", tone: "accent", icon: "database" },
+    { id: "a", label: "tenant-a", type: "database", parent: "us", icon: "database" },
+    { id: "b", label: "tenant-b", type: "database", parent: "us", icon: "database" },
+    { id: "eu", label: "eu", type: "group · aws-eu-west-1", parent: "org", dashed: true, icon: "map-pin" },
+    { id: "c", label: "tenant-c", type: "database", parent: "eu", icon: "database" },
+  ]}
+  caption="An organization holds groups, and a group decides where its databases run. Every database in a group shares its location, so a tenant that must stay in Europe gets a database in a European group. A Worker holding the default group's token reaches every database in it."
 />
 
 ## Organizations
@@ -65,8 +65,8 @@ See [Tokens](/turso/tokens).
 A Worker reaches a database with a binding that hands it the URL and a token. Give the connection to Effect SQL or Drizzle, and query:
 
 ```typescript title="src/worker.ts"
-const conn = yield * Turso.Connect(Db);
-const db = yield * Drizzle.LibSQL(conn);
+const conn = yield* Turso.Connect(Db);
+const db = yield* Drizzle.LibSQL(conn);
 ```
 
 See [Connections](/turso/connections).
@@ -76,8 +76,8 @@ See [Connections](/turso/connections).
 Because databases are cheap, each customer can have their own, so one tenant's data never sits next to another's. A Worker can create, query and delete databases in a group while it runs:
 
 ```typescript title="src/worker.ts"
-const tenants = yield * Turso.ManageDatabases(Tenants);
-const acme = yield * tenants.create("acme");
+const tenants = yield* Turso.ManageDatabases(Tenants);
+const acme = yield* tenants.create("acme");
 ```
 
 See [Database per tenant](/turso/database-per-tenant).

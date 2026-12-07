@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/services/calling-python
      upstream: website/src/content/docs/modal/services/calling-python.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Call Python functions
 
@@ -36,7 +36,7 @@ Arguments and results are CBOR: numbers, strings, bytes, lists, dicts, booleans 
 ## Call a class method
 
 ```typescript
-const model = yield * Modal.InvokeFunction({ app: "inference", function: "Model.generate" });
+const model = yield* Modal.InvokeFunction({ app: "inference", function: "Model.generate" });
 ```
 
 `Class.method` names a method of a Modal class.
@@ -44,8 +44,8 @@ const model = yield * Modal.InvokeFunction({ app: "inference", function: "Model.
 ## Start a call and read it later
 
 ```typescript
-const job = yield * train.spawn([], { epochs: 3 });
-const metrics = yield * train.result(job, { timeout: "30 minutes" });
+const job = yield* train.spawn([], { epochs: 3 });
+const metrics = yield* train.result(job, { timeout: "30 minutes" });
 ```
 
 `spawn` returns as soon as Modal queues the call, so a long job doesn't hold the request open.

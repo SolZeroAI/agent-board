@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/apis/effect-rpc
      upstream: website/src/content/docs/gcp/apis/effect-rpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect RPC on Cloud Run
 
@@ -24,13 +24,15 @@ export class Job extends Schema.Class<Job>("Job")({
   content: Schema.String,
 }) {}
 
-export class JobNotFound extends Schema.TaggedClass<JobNotFound>()("JobNotFound", {
-  jobId: JobId,
-}) {}
+export class JobNotFound extends Schema.TaggedClass<JobNotFound>()(
+  "JobNotFound",
+  { jobId: JobId },
+) {}
 
-export class PutJobFailed extends Schema.TaggedClass<PutJobFailed>()("PutJobFailed", {
-  reason: Schema.String,
-}) {}
+export class PutJobFailed extends Schema.TaggedClass<PutJobFailed>()(
+  "PutJobFailed",
+  { reason: Schema.String },
+) {}
 ```
 
 The client receives these errors as typed values it can `catchTag`.
@@ -86,7 +88,9 @@ export default class JobService extends GCP.Function<JobService>()(
           Effect.orDie,
           Effect.flatMap((doc) =>
             doc
-              ? Effect.succeed(new Job({ id: jobId, content: String(doc.fields.content ?? "") }))
+              ? Effect.succeed(
+                  new Job({ id: jobId, content: String(doc.fields.content ?? "") }),
+                )
               : Effect.fail(new JobNotFound({ jobId })),
           ),
         ),
@@ -95,7 +99,9 @@ export default class JobService extends GCP.Function<JobService>()(
           const jobId = crypto.randomUUID();
           yield* db.set(`jobs/${jobId}`, { content });
           return jobId;
-        }).pipe(Effect.mapError((error) => new PutJobFailed({ reason: error._tag }))),
+        }).pipe(
+          Effect.mapError((error) => new PutJobFailed({ reason: error._tag })),
+        ),
     });
 
     return {
@@ -219,8 +225,8 @@ export default class JobSidecar extends GCP.Run.Container<JobSidecar>()(
 
 ```typescript
 // inside the calling service's Effect
-const jobs = yield * GCP.Run.bindContainer(JobSidecar, { schema: JobRpcs });
-const job = yield * jobs.getJob({ jobId });
+const jobs = yield* GCP.Run.bindContainer(JobSidecar, { schema: JobRpcs });
+const job = yield* jobs.getJob({ jobId });
 ```
 
 Calls go over `localhost` and never leave the instance. Streaming

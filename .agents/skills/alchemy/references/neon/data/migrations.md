@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/data/migrations
      upstream: website/src/content/docs/neon/data/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -13,11 +13,9 @@ migrations run against the default branch's primary database; on a
 branch, they run against the branch itself:
 
 ```typescript
-const project =
-  yield *
-  Neon.Project("my-project", {
-    migrations: "./migrations",
-  });
+const project = yield* Neon.Project("my-project", {
+  migrations: "./migrations",
+});
 ```
 
 Because branches are copy-on-write forks, a branch created from a
@@ -26,26 +24,24 @@ tracking table. Point the branch at the same `migrations` directory and only
 migrations added after the fork are applied:
 
 ```typescript
-const featureBranch =
-  yield *
-  Neon.Branch("feature", {
-    project,
-    migrations: "./migrations",
-  });
+const featureBranch = yield* Neon.Branch("feature", {
+  project,
+  migrations: "./migrations",
+});
 ```
 
 <BranchGraph
-end={10}
-branches={[
-{ id: "main", label: "main", type: "production", tone: "accent" },
-{ id: "pr", label: "pr-42", type: "preview", from: { branch: "main", at: 4 }, until: 9 },
-]}
-points={[
-{ branch: "main", at: 1, label: "0001_init" },
-{ branch: "main", at: 2.6, label: "0002_orders" },
-{ branch: "pr", at: 6, label: "0003_refunds" },
-]}
-caption="pr-42 forks after 0002, so it already has both migrations and their rows in the tracking table. Its deploy applies only 0003, and main never sees it until the file merges."
+  end={10}
+  branches={[
+    { id: "main", label: "main", type: "production", tone: "accent" },
+    { id: "pr", label: "pr-42", type: "preview", from: { branch: "main", at: 4 }, until: 9 },
+  ]}
+  points={[
+    { branch: "main", at: 1, label: "0001_init" },
+    { branch: "main", at: 2.6, label: "0002_orders" },
+    { branch: "pr", at: 6, label: "0003_refunds" },
+  ]}
+  caption="pr-42 forks after 0002, so it already has both migrations and their rows in the tracking table. Its deploy applies only 0003, and main never sees it until the file merges."
 />
 
 ## Ordering and hashing
@@ -86,11 +82,9 @@ skipped, and their content hashes must still match. Use
 a differently-named table:
 
 ```typescript
-const project =
-  yield *
-  Neon.Project("my-project", {
-    migrations: { dir: "./migrations", table: "my_migrations" },
-  });
+const project = yield* Neon.Project("my-project", {
+  migrations: { dir: "./migrations", table: "my_migrations" },
+});
 ```
 
 ## Transactional apply
@@ -108,12 +102,10 @@ failed migration.
 migrations. Paths are resolved relative to the working directory:
 
 ```typescript
-const project =
-  yield *
-  Neon.Project("my-project", {
-    migrations: "./migrations",
-    importFiles: ["./seed/users.sql"],
-  });
+const project = yield* Neon.Project("my-project", {
+  migrations: "./migrations",
+  importFiles: ["./seed/users.sql"],
+});
 ```
 
 Unlike migrations, import files are not recorded in the tracking

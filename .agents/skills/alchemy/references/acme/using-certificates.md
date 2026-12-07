@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/using-certificates
      upstream: website/src/content/docs/acme/using-certificates.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Using certificates
 
@@ -12,13 +12,13 @@ certificate for the correct hostname, and reload replacements after renewal.
 
 ## Choose the right output
 
-| Output        | Contents                        | Typical use                          |
-| ------------- | ------------------------------- | ------------------------------------ |
-| `certificate` | Leaf certificate PEM            | Revocation or certificate inspection |
-| `chain`       | Full PEM chain, leaf first      | TLS server or certificate upload     |
-| `privateKey`  | Redacted PKCS#8 private key PEM | TLS server or certificate upload     |
-| `notAfter`    | ISO 8601 expiry                 | Monitoring and renewal scheduling    |
-| `serial`      | Certificate serial number       | Identifying the installed version    |
+| Output | Contents | Typical use |
+| --- | --- | --- |
+| `certificate` | Leaf certificate PEM | Revocation or certificate inspection |
+| `chain` | Full PEM chain, leaf first | TLS server or certificate upload |
+| `privateKey` | Redacted PKCS#8 private key PEM | TLS server or certificate upload |
+| `notAfter` | ISO 8601 expiry | Monitoring and renewal scheduling |
+| `serial` | Certificate serial number | Identifying the installed version |
 
 The account's `privateKey` is a different key, used to sign ACME requests. A TLS
 consumer needs the **certificate's** private key, never the account's key.
@@ -46,7 +46,7 @@ solver remain independent of Fly; only the upload resource uses Fly credentials.
 Inside the stack Effect, before the upload:
 
 ```typescript
-const app = yield * Fly.App("Site", {});
+const app = yield* Fly.App("Site", {});
 ```
 
 Use your application's existing `App` instead when it already owns the TLS
@@ -57,14 +57,13 @@ endpoint. Creating an App alone does not start a service or allocate public IPs.
 After resolving the ACME certificate:
 
 ```typescript
-yield *
-  Fly.Certificate("SiteTls", {
-    app,
-    hostname: "example.com",
-    kind: "custom",
-    fullchain: certificate.chain,
-    privateKey: certificate.privateKey,
-  });
+yield* Fly.Certificate("SiteTls", {
+  app,
+  hostname: "example.com",
+  kind: "custom",
+  fullchain: certificate.chain,
+  privateKey: certificate.privateKey,
+});
 ```
 
 The resource outputs establish a dependency on issuance. After an ACME renewal
@@ -90,7 +89,11 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "SiteCertificates",
   {
-    providers: Layer.mergeAll(ACME.providers(), Cloudflare.providers(), Fly.providers()),
+    providers: Layer.mergeAll(
+      ACME.providers(),
+      Cloudflare.providers(),
+      Fly.providers(),
+    ),
     state: Alchemy.localState(),
   },
   Effect.gen(function* () {
@@ -149,7 +152,7 @@ In an initialized Fly Service or Worker, bind the destination App separately
 from the ACME account:
 
 ```typescript
-const certificates = yield * Fly.WriteCertificates(Site);
+const certificates = yield* Fly.WriteCertificates(Site);
 ```
 
 Provide `Fly.WriteCertificatesHttp` on the host Effect. `Site` is the same App
@@ -161,12 +164,11 @@ and scoped credentials to runtime.
 After `issuer.issue` returns inside a request or job:
 
 ```typescript
-yield *
-  certificates.upload({
-    hostname: "example.com",
-    fullchain: issued.chain,
-    privateKey: issued.privateKey,
-  });
+yield* certificates.upload({
+  hostname: "example.com",
+  fullchain: issued.chain,
+  privateKey: issued.privateKey,
+});
 ```
 
 Use the [runtime issuance guide](/acme/runtime) for the account and DNS bindings.

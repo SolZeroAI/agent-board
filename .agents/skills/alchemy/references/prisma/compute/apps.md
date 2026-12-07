@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/compute/apps
      upstream: website/src/content/docs/prisma/compute/apps.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Apps
 
@@ -25,15 +25,13 @@ framework, builds it, archives the output, and deploys the correct
 server entrypoint:
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    path: "./app",
-    build: "auto",
-    healthCheck: { path: "/api/health" },
-    destroyOldDeployment: true,
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  path: "./app",
+  build: "auto",
+  healthCheck: { path: "/api/health" },
+  destroyOldDeployment: true,
+});
 ```
 
 The server must listen on `PORT` (injected at runtime). Auto-build
@@ -58,34 +56,30 @@ Alchemy packages the files with the HTTP entrypoint Prisma Compute requires;
 the application does not need its own server file or runtime dependency:
 
 ```typescript
-const site =
-  yield *
-  Prisma.Compute("web", {
-    project,
-    path: "./site",
-    build: {
-      type: "static",
-      outdir: ".",
-    },
-  });
+const site = yield* Prisma.Compute("web", {
+  project,
+  path: "./site",
+  build: {
+    type: "static",
+    outdir: ".",
+  },
+});
 ```
 
 Add `command` when the output directory needs to be built first:
 
 ```typescript
-const site =
-  yield *
-  Prisma.Compute("web", {
-    project,
-    path: "./app",
-    build: {
-      type: "static",
-      command: "bun run build",
-      outdir: "dist",
-      spa: true,
-    },
-    dev: { command: "bun run dev", port: 5173 },
-  });
+const site = yield* Prisma.Compute("web", {
+  project,
+  path: "./app",
+  build: {
+    type: "static",
+    command: "bun run build",
+    outdir: "dist",
+    spa: true,
+  },
+  dev: { command: "bun run dev", port: 5173 },
+});
 ```
 
 Set `spa: true` for client-side routers so unmatched paths serve
@@ -128,12 +122,10 @@ provisioning; use `domain.dnsRecords` to configure DNS and inspect
 `domain.status` before directing production traffic:
 
 ```typescript
-const domain =
-  yield *
-  Prisma.CustomDomain("api-domain", {
-    app,
-    hostname: "api.example.com",
-  });
+const domain = yield* Prisma.CustomDomain("api-domain", {
+  app,
+  hostname: "api.example.com",
+});
 ```
 
 Changing the hostname or app in place is intentionally rejected.
@@ -148,14 +140,12 @@ connection bindings, which resolve to the local
 [dev database](/prisma/data/postgres#local-dev):
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("web", {
-    project,
-    path: ".",
-    dev: { command: "bun run dev" },
-    env: { DATABASE_URL: connection.databaseUrl },
-  });
+const app = yield* Prisma.Compute("web", {
+  project,
+  path: ".",
+  dev: { command: "bun run dev" },
+  env: { DATABASE_URL: connection.databaseUrl },
+});
 ```
 
 ## Where next

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/drizzle
      upstream: website/src/content/docs/cloudflare/data/drizzle.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Add Drizzle ORM
 
@@ -24,7 +24,9 @@ export const Users = pgTable("users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const Posts = pgTable("posts", {
@@ -34,7 +36,9 @@ export const Posts = pgTable("posts", {
     .references(() => Users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   body: text("body").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 ```
 
@@ -248,14 +252,11 @@ The Worker, Postgres schema, and queries remain unchanged.
 
 ```typescript
 // Inside the Hyperdrive effect, replacing the Postgres role configuration:
-const { password } = yield * PlanetscaleDb;
-return (
-  yield *
-  Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
-    origin: password.origin,
-    caching: { disabled: true },
-  })
-);
+const { password } = yield* PlanetscaleDb;
+return yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
+  origin: password.origin,
+  caching: { disabled: true },
+});
 ```
 
 Select the MySQL resource variant in the [PlanetScale guide](/planetscale/guides/drizzle#mysql-apply-and-connect); there is no pooled password origin.

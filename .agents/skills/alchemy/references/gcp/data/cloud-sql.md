@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/data/cloud-sql
      upstream: website/src/content/docs/gcp/data/cloud-sql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloud SQL
 
@@ -17,23 +17,23 @@ up. Take a Postgres todo API with Drizzle.
 A Cloud SQL **instance** is one managed Postgres or MySQL server in a region, sized by its **tier**. It holds **databases** and the **users** that sign in to them. Cloud Run reaches it through the Cloud SQL socket, and deploys apply migrations through the Cloud SQL Data API, so neither needs a network route to it.
 
 <Tree
-nodes={[
-{ id: "region", label: "us-central1", type: "region" },
-{ id: "inst", label: "Postgres", type: "Cloud SQL instance · db-f1-micro", parent: "region" },
-{ id: "db", label: "App", type: "database", parent: "inst", tone: "accent" },
-{ id: "user", label: "AppUser", type: "user", parent: "inst" },
-{
-id: "api",
-label: "Api",
-type: "Cloud Run service",
-parent: "region",
-specs: [
-["reaches it", "/cloudsql/… socket"],
-["signs in as", "AppUser"],
-],
-},
-]}
-caption="The instance is the server you pay for, and its databases and users are resources of their own. The service in the same region reaches it through the socket Cloud SQL mounts, with no public IP."
+  nodes={[
+    { id: "region", label: "us-central1", type: "region" },
+    { id: "inst", label: "Postgres", type: "Cloud SQL instance · db-f1-micro", parent: "region" },
+    { id: "db", label: "App", type: "database", parent: "inst", tone: "accent" },
+    { id: "user", label: "AppUser", type: "user", parent: "inst" },
+    {
+      id: "api",
+      label: "Api",
+      type: "Cloud Run service",
+      parent: "region",
+      specs: [
+        ["reaches it", "/cloudsql/… socket"],
+        ["signs in as", "AppUser"],
+      ],
+    },
+  ]}
+  caption="The instance is the server you pay for, and its databases and users are resources of their own. The service in the same region reaches it through the socket Cloud SQL mounts, with no public IP."
 />
 
 ## Create the instance
@@ -62,10 +62,8 @@ Creating an instance takes 5 to 15 minutes.
 ## Add a user
 
 ```typescript
-const password = yield * Alchemy.Random("AppPasswordValue", { bytes: 24 });
-const user =
-  yield *
-  GCP.SQL.User("AppUser", {
+  const password = yield* Alchemy.Random("AppPasswordValue", { bytes: 24 });
+  const user = yield* GCP.SQL.User("AppUser", {
     instance: instance.instanceName,
     password: password.text,
     deletionPolicy: "ABANDON",
@@ -81,9 +79,7 @@ drop a user that owns tables. Deleting the instance removes it.
 The service reads the password from a secret in the instance's region:
 
 ```typescript
-const passwordSecret =
-  yield *
-  GCP.SecretManager.LocationsSecret("AppPassword", {
+  const passwordSecret = yield* GCP.SecretManager.LocationsSecret("AppPassword", {
     location: instance.region,
   });
 ```

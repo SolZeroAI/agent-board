@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/tutorial/part-6
      upstream: website/src/content/docs/archil/tutorial/part-6.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 6: Stages and CI
 
@@ -37,7 +37,7 @@ export default Alchemy.Stack(
 Archil creates API keys only in the console, so CI uses one you create there. Create a key for CI under **API Keys**, then store it and the state database URL as repository secrets:
 
 <PackageManagers
-script={`gh secret set ARCHIL_API_KEY
+  script={`gh secret set ARCHIL_API_KEY
 gh secret set STATE_DATABASE_URL`}
 />
 

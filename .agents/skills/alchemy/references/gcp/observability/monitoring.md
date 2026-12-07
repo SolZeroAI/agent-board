@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/observability/monitoring
      upstream: website/src/content/docs/gcp/observability/monitoring.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Logging & Monitoring
 
@@ -15,8 +15,8 @@ itself.
 `Effect.log` goes to Cloud Logging:
 
 ```typescript
-yield * Effect.log(`order ${id} confirmed`);
-yield * Effect.logWarning(`retrying ${id}`);
+yield* Effect.log(`order ${id} confirmed`);
+yield* Effect.logWarning(`retrying ${id}`);
 ```
 
 ## Check that the service is up
@@ -43,12 +43,10 @@ Effect.gen(function* () {
 Create a channel to send alerts to:
 
 ```typescript
-const oncall =
-  yield *
-  GCP.Monitoring.NotificationChannel("Oncall", {
-    type: "email",
-    labels: { email_address: "oncall@example.com" },
-  });
+const oncall = yield* GCP.Monitoring.NotificationChannel("Oncall", {
+  type: "email",
+  labels: { email_address: "oncall@example.com" },
+});
 ```
 
 ## Alert on a metric
@@ -57,38 +55,37 @@ An alert policy opens an incident when a condition holds. This one
 fires when the service answers with 5xx errors:
 
 ```typescript
-yield *
-  GCP.Monitoring.AlertPolicy("ApiErrors", {
-    combiner: "OR",
-    conditions: [
-      {
-        displayName: "5xx responses",
-        conditionThreshold: {
-          filter:
-            'resource.type = "cloud_run_revision" AND metric.type = "run.googleapis.com/request_count" AND metric.labels.response_code_class = "5xx"',
-          comparison: "COMPARISON_GT",
-          thresholdValue: 5,
-          duration: "60s",
-          aggregations: [{ alignmentPeriod: "60s", perSeriesAligner: "ALIGN_RATE" }],
-        },
+yield* GCP.Monitoring.AlertPolicy("ApiErrors", {
+  combiner: "OR",
+  conditions: [
+    {
+      displayName: "5xx responses",
+      conditionThreshold: {
+        filter:
+          'resource.type = "cloud_run_revision" AND metric.type = "run.googleapis.com/request_count" AND metric.labels.response_code_class = "5xx"',
+        comparison: "COMPARISON_GT",
+        thresholdValue: 5,
+        duration: "60s",
+        aggregations: [{ alignmentPeriod: "60s", perSeriesAligner: "ALIGN_RATE" }],
       },
-    ],
-    notificationChannels: [oncall.name],
-  });
+    },
+  ],
+  notificationChannels: [oncall.name],
+});
 ```
 
 <Timeline
-end={10}
-lanes={[
-{ id: "cond", label: "5xx > 5/s", type: "the condition" },
-{ id: "inc", label: "ApiErrors", type: "incident" },
-]}
-bars={[
-{ lane: "cond", start: 1, end: 8, label: "condition holds", tone: "danger" },
-{ lane: "inc", start: 2.6, end: 8, label: "open", tone: "warn" },
-]}
-marks={[{ at: 2.6, label: "held 60s: oncall notified" }, { at: 8, label: "clears: closes" }]}
-caption="The condition has to hold for its whole duration before the policy opens an incident and notifies the channel. When the errors stop, the incident closes."
+  end={10}
+  lanes={[
+    { id: "cond", label: "5xx > 5/s", type: "the condition" },
+    { id: "inc", label: "ApiErrors", type: "incident" },
+  ]}
+  bars={[
+    { lane: "cond", start: 1, end: 8, label: "condition holds", tone: "danger" },
+    { lane: "inc", start: 2.6, end: 8, label: "open", tone: "warn" },
+  ]}
+  marks={[{ at: 2.6, label: "held 60s: oncall notified" }, { at: 8, label: "clears: closes" }]}
+  caption="The condition has to hold for its whole duration before the policy opens an incident and notifies the channel. When the errors stop, the incident closes."
 />
 
 ## Count log lines
@@ -97,12 +94,10 @@ A logs-based metric turns matching log entries into a metric you can
 chart and alert on:
 
 ```typescript
-const errors =
-  yield *
-  GCP.Logging.Metric("Errors", {
-    filter: 'resource.type = "cloud_run_revision" AND severity >= ERROR',
-    description: "error log entries",
-  });
+const errors = yield* GCP.Logging.Metric("Errors", {
+  filter: 'resource.type = "cloud_run_revision" AND severity >= ERROR',
+  description: "error log entries",
+});
 ```
 
 ## Route logs elsewhere
@@ -111,11 +106,11 @@ A sink copies matching entries to another destination, such as a log
 bucket or BigQuery:
 
 ```typescript
-yield *
-  GCP.Logging.Sink("ErrorArchive", {
-    destination: "logging.googleapis.com/projects/my-project/locations/global/buckets/_Default",
-    filter: "severity >= ERROR",
-  });
+yield* GCP.Logging.Sink("ErrorArchive", {
+  destination:
+    "logging.googleapis.com/projects/my-project/locations/global/buckets/_Default",
+  filter: "severity >= ERROR",
+});
 ```
 
 ## Where next

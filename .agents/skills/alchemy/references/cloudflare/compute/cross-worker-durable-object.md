@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/cross-worker-durable-object
      upstream: website/src/content/docs/cloudflare/compute/cross-worker-durable-object.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Bind to another Worker's Durable Object
 
@@ -16,16 +16,16 @@ Take two Workers, `WorkerA` and `WorkerB`, sharing a single `Counter` Durable Ob
 through either Worker are visible from the other.
 
 <Tree
-nodes={[
-{ id: "acct", label: "my-company", type: "account", areas: ["b a"], colGap: 3 },
-{ id: "b", label: "WorkerB", type: "Worker", parent: "acct", specs: [["scriptName", "WorkerA"]] },
-{ id: "a", label: "WorkerA", type: "Worker · hosts Counter", parent: "acct" },
-{ id: "ns", label: "Counter", type: "Durable Object namespace", parent: "a", dashed: true },
-{ id: "alice", label: '"alice"', type: "object · count 3", parent: "ns", tone: "accent" },
-{ id: "bob", label: '"bob"', type: "object · count 1", parent: "ns", tone: "accent" },
-]}
-links={[{ from: "b", to: "ns", label: "binds" }]}
-caption="The objects live in WorkerA's namespace. WorkerB holds only a binding to it, so getByName('alice') from either Worker reaches the same object and the same count."
+  nodes={[
+    { id: "acct", label: "my-company", type: "account", areas: ["b a"], colGap: 3 },
+    { id: "b", label: "WorkerB", type: "Worker", parent: "acct", specs: [["scriptName", "WorkerA"]] },
+    { id: "a", label: "WorkerA", type: "Worker · hosts Counter", parent: "acct" },
+    { id: "ns", label: "Counter", type: "Durable Object namespace", parent: "a", dashed: true },
+    { id: "alice", label: '"alice"', type: "object · count 3", parent: "ns", tone: "accent" },
+    { id: "bob", label: '"bob"', type: "object · count 1", parent: "ns", tone: "accent" },
+  ]}
+  links={[{ from: "b", to: "ns", label: "binds" }]}
+  caption="The objects live in WorkerA's namespace. WorkerB holds only a binding to it, so getByName('alice') from either Worker reaches the same object and the same count."
 />
 
 ## Move the DO into its own module
@@ -91,7 +91,7 @@ export class Counter extends Cloudflare.DurableObject<
 ```
 
 :::note
-The `state` _reference_ is resolved in the outer (Construction) Effect, but
+The `state` *reference* is resolved in the outer (Construction) Effect, but
 `state.storage` is
 [colored with `RuntimeContext`](/infrastructure-as-effects/layers#the-types-hold-the-boundary)
 — so the storage reads/writes stay in the inner (runtime) Effect.
@@ -113,7 +113,9 @@ The key move is the **third type argument** on `Cloudflare.Worker`:
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Counter } from "./object.ts";
 
-export class WorkerA extends Cloudflare.Worker<WorkerA, {}, Counter>()("WorkerA") {}
+export class WorkerA extends Cloudflare.Worker<WorkerA, {}, Counter>()(
+  "WorkerA",
+) {}
 ```
 
 `Worker<Self, Bindings, Deps>` — the third slot `Deps` is what
@@ -328,7 +330,7 @@ Hosting isn't forever — suppose `Counter` should now live under
 between Workers **with its data intact**: Cloudflare transfers the
 namespace (same instances, same storage) onto the new host's
 script. Moves are
-always _declared_ — a class that disappears from one Worker and
+always *declared* — a class that disappears from one Worker and
 appears on another is otherwise ambiguous between "transfer the
 data" and "delete it, start fresh" — so the class states where it
 came from.
@@ -361,16 +363,14 @@ namespace from it.
 or a thunk for forward references and import cycles:
 
 ```typescript
-{
-  transferredFrom: () => WorkerA;
-}
+{ transferredFrom: () => WorkerA }
 ```
 
 The thunk is evaluated lazily at plan time and normalized to
 WorkerA's logical id, so it stays safe in module cycles (here,
 `object.ts` referencing `workerA.ts` while `workerA.ts` imports
 `object.ts`). A reference never becomes a dependency edge — alchemy
-takes the _identity_, not the deployed value, which keeps the deploy
+takes the *identity*, not the deployed value, which keeps the deploy
 order correct (the new host uploads first).
 :::
 
@@ -387,7 +387,9 @@ import { HttpServerRequest } from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import CounterLive, { Counter } from "./object.ts";
 
-export class WorkerB extends Cloudflare.Worker<WorkerB, {}, Counter>()("WorkerB") {}
+export class WorkerB extends Cloudflare.Worker<WorkerB, {}, Counter>()(
+  "WorkerB",
+) {}
 
 export default WorkerB.make(
   { main: import.meta.url },
@@ -469,19 +471,19 @@ for a class that moved away). Every counter keeps its count. Afterwards the
 every later deploy it does nothing — so leave it in place.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "a", label: "WorkerA" },
-{ id: "b", label: "WorkerB" },
-]}
-bars={[
-{ lane: "a", start: 0, end: 4.6, label: "hosts Counter · alice = 3" },
-{ lane: "a", start: 4.6, end: 10, label: "binds Counter from WorkerB", tone: "default" },
-{ lane: "b", start: 0, end: 4.6, label: "binds Counter from WorkerA", tone: "default" },
-{ lane: "b", start: 4.6, end: 10, label: "hosts Counter · alice = 3" },
-]}
-marks={[{ at: 4.6, label: "deploy: WorkerB first, transferredFrom WorkerA" }]}
-caption="One deploy moves the namespace and every stored object to WorkerB. The count is the same before and after, and both Workers keep reaching it."
+  end={10}
+  lanes={[
+    { id: "a", label: "WorkerA" },
+    { id: "b", label: "WorkerB" },
+  ]}
+  bars={[
+    { lane: "a", start: 0, end: 4.6, label: "hosts Counter · alice = 3" },
+    { lane: "a", start: 4.6, end: 10, label: "binds Counter from WorkerB", tone: "default" },
+    { lane: "b", start: 0, end: 4.6, label: "binds Counter from WorkerA", tone: "default" },
+    { lane: "b", start: 4.6, end: 10, label: "hosts Counter · alice = 3" },
+  ]}
+  marks={[{ at: 4.6, label: "deploy: WorkerB first, transferredFrom WorkerA" }]}
+  caption="One deploy moves the namespace and every stored object to WorkerB. The count is the same before and after, and both Workers keep reaching it."
 />
 
 :::caution[Undeclared moves fail loudly]
@@ -503,7 +505,7 @@ to the declaration rather than replacing it:
 
 The namespace transfers from whichever listed host currently holds
 it, so a stage that lagged behind (or skipped the intermediate
-release) still converges from wherever _its_ namespace lives.
+release) still converges from wherever *its* namespace lives.
 
 Two rules for less common shapes:
 

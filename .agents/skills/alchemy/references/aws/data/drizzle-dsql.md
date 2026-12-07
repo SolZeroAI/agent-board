@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/data/drizzle-dsql
      upstream: website/src/content/docs/aws/data/drizzle-dsql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Drizzle + Aurora DSQL
 
@@ -44,7 +44,9 @@ export const Todos = pgSchema("app").table("todos", {
   id: uuid("id").primaryKey(),
   text: text("text").notNull(),
   done: boolean("done").notNull().default(false),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 ```
 
@@ -53,13 +55,11 @@ Use application-generated UUIDs for this table rather than PostgreSQL sequence d
 ## Separate schema setup from application access
 
 ```typescript
-const schemaVersion =
-  yield *
-  BootstrapDatabase({
-    endpoint: cluster.endpoint,
-    roleArn: api.roleArn,
-    version: "1",
-  });
+const schemaVersion = yield* BootstrapDatabase({
+  endpoint: cluster.endpoint,
+  roleArn: api.roleArn,
+  version: "1",
+});
 ```
 
 The [deployment Action](https://github.com/alchemy-run/alchemy/blob/main/examples/aws-dsql-drizzle/src/bootstrap.ts) creates `app.todos` and maps the Lambda role to `app_user` using `AWS IAM GRANT`. It grants schema usage and table CRUD, not schema administration. Its privileged connection verifies TLS and executes catalog changes as separate autocommit statements; this is initial setup, not a versioned migration runner.
@@ -71,19 +71,17 @@ import * as Drizzle from "@alchemy.run/drizzle/Postgres";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 
-const cluster = yield * Database;
-const connect = yield * AWS.DSQL.Connect(cluster, { username: "app_user" });
-const db =
-  yield *
-  Drizzle.Postgres(
-    connect.pipe(
-      Effect.map((connection) => {
-        const url = new URL(Redacted.value(connection.url));
-        url.searchParams.set("sslmode", "verify-full");
-        return Redacted.make(url.toString());
-      }),
-    ),
-  );
+const cluster = yield* Database;
+const connect = yield* AWS.DSQL.Connect(cluster, { username: "app_user" });
+const db = yield* Drizzle.Postgres(
+  connect.pipe(
+    Effect.map((connection) => {
+      const url = new URL(Redacted.value(connection.url));
+      url.searchParams.set("sslmode", "verify-full");
+      return Redacted.make(url.toString());
+    }),
+  ),
+);
 ```
 
 Provide `AWS.DSQL.ConnectHttp` on the Lambda Effect. It grants cluster-scoped `dsql:DbConnect`, not `dsql:DbConnectAdmin`, and signs a fresh IAM token locally when the connection effect runs. The binding does not create the database role or SQL grants.
@@ -93,17 +91,12 @@ Provide `AWS.DSQL.ConnectHttp` on the Lambda Effect. It grants cluster-scoped `d
 ## Query with Drizzle
 
 ```typescript
-const rows = yield * db.select().from(Todos);
+const rows = yield* db.select().from(Todos);
 
-const [created] =
-  yield *
-  db
-    .insert(Todos)
-    .values({
-      id: "aaaaaaaa-0000-4000-8000-000000000001",
-      text: "Ship the DSQL guide",
-    })
-    .returning();
+const [created] = yield* db.insert(Todos).values({
+  id: "aaaaaaaa-0000-4000-8000-000000000001",
+  text: "Ship the DSQL guide",
+}).returning();
 ```
 
 [Drizzle query API](/sql/drizzle/postgres)
@@ -195,11 +188,9 @@ This operator connection uses AWS CLI credentials authorized for `dsql:DbConnect
 Pass the committed directory to the cluster. `alchemy deploy` applies pending migrations before anything that depends on the cluster:
 
 ```typescript
-const database =
-  yield *
-  AWS.DSQL.Cluster("Database", {
-    migrations: "./migrations",
-  });
+const database = yield* AWS.DSQL.Cluster("Database", {
+  migrations: "./migrations",
+});
 ```
 
 Each statement runs separately, `CREATE INDEX` becomes `CREATE INDEX ASYNC` and is awaited, and applied migrations are recorded in `__alchemy_migrations`. Editing or deleting an applied migration fails the deploy; add a new migration instead. Don't wrap migration files in `BEGIN`/`COMMIT`, and don't expose schema administration through an HTTP `/setup` route.

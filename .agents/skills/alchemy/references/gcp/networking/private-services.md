@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/networking/private-services
      upstream: website/src/content/docs/gcp/networking/private-services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Private services
 
@@ -15,17 +15,17 @@ Callers need a Google identity token from an account that holds
 Every request to a Cloud Run service passes IAM before it reaches your code. A private service only lets in callers that send a Google identity token for an account holding `roles/run.invoker` on it.
 
 <Boundaries
-nodes={[
-{ id: "anyone", label: "anyone", type: "no token", col: 0, row: 0 },
-{ id: "gw", label: "Gateway", type: "public service", col: 0, row: 1 },
-{ id: "quotes", label: "Quotes", type: "private service", col: 1, row: 1, tone: "accent" },
-]}
-zones={[{ id: "iam", label: "Cloud Run IAM", type: "run.invoker: Gateway only", nodes: ["quotes"], tone: "warn" }]}
-links={[
-{ from: "gw", to: "quotes", label: "identity token" },
-{ from: "anyone", to: "iam", kind: "blocked", label: "403" },
-]}
-caption="Cloud Run checks every request before it reaches Quotes. The Gateway's calls carry a token for an account that holds run.invoker, and everything else is refused before your code runs."
+  nodes={[
+    { id: "anyone", label: "anyone", type: "no token", col: 0, row: 0 },
+    { id: "gw", label: "Gateway", type: "public service", col: 0, row: 1 },
+    { id: "quotes", label: "Quotes", type: "private service", col: 1, row: 1, tone: "accent" },
+  ]}
+  zones={[{ id: "iam", label: "Cloud Run IAM", type: "run.invoker: Gateway only", nodes: ["quotes"], tone: "warn" }]}
+  links={[
+    { from: "gw", to: "quotes", label: "identity token" },
+    { from: "anyone", to: "iam", kind: "blocked", label: "403" },
+  ]}
+  caption="Cloud Run checks every request before it reaches Quotes. The Gateway's calls carry a token for an account that holds run.invoker, and everything else is refused before your code runs."
 />
 
 ## A private backend
@@ -86,14 +86,12 @@ attaches a fresh identity token. You pass a path, not a URL.
 ## Send a body
 
 ```typescript
-const response =
-  yield *
-  orders.fetch("/orders", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ sku: "abc", quantity: 1 }),
-  });
-const order = yield * response.json;
+const response = yield* orders.fetch("/orders", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ sku: "abc", quantity: 1 }),
+});
+const order = yield* response.json;
 ```
 
 ## Handle an unreachable backend
@@ -102,16 +100,14 @@ A failed call fails with `GCP.Run.InvokeServiceError`. Turn it into a
 502:
 
 ```typescript
-const response =
-  yield *
-  quotes.fetch("/quote").pipe(
-    Effect.catchTag("GCP.Run.InvokeServiceError", (error) =>
-      Effect.succeed({
-        status: 502,
-        text: Effect.succeed(JSON.stringify({ error: error.message })),
-      }),
-    ),
-  );
+const response = yield* quotes.fetch("/quote").pipe(
+  Effect.catchTag("GCP.Run.InvokeServiceError", (error) =>
+    Effect.succeed({
+      status: 502,
+      text: Effect.succeed(JSON.stringify({ error: error.message })),
+    }),
+  ),
+);
 ```
 
 ## Example

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/what-is-fly
      upstream: website/src/content/docs/fly/what-is-fly.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Fly?
 
@@ -11,24 +11,24 @@ Fly.io runs your programs as small virtual machines in data centers around the w
 Take one small app: an API Service in two regions that stores files on a Volume and keeps its data in Postgres. Everything in an organization shares one private network. The App's Machines run in two regions, each with its own Volume, and reach Postgres over the private network. Fly's proxy sends each request to the nearest Machine.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization · private network", icon: "brand:fly", areas: ["app", "pg"] },
-{ id: "app", label: "api", type: "app", parent: "org", dashed: true, icon: "app-window", areas: ["riad rlhr"], colGap: 1 },
-{ id: "riad", label: "iad", type: "region · Ashburn", parent: "app", dashed: true, icon: "map-pin", areas: ["iad volIad"], phoneAreas: ["iad volIad"], colGap: 3 },
-{ id: "iad", label: "Machine", type: "runs api", parent: "riad", tone: "accent", icon: "server" },
-{ id: "volIad", label: "data", type: "Volume", parent: "riad", icon: "hard-drive" },
-{ id: "rlhr", label: "lhr", type: "region · London", parent: "app", dashed: true, icon: "map-pin", areas: ["lhr volLhr"], phoneAreas: ["lhr volLhr"], colGap: 3 },
-{ id: "lhr", label: "Machine", type: "runs api", parent: "rlhr", tone: "accent", icon: "server" },
-{ id: "volLhr", label: "data", type: "Volume", parent: "rlhr", icon: "hard-drive" },
-{ id: "pg", label: "Postgres", type: "Managed Postgres", parent: "org", icon: "brand:postgresql" },
-]}
-links={[
-{ from: "iad", to: "volIad", label: "mounts" },
-{ from: "lhr", to: "volLhr", label: "mounts" },
-{ from: "iad", to: "pg" },
-{ from: "lhr", to: "pg" },
-]}
-caption="An organization's apps share one private network over WireGuard. Each Machine runs in one region, with its own Volume there. Fly's anycast proxy sends each request for api.fly.dev to the nearest Machine, and both Machines reach Postgres over the private network."
+  nodes={[
+    { id: "org", label: "acme", type: "organization · private network", icon: "brand:fly", areas: ["app", "pg"] },
+    { id: "app", label: "api", type: "app", parent: "org", dashed: true, icon: "app-window", areas: ["riad rlhr"], colGap: 1 },
+    { id: "riad", label: "iad", type: "region · Ashburn", parent: "app", dashed: true, icon: "map-pin", areas: ["iad volIad"], phoneAreas: ["iad volIad"], colGap: 3 },
+    { id: "iad", label: "Machine", type: "runs api", parent: "riad", tone: "accent", icon: "server" },
+    { id: "volIad", label: "data", type: "Volume", parent: "riad", icon: "hard-drive" },
+    { id: "rlhr", label: "lhr", type: "region · London", parent: "app", dashed: true, icon: "map-pin", areas: ["lhr volLhr"], phoneAreas: ["lhr volLhr"], colGap: 3 },
+    { id: "lhr", label: "Machine", type: "runs api", parent: "rlhr", tone: "accent", icon: "server" },
+    { id: "volLhr", label: "data", type: "Volume", parent: "rlhr", icon: "hard-drive" },
+    { id: "pg", label: "Postgres", type: "Managed Postgres", parent: "org", icon: "brand:postgresql" },
+  ]}
+  links={[
+    { from: "iad", to: "volIad", label: "mounts" },
+    { from: "lhr", to: "volLhr", label: "mounts" },
+    { from: "iad", to: "pg" },
+    { from: "lhr", to: "pg" },
+  ]}
+  caption="An organization's apps share one private network over WireGuard. Each Machine runs in one region, with its own Volume there. Fly's anycast proxy sends each request for api.fly.dev to the nearest Machine, and both Machines reach Postgres over the private network."
 />
 
 ## Organizations
@@ -50,7 +50,7 @@ See [Apps](/fly/compute/apps).
 A **Machine** is a Firecracker virtual machine running a container image. It boots in about a second, runs in one region, and has the CPU and memory you choose. A Machine can stop when idle and start again on the next request, so you pay for what runs.
 
 ```typescript title="alchemy.run.ts"
-const web = yield * Fly.Machine("Web", { app: Site, region: "iad", image: "nginx:alpine" });
+const web = yield* Fly.Machine("Web", { app: Site, region: "iad", image: "nginx:alpine" });
 ```
 
 See [Machines](/fly/compute/machines).
@@ -96,7 +96,7 @@ Every App in an organization joins a **private network**. Apps on it reach each 
 In Alchemy, one Service calls another by binding it, and gets a typed client for its methods:
 
 ```typescript title="src/gateway.ts"
-const users = yield * Fly.bindService(Users);
+const users = yield* Fly.bindService(Users);
 ```
 
 See [Connect Services](/fly/compute/connecting-services).

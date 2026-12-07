@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/storage/volumes
      upstream: website/src/content/docs/modal/storage/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -11,18 +11,18 @@ A **Volume** is a filesystem in an environment that Functions, Servers and Sandb
 ## The files outlive every container
 
 <Timeline
-end={10}
-lanes={[
-{ id: "vol", label: "home-sam", type: "Volume" },
-{ id: "s1", label: "session 1", type: "Sandbox" },
-{ id: "s2", label: "session 2", type: "Sandbox" },
-]}
-bars={[
-{ lane: "vol", start: 0, end: 10, label: "/home/user", tone: "accent" },
-{ lane: "s1", start: 1, end: 4, label: "writes notes.md" },
-{ lane: "s2", start: 6, end: 9, label: "reads notes.md" },
-]}
-caption="Session 1 writes a file to the Volume and stops. Session 2 mounts the same Volume later and finds it there."
+  end={10}
+  lanes={[
+    { id: "vol", label: "home-sam", type: "Volume" },
+    { id: "s1", label: "session 1", type: "Sandbox" },
+    { id: "s2", label: "session 2", type: "Sandbox" },
+  ]}
+  bars={[
+    { lane: "vol", start: 0, end: 10, label: "/home/user", tone: "accent" },
+    { lane: "s1", start: 1, end: 4, label: "writes notes.md" },
+    { lane: "s2", start: 6, end: 9, label: "reads notes.md" },
+  ]}
+  caption="Session 1 writes a file to the Volume and stops. Session 2 mounts the same Volume later and finds it there."
 />
 
 ## Declare a Volume
@@ -48,11 +48,7 @@ import { Backend, Models } from "./Storage.ts";
 
 export default class Embed extends Modal.Function<Embed>()(
   "Embed",
-  {
-    main: import.meta.url,
-    app: Backend,
-    mounts: [{ volume: Models, path: "/models", readOnly: true }],
-  },
+  { main: import.meta.url, app: Backend, mounts: [{ volume: Models, path: "/models", readOnly: true }] },
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     return {
@@ -72,11 +68,11 @@ In a Worker or Lambda, `Modal.MountVolume` returns the entry for `sandboxes.crea
 
 ```typescript
 // construction phase
-const models = yield * Modal.MountVolume(Models, { path: "/models", readOnly: true });
-const sandboxes = yield * Modal.CreateSandbox(Coder);
+const models = yield* Modal.MountVolume(Models, { path: "/models", readOnly: true });
+const sandboxes = yield* Modal.CreateSandbox(Coder);
 
 // per request
-const sandbox = yield * sandboxes.create({ mounts: [models] });
+const sandbox = yield* sandboxes.create({ mounts: [models] });
 ```
 
 A volume created at runtime mounts the same way: `{ volume: home, path: "/home/user" }`.
@@ -98,11 +94,7 @@ export const Uploads = Cloudflare.R2.Bucket("Uploads", {});
 
 export default class MySandbox extends Modal.Sandbox<MySandbox>()(
   "MySandbox",
-  {
-    main: import.meta.url,
-    app: Coder,
-    mounts: [{ bucket: Uploads, path: "/uploads", secret: R2Keys }],
-  },
+  { main: import.meta.url, app: Coder, mounts: [{ bucket: Uploads, path: "/uploads", secret: R2Keys }] },
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     return {
@@ -147,17 +139,17 @@ export default class Api extends Cloudflare.Worker<Api>()(
 ## List, copy and remove files
 
 ```typescript
-const files = yield * models.listFiles("/", { recursive: true });
-yield * models.copyFiles(["/hello.txt"], "/backup/hello.txt");
-yield * models.removeFile("/backup", { recursive: true });
+const files = yield* models.listFiles("/", { recursive: true });
+yield* models.copyFiles(["/hello.txt"], "/backup/hello.txt");
+yield* models.removeFile("/backup", { recursive: true });
 ```
 
 ## One volume per user
 
 ```typescript
-const volumes = yield * Modal.CreateVolume(MyEnv);
-const home = yield * volumes.getOrCreate(`home-${user}`);
-yield * home.writeFile("/notes.md", notes);
+const volumes = yield* Modal.CreateVolume(MyEnv);
+const home = yield* volumes.getOrCreate(`home-${user}`);
+yield* home.writeFile("/notes.md", notes);
 ```
 
 Objects created at run time are tagged with the stack, stage and binding (`alchemy::stack`, `alchemy::stage`, `alchemy::id`) and are not deleted when the stack is destroyed. A volume has only a name, so the tags become its name prefix. Find them by that prefix to clean them up:

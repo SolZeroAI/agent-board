@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/storage/your-own-bucket
      upstream: website/src/content/docs/archil/storage/your-own-bucket.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Your own bucket
 
@@ -13,17 +13,17 @@ A disk can keep its files in a bucket you own instead of Archil's. Archil still 
 On S3, the bucket's policy trusts Archil's IAM role for your region, only on behalf of disks in your organization, so no access key exists anywhere.
 
 <Boundaries
-nodes={[
-{ id: "dataset", label: "Dataset", type: "disk · org acme", col: 1, row: 0, tone: "accent" },
-{ id: "store", label: "Store", type: "S3 Bucket · datasets/", col: 1, row: 1 },
-{ id: "theirs", label: "notes", type: "disk · another org", col: 0, row: 1 },
-]}
-zones={[{ id: "aws", label: "AWS account", nodes: ["store"], labelAt: "right" }]}
-links={[
-{ from: "dataset", to: "store", label: "Archil's role" },
-{ from: "theirs", to: "aws", kind: "blocked" },
-]}
-caption="The bucket policy lets Archil's role in only for disks in your organization. A disk in another organization, using the same role, is refused."
+  nodes={[
+    { id: "dataset", label: "Dataset", type: "disk · org acme", col: 1, row: 0, tone: "accent" },
+    { id: "store", label: "Store", type: "S3 Bucket · datasets/", col: 1, row: 1 },
+    { id: "theirs", label: "notes", type: "disk · another org", col: 0, row: 1 },
+  ]}
+  zones={[{ id: "aws", label: "AWS account", nodes: ["store"], labelAt: "right" }]}
+  links={[
+    { from: "dataset", to: "store", label: "Archil's role" },
+    { from: "theirs", to: "aws", kind: "blocked" },
+  ]}
+  caption="The bucket policy lets Archil's role in only for disks in your organization. A disk in another organization, using the same role, is refused."
 />
 
 ## A disk on an S3 bucket

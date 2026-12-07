@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/phases
      upstream: website/src/content/docs/infrastructure-as-effects/phases.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Phases
 
@@ -34,10 +34,10 @@ Cloudflare.Worker(
 );
 ```
 
-| Phase        | Code  | When it runs                      |
-| ------------ | ----- | --------------------------------- |
-| Construction | outer | At plantime **and** at cold start |
-| Runtime      | inner | Only inside a deployed handler    |
+| Phase        | Code   | When it runs                          |
+| ------------ | ------ | ------------------------------------- |
+| Construction | outer  | At plantime **and** at cold start     |
+| Runtime | inner  | Only inside a deployed handler        |
 
 The `bucket` value is established once during Construction and captured
 by the runtime closure. The constructor runs at most once per cold start; the
@@ -46,7 +46,7 @@ Each phase has its own `Scope` with very different lifetimes —
 [Instance scope vs request scope](/infrastructure-as-effects/runtime#instance-scope-vs-request-scope)
 covers where cleanup can (and cannot) happen.
 
-The Runtime phase is the _only_ place where `Alchemy.RuntimeContext`
+The Runtime phase is the *only* place where `Alchemy.RuntimeContext`
 is available. Any Effect whose requirements include `RuntimeContext`
 can only execute inside the runtime closure — the type system
 rejects it everywhere else.
@@ -57,21 +57,21 @@ can run.
 ## What runs when
 
 <Timeline
-end={9.6}
-lanes={[
-{ id: "deploy", label: "alchemy deploy", type: "plantime" },
-{ id: "worker", label: "Worker", type: "runtime" },
-]}
-bars={[
-{ lane: "deploy", start: 0, end: 2.2, label: "Construction" },
-{ lane: "deploy", start: 2.2, end: 4.4, label: "create, update", tone: "muted" },
-{ lane: "worker", start: 5, end: 7.2, label: "Construction" },
-{ lane: "worker", start: 7.4, end: 8.3, label: "fetch", tone: "default" },
-{ lane: "worker", start: 8.5, end: 9.4, label: "fetch", tone: "default" },
-]}
-marks={[{ at: 5, label: "cold start" }]}
-legend={[{ tone: "accent", label: "Construction: records bindings, then builds clients" }, { tone: "default", label: "handler, per request" }]}
-caption="Construction runs twice: at plantime, to record the bindings, and at cold start, to build real clients. The handler only ever runs per request."
+  end={9.6}
+  lanes={[
+    { id: "deploy", label: "alchemy deploy", type: "plantime" },
+    { id: "worker", label: "Worker", type: "runtime" },
+  ]}
+  bars={[
+    { lane: "deploy", start: 0, end: 2.2, label: "Construction" },
+    { lane: "deploy", start: 2.2, end: 4.4, label: "create, update", tone: "muted" },
+    { lane: "worker", start: 5, end: 7.2, label: "Construction" },
+    { lane: "worker", start: 7.4, end: 8.3, label: "fetch", tone: "default" },
+    { lane: "worker", start: 8.5, end: 9.4, label: "fetch", tone: "default" },
+  ]}
+  marks={[{ at: 5, label: "cold start" }]}
+  legend={[{ tone: "accent", label: "Construction: records bindings, then builds clients" }, { tone: "default", label: "handler, per request" }]}
+  caption="Construction runs twice: at plantime, to record the bindings, and at cold start, to build real clients. The handler only ever runs per request."
 />
 
 - At **plantime**, the constructor runs to discover bindings — alchemy needs
@@ -90,7 +90,7 @@ The current phase is exposed as the `ALCHEMY_PHASE` environment
 variable / config key:
 
 | Value     | Context                                                              |
-| --------- | -------------------------------------------------------------------- |
+| --------- | ------------------------------------------------------------------- |
 | `plan`    | Default. Running `alchemy deploy`, `alchemy plan`, or `alchemy dev`. |
 | `runtime` | Running inside a deployed Worker or Lambda Function.                 |
 
@@ -128,7 +128,7 @@ how much of it runs:
 | Work                    | Phase | Job                                                      |
 | ----------------------- | ----- | -------------------------------------------------------- |
 | typed client            | both  | The lightweight typed SDK that ships with the bundle.    |
-| `host.bind(...)` wiring | plan  | Deploy-time registration of IAM / env / native bindings. |
+| `host.bind(...)` wiring  | plan | Deploy-time registration of IAM / env / native bindings. |
 
 The deploy-time wiring is fenced behind `if (!globalThis.__ALCHEMY_RUNTIME__)`.
 At plantime the guard is open, so calling `bind()` records what the

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/frontend/tanstack-start
      upstream: website/src/content/docs/cloudflare/frontend/tanstack-start.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # TanStack Start
 
@@ -156,7 +156,9 @@ API, fully typed:
 // src/routes/api.hello.ts
 const object = await env.BUCKET.get(key);
 
-const res = await env.BACKEND.fetch(`https://backend/?key=${encodeURIComponent(key)}`);
+const res = await env.BACKEND.fetch(
+  `https://backend/?key=${encodeURIComponent(key)}`,
+);
 ```
 
 `env.BACKEND` is a service binding to an Effect-native Worker — beyond

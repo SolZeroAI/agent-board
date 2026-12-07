@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/gcp
      upstream: website/src/content/docs/cluster/gcp.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # GCP
 
@@ -22,17 +22,17 @@ export const Default = ClusterGCP.ComputeEnginePool("Default", { replicas: 2 }).
 Install `@alchemy.run/gcp` and finish [GCP setup](/gcp/setup).
 
 <Tree
-nodes={[
-{ id: "project", label: "GCP project", type: "your profile's project" },
-{ id: "vpc", label: "VPC", type: "and its subnetwork", parent: "project", dashed: true },
-{ id: "db", label: "Database", type: "Compute Engine instance", parent: "vpc", specs: [["disk", "persistent"]] },
-{ id: "pool", label: "Default", type: "ComputeEnginePool", parent: "vpc" },
-{ id: "i1", label: "instance", type: "zone a", parent: "pool" },
-{ id: "i2", label: "instance", type: "zone b", parent: "pool" },
-{ id: "lb", label: "load balancer", type: "static address", parent: "project", side: true },
-{ id: "bucket", label: "program", type: "Cloud Storage bucket", parent: "project", side: true },
-]}
-caption="Firewall rules let only the runners, by network tag, reach Postgres and each other. Each runner fetches the pool's program from the bucket."
+  nodes={[
+    { id: "project", label: "GCP project", type: "your profile's project" },
+    { id: "vpc", label: "VPC", type: "and its subnetwork", parent: "project", dashed: true },
+    { id: "db", label: "Database", type: "Compute Engine instance", parent: "vpc", specs: [["disk", "persistent"]] },
+    { id: "pool", label: "Default", type: "ComputeEnginePool", parent: "vpc" },
+    { id: "i1", label: "instance", type: "zone a", parent: "pool" },
+    { id: "i2", label: "instance", type: "zone b", parent: "pool" },
+    { id: "lb", label: "load balancer", type: "static address", parent: "project", side: true },
+    { id: "bucket", label: "program", type: "Cloud Storage bucket", parent: "project", side: true },
+  ]}
+  caption="Firewall rules let only the runners, by network tag, reach Postgres and each other. Each runner fetches the pool's program from the bucket."
 />
 
 ## The database
@@ -47,6 +47,8 @@ export const Database = ClusterGCP.Database("Cluster", {
   diskSize: 100,
 });
 ```
+
+The Postgres password is kept in a Secret Manager secret that only the instance's service account can read. The instance's metadata names its version, never its value.
 
 ## The pool
 
@@ -63,6 +65,8 @@ export const Default = ClusterGCP.ComputeEnginePool("Default", {
   machineType: "e2-standard-2",
 }).pipe(Layer.provide(Database));
 ```
+
+The database URL, the gateway token, and every other secret bound into the runners are kept in Secret Manager secrets of the pool's own. A runner reads them when it starts; its metadata names their versions, never their values.
 
 Cloud Run can't run runners: runners take connections from each other, and Cloud Run instances can't.
 

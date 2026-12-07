@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom/guides/annotations
      upstream: website/src/content/docs/axiom/guides/annotations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Deploy markers & annotations
 
@@ -20,14 +20,13 @@ and a dataset to annotate ([ingest](/axiom/data/ingest)).
 ```typescript
 import * as Axiom from "@alchemy.run/axiom";
 
-yield *
-  Axiom.Annotation("release-1.2.3", {
-    type: "deploy",
-    title: "Release 1.2.3",
-    datasets: ["my-app-traces"],
-    time: "2026-06-30T14:00:00Z",
-    url: "https://github.com/acme/app/releases/tag/v1.2.3",
-  });
+yield* Axiom.Annotation("release-1.2.3", {
+  type: "deploy",
+  title: "Release 1.2.3",
+  datasets: ["my-app-traces"],
+  time: "2026-06-30T14:00:00Z",
+  url: "https://github.com/acme/app/releases/tag/v1.2.3",
+});
 ```
 
 `type` and `datasets` are the only required props. `type` is a
@@ -40,15 +39,14 @@ server-side and exposes it as an output.
 ## Mark a time range
 
 ```typescript
-yield *
-  Axiom.Annotation("inc-2026-04-27", {
-    type: "incident",
-    title: "Database failover",
-    datasets: ["my-app-traces"],
-    time: "2026-04-27T18:05:00Z",
-    endTime: "2026-04-27T18:32:00Z",
-    url: "https://incident.io/incidents/abc123",
-  });
+yield* Axiom.Annotation("inc-2026-04-27", {
+  type: "incident",
+  title: "Database failover",
+  datasets: ["my-app-traces"],
+  time:    "2026-04-27T18:05:00Z",
+  endTime: "2026-04-27T18:32:00Z",
+  url: "https://incident.io/incidents/abc123",
+});
 ```
 
 Adding `endTime` turns the vertical line into a shaded band — an
@@ -60,13 +58,12 @@ the same incident history.
 ## Scope across datasets
 
 ```typescript
-yield *
-  Axiom.Annotation("release-1.2.3", {
-    type: "deploy",
-    title: "Release 1.2.3",
-    datasets: ["my-app-traces", "my-app-logs"],
-    time: "2026-06-30T14:00:00Z",
-  });
+yield* Axiom.Annotation("release-1.2.3", {
+  type: "deploy",
+  title: "Release 1.2.3",
+  datasets: ["my-app-traces", "my-app-logs"],
+  time: "2026-06-30T14:00:00Z",
+});
 ```
 
 `datasets` takes any number of dataset names, and the marker renders
@@ -79,14 +76,13 @@ declare it once rather than duplicating per dataset.
 ```typescript
 import pkg from "./package.json" with { type: "json" };
 
-yield *
-  Axiom.Annotation(`deploy-${pkg.version}`, {
-    type: "deploy",
-    title: `Release ${pkg.version}`,
-    datasets: ["my-app-traces"],
-    time: new Date().toISOString(),
-    url: `https://github.com/acme/app/releases/tag/v${pkg.version}`,
-  });
+yield* Axiom.Annotation(`deploy-${pkg.version}`, {
+  type: "deploy",
+  title: `Release ${pkg.version}`,
+  datasets: ["my-app-traces"],
+  time: new Date().toISOString(),
+  url: `https://github.com/acme/app/releases/tag/v${pkg.version}`,
+});
 ```
 
 Key the logical ID by version: bumping the version creates a fresh
@@ -98,7 +94,7 @@ creates when nothing is found.
 :::note
 Like any resource, an annotation whose logical ID leaves the program
 is deleted on the next deploy — so the version-keyed marker above
-tracks the _current_ release per stage, not the full release
+tracks the *current* release per stage, not the full release
 history. For a permanent trail of every past deploy, create
 annotations out-of-band at release time (Axiom's API from CI); keep
 the resource form for markers you want reproducible per stage.

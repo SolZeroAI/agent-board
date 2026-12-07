@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker
      upstream: website/src/content/docs/docker/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Docker
 
@@ -45,17 +45,15 @@ export default Alchemy.Stack(
 Build your own image from a Dockerfile, and push it to a registry:
 
 ```typescript
-const image =
-  yield *
-  Docker.Image("api", {
-    name: "acme/api",
-    build: { context: "./api" },
-    registry: {
-      server: "ghcr.io",
-      username: "acme",
-      password: yield * Config.Redacted("GITHUB_TOKEN"),
-    },
-  });
+const image = yield* Docker.Image("api", {
+  name: "acme/api",
+  build: { context: "./api" },
+  registry: {
+    server: "ghcr.io",
+    username: "acme",
+    password: yield* Config.Redacted("GITHUB_TOKEN"),
+  },
+});
 ```
 
 Deploy, and Alchemy creates everything on the engine your `docker` CLI talks to:

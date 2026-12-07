@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/vite
      upstream: website/src/content/docs/hetzner/frontend/vite.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vite
 
@@ -42,7 +42,7 @@ only used at build time, so a dev dependency is enough:
 Your `vite.config.*` file loads natively — React, Vue, or Solid
 plugins, Tailwind, and any other non-serializable options work
 exactly as they do outside Alchemy. Alchemy merges a programmatic
-config _over_ it via the `vite` prop — see
+config *over* it via the `vite` prop — see
 [Vite configuration](#vite-configuration) below.
 
 ```typescript
@@ -161,7 +161,7 @@ export const Website = Hetzner.Website.Vite("Docs", {
 `package.json`). Default `"."`.
 
 `vite.outDir` and `vite.base` are serializable overrides merged
-_over_ the config file:
+*over* the config file:
 
 ```typescript
 export const Website = Hetzner.Website.Vite("Website", {

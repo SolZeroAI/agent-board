@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/layers
      upstream: website/src/content/docs/infrastructure-as-effects/layers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Layers
 
@@ -125,7 +125,9 @@ export default Cloudflare.Worker(
       }),
     };
   }).pipe(
-    Effect.provide(JobServiceKV.pipe(Layer.provide(Cloudflare.KV.ReadWriteNamespaceBinding))),
+    Effect.provide(
+      JobServiceKV.pipe(Layer.provide(Cloudflare.KV.ReadWriteNamespaceBinding)),
+    ),
   ),
 );
 ```
@@ -139,7 +141,7 @@ The inner `Layer.provide` satisfies `JobServiceKV`'s dependency on the KV
 runtime binding privately. The handler sees only `JobService`:
 
 ```typescript
-JobServiceKV.pipe(Layer.provide(Cloudflare.KV.ReadWriteNamespaceBinding));
+JobServiceKV.pipe(Layer.provide(Cloudflare.KV.ReadWriteNamespaceBinding))
 ```
 
 ## Reuse across Workers
@@ -157,7 +159,9 @@ export default Cloudflare.Worker(
     const jobs = yield* JobService;
     // ...
   }).pipe(
-    Effect.provide(JobServiceKV.pipe(Layer.provide(Cloudflare.KV.ReadWriteNamespaceBinding))),
+    Effect.provide(
+      JobServiceKV.pipe(Layer.provide(Cloudflare.KV.ReadWriteNamespaceBinding)),
+    ),
   ),
 );
 ```

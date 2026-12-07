@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/hetzner
      upstream: website/src/content/docs/cluster/hetzner.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Hetzner
 
@@ -22,16 +22,16 @@ export const Default = ClusterHetzner.ServerPool("Default", { replicas: 2 }).pip
 Install `@alchemy.run/hetzner` and finish [Hetzner setup](/hetzner/setup).
 
 <Tree
-nodes={[
-{ id: "project", label: "Hetzner project", type: "your profile's project" },
-{ id: "net", label: "Network", type: "private", parent: "project", dashed: true },
-{ id: "db", label: "Database", type: "Server · Postgres", parent: "net", specs: [["data", "Volume"]] },
-{ id: "pool", label: "Default", type: "ServerPool", parent: "net" },
-{ id: "s1", label: "Server", type: "runner", parent: "pool" },
-{ id: "s2", label: "Server", type: "runner", parent: "pool" },
-{ id: "lb", label: "Load Balancer", type: "checks /health", parent: "project", side: true },
-]}
-caption="Runners reach Postgres and each other over the Network, and their firewalls let only SSH in from outside. The Load Balancer finds the Servers by label."
+  nodes={[
+    { id: "project", label: "Hetzner project", type: "your profile's project" },
+    { id: "net", label: "Network", type: "private", parent: "project", dashed: true },
+    { id: "db", label: "Database", type: "Server · Postgres", parent: "net", specs: [["data", "Volume"]] },
+    { id: "pool", label: "Default", type: "ServerPool", parent: "net" },
+    { id: "s1", label: "Server", type: "runner", parent: "pool" },
+    { id: "s2", label: "Server", type: "runner", parent: "pool" },
+    { id: "lb", label: "Load Balancer", type: "checks /health", parent: "project", side: true },
+  ]}
+  caption="Runners reach Postgres and each other over the Network, and their firewalls let only SSH in from outside. The Load Balancer finds the Servers by label."
 />
 
 ## The database

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/prisma/migrations
      upstream: website/src/content/docs/sql/prisma/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -15,13 +15,12 @@ order. Alchemy runs both as resources in the deploy graph —
 ```typescript
 import * as Prisma from "@alchemy.run/prisma";
 
-const contract = yield * Prisma.Contract("contract");
+const contract = yield* Prisma.Contract("contract");
 
-yield *
-  Prisma.Migrate("migrate", {
-    url: databaseUrl,
-    contract,
-  });
+yield* Prisma.Migrate("migrate", {
+  url: databaseUrl,
+  contract,
+});
 ```
 
 Here `databaseUrl` is a deploy-time database URL (plain or redacted), not the

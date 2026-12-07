@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/network-and-secrets
      upstream: website/src/content/docs/e2b/network-and-secrets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Network & secrets
 
@@ -13,32 +13,30 @@ A sandbox's traffic leaves through E2B's host, outside the microVM. That's where
 So a **secret** never has to enter the sandbox. The sandbox sends a placeholder, and the host swaps in the real value, only on requests to the hosts you name.
 
 <Boundaries
-nodes={[
-{ id: "github", label: "api.github.com", type: "allowed", col: 0, row: 0 },
-{ id: "other", label: "example.com", type: "any other host", col: 1, row: 2 },
-{ id: "host", label: "E2B host", type: "adds Authorization", col: 0, row: 1, tone: "accent" },
-{ id: "code", label: "agent code", type: "sends a placeholder", col: 0, row: 2 },
-]}
-zones={[
-{ id: "others", label: "not in allowOut", nodes: ["other"] },
-{ id: "sandbox", label: "sandbox", type: "allowOut api.github.com", nodes: ["code"], tone: "warn", labelAt: "right" },
-]}
-links={[
-{ from: "code", to: "host", label: "placeholder" },
-{ from: "host", to: "github", label: "real token" },
-{ from: "code", to: "others", kind: "blocked", label: "blocked" },
-]}
-caption="Requests leave the sandbox through E2B's host. It lets through only the hosts in allowOut, and swaps the secret's real value in for the placeholder on the way to api.github.com."
+  nodes={[
+    { id: "github", label: "api.github.com", type: "allowed", col: 0, row: 0 },
+    { id: "other", label: "example.com", type: "any other host", col: 1, row: 2 },
+    { id: "host", label: "E2B host", type: "adds Authorization", col: 0, row: 1, tone: "accent" },
+    { id: "code", label: "agent code", type: "sends a placeholder", col: 0, row: 2 },
+  ]}
+  zones={[
+    { id: "others", label: "not in allowOut", nodes: ["other"] },
+    { id: "sandbox", label: "sandbox", type: "allowOut api.github.com", nodes: ["code"], tone: "warn", labelAt: "right" },
+  ]}
+  links={[
+    { from: "code", to: "host", label: "placeholder" },
+    { from: "host", to: "github", label: "real token" },
+    { from: "code", to: "others", kind: "blocked", label: "blocked" },
+  ]}
+  caption="Requests leave the sandbox through E2B's host. It lets through only the hosts in allowOut, and swaps the secret's real value in for the placeholder on the way to api.github.com."
 />
 
 ## Allow only some destinations
 
 ```typescript
-const sandbox =
-  yield *
-  sandboxes.create({
-    network: { allowOut: ["github.com", "*.github.com", "registry.npmjs.org"] },
-  });
+const sandbox = yield* sandboxes.create({
+  network: { allowOut: ["github.com", "*.github.com", "registry.npmjs.org"] },
+});
 ```
 
 Once `allowOut` has entries, everything else is blocked. `network: { allowOut: [] }` blocks everything. `denyOut` blocks CIDR ranges.
@@ -46,7 +44,7 @@ Once `allowOut` has entries, everything else is blocked. `network: { allowOut: [
 ## Change it while the sandbox runs
 
 ```typescript
-yield * sandbox.updateNetwork({ allowOut: ["api.openai.com"] });
+yield* sandbox.updateNetwork({ allowOut: ["api.openai.com"] });
 ```
 
 The update replaces the sandbox's rules.
@@ -121,17 +119,15 @@ Your code doesn't change: `Config.Redacted("GITHUB_TOKEN")` reads from whichever
 ## Add it to requests on the way out
 
 ```typescript
-const github = yield * GitHubToken;
-const sandbox =
-  yield *
-  sandboxes.create({
-    network: {
-      allowOut: ["api.github.com"],
-      rules: {
-        "api.github.com": [{ transform: { headers: { Authorization: `Bearer ${github.ref}` } } }],
-      },
+const github = yield* GitHubToken;
+const sandbox = yield* sandboxes.create({
+  network: {
+    allowOut: ["api.github.com"],
+    rules: {
+      "api.github.com": [{ transform: { headers: { Authorization: `Bearer ${github.ref}` } } }],
     },
-  });
+  },
+});
 ```
 
 `github.ref` is a placeholder (`${e2b.secrets.<name>}`). E2B swaps in the value on the host, only for requests to `api.github.com`. Code in the sandbox can't read it.
@@ -139,23 +135,23 @@ const sandbox =
 ## Create a secret per user
 
 ```typescript
-const secrets = yield * E2B.CreateSecret();
+const secrets = yield* E2B.CreateSecret();
 // in fetch:
-const token = yield * secrets.put(`github-${user}`, Redacted.make(userToken));
+const token = yield* secrets.put(`github-${user}`, Redacted.make(userToken));
 ```
 
 Provide `E2B.CreateSecretHttp`. Objects created at run time are tagged with the stack, stage and binding (`alchemy::stack`, `alchemy::stage`, `alchemy::id`) and are not deleted when the stack is destroyed. List them by those tags to clean them up. `secrets.list()` returns the ones the binding stored:
 
 ```typescript
-yield * Effect.forEach(yield * secrets.list(), (secret) => secrets.delete(secret.secretId));
+yield* Effect.forEach(yield* secrets.list(), (secret) => secrets.delete(secret.secretId));
 ```
 
 ## Rotate a secret while sandboxes run
 
 ```typescript
-const token = yield * E2B.WriteSecret(GitHubToken);
+const token = yield* E2B.WriteSecret(GitHubToken);
 // in a scheduled handler:
-yield * token.put(Redacted.make(fresh));
+yield* token.put(Redacted.make(fresh));
 ```
 
 Sandboxes use the new version on their next request.
@@ -165,8 +161,8 @@ Sandboxes use the new version on their next request.
 Sandbox ports are public unless you create the sandbox with `allowPublicTraffic: false`:
 
 ```typescript
-const sandbox = yield * sandboxes.create({ network: { allowPublicTraffic: false } });
-const port = yield * sandbox.getTcpPort(3000);
+const sandbox = yield* sandboxes.create({ network: { allowPublicTraffic: false } });
+const port = yield* sandbox.getTcpPort(3000);
 ```
 
 Then `port.fetch` sends the sandbox's traffic token for you.
@@ -174,11 +170,9 @@ Then `port.fetch` sends the sandbox's traffic token for you.
 ## Give a sandbox a cloud identity, not a key
 
 ```typescript
-const sandbox =
-  yield *
-  sandboxes.create({
-    iam: { tokens: { aws: { audience: "sts.amazonaws.com", tokenType: "JWT-SVID" } } },
-  });
+const sandbox = yield* sandboxes.create({
+  iam: { tokens: { aws: { audience: "sts.amazonaws.com", tokenType: "JWT-SVID" } } },
+});
 ```
 
 The sandbox gets tokens it can exchange with your cloud, so you don't hand it long-lived keys.

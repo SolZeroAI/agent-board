@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/testing/observability
      upstream: website/src/content/docs/testing/observability.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Observability
 
@@ -33,7 +33,7 @@ Effect.provide(
       headers: { "x-api-key": apiKey },
     }),
   ),
-);
+)
 ```
 
 Any OTLP endpoint works — Axiom, an OTel collector, any
@@ -92,7 +92,7 @@ Effect.provide(
     Cloudflare.R2.ReadWriteBucketBinding,
     Axiom.Telemetry({ token: Ingest, traces: Traces, logs: Logs }),
   ),
-);
+)
 ```
 
 Building the layer binds each dataset's OTLP endpoint and the
@@ -110,14 +110,13 @@ the Worker:
 
 ```typescript
 // in the Stack's generator
-const traces = yield * Traces;
+const traces = yield* Traces;
 
-yield *
-  Cloudflare.Workers.ObservabilityDestination("TracesExport", {
-    url: traces.otelTracesEndpoint,
-    headers: { authorization: `Bearer ${process.env.AXIOM_TOKEN}` },
-    logpushDataset: "opentelemetry-traces",
-  });
+yield* Cloudflare.Workers.ObservabilityDestination("TracesExport", {
+  url: traces.otelTracesEndpoint,
+  headers: { authorization: `Bearer ${process.env.AXIOM_TOKEN}` },
+  logpushDataset: "opentelemetry-traces",
+});
 ```
 
 One destination per signal (`opentelemetry-traces`,
@@ -130,30 +129,27 @@ Monitors and notifiers are resources too. A `Notifier` is an alert
 destination; a `Monitor` is a scheduled APL query that fires it:
 
 ```typescript
-const slack =
-  yield *
-  Axiom.Notifier("ops-slack", {
-    name: "ops-channel",
-    properties: {
-      slack: { slackUrl: process.env.SLACK_WEBHOOK_URL! },
-    },
-  });
+const slack = yield* Axiom.Notifier("ops-slack", {
+  name: "ops-channel",
+  properties: {
+    slack: { slackUrl: process.env.SLACK_WEBHOOK_URL! },
+  },
+});
 
-yield *
-  Axiom.Monitor("error-rate", {
-    name: "High error rate",
-    type: "Threshold",
-    aplQuery: `
+yield* Axiom.Monitor("error-rate", {
+  name: "High error rate",
+  type: "Threshold",
+  aplQuery: `
     ['app-traces']
     | where status >= 500
     | summarize count() by bin_auto(_time)
   `,
-    operator: "Above",
-    threshold: 100,
-    intervalMinutes: 5,
-    rangeMinutes: 5,
-    notifierIds: [slack.id],
-  });
+  operator: "Above",
+  threshold: 100,
+  intervalMinutes: 5,
+  rangeMinutes: 5,
+  notifierIds: [slack.id],
+});
 ```
 
 Notifiers cover Slack, email, PagerDuty, Opsgenie, Discord, Teams,
@@ -170,52 +166,53 @@ to the resources they observe:
 ```typescript
 import * as AWS from "@alchemy.run/aws";
 
-const alerts = yield * AWS.SNS.Topic("Alerts");
+const alerts = yield* AWS.SNS.Topic("Alerts");
 
-const errors =
-  yield *
-  AWS.CloudWatch.Alarm("HighErrors", {
-    MetricName: "Errors",
-    Namespace: "AWS/Lambda",
-    Statistic: "Sum",
-    Period: 60,
-    EvaluationPeriods: 1,
-    Threshold: 1,
-    ComparisonOperator: "GreaterThanOrEqualToThreshold",
-    AlarmActions: [alerts.topicArn],
-  });
+const errors = yield* AWS.CloudWatch.Alarm("HighErrors", {
+  MetricName: "Errors",
+  Namespace: "AWS/Lambda",
+  Statistic: "Sum",
+  Period: 60,
+  EvaluationPeriods: 1,
+  Threshold: 1,
+  ComparisonOperator: "GreaterThanOrEqualToThreshold",
+  AlarmActions: [alerts.topicArn],
+});
 
-yield *
-  AWS.CloudWatch.Dashboard("ApiHealth", {
-    DashboardBody: {
-      widgets: [
-        {
-          type: "metric",
-          width: 12,
-          properties: {
-            title: "Lambda errors",
-            view: "timeSeries",
-            stat: "Sum",
-            metrics: [["AWS/Lambda", "Errors", "FunctionName", "api"]],
-          },
+yield* AWS.CloudWatch.Dashboard("ApiHealth", {
+  DashboardBody: {
+    widgets: [
+      {
+        type: "metric",
+        width: 12,
+        properties: {
+          title: "Lambda errors",
+          view: "timeSeries",
+          stat: "Sum",
+          metrics: [["AWS/Lambda", "Errors", "FunctionName", "api"]],
         },
-        {
-          type: "alarm",
-          width: 12,
-          properties: {
-            title: "Alarms",
-            alarms: [errors.alarmArn],
-          },
+      },
+      {
+        type: "alarm",
+        width: 12,
+        properties: {
+          title: "Alarms",
+          alarms: [errors.alarmArn],
         },
-      ],
-    },
-  });
+      },
+    ],
+  },
+});
 ```
 
 `AWS.CloudWatch.CompositeAlarm` ANDs/ORs alarm states into a
 higher-level alert (`AlarmRule: 'ALARM("HighErrors") OR
 ALARM("HighLatency")'`), and because stacks are per-stage, `prod`,
 `staging`, and `pr-42` each get their own dashboards and alarms.
+
+On AWS, your code's own spans, metrics and logs can go to CloudWatch
+too, with `AWS.CloudWatch.Telemetry`. See
+[Observability on AWS](/aws/observability/overview).
 
 ## Where next
 

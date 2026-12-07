@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/setup
      upstream: website/src/content/docs/cluster/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -39,29 +39,29 @@ export default Alchemy.Stack(
 
 Each cloud has its own entry point, and needs that cloud's provider package:
 
-| Import                                   | Install                   |
-| ---------------------------------------- | ------------------------- |
-| `@alchemy.run/effect-cluster/Docker`     | `@alchemy.run/docker`     |
-| `@alchemy.run/effect-cluster/AWS`        | `@alchemy.run/aws`        |
-| `@alchemy.run/effect-cluster/GCP`        | `@alchemy.run/gcp`        |
+| Import | Install |
+|---|---|
+| `@alchemy.run/effect-cluster/Docker` | `@alchemy.run/docker` |
+| `@alchemy.run/effect-cluster/AWS` | `@alchemy.run/aws` |
+| `@alchemy.run/effect-cluster/GCP` | `@alchemy.run/gcp` |
 | `@alchemy.run/effect-cluster/Kubernetes` | `@alchemy.run/kubernetes` |
-| `@alchemy.run/effect-cluster/Fly`        | `@alchemy.run/fly`        |
-| `@alchemy.run/effect-cluster/Hetzner`    | `@alchemy.run/hetzner`    |
+| `@alchemy.run/effect-cluster/Fly` | `@alchemy.run/fly` |
+| `@alchemy.run/effect-cluster/Hetzner` | `@alchemy.run/hetzner` |
 | `@alchemy.run/effect-cluster/Cloudflare` | `@alchemy.run/cloudflare` |
 
 ## Connect your cloud
 
 Effect Cluster has no account of its own: the database and the pool deploy into whichever account, project or organization your cloud's profile signs in to. Connect that cloud as its own setup describes:
 
-| Cloud      | Setup                                 | Where a deploy goes                                       |
-| ---------- | ------------------------------------- | --------------------------------------------------------- |
-| Docker     | [Docker setup](/docker/setup)         | the Docker daemon on your machine                         |
-| AWS        | [AWS setup](/aws/setup)               | [Accounts and regions](/aws/accounts-and-regions)         |
-| GCP        | [GCP setup](/gcp/setup)               | [Projects and regions](/gcp/projects-and-regions)         |
-| Kubernetes | [Kubernetes setup](/kubernetes/setup) | the cluster your kubeconfig points at                     |
-| Fly        | [Fly setup](/fly/setup)               | [Organizations and tokens](/fly/organizations-and-tokens) |
-| Hetzner    | [Hetzner setup](/hetzner/setup)       | [Projects and tokens](/hetzner/projects-and-tokens)       |
-| Cloudflare | [Cloudflare setup](/cloudflare/setup) | [Accounts and tokens](/cloudflare/accounts-and-tokens)    |
+| Cloud | Setup | Where a deploy goes |
+|---|---|---|
+| Docker | [Docker setup](/docker/setup) | the Docker daemon on your machine |
+| AWS | [AWS setup](/aws/setup) | [Accounts and regions](/aws/accounts-and-regions) |
+| GCP | [GCP setup](/gcp/setup) | [Projects and regions](/gcp/projects-and-regions) |
+| Kubernetes | [Kubernetes setup](/kubernetes/setup) | the cluster your kubeconfig points at |
+| Fly | [Fly setup](/fly/setup) | [Organizations and tokens](/fly/organizations-and-tokens) |
+| Hetzner | [Hetzner setup](/hetzner/setup) | [Projects and tokens](/hetzner/projects-and-tokens) |
+| Cloudflare | [Cloudflare setup](/cloudflare/setup) | [Accounts and tokens](/cloudflare/accounts-and-tokens) |
 
 The stage decides what is deployed, and the profile decides where it goes, so production gets a profile of its own:
 

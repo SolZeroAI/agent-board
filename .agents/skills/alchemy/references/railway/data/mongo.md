@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/mongo
      upstream: website/src/content/docs/railway/data/mongo.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Mongo
 
@@ -23,8 +23,8 @@ Pass a Project. Alchemy generates a unique name, password, volume,
 and a public TCP proxy.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const db = yield * Railway.mongo("Db", { project: site });
+const site = yield* Railway.Project("Site");
+const db = yield* Railway.mongo("Db", { project: site });
 ```
 
 :::caution[Changing `project` replaces Mongo]
@@ -73,12 +73,10 @@ resolved URI, pass [`Railway.ref`](/providers/railway/ref)
 `publicConnectionUri` is `{domain}:{proxyPort}` for laptop access.
 
 ```typescript
-const db =
-  yield *
-  Railway.mongo("Db", {
-    project: site,
-    public: false,
-  });
+const db = yield* Railway.mongo("Db", {
+  project: site,
+  public: false,
+});
 ```
 
 ## Where next

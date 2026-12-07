@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/data/volumes
      upstream: website/src/content/docs/fly/data/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -18,16 +18,16 @@ Fly cannot share one Volume across two Machines. `count: 3` creates
 three Volumes in one name-group, one per replica.
 
 <Tree
-nodes={[
-{ id: "iad", label: "iad", type: "region" },
-{ id: "m1", label: "Machine 1", type: "replica", parent: "iad" },
-{ id: "v1", label: "data", type: "Volume · 1 GB", parent: "m1", tone: "accent" },
-{ id: "m2", label: "Machine 2", type: "replica", parent: "iad" },
-{ id: "v2", label: "data", type: "Volume · 1 GB", parent: "m2", tone: "accent" },
-{ id: "m3", label: "Machine 3", type: "replica", parent: "iad" },
-{ id: "v3", label: "data", type: "Volume · 1 GB", parent: "m3", tone: "accent" },
-]}
-caption="With count: 3, each Machine gets a Volume of its own, in its own region. The Volumes don't share data, so keep anything every replica needs in Postgres or a bucket."
+  nodes={[
+    { id: "iad", label: "iad", type: "region" },
+    { id: "m1", label: "Machine 1", type: "replica", parent: "iad" },
+    { id: "v1", label: "data", type: "Volume · 1 GB", parent: "m1", tone: "accent" },
+    { id: "m2", label: "Machine 2", type: "replica", parent: "iad" },
+    { id: "v2", label: "data", type: "Volume · 1 GB", parent: "m2", tone: "accent" },
+    { id: "m3", label: "Machine 3", type: "replica", parent: "iad" },
+    { id: "v3", label: "data", type: "Volume · 1 GB", parent: "m3", tone: "accent" },
+  ]}
+  caption="With count: 3, each Machine gets a Volume of its own, in its own region. The Volumes don't share data, so keep anything every replica needs in Postgres or a bucket."
 />
 
 ## Mount into a Service
@@ -71,14 +71,12 @@ For a raw Machine, pass `mounts` on the resource. App and region are
 the Machine's:
 
 ```typescript
-const box =
-  yield *
-  Fly.Machine("Box", {
-    app: Site,
-    region: "iad",
-    image: "postgres:16",
-    mounts: [{ path: "/data", sizeGb: 10 }],
-  });
+const box = yield* Fly.Machine("Box", {
+  app: Site,
+  region: "iad",
+  image: "postgres:16",
+  mounts: [{ path: "/data", sizeGb: 10 }],
+});
 ```
 
 Resolved attrs expose `mounts` (replica 0) and `replicas[i].mounts`
@@ -103,14 +101,12 @@ export const Nightly = Fly.VolumeSnapshot("Nightly", {
 Restore into a new disk with `snapshotId` on the mount (create-only):
 
 ```typescript
-const restored =
-  yield *
-  Fly.Machine("Restored", {
-    app: Site,
-    region: "iad",
-    image: "nginx:alpine",
-    mounts: [{ path: "/data", sizeGb: 1, snapshotId: Nightly.snapshotId }],
-  });
+const restored = yield* Fly.Machine("Restored", {
+  app: Site,
+  region: "iad",
+  image: "nginx:alpine",
+  mounts: [{ path: "/data", sizeGb: 1, snapshotId: Nightly.snapshotId }],
+});
 ```
 
 ## Where next

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/what-is-e2b
      upstream: website/src/content/docs/e2b/what-is-e2b.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is E2B?
 
@@ -11,28 +11,28 @@ E2B runs sandboxes: Linux microVMs for code you don't trust. Each **sandbox** bo
 Take one small app: a `MyTemplate` template with Node.js and git, and a `Warm` snapshot of it with a repository already cloned and installed. For each user, a Cloudflare Worker creates a volume for their files, `home-42`, then creates a sandbox from `Warm` with that volume mounted at `/home/user`, and runs the agent's commands there.
 
 <Tree
-nodes={[
-{ id: "worker", label: "Api", type: "your Cloudflare Worker", icon: "square-function" },
-{
-id: "team", label: "acme", type: "team", icon: "brand:e2b", colGap: 4.5,
-areas: ["template warm github", "home sandbox sandbox"],
-phoneAreas: ["template github", "warm sandbox", "home home"],
-},
-{ id: "template", label: "MyTemplate", type: "template", parent: "team", icon: "package" },
-{ id: "warm", label: "Warm", type: "snapshot", parent: "team", icon: "camera" },
-{ id: "github", label: "GitHubToken", type: "secret", parent: "team", icon: "key-round" },
-{ id: "home", label: "home-42", type: "volume", parent: "team", icon: "hard-drive" },
-{ id: "sandbox", label: "user-42", type: "sandbox", parent: "team", tone: "accent", icon: "box" },
-]}
-areas={["worker", "team"]}
-links={[
-{ from: "worker", to: "team", label: "creates one per person" },
-{ from: "template", to: "warm", label: "snapshot" },
-{ from: "warm", to: "sandbox", label: "boots" },
-{ from: "github", to: "sandbox", label: "github.com" },
-{ from: "home", to: "sandbox", label: "/home/user" },
-]}
-caption="Your Worker creates a volume and a sandbox for each person using your app, like user 42, as many as you need. Each sandbox boots from the one Warm snapshot of MyTemplate, with that person's volume at /home/user. E2B adds GitHubToken to the sandbox's requests to github.com, so code inside never sees it. Everything belongs to the team acme."
+  nodes={[
+    { id: "worker", label: "Api", type: "your Cloudflare Worker", icon: "square-function" },
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:e2b", colGap: 4.5,
+      areas: ["template warm github", "home sandbox sandbox"],
+      phoneAreas: ["template github", "warm sandbox", "home home"],
+    },
+    { id: "template", label: "MyTemplate", type: "template", parent: "team", icon: "package" },
+    { id: "warm", label: "Warm", type: "snapshot", parent: "team", icon: "camera" },
+    { id: "github", label: "GitHubToken", type: "secret", parent: "team", icon: "key-round" },
+    { id: "home", label: "home-42", type: "volume", parent: "team", icon: "hard-drive" },
+    { id: "sandbox", label: "user-42", type: "sandbox", parent: "team", tone: "accent", icon: "box" },
+  ]}
+  areas={["worker", "team"]}
+  links={[
+    { from: "worker", to: "team", label: "creates one per person" },
+    { from: "template", to: "warm", label: "snapshot" },
+    { from: "warm", to: "sandbox", label: "boots" },
+    { from: "github", to: "sandbox", label: "github.com" },
+    { from: "home", to: "sandbox", label: "/home/user" },
+  ]}
+  caption="Your Worker creates a volume and a sandbox for each person using your app, like user 42, as many as you need. Each sandbox boots from the one Warm snapshot of MyTemplate, with that person's volume at /home/user. E2B adds GitHubToken to the sandbox's requests to github.com, so code inside never sees it. Everything belongs to the team acme."
 />
 
 ## Teams: who owns and pays
@@ -62,7 +62,7 @@ See [Templates](/e2b/templates).
 A **sandbox** is one microVM, created from a template while your app runs, usually one per user or per task. You run commands in it, read and write its files, open a terminal, and call its ports at `https://<port>-<sandboxId>.e2b.app`. It runs for its **timeout**, which you can extend. When the timeout runs out, E2B kills it, or with `autoPause` pauses it with its memory, files and processes, until you resume it.
 
 ```typescript
-const sandbox = yield * sandboxes.create({ metadata: { user }, autoPause: true, timeout: 600 });
+const sandbox = yield* sandboxes.create({ metadata: { user }, autoPause: true, timeout: 600 });
 ```
 
 See [Sandboxes](/e2b/sandboxes).
@@ -102,10 +102,9 @@ See [Network & secrets](/e2b/network-and-secrets).
 E2B reports what happens to each sandbox (created, paused, resumed, checkpointed, killed) to a **webhook**: a URL you register for the team, called with each event, signed with a secret. A Worker receives them with `consumeSandboxEvents`:
 
 ```typescript
-yield *
-  E2B.consumeSandboxEvents({ events: ["sandbox.lifecycle.killed"] }, (event) =>
-    Effect.log(`${event.sandbox_id} killed`),
-  );
+yield* E2B.consumeSandboxEvents({ events: ["sandbox.lifecycle.killed"] }, (event) =>
+  Effect.log(`${event.sandbox_id} killed`),
+);
 ```
 
 See [Lifecycle events](/e2b/lifecycle-events).

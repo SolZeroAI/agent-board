@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/data/vector-databases
      upstream: website/src/content/docs/digitalocean/data/vector-databases.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vector Databases
 
@@ -9,32 +9,30 @@
 A **vector database** stores embeddings, lists of numbers that stand for the meaning of a text or an image, and finds the stored ones nearest to a query. DigitalOcean's are Weaviate clusters it runs for you, each with an HTTP endpoint, a gRPC endpoint and an API key. Every vector database belongs to a **project**.
 
 <Tree
-nodes={[
-{
-id: "project", label: "Shop", type: "project", icon: "folder", dashed: true, colGap: 8,
-areas: ["api vectors"],
-phoneAreas: ["api", "vectors"],
-},
-{ id: "api", label: "Api", type: "App · your app", parent: "project", tone: "accent", icon: "server" },
-{
-id: "vectors", label: "Products", type: "vector database · tor1", parent: "project", icon: "database",
-specs: [["engine", "Weaviate"], ["size", "small"]],
-},
-]}
-links={[{ from: "api", to: "vectors", label: "queries" }]}
-caption="The App reads the database's endpoint and API key from its binding, and talks Weaviate's protocol to it."
+  nodes={[
+    {
+      id: "project", label: "Shop", type: "project", icon: "folder", dashed: true, colGap: 8,
+      areas: ["api vectors"],
+      phoneAreas: ["api", "vectors"],
+    },
+    { id: "api", label: "Api", type: "App · your app", parent: "project", tone: "accent", icon: "server" },
+    {
+      id: "vectors", label: "Products", type: "vector database · tor1", parent: "project", icon: "database",
+      specs: [["engine", "Weaviate"], ["size", "small"]],
+    },
+  ]}
+  links={[{ from: "api", to: "vectors", label: "queries" }]}
+  caption="The App reads the database's endpoint and API key from its binding, and talks Weaviate's protocol to it."
 />
 
 ## Create a vector database
 
 ```typescript
-const shop = yield * DigitalOcean.Project("Shop", { description: "The shop's resources" });
-const products =
-  yield *
-  DigitalOcean.VectorDB.Database("Products", {
-    projectId: shop.projectId,
-    size: "small",
-  });
+const shop = yield* DigitalOcean.Project("Shop", { description: "The shop's resources" });
+const products = yield* DigitalOcean.VectorDB.Database("Products", {
+  projectId: shop.projectId,
+  size: "small",
+});
 ```
 
 Names are at most 28 characters. A new database takes a few minutes, and deploy waits until it's active. `size` is `small`, `medium` or `large`, and resizes in place.

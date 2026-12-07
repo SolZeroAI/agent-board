@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/compute/deployments
      upstream: website/src/content/docs/prisma/compute/deployments.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Deployments
 
@@ -14,21 +14,21 @@ latest, verify the stable endpoint — and only then touch the previous
 deployment.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "old", label: "previous", type: "stable deployment" },
-{ id: "new", label: "candidate", type: "new generation" },
-]}
-bars={[
-{ lane: "old", start: 0, end: 7.6, label: "serving the stable endpoint" },
-{ lane: "old", start: 7.6, end: 9, label: "removed", tone: "muted" },
-{ lane: "new", start: 0.6, end: 2, label: "upload", tone: "default" },
-{ lane: "new", start: 2, end: 3.2, label: "start", tone: "warn" },
-{ lane: "new", start: 3.2, end: 5, label: "health", tone: "default" },
-{ lane: "new", start: 5, end: 10, label: "promoted · serving" },
-]}
-marks={[{ at: 5, label: "promote" }, { at: 7.6, label: "stable endpoint verified" }]}
-caption="The previous deployment keeps serving until the candidate is healthy, promoted, and verified on the stable endpoint. Only then is the old one touched."
+  end={10}
+  lanes={[
+    { id: "old", label: "previous", type: "stable deployment" },
+    { id: "new", label: "candidate", type: "new generation" },
+  ]}
+  bars={[
+    { lane: "old", start: 0, end: 7.6, label: "serving the stable endpoint" },
+    { lane: "old", start: 7.6, end: 9, label: "removed", tone: "muted" },
+    { lane: "new", start: 0.6, end: 2, label: "upload", tone: "default" },
+    { lane: "new", start: 2, end: 3.2, label: "start", tone: "warn" },
+    { lane: "new", start: 3.2, end: 5, label: "health", tone: "default" },
+    { lane: "new", start: 5, end: 10, label: "promoted · serving" },
+  ]}
+  marks={[{ at: 5, label: "promote" }, { at: 7.6, label: "stable endpoint verified" }]}
+  caption="The previous deployment keeps serving until the candidate is healthy, promoted, and verified on the stable endpoint. Only then is the old one touched."
 />
 
 ## Health checks and promotion
@@ -38,14 +38,12 @@ healthy, alchemy attempts to destroy it without changing the stable
 deployment. When a previous deployment exists, it keeps serving:
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    path: "./app",
-    port: 3000,
-    healthCheck: { path: "/api/health" },
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  path: "./app",
+  port: 3000,
+  healthCheck: { path: "/api/health" },
+});
 ```
 
 When promotion succeeds but the stable endpoint fails verification,
@@ -63,13 +61,11 @@ successful promotion. `destroyOldDeployment: true` deletes it once
 the replacement is fully promoted and healthy:
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    path: "./app",
-    destroyOldDeployment: true,
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  path: "./app",
+  destroyOldDeployment: true,
+});
 ```
 
 If cleanup fails, alchemy records the pending action in state and
@@ -82,13 +78,11 @@ promoted artifact. It requires an existing promoted deployment and is
 useful when only environment variables changed:
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    skipCodeUpload: true,
-    env: { FEATURE_FLAG: "on" },
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  skipCodeUpload: true,
+  env: { FEATURE_FLAG: "on" },
+});
 ```
 
 ## Redeploying for changed inputs
@@ -105,15 +99,13 @@ replaces the deployment (create-before-delete) even though the
 artifact is unchanged:
 
 ```typescript
-const deployment =
-  yield *
-  Prisma.Deployment("web", {
-    app,
-    artifactPath: "./dist/app.tar.gz",
-    triggers: { DATABASE_URL: Redacted.make(databaseUrl) },
-    start: true,
-    promote: true,
-  });
+const deployment = yield* Prisma.Deployment("web", {
+  app,
+  artifactPath: "./dist/app.tar.gz",
+  triggers: { DATABASE_URL: Redacted.make(databaseUrl) },
+  start: true,
+  promote: true,
+});
 ```
 
 The values are folded into the deployment fingerprint as a salted

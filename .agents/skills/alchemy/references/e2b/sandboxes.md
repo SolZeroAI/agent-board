@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/sandboxes
      upstream: website/src/content/docs/e2b/sandboxes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sandboxes
 
@@ -11,18 +11,18 @@ A sandbox is one microVM, started from a template's snapshot. It runs for its **
 ## A sandbox lives for its timeout
 
 <StateMachine
-states={[
-{ id: "running", label: "running", col: 0, row: 0, start: true, tone: "accent" },
-{ id: "paused", label: "paused", type: "memory kept", col: 1, row: 0 },
-{ id: "killed", label: "killed", col: 0.5, row: 1, end: true },
-]}
-transitions={[
-{ from: "running", to: "paused", label: "autoPause", bend: 0.15 },
-{ from: "paused", to: "running", label: "resume", bend: 0.45 },
-{ from: "running", to: "killed", label: "timeout · kill()" },
-{ from: "paused", to: "killed", label: "kill()" },
-]}
-caption="A sandbox starts running. Its timeout kills it, or with autoPause pauses it with its memory until something resumes it. kill() ends it from either state."
+  states={[
+    { id: "running", label: "running", col: 0, row: 0, start: true, tone: "accent" },
+    { id: "paused", label: "paused", type: "memory kept", col: 1, row: 0 },
+    { id: "killed", label: "killed", col: 0.5, row: 1, end: true },
+  ]}
+  transitions={[
+    { from: "running", to: "paused", label: "autoPause", bend: 0.15 },
+    { from: "paused", to: "running", label: "resume", bend: 0.45 },
+    { from: "running", to: "killed", label: "timeout · kill()" },
+    { from: "paused", to: "killed", label: "kill()" },
+  ]}
+  caption="A sandbox starts running. Its timeout kills it, or with autoPause pauses it with its memory until something resumes it. kill() ends it from either state."
 />
 
 ## Bind sandboxes in a Worker
@@ -31,7 +31,7 @@ You create sandboxes while your app runs, with `E2B.CreateSandbox`. Pass a templ
 
 ```typescript
 // in the Worker's construction
-const sandboxes = yield * E2B.CreateSandbox(MyTemplate);
+const sandboxes = yield* E2B.CreateSandbox(MyTemplate);
 ```
 
 Provide `E2B.CreateSandboxHttp` on the Worker. The Worker gets its own E2B API key as a secret, deleted when the Worker is destroyed.
@@ -40,11 +40,9 @@ Provide `E2B.CreateSandboxHttp` on the Worker. The Worker gets its own E2B API k
 
 ```typescript
 // in fetch
-const sandbox =
-  yield *
-  Effect.acquireRelease(sandboxes.create({ timeout: 120 }), (sandbox) =>
-    Effect.ignore(sandbox.kill()),
-  );
+const sandbox = yield* Effect.acquireRelease(sandboxes.create({ timeout: 120 }), (sandbox) =>
+  Effect.ignore(sandbox.kill()),
+);
 ```
 
 The sandbox is killed when the request's scope closes. `timeout` is in seconds; E2B kills the sandbox when it runs out.
@@ -52,10 +50,10 @@ The sandbox is killed when the request's scope closes. `timeout` is in seconds; 
 ## Keep a sandbox per user
 
 ```typescript
-const [existing] = yield * sandboxes.list({ metadata: { user }, state: ["running", "paused"] });
+const [existing] = yield* sandboxes.list({ metadata: { user }, state: ["running", "paused"] });
 const sandbox = existing
-  ? yield * sandboxes.connect(existing.sandboxID, { timeout: 600 })
-  : yield * sandboxes.create({ metadata: { user }, autoPause: true, timeout: 600 });
+  ? yield* sandboxes.connect(existing.sandboxID, { timeout: 600 })
+  : yield* sandboxes.create({ metadata: { user }, autoPause: true, timeout: 600 });
 ```
 
 With `autoPause`, E2B pauses the sandbox instead of killing it when the timeout runs out, memory included. `connect` resumes it.
@@ -73,9 +71,9 @@ export const DevBox = E2B.Sandbox("DevBox", { template: MyTemplate, timeout: "10
 
 ```typescript
 // in the Worker's construction
-const devBox = yield * E2B.ConnectSandbox(DevBox);
+const devBox = yield* E2B.ConnectSandbox(DevBox);
 // in fetch
-const result = yield * devBox.exec("git pull && npm test", { cwd: "/home/user/repo" });
+const result = yield* devBox.exec("git pull && npm test", { cwd: "/home/user/repo" });
 ```
 
 `ConnectSandbox` returns the same handle as `create`, with `sandboxId` read at runtime. Provide `E2B.ConnectSandboxHttp` on the Worker.
@@ -85,7 +83,7 @@ With `autoResume: false`, calls into a paused sandbox fail with `SandboxNotRunni
 ## Run commands
 
 ```typescript
-const result = yield * sandbox.exec("npm test", { cwd: "/home/user/app" });
+const result = yield* sandbox.exec("npm test", { cwd: "/home/user/app" });
 // { stdout, stderr, exitCode, pid, error }
 ```
 
@@ -94,9 +92,9 @@ A non-zero exit code is returned, not failed. `exec(["node", "--version"])` runs
 ## Stream a command's output
 
 ```typescript
-const build = yield * sandbox.start("npm run build");
-yield * build.output.pipe(Stream.runForEach((chunk) => Effect.log(chunk.fd, chunk.data.length)));
-const { exitCode } = yield * build.wait;
+const build = yield* sandbox.start("npm run build");
+yield* build.output.pipe(Stream.runForEach((chunk) => Effect.log(chunk.fd, chunk.data.length)));
+const { exitCode } = yield* build.wait;
 ```
 
 `start` returns a `Process` with its `output`, `write`, `kill` and `wait`. Closing the scope detaches; the process keeps running. Re-attach with `sandbox.processes.attach({ pid })`.
@@ -104,9 +102,9 @@ const { exitCode } = yield * build.wait;
 ## Read and write files
 
 ```typescript
-yield * sandbox.files.write("/home/user/app/config.json", JSON.stringify(config));
-const log = yield * sandbox.files.readText("/home/user/app/out.log");
-const entries = yield * sandbox.files.list("/home/user/app");
+yield* sandbox.files.write("/home/user/app/config.json", JSON.stringify(config));
+const log = yield* sandbox.files.readText("/home/user/app/out.log");
+const entries = yield* sandbox.files.list("/home/user/app");
 ```
 
 `files.watch(path)` streams changes under a directory.
@@ -114,9 +112,9 @@ const entries = yield * sandbox.files.list("/home/user/app");
 ## Open a terminal
 
 ```typescript
-const pty = yield * sandbox.pty.open({ cols: 120, rows: 40 });
-yield * pty.write("ls\n");
-yield * pty.resize({ cols: 160, rows: 48 });
+const pty = yield* sandbox.pty.open({ cols: 120, rows: 40 });
+yield* pty.write("ls\n");
+yield* pty.resize({ cols: 160, rows: 48 });
 ```
 
 `pty.output` streams the terminal's bytes. Closing the scope detaches.
@@ -124,24 +122,24 @@ yield * pty.resize({ cols: 160, rows: 48 });
 ## Call a port
 
 ```typescript
-const port = yield * sandbox.getTcpPort(3000);
-const res = yield * port.fetch(HttpClientRequest.get("/health"));
+const port = yield* sandbox.getTcpPort(3000);
+const res = yield* port.fetch(HttpClientRequest.get("/health"));
 port.url; // https://3000-<sandboxId>.e2b.app
 ```
 
 `port.fetch` also takes the request a Worker received, and proxies it to the port:
 
 ```typescript
-const port = yield * sandbox.getTcpPort(3000);
-return yield * port.fetch(yield * HttpServerRequest);
+const port = yield* sandbox.getTcpPort(3000);
+return yield* port.fetch(yield* HttpServerRequest);
 ```
 
 ## Extend, pause or kill it
 
 ```typescript
-yield * sandbox.setTimeout("30 minutes");
-yield * sandbox.pause();
-yield * sandbox.kill();
+yield* sandbox.setTimeout("30 minutes");
+yield* sandbox.pause();
+yield* sandbox.kill();
 ```
 
 ## Clean up what your app created
@@ -149,13 +147,11 @@ yield * sandbox.kill();
 Objects created at run time are tagged with the stack, stage and binding (`alchemy::stack`, `alchemy::stage`, `alchemy::id`) and are not deleted when the stack is destroyed. List them by those tags to clean them up.
 
 ```typescript
-const left =
-  yield *
-  sandboxes.list({
-    metadata: { "alchemy::stack": "my-app", "alchemy::stage": "prod" },
-    state: ["running", "paused"],
-  });
-yield * Effect.forEach(left, (sandbox) => sandboxes.kill(sandbox.sandboxID));
+const left = yield* sandboxes.list({
+  metadata: { "alchemy::stack": "my-app", "alchemy::stage": "prod" },
+  state: ["running", "paused"],
+});
+yield* Effect.forEach(left, (sandbox) => sandboxes.kill(sandbox.sandboxID));
 ```
 
 A template can't be deleted while sandboxes run on it, so kill them before you destroy the stack.

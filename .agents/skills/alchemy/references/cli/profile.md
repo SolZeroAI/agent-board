@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/profile
      upstream: website/src/content/docs/cli/profile.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # profile
 
@@ -55,9 +55,9 @@ In a non-interactive session (no terminal, CI, coding agents) the
 dashboard can't open and `alchemy profile` prints the subcommand help
 instead.
 
-| Option                | Description                                             |
-| --------------------- | ------------------------------------------------------- |
-| `--env-file <path>`   | Load environment variables from a file                  |
+| Option              | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| `--env-file <path>` | Load environment variables from a file                  |
 | `--config, -c <file>` | Stack entrypoint used to discover custom auth providers |
 
 ## profile create
@@ -146,34 +146,34 @@ interactive-only.
 `~/.alchemy/credentials/<profile>/`, and `--set` keys are that file's
 properties. `stored` is the pasted-credential method every provider shares:
 
-| Provider    | `--method` | `--set` fields                                                      |
-| ----------- | ---------- | ------------------------------------------------------------------- |
-| AWS         | `stored`   | `accessKeyId`, `secretAccessKey`, `region`, optional `sessionToken` |
-| AWS         | `sso`      | `ssoProfile` (from `~/.aws/config`)                                 |
-| Axiom       | `stored`   | `token`, optional `orgId`, `apiBaseUrl`                             |
-| Cloudflare  | `stored`   | `accountId` plus either `apiToken`, or `apiKey` and `email`         |
-| Fly         | `stored`   | `apiKey`, optional `apiBaseUrl`                                     |
-| GitHub      | `stored`   | `token`, optional `baseUrl`                                         |
-| Hetzner     | `stored`   | `token`, optional `apiBaseUrl`                                      |
-| Neon        | `stored`   | `apiKey`                                                            |
-| Planetscale | `stored`   | `tokenId`, `token`, `organization`                                  |
-| Prisma      | `stored`   | `serviceToken`                                                      |
-| Railway     | `stored`   | `token`, optional `apiBaseUrl`                                      |
-| Railway     | `env`      | none (reads `RAILWAY_API_TOKEN` on every run)                       |
+| Provider    | `--method` | `--set` fields                                                       |
+| ----------- | ---------- | -------------------------------------------------------------------- |
+| AWS         | `stored`   | `accessKeyId`, `secretAccessKey`, `region`, optional `sessionToken`  |
+| AWS         | `sso`      | `ssoProfile` (from `~/.aws/config`)                                  |
+| Axiom       | `stored`   | `token`, optional `orgId`, `apiBaseUrl`                              |
+| Cloudflare  | `stored`   | `accountId` plus either `apiToken`, or `apiKey` and `email`          |
+| Fly         | `stored`   | `apiKey`, optional `apiBaseUrl`                                      |
+| GitHub      | `stored`   | `token`, optional `baseUrl`                                          |
+| Hetzner     | `stored`   | `token`, optional `apiBaseUrl`                                       |
+| Neon        | `stored`   | `apiKey`                                                             |
+| Planetscale | `stored`   | `tokenId`, `token`, `organization`                                   |
+| Prisma      | `stored`   | `serviceToken`                                                       |
+| Railway     | `stored`   | `token`, optional `apiBaseUrl`                                       |
+| Railway     | `env`      | none (reads `RAILWAY_API_TOKEN` on every run)                        |
 
 In a non-interactive session (no terminal, CI, coding agents), the menu can't
 open. The command prints its usage and exits non-zero. Use the action flags.
 
-| Option                     | Description                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| `--profile <name>`         | Profile to manage; defaults to the effective current one                                   |
-| `--add <provider>`         | Connect a provider (repeatable)                                                            |
-| `--reconfigure <provider>` | Re-run a connected provider's configuration (repeatable)                                   |
-| `--remove <provider>`      | Log out a provider and disconnect it (repeatable)                                          |
-| `--method <name>`          | Configure without prompts using this method (requires exactly one `--add`/`--reconfigure`) |
-| `--set <name>=<value>`     | Field for `--method`: literal, `env:VAR`, or `-` for stdin (repeatable)                    |
-| `--env-file <path>`        | Load environment variables and current-profile selection                                   |
-| `--config, -c <file>`      | Stack entrypoint used to discover custom auth providers                                    |
+| Option                    | Description                                                |
+| ------------------------- | ---------------------------------------------------------- |
+| `--profile <name>`        | Profile to manage; defaults to the effective current one   |
+| `--add <provider>`        | Connect a provider (repeatable)                            |
+| `--reconfigure <provider>` | Re-run a connected provider's configuration (repeatable)  |
+| `--remove <provider>`     | Log out a provider and disconnect it (repeatable)          |
+| `--method <name>`         | Configure without prompts using this method (requires exactly one `--add`/`--reconfigure`) |
+| `--set <name>=<value>`    | Field for `--method`: literal, `env:VAR`, or `-` for stdin (repeatable) |
+| `--env-file <path>`       | Load environment variables and current-profile selection   |
+| `--config, -c <file>`     | Stack entrypoint used to discover custom auth providers    |
 
 ```sh
 # Manage the current profile interactively
@@ -215,12 +215,12 @@ valid scopes remain, it fails with a `--reconfigure` hint.
 Use `--provider` one or more times to refresh only selected providers. Provider
 names are matched case-insensitively.
 
-| Option                | Description                                               |
-| --------------------- | --------------------------------------------------------- |
-| `--profile <name>`    | Profile to refresh; defaults to the effective current one |
-| `--provider <name>`   | Refresh only this connected provider; may be repeated     |
+| Option                | Description                                                |
+| --------------------- | ---------------------------------------------------------- |
+| `--profile <name>`    | Profile to refresh; defaults to the effective current one  |
+| `--provider <name>`   | Refresh only this connected provider; may be repeated      |
 | `--env-file <path>`   | Load environment variables and current-profile selection  |
-| `--config, -c <file>` | Stack entrypoint used to discover custom auth providers   |
+| `--config, -c <file>` | Stack entrypoint used to discover custom auth providers    |
 
 ```sh
 # Refresh every connected provider in the current profile
@@ -304,11 +304,11 @@ If the profile doesn't exist, the command fails (non-zero exit) and lists
 the available profile names. If none exist, it suggests
 `alchemy profile create <name>`.
 
-| Option                | Description                                               |
-| --------------------- | --------------------------------------------------------- |
-| `--profile <name>`    | Profile to inspect; defaults to the effective current one |
-| `--env-file <path>`   | Load environment variables from a file                    |
-| `--config, -c <file>` | Stack entrypoint used to discover custom auth providers   |
+| Option              | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `--profile <name>`  | Profile to inspect; defaults to the effective current one       |
+| `--env-file <path>` | Load environment variables from a file                          |
+| `--config, -c <file>` | Stack entrypoint used to discover custom auth providers       |
 
 ```sh
 # Show the current profile
@@ -328,11 +328,11 @@ Render the profile's redacted credentials, ask for confirmation, then delete
 the profile from `~/.alchemy/profiles.json` **and** remove its credential
 directory. The built-in `default` profile cannot be deleted.
 
-| Argument / option     | Description                                             |
-| --------------------- | ------------------------------------------------------- |
-| `<name>`              | Profile to delete                                       |
-| `--yes`, `-y`         | Skip the confirmation prompt                            |
-| `--env-file <path>`   | Load environment variables from a file                  |
+| Argument / option   | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| `<name>`            | Profile to delete                                       |
+| `--yes`, `-y`       | Skip the confirmation prompt                            |
+| `--env-file <path>` | Load environment variables from a file                  |
 | `--config, -c <file>` | Stack entrypoint used to discover custom auth providers |
 
 ```sh

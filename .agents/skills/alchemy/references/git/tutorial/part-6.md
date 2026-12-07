@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/tutorial/part-6
      upstream: website/src/content/docs/git/tutorial/part-6.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 6: Protect a branch
 
@@ -29,10 +29,7 @@ export const checkRefChanges = (repo: Git.RepoMetaData, updates: ReadonlyArray<G
     const { user } = yield* Session;
     for (const update of updates) {
       if (user === null || user.id !== repo.owner) {
-        return yield* new Git.PushDenied({
-          ref: update.ref,
-          reason: "only the owner may change refs",
-        });
+        return yield* new Git.PushDenied({ ref: update.ref, reason: "only the owner may change refs" });
       }
       if (update.ref === "refs/heads/main" && /^0+$/.test(update.newOid)) {
         return yield* new Git.PushDenied({ ref: update.ref, reason: "main cannot be deleted" });
@@ -58,43 +55,28 @@ import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import { checkRefChanges } from "./branch-policy.ts";
 
-export const ProtocolLive = HttpApiBuilder.group(Git.Api, "protocol", (h) =>
-  Effect.gen(function* () {
-    const git = yield* Git.Engine;
-    const defaults = yield* Git.Handlers;
-    return h
-      .handleRaw("infoRefs", defaults.protocol.infoRefs)
-      .handleRaw("uploadPack", defaults.protocol.uploadPack)
-      .handleRaw("receivePack", ({ params, request }) =>
-        Effect.scoped(
-          Effect.gen(function* () {
-            const repo = yield* git.repositories
-              .get(params)
-              .pipe(Effect.catchTag("StoreError", Effect.die));
-            const push = yield* GitHttp.ReceivePack.decode(request);
-            if (push._tag === "Probe") return GitHttp.ReceivePack.probeResponse();
-            return yield* Effect.gen(function* () {
-              yield* checkRefChanges(repo, push.updates);
-              const prepared = yield* git.preparePush(repo, push.input);
-              // Additional application validation can read prepared.readObject(oid) here.
-              return GitHttp.ReceivePack.response(push, yield* git.commitPush(prepared));
-            }).pipe(
-              Effect.catchTag("PushDenied", (error) =>
-                Effect.succeed(GitHttp.ReceivePack.reject(push, error.reason)),
-              ),
-            );
-          }),
-        ).pipe(
-          Effect.catchTag("StoreError", (error) =>
-            Effect.succeed(GitHttp.ReceivePack.failure(error.reason)),
-          ),
-          Effect.catchTag(["WireProtocolError", "PackIngestError"], (error) =>
-            Effect.succeed(GitHttp.ReceivePack.failure(error.reason)),
-          ),
-        ),
-      );
-  }),
-);
+export const ProtocolLive = HttpApiBuilder.group(Git.Api, "protocol", (h) => Effect.gen(function* () {
+  const git = yield* Git.Engine;
+  const defaults = yield* Git.Handlers;
+  return h
+    .handleRaw("infoRefs", defaults.protocol.infoRefs)
+    .handleRaw("uploadPack", defaults.protocol.uploadPack)
+    .handleRaw("receivePack", ({ params, request }) => Effect.scoped(Effect.gen(function* () {
+      const repo = yield* git.repositories.get(params).pipe(Effect.catchTag("StoreError", Effect.die));
+      const push = yield* GitHttp.ReceivePack.decode(request);
+      if (push._tag === "Probe") return GitHttp.ReceivePack.probeResponse();
+      return yield* Effect.gen(function* () {
+        yield* checkRefChanges(repo, push.updates);
+        const prepared = yield* git.preparePush(repo, push.input);
+        // Additional application validation can read prepared.readObject(oid) here.
+        return GitHttp.ReceivePack.response(push, yield* git.commitPush(prepared));
+      }).pipe(Effect.catchTag("PushDenied", error => Effect.succeed(GitHttp.ReceivePack.reject(push, error.reason))));
+    })).pipe(
+      Effect.catchTag("StoreError", error => Effect.succeed(GitHttp.ReceivePack.failure(error.reason))),
+      Effect.catchTag(["WireProtocolError", "PackIngestError"], error => Effect.succeed(GitHttp.ReceivePack.failure(error.reason))),
+    ));
+}));
+
 ```
 
 `decode` reads a bounded command header and leaves the pack streaming.
@@ -119,44 +101,27 @@ import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import { checkRefChanges } from "./branch-policy.ts";
 
-export const RefsLive = HttpApiBuilder.group(Git.Api, "refs", (h) =>
-  Effect.gen(function* () {
-    const git = yield* Git.Engine;
-    const defaults = yield* Git.Handlers;
-    return h.handleAll({
-      ...defaults.refs,
-      update: ({ params, query, payload }) =>
-        Effect.scoped(
-          Effect.gen(function* () {
-            if (/^0+$/.test(payload.newOid))
-              return yield* new Git.PushDenied({
-                ref: query.name,
-                reason: "use the DELETE endpoint to remove a ref",
-              });
-            const repo = yield* git.repositories.get(params);
-            const prepared = yield* git.prepareRefUpdate(repo, { ref: query.name, ...payload });
-            yield* checkRefChanges(repo, prepared.updates);
-            const result = yield* prepared.commit;
-            if (result === undefined)
-              return yield* new Git.PushDenied({
-                ref: query.name,
-                reason: "use the DELETE endpoint to remove a ref",
-              });
-            return new Git.Ref({ name: result.name, oid: result.oid as Git.Oid });
-          }),
-        ).pipe(Effect.catchTag("StoreError", Effect.die)),
-      remove: ({ params, query, payload }) =>
-        Effect.scoped(
-          Effect.gen(function* () {
-            const repo = yield* git.repositories.get(params);
-            const prepared = yield* git.prepareRefRemoval(repo, { ref: query.name, ...payload });
-            yield* checkRefChanges(repo, prepared.updates);
-            yield* prepared.commit;
-          }),
-        ).pipe(Effect.catchTag("StoreError", Effect.die)),
-    });
-  }),
-);
+export const RefsLive = HttpApiBuilder.group(Git.Api, "refs", (h) => Effect.gen(function* () {
+  const git = yield* Git.Engine;
+  const defaults = yield* Git.Handlers;
+  return h.handleAll({ ...defaults.refs,
+    update: ({ params, query, payload }) => Effect.scoped(Effect.gen(function* () {
+      if (/^0+$/.test(payload.newOid)) return yield* new Git.PushDenied({ ref: query.name, reason: "use the DELETE endpoint to remove a ref" });
+      const repo = yield* git.repositories.get(params);
+      const prepared = yield* git.prepareRefUpdate(repo, { ref: query.name, ...payload });
+      yield* checkRefChanges(repo, prepared.updates);
+      const result = yield* prepared.commit;
+      if (result === undefined) return yield* new Git.PushDenied({ ref: query.name, reason: "use the DELETE endpoint to remove a ref" });
+      return new Git.Ref({ name: result.name, oid: result.oid as Git.Oid });
+    })).pipe(Effect.catchTag("StoreError", Effect.die)),
+    remove: ({ params, query, payload }) => Effect.scoped(Effect.gen(function* () {
+      const repo = yield* git.repositories.get(params);
+      const prepared = yield* git.prepareRefRemoval(repo, { ref: query.name, ...payload });
+      yield* checkRefChanges(repo, prepared.updates);
+      yield* prepared.commit;
+    })).pipe(Effect.catchTag("StoreError", Effect.die)),
+  });
+}));
 ```
 
 The prepared ref operation pins the state you inspected. If another request moves

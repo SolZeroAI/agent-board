@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/solidstart
      upstream: website/src/content/docs/hetzner/frontend/solidstart.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SolidStart
 
@@ -194,7 +194,9 @@ resources are created. Nitro plays no part in dev. Wrap the site in
 dev:
 
 ```typescript
-export const Website = Hetzner.Website.SolidStart("Website").pipe(Alchemy.remote());
+export const Website = Hetzner.Website.SolidStart("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 SolidStart's plugin resolves its app root and route directory from
@@ -212,13 +214,11 @@ Node (`npx alchemy dev`) for SolidStart projects.
 ## Custom domain
 
 ```typescript
-const zone = yield * Hetzner.Zone("dns", { name: "example.com" });
-const site =
-  yield *
-  Hetzner.Website.SolidStart("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const zone = yield* Hetzner.Zone("dns", { name: "example.com" });
+const site = yield* Hetzner.Website.SolidStart("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 `domain` requires an existing [`Hetzner.Zone`](/hetzner/networking/dns)

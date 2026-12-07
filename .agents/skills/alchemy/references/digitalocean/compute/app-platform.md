@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/compute/app-platform
      upstream: website/src/content/docs/digitalocean/compute/app-platform.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # App Platform
 
@@ -11,22 +11,22 @@
 An Alchemy App is your program and its App Platform configuration in one class. Deploy bundles the program into an image, pushes it to the registry, and updates the App.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 5,
-areas: ["registry app"],
-phoneAreas: ["registry", "app"],
-},
-{ id: "registry", label: "acme", type: "Container Registry", parent: "team", icon: "package", specs: [["api", "a1b2c3 · d4e5f6"]] },
-{
-id: "app", label: "Api", type: "App · nyc", parent: "team", icon: "server",
-areas: ["web job"],
-},
-{ id: "web", label: "web", type: "service · 2 instances", parent: "app", tone: "accent", icon: "server" },
-{ id: "job", label: "report", type: "job · 0 3 * * *", parent: "app", icon: "clock" },
-]}
-links={[{ from: "registry", to: "app", label: "pulls d4e5f6" }]}
-caption="The App's service and scheduled job run the same image, tagged with the hash of your code. A deploy that changes your code pushes a new tag and moves the App to it."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 5,
+      areas: ["registry app"],
+      phoneAreas: ["registry", "app"],
+    },
+    { id: "registry", label: "acme", type: "Container Registry", parent: "team", icon: "package", specs: [["api", "a1b2c3 · d4e5f6"]] },
+    {
+      id: "app", label: "Api", type: "App · nyc", parent: "team", icon: "server",
+      areas: ["web job"],
+    },
+    { id: "web", label: "web", type: "service · 2 instances", parent: "app", tone: "accent", icon: "server" },
+    { id: "job", label: "report", type: "job · 0 3 * * *", parent: "app", icon: "clock" },
+  ]}
+  links={[{ from: "registry", to: "app", label: "pulls d4e5f6" }]}
+  caption="The App's service and scheduled job run the same image, tagged with the hash of your code. A deploy that changes your code pushes a new tag and moves the App to it."
 />
 
 ## Write an App
@@ -107,7 +107,7 @@ The job has the App's bindings, so it reads and writes the same resources as the
 Read configuration with `Config` during construction. The value travels from your deploy to the App, and a `Config.Redacted` value becomes an App Platform secret, encrypted and hidden in the control panel:
 
 ```typescript
-const apiKey = yield * Config.Redacted("STRIPE_KEY");
+const apiKey = yield* Config.Redacted("STRIPE_KEY");
 ```
 
 See [Secrets](/digitalocean/security/secrets).
@@ -139,7 +139,7 @@ export default {
 ```
 
 ```typescript
-const hello = yield * DigitalOcean.App("Hello", { main: "./src/hello.ts", isExternal: true });
+const hello = yield* DigitalOcean.App("Hello", { main: "./src/hello.ts", isExternal: true });
 ```
 
 `context` and `dockerfile` build your own Dockerfile instead, and `image: "nginx:1.27"` mirrors a public image into the registry and runs it.

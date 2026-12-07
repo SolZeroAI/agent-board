@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/vinext
      upstream: website/src/content/docs/hetzner/frontend/vinext.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vinext
 
@@ -111,12 +111,10 @@ Apply `.pipe(Alchemy.remote())` to the Website for a live deployment during dev.
 ## Custom domains
 
 ```typescript
-const site =
-  yield *
-  Hetzner.Website.Vinext("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const site = yield* Hetzner.Website.Vinext("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 Hetzner requires an existing DNS `zone` when setting `domain`.

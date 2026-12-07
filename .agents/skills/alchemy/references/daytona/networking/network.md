@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/networking/network
      upstream: website/src/content/docs/daytona/networking/network.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Network and previews
 
@@ -11,20 +11,20 @@ Daytona controls a sandbox's network from outside the sandbox, so nothing runnin
 ## Your tier sets the floor, each sandbox narrows it
 
 <Boundaries
-nodes={[
-{ id: "box", label: "DevBox", type: "domainAllowList", col: 0, row: 0, tone: "accent" },
-{ id: "github", label: "github.com", type: "allowed", col: 1, row: 0 },
-{ id: "other", label: "example.com", type: "not on the list", col: 0, row: 1 },
-]}
-zones={[
-{ id: "sandbox", label: "sandbox", type: "limits enforced outside", nodes: ["box"], tone: "warn", labelAt: "right" },
-{ id: "away", label: "elsewhere", nodes: ["other"], labelAt: "right" },
-]}
-links={[
-{ from: "box", to: "github", label: "git clone" },
-{ from: "box", to: "away", kind: "blocked", label: "refused" },
-]}
-caption="DevBox allows github.com and registry.npmjs.org. A clone from GitHub goes through; a connection to any host not on the list is refused before it leaves Daytona."
+  nodes={[
+    { id: "box", label: "DevBox", type: "domainAllowList", col: 0, row: 0, tone: "accent" },
+    { id: "github", label: "github.com", type: "allowed", col: 1, row: 0 },
+    { id: "other", label: "example.com", type: "not on the list", col: 0, row: 1 },
+  ]}
+  zones={[
+    { id: "sandbox", label: "sandbox", type: "limits enforced outside", nodes: ["box"], tone: "warn", labelAt: "right" },
+    { id: "away", label: "elsewhere", nodes: ["other"], labelAt: "right" },
+  ]}
+  links={[
+    { from: "box", to: "github", label: "git clone" },
+    { from: "box", to: "away", kind: "blocked", label: "refused" },
+  ]}
+  caption="DevBox allows github.com and registry.npmjs.org. A clone from GitHub goes through; a connection to any host not on the list is refused before it leaves Daytona."
 />
 
 ## Allow only some domains
@@ -59,13 +59,11 @@ Daytona sets `HTTP_PROXY` and `HTTPS_PROXY` in the sandbox to this URL, and enfo
 ## Limit sandboxes you create
 
 ```typescript
-const sandbox =
-  yield *
-  sandboxes.create({
-    domainAllowList: "api.openai.com,github.com",
-    networkBlockAll: false,
-  });
-yield * sandbox.updateNetworkSettings({ domainAllowList: "github.com" });
+const sandbox = yield* sandboxes.create({
+  domainAllowList: "api.openai.com,github.com",
+  networkBlockAll: false,
+});
+yield* sandbox.updateNetworkSettings({ domainAllowList: "github.com" });
 ```
 
 `create` takes Daytona's own request, so the lists are comma-separated strings here.
@@ -75,27 +73,27 @@ yield * sandbox.updateNetworkSettings({ domainAllowList: "github.com" });
 A **preview URL** reaches a port inside a sandbox through Daytona's proxy. A private sandbox's previews need its preview token in the `X-Daytona-Preview-Token` header; a `public` sandbox's previews are open to anyone.
 
 <Boundaries
-nodes={[
-{ id: "you", label: "your Worker", type: "sends the token", col: 0, row: 0 },
-{ id: "proxy", label: "preview URL", type: "Daytona proxy", col: 0, row: 1 },
-{ id: "app", label: "port 3000", type: "pnpm dev", col: 0, row: 2, tone: "accent" },
-]}
-zones={[
-{ id: "daytona", label: "Daytona", nodes: ["proxy"], labelAt: "right" },
-{ id: "sandbox", label: "sandbox", type: "private", nodes: ["app"], tone: "warn", labelAt: "right" },
-]}
-links={[
-{ from: "you", to: "proxy", label: "GET /" },
-{ from: "proxy", to: "app" },
-]}
-caption="A request reaches port 3000 only through the preview URL, and Daytona's proxy lets it through only with the sandbox's preview token. A public sandbox skips the check."
+  nodes={[
+    { id: "you", label: "your Worker", type: "sends the token", col: 0, row: 0 },
+    { id: "proxy", label: "preview URL", type: "Daytona proxy", col: 0, row: 1 },
+    { id: "app", label: "port 3000", type: "pnpm dev", col: 0, row: 2, tone: "accent" },
+  ]}
+  zones={[
+    { id: "daytona", label: "Daytona", nodes: ["proxy"], labelAt: "right" },
+    { id: "sandbox", label: "sandbox", type: "private", nodes: ["app"], tone: "warn", labelAt: "right" },
+  ]}
+  links={[
+    { from: "you", to: "proxy", label: "GET /" },
+    { from: "proxy", to: "app" },
+  ]}
+  caption="A request reaches port 3000 only through the preview URL, and Daytona's proxy lets it through only with the sandbox's preview token. A public sandbox skips the check."
 />
 
 ```typescript
-const preview = yield * sandbox.getPortPreviewUrl({ port: 3000 });
-const signed = yield * sandbox.getSignedPortPreviewUrl({ port: 3000, expiresInSeconds: 3600 });
-const port = yield * sandbox.getTcpPort(3000);
-const res = yield * port.fetch(HttpClientRequest.get("/health"));
+const preview = yield* sandbox.getPortPreviewUrl({ port: 3000 });
+const signed = yield* sandbox.getSignedPortPreviewUrl({ port: 3000, expiresInSeconds: 3600 });
+const port = yield* sandbox.getTcpPort(3000);
+const res = yield* port.fetch(HttpClientRequest.get("/health"));
 ```
 
 A signed URL works without the token until it expires, so you can hand it to a browser. `getTcpPort` returns the port's preview `url` and `token`, and its `fetch` sends a request there with the token for you.
@@ -105,8 +103,8 @@ A signed URL works without the token until it expires, so you can hand it to a b
 `fetch` also takes the request your Worker received, and returns a response the Worker can send straight back:
 
 ```typescript
-const port = yield * sandbox.getTcpPort(3000);
-return yield * port.fetch(yield * HttpServerRequest);
+const port = yield* sandbox.getTcpPort(3000);
+return yield* port.fetch(yield* HttpServerRequest);
 ```
 
 The method, path, query, headers and body go to the sandbox's server, and its status, headers and body come back. Bodies stream both ways.

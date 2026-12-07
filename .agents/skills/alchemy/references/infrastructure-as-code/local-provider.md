@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/local-provider
      upstream: website/src/content/docs/infrastructure-as-code/local-provider.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Local Provider
 
@@ -23,7 +23,7 @@ provider is just a second implementation of the same lifecycle contract.
 The engine remembers which implementation reconciled each resource. Moving
 a resource between local and live is planned as a **replacement**, and
 every instance is deleted by the provider that created it — so a deploy
-right after a dev session tears the local instances down with _your_ local
+right after a dev session tears the local instances down with *your* local
 provider. You implement the lifecycle; the engine owns the switching.
 
 ## Register both: `ProviderLayer.dual`
@@ -35,7 +35,8 @@ import * as Layer from "effect/Layer";
 export const WorkerProvider = () =>
   ProviderLayer.dual(Worker, {
     live: () => LiveWorkerProvider(),
-    local: () => LocalWorkerProvider().pipe(Layer.provide(localRuntimeServices())),
+    local: () =>
+      LocalWorkerProvider().pipe(Layer.provide(localRuntimeServices())),
   });
 ```
 
@@ -110,7 +111,7 @@ export const DevProviderLocal = () =>
 ```
 
 `start` boots one instance in the ambient `Scope` and returns Attributes at
-_readiness_ — the process keeps running after `start` returns, until the
+*readiness* — the process keeps running after `start` returns, until the
 runner closes the scope on restart or delete.
 
 ### Handle processes that die on their own
@@ -153,7 +154,7 @@ and "what starts?" can never drift.
 :::tip[Config must be plain data]
 `resolveConfig` runs inside `diff` on every plan: keep it cheap,
 side-effect-free, and free of closures or live objects. Derive plain
-_descriptors_ here and materialize runtime-rich structures from them inside
+*descriptors* here and materialize runtime-rich structures from them inside
 `start`.
 :::
 
@@ -171,7 +172,7 @@ _descriptors_ here and materialize runtime-rich structures from them inside
 ```
 
 Anything acquired by `start` dies with the instance scope; `stop` is only
-for state that intentionally _survives_ restarts — like a URL proxy kept so
+for state that intentionally *survives* restarts — like a URL proxy kept so
 the address stays stable across rebuilds.
 
 ### What the runner generates

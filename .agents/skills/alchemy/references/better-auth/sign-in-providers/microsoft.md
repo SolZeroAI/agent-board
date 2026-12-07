@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/sign-in-providers/microsoft
      upstream: website/src/content/docs/better-auth/sign-in-providers/microsoft.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Microsoft
 
@@ -35,7 +35,10 @@ const makeAuth = Effect.gen(function* () {
   });
 });
 
-export class Auth extends Context.Service<Auth, Effect.Success<typeof makeAuth>>()("app/Auth") {
+export class Auth extends Context.Service<
+  Auth,
+  Effect.Success<typeof makeAuth>
+>()("app/Auth") {
   static readonly layer = Layer.effect(Auth, makeAuth);
 }
 ```
@@ -103,7 +106,9 @@ import * as Layer from "effect/Layer";
 import { Auth } from "./auth.ts";
 import { AuthDb } from "./database.ts";
 
-export const AuthLive = Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb)));
+export const AuthLive = Auth.layer.pipe(
+  Layer.provide(CloudflareD1(AuthDb)),
+);
 ```
 
 `CloudflareD1` supplies the database binding and automatic supported schema migrations. Alchemy also provisions the stable signing secret automatically; do not invent a manual secret for this example.
@@ -164,8 +169,8 @@ Create `public/index.html`:
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Microsoft sign-in</title>
   </head>
   <body>
@@ -207,18 +212,17 @@ The client uses the page's origin and the default `/api/auth` path. It imports n
 Append to `src/client.ts`:
 
 ```typescript
-document.getElementById("sign-in")!.onclick = () =>
-  void run(async () => {
-    const { data, error } = await authClient.signIn.social({
-      provider: "microsoft",
-      callbackURL: "/",
-      disableRedirect: true,
-    });
-    if (error) return "Could not start Microsoft sign-in. Check the configuration.";
-    if (!data?.url) return "No authorization URL was returned.";
-    window.location.assign(data.url);
-    return "Redirecting to Microsoft…";
+document.getElementById("sign-in")!.onclick = () => void run(async () => {
+  const { data, error } = await authClient.signIn.social({
+    provider: "microsoft",
+    callbackURL: "/",
+    disableRedirect: true,
   });
+  if (error) return "Could not start Microsoft sign-in. Check the configuration.";
+  if (!data?.url) return "No authorization URL was returned.";
+  window.location.assign(data.url);
+  return "Redirecting to Microsoft…";
+});
 ```
 
 Better Auth creates the authorization request, and the browser follows the returned URL. A successful callback returns to `/`.
@@ -245,11 +249,10 @@ The page checks the session on load, including after the OAuth callback. The but
 Append to `src/client.ts`:
 
 ```typescript
-document.getElementById("sign-out")!.onclick = () =>
-  void run(async () => {
-    const { error } = await authClient.signOut();
-    return error ? "Could not sign out. Try again." : "Signed out.";
-  });
+document.getElementById("sign-out")!.onclick = () => void run(async () => {
+  const { error } = await authClient.signOut();
+  return error ? "Could not sign out. Try again." : "Signed out.";
+});
 ```
 
 This ends the application's session. It does not promise to sign the user out of every Microsoft application.

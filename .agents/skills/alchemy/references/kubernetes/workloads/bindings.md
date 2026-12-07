@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/workloads/bindings
      upstream: website/src/content/docs/kubernetes/workloads/bindings.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Configuration & bindings
 
@@ -16,18 +16,16 @@ and on some platforms it also attaches cloud permissions.
 ## Set environment variables
 
 ```typescript
-const api =
-  yield *
-  Kubernetes.Deployment("Api", {
-    cluster,
-    image: "ghcr.io/acme/api:v3",
-    port: 8080,
-    env: {
-      LOG_LEVEL: "info",
-      FEATURES: { search: true, beta: false },
-      BUCKET: bucket.bucketName,
-    },
-  });
+const api = yield* Kubernetes.Deployment("Api", {
+  cluster,
+  image: "ghcr.io/acme/api:v3",
+  port: 8080,
+  env: {
+    LOG_LEVEL: "info",
+    FEATURES: { search: true, beta: false },
+    BUCKET: bucket.bucketName,
+  },
+});
 ```
 
 Each key becomes a container environment variable:
@@ -60,17 +58,15 @@ workload read it from the cluster. A Secret is a
 [Manifest](/kubernetes/objects/manifests) with `kind: "Secret"`:
 
 ```typescript
-const dbSecret =
-  yield *
-  Kubernetes.Manifest("DbSecret", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "Secret",
-      metadata: { name: "db", namespace: "apps" },
-      stringData: { url: databaseUrl },
-    },
-  });
+const dbSecret = yield* Kubernetes.Manifest("DbSecret", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "Secret",
+    metadata: { name: "db", namespace: "apps" },
+    stringData: { url: databaseUrl },
+  },
+});
 ```
 
 Referencing a Secret from a container (`envFrom`, `valueFrom`, or a
@@ -100,21 +96,19 @@ Inside an Effect program, yield a resource attribute to bind it. You
 get back an Effect that returns the value at runtime:
 
 ```typescript
-const worker =
-  yield *
-  Kubernetes.Job(
-    "Report",
-    { cluster, main: import.meta.url },
-    Effect.gen(function* () {
-      const reportUrl = yield* api.url;
-      return {
-        run: Effect.gen(function* () {
-          const url = yield* reportUrl;
-          yield* Effect.log(`reporting to ${url}`);
-        }),
-      };
-    }),
-  );
+const worker = yield* Kubernetes.Job(
+  "Report",
+  { cluster, main: import.meta.url },
+  Effect.gen(function* () {
+    const reportUrl = yield* api.url;
+    return {
+      run: Effect.gen(function* () {
+        const url = yield* reportUrl;
+        yield* Effect.log(`reporting to ${url}`);
+      }),
+    };
+  }),
+);
 ```
 
 Alchemy resolves `api.url` at deploy time, delivers it to the pod,
@@ -128,8 +122,8 @@ that don't run an Effect program.
 Bindings to cloud services also grant permissions. One example is
 `AWS.DynamoDB.PutItem(table)`. A cluster may have no way to issue
 cloud credentials to pods. On such a cluster, a deploy that uses one
-of these bindings fails with _bindings carry cloud credential grants
-… but this cluster's platform has no workload-identity adapter_. You
+of these bindings fails with *bindings carry cloud credential grants
+… but this cluster's platform has no workload-identity adapter*. You
 have two options:
 
 - Run the workload on a cluster whose platform issues credentials.

@@ -1,10 +1,10 @@
 <!-- source: https://alchemy.run/prisma/frontend/websites
      upstream: website/src/content/docs/prisma/frontend/websites.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Websites
 
-> Deploy Vite, Astro, Next.js, Nuxt, React Router, SolidStart, SvelteKit, TanStack Start, Waku, Octane, Foldkit, Vocs, or any static build to Prisma Compute.
+> Deploy Vite, Astro, Next.js, Nuxt, React Router, SolidStart, SvelteKit, TanStack Start, Waku, Octane, Foldkit, Effect UI, Vocs, or any static build to Prisma Compute.
 
 `Prisma.Website` builds your frontend with its own framework and deploys
 it to [Prisma Compute](/prisma/compute/apps). The shared
@@ -23,22 +23,23 @@ domain in that mode.
 
 ## What's supported
 
-| Framework                           | Resource        | Guide                                             |
-| ----------------------------------- | --------------- | ------------------------------------------------- |
-| React / Vue / Solid SPA             | `Vite`          | [Vite](/prisma/frontend/vite)                     |
-| TanStack Start (React & Solid)      | `TanStackStart` | [TanStack Start](/prisma/frontend/tanstack-start) |
-| React Router                        | `ReactRouter`   | [React Router](/prisma/frontend/react-router)     |
-| SolidStart                          | `SolidStart`    | [SolidStart](/prisma/frontend/solidstart)         |
-| Astro SSR & static                  | `Astro`         | [Astro](/prisma/frontend/astro)                   |
-| Next.js                             | `Nextjs`        | [Next.js](/prisma/frontend/nextjs)                |
-| vinext                              | `Vinext`        | [vinext](/prisma/frontend/vinext)                 |
-| Nuxt                                | `Nuxt`          | [Nuxt](/prisma/frontend/nuxt)                     |
-| SvelteKit                           | `SvelteKit`     | [SvelteKit](/prisma/frontend/sveltekit)           |
-| Waku                                | `Waku`          | [Waku](/prisma/frontend/waku)                     |
-| OctaneJS                            | `Octane`        | [Octane](/prisma/frontend/octane)                 |
-| Foldkit                             | `Foldkit`       | [Foldkit](/prisma/frontend/foldkit)               |
-| Vocs                                | `Vocs`          | [Vocs](/prisma/frontend/vocs)                     |
-| Hugo, Zola, or any static generator | `StaticSite`    | [Static sites](/prisma/frontend/static-site)      |
+| Framework | Resource | Guide |
+| --- | --- | --- |
+| React / Vue / Solid SPA | `Vite` | [Vite](/prisma/frontend/vite) |
+| TanStack Start (React & Solid) | `TanStackStart` | [TanStack Start](/prisma/frontend/tanstack-start) |
+| React Router | `ReactRouter` | [React Router](/prisma/frontend/react-router) |
+| SolidStart | `SolidStart` | [SolidStart](/prisma/frontend/solidstart) |
+| Astro SSR & static | `Astro` | [Astro](/prisma/frontend/astro) |
+| Next.js | `Nextjs` | [Next.js](/prisma/frontend/nextjs) |
+| vinext | `Vinext` | [vinext](/prisma/frontend/vinext) |
+| Nuxt | `Nuxt` | [Nuxt](/prisma/frontend/nuxt) |
+| SvelteKit | `SvelteKit` | [SvelteKit](/prisma/frontend/sveltekit) |
+| Waku | `Waku` | [Waku](/prisma/frontend/waku) |
+| OctaneJS | `Octane` | [Octane](/prisma/frontend/octane) |
+| Foldkit | `Foldkit` | [Foldkit](/prisma/frontend/foldkit) |
+| Effect UI | `EffectUI` | [Effect UI](/prisma/frontend/effect-ui) |
+| Vocs | `Vocs` | [Vocs](/prisma/frontend/vocs) |
+| Hugo, Zola, or any static generator | `StaticSite` | [Static sites](/prisma/frontend/static-site) |
 
 ## How to choose
 
@@ -144,11 +145,9 @@ rules (`VITE_*`, `NEXT_PUBLIC_*`, or `PUBLIC_*`). Never put secrets in
 client-visible keys.
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Vite("Web", {
-    env: { VITE_API_URL: api.url },
-  });
+const site = yield* Prisma.Website.Vite("Web", {
+  env: { VITE_API_URL: api.url },
+});
 ```
 
 A Website's automatically created project has no database. For a project
@@ -169,17 +168,17 @@ locally. Sibling resources in the Stack retain their own lifecycle.
 Opt a Website into live deployment during dev explicitly:
 
 ```typescript
-export const Website = Prisma.Website.Vite("Website").pipe(Alchemy.remote());
+export const Website = Prisma.Website.Vite("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## Custom domains
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Astro("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.Astro("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `domain` creates a [`Prisma.CustomDomain`](/providers/prisma/customdomain)
@@ -193,11 +192,9 @@ sending production traffic.
 To publish `dnsRecords` automatically, pass the DNS host as `dns`:
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Astro("Web", {
-    domain: { name: "app.example.com", dns: Cloudflare.DNS.Adapter() },
-  });
+const site = yield* Prisma.Website.Astro("Web", {
+  domain: { name: "app.example.com", dns: Cloudflare.DNS.Adapter() },
+});
 ```
 
 `AWS.Route53.Adapter()` and `Hetzner.DNS.Adapter()` work the same way. See

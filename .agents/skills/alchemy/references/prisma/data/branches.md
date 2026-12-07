@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/data/branches
      upstream: website/src/content/docs/prisma/data/branches.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Branches
 
@@ -15,16 +15,16 @@ inside a project. Prisma tracks two separate properties:
   a branch.
 
 <Tree
-nodes={[
-{ id: "proj", label: "my-app", type: "project" },
-{ id: "main", label: "main", type: "branch · role: production · default", parent: "proj" },
-{ id: "db1", label: "app", type: "Postgres", parent: "main", tone: "accent" },
-{ id: "c1", label: "api", type: "Compute", parent: "main" },
-{ id: "pr", label: "preview", type: "branch · role: preview", parent: "proj" },
-{ id: "db2", label: "app", type: "Postgres", parent: "pr", tone: "accent" },
-{ id: "c2", label: "api", type: "Compute", parent: "pr" },
-]}
-caption="A branch groups a database and apps under one name. Its role decides which environment variables its apps get, production or preview."
+  nodes={[
+    { id: "proj", label: "my-app", type: "project" },
+    { id: "main", label: "main", type: "branch · role: production · default", parent: "proj" },
+    { id: "db1", label: "app", type: "Postgres", parent: "main", tone: "accent" },
+    { id: "c1", label: "api", type: "Compute", parent: "main" },
+    { id: "pr", label: "preview", type: "branch · role: preview", parent: "proj" },
+    { id: "db2", label: "app", type: "Postgres", parent: "pr", tone: "accent" },
+    { id: "c2", label: "api", type: "Compute", parent: "pr" },
+  ]}
+  caption="A branch groups a database and apps under one name. Its role decides which environment variables its apps get, production or preview."
 />
 
 The first branch created with a project has the immutable
@@ -40,19 +40,17 @@ experimental, so their behaviour may change.
 ```typescript
 import * as Prisma from "@alchemy.run/prisma";
 
-const branch = yield * Prisma.Branch("preview", { project });
+const branch = yield* Prisma.Branch("preview", { project });
 ```
 
 `gitName` is optional — omitted, alchemy generates a stable physical
 name. Pass one when the branch should mirror a real git branch:
 
 ```typescript
-const branch =
-  yield *
-  Prisma.Branch("feature", {
-    project,
-    gitName: "feature/search",
-  });
+const branch = yield* Prisma.Branch("feature", {
+  project,
+  gitName: "feature/search",
+});
 ```
 
 ## Attaching databases
@@ -60,12 +58,10 @@ const branch =
 A database joins a branch by `branchId` (or `branchGitName`):
 
 ```typescript
-const previewDb =
-  yield *
-  Prisma.Postgres("preview-db", {
-    project,
-    branchId: branch.branchId,
-  });
+const previewDb = yield* Prisma.Postgres("preview-db", {
+  project,
+  branchId: branch.branchId,
+});
 ```
 
 Compute apps attach the same way. Environment-variable scope follows
@@ -81,14 +77,12 @@ that tears down with the stage:
 ```typescript
 import { Stage } from "alchemy";
 
-const stage = yield * Stage;
+const stage = yield* Stage;
 
-const branch =
-  yield *
-  Prisma.Branch("stage", {
-    project,
-    gitName: `preview/${stage}`,
-  });
+const branch = yield* Prisma.Branch("stage", {
+  project,
+  gitName: `preview/${stage}`,
+});
 ```
 
 ## Default-branch promotion
@@ -99,13 +93,11 @@ happens by promoting another branch — and alchemy records the
 displaced branch so destroying the resource can restore it:
 
 ```typescript
-const release =
-  yield *
-  Prisma.Branch("release", {
-    project,
-    gitName: "release/next",
-    isDefault: true,
-  });
+const release = yield* Prisma.Branch("release", {
+  project,
+  gitName: "release/next",
+  isDefault: true,
+});
 ```
 
 The original `production`-role branch is owned by the project and

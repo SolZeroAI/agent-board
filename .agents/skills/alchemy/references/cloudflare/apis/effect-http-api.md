@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/apis/effect-http-api
      upstream: website/src/content/docs/cloudflare/apis/effect-http-api.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect HTTP API
 
@@ -29,7 +29,7 @@ The mental model we'll follow is:
 1. **Define the schema and API outside the Worker.** Both are pure
    descriptions and can be imported by clients.
 2. **Construct the service inside the Worker's Construction phase.**
-   The Construction phase runs at plan time _and_ runtime, so we only do
+   The Construction phase runs at plan time *and* runtime, so we only do
    pure construction here — we never `yield*` something that needs
    a request to exist.
 3. **Return `{ fetch }`** where `fetch` is an `HttpEffect` produced
@@ -71,7 +71,7 @@ can return from handlers and discriminate against on the client —
 Endpoints are declarations — they describe `(method, path,
 params, payload, success, error)` without implementing anything yet. Putting
 them in their own file keeps the spec importable from both the
-server _and_ a typed client.
+server *and* a typed client.
 
 ```typescript
 // src/api.ts
@@ -101,7 +101,9 @@ const createTask = HttpApiEndpoint.post("createTask", "/", {
   }),
 });
 
-export class TasksGroup extends HttpApiGroup.make("Tasks").add(getTask).add(createTask) {}
+export class TasksGroup extends HttpApiGroup.make("Tasks")
+  .add(getTask)
+  .add(createTask) {}
 
 export class TaskApi extends HttpApi.make("TaskApi").add(TasksGroup) {}
 ```
@@ -129,8 +131,8 @@ export default Cloudflare.Worker(
 ```
 
 The generator inside `Cloudflare.Worker` is the **Construction phase**. It
-runs both at _plan time_ (when Alchemy builds the deployment graph)
-and at _runtime_ (when the Worker boots a fresh isolate). Anything
+runs both at *plan time* (when Alchemy builds the deployment graph)
+and at *runtime* (when the Worker boots a fresh isolate). Anything
 you `yield*` here must be safe in both contexts — typically resource
 binding factories like `R2.ReadWriteBucket(...)`, never per-request work.
 
@@ -168,7 +170,7 @@ We'll provide the runtime side of this binding
 
 ### 3b. Construct the handler group inside the constructor
 
-`HttpApiBuilder.group` _constructs_ a `Layer` that wires handlers
+`HttpApiBuilder.group` *constructs* a `Layer` that wires handlers
 into the API spec. It's pure — it doesn't run them. That makes it
 safe to call inside the constructor.
 
@@ -223,7 +225,7 @@ keeping the typed error channel reserved for `TaskNotFound`.
 
 ### 3c. Return `{ fetch }`
 
-The return value of the constructor is the _Worker's surface_ — for a
+The return value of the constructor is the *Worker's surface* — for a
 fetch-style Worker that means an object with a `fetch` field. The
 value of `fetch` must be an `HttpEffect`: an `Effect` that, given an
 `HttpServerRequest`, produces an `HttpServerResponse`.
@@ -245,7 +247,8 @@ filesystem in the isolate. Define it once at module scope:
 ```typescript
 const HttpPlatformStub = Layer.succeed(HttpPlatform.HttpPlatform, {
   fileResponse: () => Effect.die("HttpPlatform.fileResponse not supported"),
-  fileWebResponse: () => Effect.die("HttpPlatform.fileWebResponse not supported"),
+  fileWebResponse: () =>
+    Effect.die("HttpPlatform.fileWebResponse not supported"),
 });
 ```
 
@@ -313,7 +316,8 @@ import { Task, TaskNotFound } from "./task.ts";
 
 const HttpPlatformStub = Layer.succeed(HttpPlatform.HttpPlatform, {
   fileResponse: () => Effect.die("HttpPlatform.fileResponse not supported"),
-  fileWebResponse: () => Effect.die("HttpPlatform.fileWebResponse not supported"),
+  fileWebResponse: () =>
+    Effect.die("HttpPlatform.fileWebResponse not supported"),
 });
 
 export default Cloudflare.Worker(
@@ -451,7 +455,7 @@ on, not an HTTP status code you have to interpret.
 
 ## Bonus: route some endpoints to a Durable Object
 
-The same `HttpApi` machinery can run _inside_ a Durable Object. The
+The same `HttpApi` machinery can run *inside* a Durable Object. The
 DO becomes a typed sub-API that the Worker delegates to, while the
 public `TaskApi` shape remains a single value clients can import.
 
@@ -482,7 +486,9 @@ export class TasksGroup extends HttpApiGroup.make("Tasks")
   .add(getTaskDO)
   .add(createTaskDO) {}
 
-export class TasksDOGroup extends HttpApiGroup.make("TasksDO").add(getTask).add(createTask) {}
+export class TasksDOGroup extends HttpApiGroup.make("TasksDO")
+  .add(getTask)
+  .add(createTask) {}
 
 export class TaskDOApi extends HttpApi.make("TaskDOApi").add(TasksDOGroup) {}
 ```
@@ -509,7 +515,8 @@ import { Task, TaskNotFound } from "./task.ts";
 
 const HttpPlatformStub = Layer.succeed(HttpPlatform.HttpPlatform, {
   fileResponse: () => Effect.die("HttpPlatform.fileResponse not supported"),
-  fileWebResponse: () => Effect.die("HttpPlatform.fileWebResponse not supported"),
+  fileWebResponse: () =>
+    Effect.die("HttpPlatform.fileWebResponse not supported"),
 });
 
 export default class TasksObject extends Cloudflare.DurableObject<TasksObject>()(
@@ -520,15 +527,13 @@ export default class TasksObject extends Cloudflare.DurableObject<TasksObject>()
       const tasksGroup = HttpApiBuilder.group(TaskDOApi, "TasksDO", (handlers) =>
         handlers
           .handle("getTask", ({ params }) =>
-            state.storage
-              .get<Task>(params.id)
-              .pipe(
-                Effect.flatMap((task) =>
-                  task
-                    ? decodeTask(task).pipe(Effect.orDie)
-                    : Effect.fail(new TaskNotFound({ id: params.id })),
-                ),
+            state.storage.get<Task>(params.id).pipe(
+              Effect.flatMap((task) =>
+                task
+                  ? decodeTask(task).pipe(Effect.orDie)
+                  : Effect.fail(new TaskNotFound({ id: params.id })),
               ),
+            ),
           )
           .handle("createTask", ({ payload }) => {
             const task = new Task({

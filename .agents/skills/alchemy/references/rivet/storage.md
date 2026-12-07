@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/storage
      upstream: website/src/content/docs/rivet/storage.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Storage
 
@@ -11,7 +11,7 @@ Every room keeps its own data. Nothing else can read it, and it outlives the roo
 A room keeps three kinds of data: key-value entries for small values, a SQL database for anything with structure, and one alarm to wake itself later. All three come from the room's state:
 
 ```typescript title="src/room.ts"
-const state = yield * Rivet.DurableObjectState;
+const state = yield* Rivet.DurableObjectState;
 ```
 
 ## Keep small values as keys
@@ -19,8 +19,8 @@ const state = yield * Rivet.DurableObjectState;
 A room's visitor count is one number. A key holds it:
 
 ```typescript title="src/room.ts"
-yield * state.storage.put("visitors", 3);
-const visitors = yield * state.storage.get<number>("visitors");
+yield* state.storage.put("visitors", 3);
+const visitors = yield* state.storage.get<number>("visitors");
 ```
 
 `get` returns `undefined` for a key the room never set, so a new room starts from nothing without any setup. A value can be anything you'd put in a variable: numbers, strings, objects, arrays, even a `Date` or a `Map`.
@@ -28,7 +28,7 @@ const visitors = yield * state.storage.get<number>("visitors");
 `delete` removes a key and says whether it was there:
 
 ```typescript title="src/room.ts"
-const existed = yield * state.storage.delete("visitors");
+const existed = yield* state.storage.delete("visitors");
 ```
 
 ## List keys by prefix
@@ -36,7 +36,7 @@ const existed = yield * state.storage.delete("visitors");
 Keys sort as strings, so a shared prefix groups them. A room that keeps a draft per author can list them all:
 
 ```typescript title="src/room.ts"
-const drafts = yield * state.storage.list<string>({ prefix: "draft:" });
+const drafts = yield* state.storage.list<string>({ prefix: "draft:" });
 for (const [key, text] of drafts) {
   // ...
 }
@@ -51,13 +51,9 @@ for (const [key, text] of drafts) {
 A room's messages have an author, a text, and an order. That's a table:
 
 ```typescript title="src/room.ts"
-yield *
-  (
-    yield *
-    state.storage.sql.exec(
-      "CREATE TABLE IF NOT EXISTS messages (author TEXT NOT NULL, text TEXT NOT NULL)",
-    )
-  ).toArray();
+yield* (yield* state.storage.sql.exec(
+  "CREATE TABLE IF NOT EXISTS messages (author TEXT NOT NULL, text TEXT NOT NULL)",
+)).toArray();
 ```
 
 Each room has its own SQLite database, so the lobby's `messages` table holds only the lobby's messages. There's no room column to filter by, and no other room's rows to skip.
@@ -65,11 +61,11 @@ Each room has its own SQLite database, so the lobby's `messages` table holds onl
 `exec` takes the query and then one value for each `?`:
 
 ```typescript title="src/room.ts"
-yield *
-  (
-    yield *
-    state.storage.sql.exec("INSERT INTO messages (author, text) VALUES (?, ?)", author, text)
-  ).toArray();
+yield* (yield* state.storage.sql.exec(
+  "INSERT INTO messages (author, text) VALUES (?, ?)",
+  author,
+  text,
+)).toArray();
 ```
 
 `exec` returns a cursor, and the statement runs as you read it. `toArray` reads every row, so call it even on a statement that returns none.
@@ -77,10 +73,10 @@ yield *
 The type argument describes each row:
 
 ```typescript title="src/room.ts"
-const rows =
-  yield *
-  state.storage.sql.exec<{ author: string; text: string }>("SELECT author, text FROM messages");
-const messages = yield * rows.toArray();
+const rows = yield* state.storage.sql.exec<{ author: string; text: string }>(
+  "SELECT author, text FROM messages",
+);
+const messages = yield* rows.toArray();
 ```
 
 `one` reads the only row instead, and fails with `SqlRowCountMismatch` when there are none or several.
@@ -108,8 +104,8 @@ return Effect.gen(function* () {
 A room has one alarm: a time at which Rivet calls the room's `alarm` handler, whether or not anyone calls the room. The chat room uses it to clear its messages an hour after the last one:
 
 ```typescript title="src/room.ts"
-const now = yield * Effect.sync(() => Date.now());
-yield * state.storage.setAlarm(now + 60 * 60 * 1000);
+const now = yield* Effect.sync(() => Date.now());
+yield* state.storage.setAlarm(now + 60 * 60 * 1000);
 ```
 
 The time is in milliseconds since the epoch. Setting the alarm again moves it, so setting it on every post keeps pushing it back until the room has been quiet for an hour.
@@ -127,6 +123,8 @@ alarm: () =>
 
 If `alarm` fails, Rivet runs it again: up to six more times, two seconds after the first failure and twice as long after each one since, unless the handler set a new alarm before failing. That's how Cloudflare retries alarms too.
 
+An alarm runs at least once. While `alarm` runs, `getAlarm` returns `null`, and if the node running it dies before it finishes, Rivet runs it again from the start on the next node, about 30 seconds later, counted as one of those six retries. Write `alarm` so a second run of the same alarm is harmless.
+
 ## Change state safely while calls overlap
 
 A room runs calls in parallel, so two calls' reads and writes can interleave. A read followed by a write that depends on it belongs in a transaction. See [Concurrency](/rivet/concurrency).
@@ -136,15 +134,14 @@ A room runs calls in parallel, so two calls' reads and writes can interleave. A 
 When a change reads before it writes, has to wait in the middle, or must undo itself on failure, run it as a transaction. Admitting someone from the waiting list moves them in one go:
 
 ```typescript title="src/room.ts"
-yield *
-  state.storage.transaction(
-    Effect.gen(function* () {
-      const waiting = (yield* state.storage.get<number>("waiting")) ?? 0;
-      const visitors = (yield* state.storage.get<number>("visitors")) ?? 0;
-      yield* state.storage.put("waiting", waiting - 1);
-      yield* state.storage.put("visitors", visitors + 1);
-    }),
-  );
+yield* state.storage.transaction(
+  Effect.gen(function* () {
+    const waiting = (yield* state.storage.get<number>("waiting")) ?? 0;
+    const visitors = (yield* state.storage.get<number>("visitors")) ?? 0;
+    yield* state.storage.put("waiting", waiting - 1);
+    yield* state.storage.put("visitors", visitors + 1);
+  }),
+);
 ```
 
 Its writes commit together if it succeeds and roll back if it fails, alarms included: an alarm set or cancelled inside takes effect when the transaction commits. No other call touches storage until it finishes, whatever it waits on.
@@ -152,14 +149,13 @@ Its writes commit together if it succeeds and roll back if it fails, alarms incl
 A transaction runs for at most 30 seconds. Past that it's interrupted, rolled back, and dies with `Rivet.TransactionTimedOut`, so a transaction stuck waiting can't hold the room forever. Pass a timeout of your own as the second argument:
 
 ```typescript title="src/room.ts"
-yield *
-  state.storage.transaction(
-    Effect.gen(function* () {
-      const visitors = (yield* state.storage.get<number>("visitors")) ?? 0;
-      yield* state.storage.put("visitors", visitors + 1);
-    }),
-    { timeout: "5 seconds" },
-  );
+yield* state.storage.transaction(
+  Effect.gen(function* () {
+    const visitors = (yield* state.storage.get<number>("visitors")) ?? 0;
+    yield* state.storage.put("visitors", visitors + 1);
+  }),
+  { timeout: "5 seconds" },
+);
 ```
 
 A call back into this room from inside a transaction can't use storage until the transaction finishes, and the transaction is waiting on it. Rivet spots that, even through other Durable Objects, and fails the call back with HTTP 508 instead of letting both wait. See [Concurrency](/rivet/concurrency#calls-that-would-wait-on-themselves).

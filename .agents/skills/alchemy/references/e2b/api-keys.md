@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/api-keys
      upstream: website/src/content/docs/e2b/api-keys.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Team & API keys
 
@@ -13,20 +13,20 @@ Everything you create on E2B belongs to a **team**: its templates, sandboxes, vo
 An **API key** reaches everything in its team. A sandbox has its own **access token** too, which its envd daemon checks for commands and files in that one sandbox.
 
 <Tree
-nodes={[
-{ id: "team", label: "acme", type: "team · one bill" },
-{ id: "template", label: "MyTemplate", type: "template", parent: "team" },
-{ id: "s42", label: "user-42", type: "sandbox", parent: "team" },
-{ id: "cmd", label: "commands", type: "envd", parent: "s42" },
-{ id: "files", label: "files", type: "envd", parent: "s42" },
-{ id: "home", label: "home-42", type: "volume", parent: "team" },
-{ id: "gh", label: "github-42", type: "secret", parent: "team" },
-]}
-scopes={[
-{ on: "team", label: "API key e2b_…" },
-{ on: "s42", label: "access token" },
-]}
-caption="An API key reaches every template, sandbox, volume and secret in its team. A sandbox's access token reaches only that sandbox's commands and files."
+  nodes={[
+    { id: "team", label: "acme", type: "team · one bill" },
+    { id: "template", label: "MyTemplate", type: "template", parent: "team" },
+    { id: "s42", label: "user-42", type: "sandbox", parent: "team" },
+    { id: "cmd", label: "commands", type: "envd", parent: "s42" },
+    { id: "files", label: "files", type: "envd", parent: "s42" },
+    { id: "home", label: "home-42", type: "volume", parent: "team" },
+    { id: "gh", label: "github-42", type: "secret", parent: "team" },
+  ]}
+  scopes={[
+    { on: "team", label: "API key e2b_…" },
+    { on: "s42", label: "access token" },
+  ]}
+  caption="An API key reaches every template, sandbox, volume and secret in its team. A sandbox's access token reaches only that sandbox's commands and files."
 />
 
 ## Sign in with a profile, pick a team
@@ -35,16 +35,16 @@ Alchemy deploys with the credentials in a [profile](/environments/profiles):
 
 <PackageManagers run="alchemy profile edit --add E2B" />
 
-Pick **Browser login** for most setups: you sign in to E2B in your browser, and Alchemy deploys to your account's default team. The login refreshes itself.
+Pick **Browser login** for most setups: you give the team id, sign in to E2B in your browser, and Alchemy deploys to that team. The login refreshes itself. The team id is in the E2B dashboard's team settings.
 
-Pick **Access token or API key** to paste one instead. An access token acts for you, so give the team id too when you deploy to a team other than your default. An API key already belongs to one team.
+Pick **Access token or API key** to paste one instead. An access token acts for you, so give the team id too. An API key already belongs to one team.
 
 ## Give production its own team
 
 A [stage](/environments/stages) decides what you deploy. The profile decides where. Give production its own team, and its own profile:
 
 <PackageManagers
-script={`{run} alchemy profile create prod
+  script={`{run} alchemy profile create prod
 {run} alchemy profile edit --profile prod --add E2B
 {run} alchemy deploy --stage prod --profile prod`}
 />
@@ -68,18 +68,18 @@ export const Ci = E2B.ApiKey("Ci", {});
 A host can also read the team's own records: its lifecycle event log and usage metrics.
 
 ```typescript
-const team = yield * E2B.ReadTeam();
-const events = yield * team.events({ limit: 50 });
+const team = yield* E2B.ReadTeam();
+const events = yield* team.events({ limit: 50 });
 ```
 
 Provide `E2B.ReadTeamHttp`.
 
 ## Deploy from CI with a token
 
-When `E2B_ACCESS_TOKEN` is set, Alchemy uses it instead of the profile. Set `E2B_TEAM_ID` to deploy to a team other than your default:
+When `E2B_ACCESS_TOKEN` is set, Alchemy uses it instead of the profile. Set `E2B_TEAM_ID` with it:
 
 <PackageManagers
-script={`E2B_ACCESS_TOKEN=sk_e2b_... E2B_TEAM_ID=... {run} alchemy deploy --stage prod`}
+  script={`E2B_ACCESS_TOKEN=sk_e2b_... E2B_TEAM_ID=... {run} alchemy deploy --stage prod`}
 />
 
 `E2B_API_KEY` is enough to deploy templates, snapshots and other resources, but not bindings or `E2B.ApiKey`: those create keys, which takes the access token. Set `E2B_DOMAIN` if you run E2B on your own domain. See [CI](/environments/ci).

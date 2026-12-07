@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/data/bigquery
      upstream: website/src/content/docs/gcp/data/bigquery.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # BigQuery
 
@@ -14,16 +14,16 @@ stream rows into it from one service, and query it from another.
 A **dataset** groups tables in one location. A **table** has a schema, and rows stream into it as they happen. A query scans the columns it names across every row, which is what BigQuery is built for: questions over millions of events, not lookups of one.
 
 <Records
-title="Analytics.events · BigQuery table"
-columns={["id", "type", "occurredAt", "payload"]}
-rows={[
-["e_101", "signup", "2026-11-03 09:12", "{}"],
-["e_102", "order", "2026-11-03 09:15", "{ total: 120 }"],
-["e_103", "signup", "2026-11-03 10:02", "{}"],
-["e_104", "order", "2026-11-04 08:40", "{ total: 35 }"],
-]}
-query={{ label: "WHERE type = @type", rows: [0, 2] }}
-caption="The events table, with a JSON payload column so producers can add fields. A query with type = signup reads the matching rows."
+  title="Analytics.events · BigQuery table"
+  columns={["id", "type", "occurredAt", "payload"]}
+  rows={[
+    ["e_101", "signup", "2026-11-03 09:12", "{}"],
+    ["e_102", "order", "2026-11-03 09:15", "{ total: 120 }"],
+    ["e_103", "signup", "2026-11-03 10:02", "{}"],
+    ["e_104", "order", "2026-11-04 08:40", "{ total: 35 }"],
+  ]}
+  query={{ label: "WHERE type = @type", rows: [0, 2] }}
+  caption="The events table, with a JSON payload column so producers can add fields. A query with type = signup reads the matching rows."
 />
 
 ## Create a dataset and a table
@@ -82,9 +82,10 @@ export default class Api extends GCP.Function<Api>()(
 
         if (request.method === "POST") {
           const id = crypto.randomUUID();
-          yield* writer.insert([{ id, type: "signup", occurredAt: new Date(), payload: "{}" }], {
-            insertIds: [id],
-          });
+          yield* writer.insert(
+            [{ id, type: "signup", occurredAt: new Date(), payload: "{}" }],
+            { insertIds: [id] },
+          );
           return yield* HttpServerResponse.json({ id }, { status: 202 });
         }
 
@@ -95,7 +96,9 @@ export default class Api extends GCP.Function<Api>()(
         return yield* HttpServerResponse.json({ count: Number(rows[0]?.n ?? 0) });
       }).pipe(Effect.orDie),
     };
-  }).pipe(Effect.provide([GCP.BigQuery.WriteTableHttp, GCP.BigQuery.ReadTableHttp])),
+  }).pipe(
+    Effect.provide([GCP.BigQuery.WriteTableHttp, GCP.BigQuery.ReadTableHttp]),
+  ),
 ) {}
 ```
 
@@ -112,11 +115,11 @@ rows come back as plain JavaScript.
 
 ## What each binding grants
 
-| Binding          | Roles                                                                 |
-| ---------------- | --------------------------------------------------------------------- |
-| `ReadTable`      | `bigquery.dataViewer` on the table, `bigquery.jobUser` on the project |
-| `WriteTable`     | `bigquery.dataEditor` on the table                                    |
-| `ReadWriteTable` | both of the above                                                     |
+| Binding | Roles |
+| --- | --- |
+| `ReadTable` | `bigquery.dataViewer` on the table, `bigquery.jobUser` on the project |
+| `WriteTable` | `bigquery.dataEditor` on the table |
+| `ReadWriteTable` | both of the above |
 
 Running a query is a project permission in BigQuery, so `jobUser`
 can't be narrower.

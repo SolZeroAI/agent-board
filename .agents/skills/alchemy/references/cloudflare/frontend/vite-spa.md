@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/frontend/vite-spa
      upstream: website/src/content/docs/cloudflare/frontend/vite-spa.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Add a React SPA
 
@@ -99,9 +99,7 @@ function App() {
   return (
     <main>
       <h1>Hello from Alchemy + Vite</h1>
-      <p>
-        Edit <code>src/main.tsx</code> and redeploy.
-      </p>
+      <p>Edit <code>src/main.tsx</code> and redeploy.</p>
     </main>
   );
 }
@@ -199,7 +197,7 @@ unwrapping, what happens to non-prefixed keys, redeploys on
 env-only changes — see the
 [Vite resource's environment section](/cloudflare/frontend/vite#environment).
 
-To inject the site's _own_ URL — for canonical links, OG tags, or
+To inject the site's *own* URL — for canonical links, OG tags, or
 OAuth redirect URIs — use `Cloudflare.Worker.URL`. A site can't
 reference its own `url` Output, so Alchemy resolves the URL before
 the build and inlines it the same way:
@@ -253,11 +251,9 @@ Already have a Vite SPA? Point `Cloudflare.Website.Vite` at it with
 
 ```ts
 // alchemy.run.ts
-const web =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    rootDir: "./path/to/your/spa",
-  });
+const web = yield* Cloudflare.Website.Vite("Website", {
+  rootDir: "./path/to/your/spa",
+});
 ```
 
 Your existing `vite.config.ts`, plugins, aliases, and `tsconfig`

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/networking
      upstream: website/src/content/docs/hetzner/networking/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Networking
 
@@ -24,7 +24,9 @@ import * as Hetzner from "@alchemy.run/hetzner";
 
 export const Net = Hetzner.Network("net", {
   ipRange: "10.0.0.0/16",
-  subnets: [{ type: "cloud", networkZone: "eu-central", ipRange: "10.0.1.0/24" }],
+  subnets: [
+    { type: "cloud", networkZone: "eu-central", ipRange: "10.0.1.0/24" },
+  ],
 });
 
 export const Box = Hetzner.Server("box", {
@@ -118,27 +120,23 @@ certificate is issued by Let's Encrypt — its domains must be zones
 in [Hetzner DNS](/hetzner/networking/dns):
 
 ```typescript
-const cert =
-  yield *
-  Hetzner.Certificate("cert", {
-    type: "managed",
-    domainNames: ["example.com", "www.example.com"],
-  });
+const cert = yield* Hetzner.Certificate("cert", {
+  type: "managed",
+  domainNames: ["example.com", "www.example.com"],
+});
 
-const lb =
-  yield *
-  Hetzner.LoadBalancer("edge", {
-    // ...
-    services: [
-      {
-        protocol: "https",
-        listenPort: 443,
-        destinationPort: 3000,
-        certificates: [cert],
-        http: { redirectHttp: true },
-      },
-    ],
-  });
+const lb = yield* Hetzner.LoadBalancer("edge", {
+  // ...
+  services: [
+    {
+      protocol: "https",
+      listenPort: 443,
+      destinationPort: 3000,
+      certificates: [cert],
+      http: { redirectHttp: true },
+    },
+  ],
+});
 ```
 
 `redirectHttp: true` makes the LB answer port 80 with a redirect to
@@ -158,18 +156,15 @@ lose the address. Two resources decouple addresses from machines:
   failover/blue-green address.
 
 ```typescript
-const float =
-  yield *
-  Hetzner.FloatingIp("float", {
-    type: "ipv4",
-    homeLocation: "nbg1",
-  });
+const float = yield* Hetzner.FloatingIp("float", {
+  type: "ipv4",
+  homeLocation: "nbg1",
+});
 
-yield *
-  Hetzner.FloatingIpAssignment("float-on-box", {
-    floatingIp: float,
-    server: Box,
-  });
+yield* Hetzner.FloatingIpAssignment("float-on-box", {
+  floatingIp: float,
+  server: Box,
+});
 ```
 
 Re-deploying the assignment with a different `server` moves the

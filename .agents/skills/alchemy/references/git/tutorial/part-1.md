@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/tutorial/part-1
      upstream: website/src/content/docs/git/tutorial/part-1.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 1: Push your first repository
 
@@ -41,7 +41,9 @@ Create `src/git.ts`:
 import * as Git from "@alchemy.run/git";
 import * as Layer from "effect/Layer";
 
-export const GitLive = Git.ApiLive.pipe(Layer.provide(Git.ApiHandlersLive));
+export const GitLive = Git.ApiLive.pipe(
+  Layer.provide(Git.ApiHandlersLive),
+);
 ```
 
 `Git.ApiLive` registers the Git HTTP endpoints, including the protocol used by
@@ -133,7 +135,9 @@ export default class GitHost extends Cloudflare.Worker<GitHost>()(
   "GitHost",
   { main: import.meta.url, ...Git.GIT_WORKER_OPTIONS },
   Effect.gen(function* () {
-    const fetch = yield* HttpRouter.toHttpEffect(GitLive.pipe(Layer.provide(Http.Platform)));
+    const fetch = yield* HttpRouter.toHttpEffect(
+      GitLive.pipe(Layer.provide(Http.Platform)),
+    );
     return { fetch };
   }).pipe(Effect.provide(Cloudflare.R2.ReadWriteBucketBinding)),
 ) {}

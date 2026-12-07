@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/data/volumes-nfs
      upstream: website/src/content/docs/digitalocean/data/volumes-nfs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes and NFS
 
@@ -9,46 +9,43 @@
 DigitalOcean has two kinds of network storage for machines. A **Volume** is a block device: a disk that attaches to one Droplet at a time and keeps its data when that Droplet is replaced. A **Network File Storage** share (NFS) is a file system that many Droplets and Kubernetes nodes in the same VPC mount at once.
 
 <Tree
-nodes={[
-{
-id: "vpc", label: "app-vpc", type: "VPC · nyc3", icon: "network", dashed: true,
-areas: ["data a", "shared shared", ". b"],
-phoneAreas: ["a data", "shared shared", "b ."],
-colGap: 9,
-},
-{ id: "a", label: "Web1", type: "Droplet", parent: "vpc", tone: "accent", icon: "server" },
-{ id: "b", label: "Web2", type: "Droplet", parent: "vpc", tone: "accent", icon: "server" },
-{ id: "data", label: "Data", type: "Volume · 10 GiB", parent: "vpc", icon: "hard-drive" },
-{ id: "shared", label: "Shared", type: "NFS share · 50 GiB", parent: "vpc", icon: "folder" },
-]}
-links={[
-{ from: "data", to: "a", label: "disk" },
-{ from: "shared", to: "a", label: "mounted" },
-{ from: "shared", to: "b", label: "mounted" },
-]}
-caption="A Volume attaches to one Droplet. An NFS share is mounted by every Droplet in its VPC that needs it."
+  nodes={[
+    {
+      id: "vpc", label: "app-vpc", type: "VPC · nyc3", icon: "network", dashed: true,
+      areas: ["data a", "shared shared", ". b"],
+      phoneAreas: ["a data", "shared shared", "b ."],
+      colGap: 9,
+    },
+    { id: "a", label: "Web1", type: "Droplet", parent: "vpc", tone: "accent", icon: "server" },
+    { id: "b", label: "Web2", type: "Droplet", parent: "vpc", tone: "accent", icon: "server" },
+    { id: "data", label: "Data", type: "Volume · 10 GiB", parent: "vpc", icon: "hard-drive" },
+    { id: "shared", label: "Shared", type: "NFS share · 50 GiB", parent: "vpc", icon: "folder" },
+  ]}
+  links={[
+    { from: "data", to: "a", label: "disk" },
+    { from: "shared", to: "a", label: "mounted" },
+    { from: "shared", to: "b", label: "mounted" },
+  ]}
+  caption="A Volume attaches to one Droplet. An NFS share is mounted by every Droplet in its VPC that needs it."
 />
 
 ## Create a Volume
 
 ```typescript
-const data =
-  yield *
-  DigitalOcean.Volume("Data", {
-    region: "nyc3",
-    sizeGigabytes: 10,
-    filesystemType: "ext4",
-  });
+const data = yield* DigitalOcean.Volume("Data", {
+  region: "nyc3",
+  sizeGigabytes: 10,
+  filesystemType: "ext4",
+});
 ```
 
 Give it to a Droplet in the same region with `volumes: [data.volumeId]` on the Droplet, or attach it to one that already exists:
 
 ```typescript
-yield *
-  DigitalOcean.VolumeAttachment("DataOnHost", {
-    volumeId: data.volumeId,
-    dropletId: host.dropletId,
-  });
+yield* DigitalOcean.VolumeAttachment("DataOnHost", {
+  volumeId: data.volumeId,
+  dropletId: host.dropletId,
+});
 ```
 
 Growing `sizeGigabytes` resizes the Volume in place; grow the file system on the Droplet afterwards.
@@ -56,7 +53,7 @@ Growing `sizeGigabytes` resizes the Volume in place; grow the file system on the
 ## Snapshot a Volume
 
 ```typescript
-const snap = yield * DigitalOcean.VolumeSnapshot("Nightly", { volumeId: data.volumeId });
+const snap = yield* DigitalOcean.VolumeSnapshot("Nightly", { volumeId: data.volumeId });
 ```
 
 Pass `snapshotId` to a new Volume to start it from the snapshot.
@@ -64,14 +61,12 @@ Pass `snapshotId` to a new Volume to start it from the snapshot.
 ## Share files with NFS
 
 ```typescript
-const vpc = yield * DigitalOcean.Vpc("AppVpc", { region: "nyc3" });
-const shared =
-  yield *
-  DigitalOcean.Nfs("Shared", {
-    region: "nyc3",
-    sizeGib: 50,
-    vpcIds: [vpc.vpcId],
-  });
+const vpc = yield* DigitalOcean.Vpc("AppVpc", { region: "nyc3" });
+const shared = yield* DigitalOcean.Nfs("Shared", {
+  region: "nyc3",
+  sizeGib: 50,
+  vpcIds: [vpc.vpcId],
+});
 ```
 
 Droplets and Kubernetes nodes in the VPC mount it at `shared.host`:`shared.mountPath`. `performanceTier: "high"` gives it more throughput.

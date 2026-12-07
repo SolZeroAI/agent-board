@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/ecs-sandboxes
      upstream: website/src/content/docs/aws/compute/ecs-sandboxes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # ECS Sandboxes
 
@@ -15,18 +15,18 @@ Sandboxes run on **Managed Instances**: EC2 instances in your account that ECS l
 Each sandbox is a task with its own network interface and private address in your VPC. It has 20 GiB of storage, and the vCPUs of all sandboxes on an instance can add up to five times the instance's own.
 
 <Tree
-nodes={[
-{ id: "api", label: "Api", type: "your Lambda Function", icon: "square-function" },
-{ id: "capacity", label: "Capacity", type: "capacity provider" },
-{ id: "instance", label: "m7i.xlarge", type: "EC2 instance", parent: "capacity", icon: "server" },
-{ id: "s1", label: "user-42", type: "Nitro Sandbox · task", parent: "instance", tone: "accent", icon: "box" },
-{ id: "s2", label: "user-43", type: "Nitro Sandbox · task", parent: "instance", tone: "accent", icon: "box" },
-]}
-areas={["api capacity"]}
-phoneAreas={["api", "capacity"]}
-colGap={10.5}
-links={[{ from: "api", to: "s1", label: "creates one per person" }]}
-caption="The Api Function starts a sandbox for each person. ECS launches the instance when the first sandbox needs it. Each sandbox has its own kernel and its own private address."
+  nodes={[
+    { id: "api", label: "Api", type: "your Lambda Function", icon: "square-function" },
+    { id: "capacity", label: "Capacity", type: "capacity provider" },
+    { id: "instance", label: "m7i.xlarge", type: "EC2 instance", parent: "capacity", icon: "server" },
+    { id: "s1", label: "user-42", type: "Nitro Sandbox · task", parent: "instance", tone: "accent", icon: "box" },
+    { id: "s2", label: "user-43", type: "Nitro Sandbox · task", parent: "instance", tone: "accent", icon: "box" },
+  ]}
+  areas={["api capacity"]}
+  phoneAreas={["api", "capacity"]}
+  colGap={10.5}
+  links={[{ from: "api", to: "s1", label: "creates one per person" }]}
+  caption="The Api Function starts a sandbox for each person. ECS launches the instance when the first sandbox needs it. Each sandbox has its own kernel and its own private address."
 />
 
 ECS gives each task its VM and stops there. Its API starts, stops and describes a task. It has no call that runs a command in one and returns the output, reads a file from it, or reaches a port inside it.
@@ -165,11 +165,11 @@ Tag each sandbox with who it belongs to, then find it again by that tag:
 
 ```typescript
 // in fetch
-const [existing] = yield * sandboxes.list({ tags: { user } });
+const [existing] = yield* sandboxes.list({ tags: { user } });
 const sandbox =
   existing !== undefined
-    ? yield * sandboxes.connect(existing.taskArn)
-    : yield * sandboxes.create({ tags: { user }, idleTimeout: "15 minutes" });
+    ? yield* sandboxes.connect(existing.taskArn)
+    : yield* sandboxes.create({ tags: { user }, idleTimeout: "15 minutes" });
 ```
 
 `list` returns the running sandboxes of this Task that carry every tag you pass. `connect` returns the handle of one by its task ARN, and fails with `EcsSandboxNotFound` when it has stopped.
@@ -179,8 +179,8 @@ With `idleTimeout`, a sandbox stops itself once it has received no call for that
 ## Run commands
 
 ```typescript
-yield * sandbox.files.write("/work/main.py", `import sys; print("hi " + sys.argv[1])`);
-const result = yield * sandbox.exec("python3 main.py sam", { cwd: "/work" });
+yield* sandbox.files.write("/work/main.py", `import sys; print("hi " + sys.argv[1])`);
+const result = yield* sandbox.exec("python3 main.py sam", { cwd: "/work" });
 // { exitCode: 0, stdout: "hi sam\n", stderr: "" }
 ```
 
@@ -190,12 +190,11 @@ const result = yield * sandbox.exec("python3 main.py sam", { cwd: "/work" });
 
 ```typescript
 const decoder = new TextDecoder();
-const process = yield * sandbox.start("python3 -m unittest", { cwd: "/work" });
-yield *
-  process.output.pipe(
-    Stream.runForEach((chunk) => Effect.logInfo(chunk.fd, decoder.decode(chunk.data))),
-  );
-const { exitCode } = yield * process.wait;
+const process = yield* sandbox.start("python3 -m unittest", { cwd: "/work" });
+yield* process.output.pipe(
+  Stream.runForEach((chunk) => Effect.logInfo(chunk.fd, decoder.decode(chunk.data))),
+);
+const { exitCode } = yield* process.wait;
 ```
 
 `start` returns a `Process` with its `output`, `write`, `kill` and `wait`. Closing the scope detaches; the process keeps running in the sandbox.
@@ -205,10 +204,10 @@ const { exitCode } = yield * process.wait;
 ## Read and write files
 
 ```typescript
-yield * sandbox.files.write("/work/notes.txt", "remember this");
-const text = yield * sandbox.files.readText("/work/notes.txt");
-const entries = yield * sandbox.files.list("/work");
-yield * sandbox.files.remove("/work/notes.txt");
+yield* sandbox.files.write("/work/notes.txt", "remember this");
+const text = yield* sandbox.files.readText("/work/notes.txt");
+const entries = yield* sandbox.files.list("/work");
+yield* sandbox.files.remove("/work/notes.txt");
 ```
 
 `write` creates the file's parent directories. `files` also has `read` for bytes, `stat` and `makeDir`. Files live on the sandbox's own disk and are gone when it stops.
@@ -217,16 +216,14 @@ yield * sandbox.files.remove("/work/notes.txt");
 
 ```typescript
 const decoder = new TextDecoder();
-const pty = yield * sandbox.pty.open({ cols: 80, rows: 24 });
-const output =
-  yield *
-  pty.output.pipe(
-    Stream.map((chunk) => decoder.decode(chunk)),
-    Stream.mkString,
-    Effect.forkScoped,
-  );
-yield * pty.write("ls /work; exit\n");
-const text = yield * Fiber.join(output);
+const pty = yield* sandbox.pty.open({ cols: 80, rows: 24 });
+const output = yield* pty.output.pipe(
+  Stream.map((chunk) => decoder.decode(chunk)),
+  Stream.mkString,
+  Effect.forkScoped,
+);
+yield* pty.write("ls /work; exit\n");
+const text = yield* Fiber.join(output);
 ```
 
 `pty.output` streams the terminal's bytes until its shell exits, and `pty.resize` changes its size. The shell is `bash` when the image has it, and `sh` otherwise.
@@ -234,8 +231,8 @@ const text = yield * Fiber.join(output);
 ## Call a port
 
 ```typescript
-const port = yield * sandbox.getTcpPort(8080);
-const response = yield * port.fetch(HttpClientRequest.get("/health"));
+const port = yield* sandbox.getTcpPort(8080);
+const response = yield* port.fetch(HttpClientRequest.get("/health"));
 ```
 
 `getTcpPort` reaches any port a process in the sandbox listens on, not only the Task's own. `port.fetch` also takes the request the Function received and proxies it to the port, and `port.url` is the port's address inside the VPC.
@@ -295,13 +292,13 @@ export default class MySandbox extends AWS.ECS.Task<
 Deploy bundles the program into an image, `oven/bun:1` unless you set `image`, and pushes it to a repository in your account. Pass the class to `CreateSandbox` where `MyImage` went:
 
 ```typescript
-const sandboxes = yield * AWS.ECS.CreateSandbox(Capacity, MySandbox);
+const sandboxes = yield* AWS.ECS.CreateSandbox(Capacity, MySandbox);
 ```
 
 The handle then has every method the program returns, with its types:
 
 ```typescript
-const greeting = yield * sandbox.hello("sam");
+const greeting = yield* sandbox.hello("sam");
 ```
 
 Use them for work you'd rather write once inside the sandbox than compose from commands. Terminals need the program to run on Bun, which the default image does.
@@ -309,7 +306,7 @@ Use them for work you'd rather write once inside the sandbox than compose from c
 ## Stop a sandbox
 
 ```typescript
-yield * sandbox.kill();
+yield* sandbox.kill();
 ```
 
 `kill` stops the task. `connect` and `list` stop returning it at once, while ECS can take a minute or so to shut the task down.
@@ -323,42 +320,42 @@ Sandboxes aren't resources in your Stack. Each carries the tags `alchemy::stack`
 A handle needs something inside the sandbox to answer it, and ECS provides nothing. For a Task with an image, the binding adds the agent to the Task's task definition. Your image stays as you built it.
 
 <Tree
-nodes={[
-{
-id: "task",
-label: "user-42",
-type: "Nitro Sandbox · task",
-tone: "accent",
-icon: "box",
-areas: ["app vol", "app copy"],
-phoneAreas: ["app", "vol", "copy"],
-colGap: 6.5,
-},
-{
-id: "app",
-label: "MyImage",
-type: "container · your image",
-parent: "task",
-specs: [
-["entry point", "the agent"],
-["then runs", "ENTRYPOINT + CMD"],
-["listens on", "port 2468"],
-],
-},
-{ id: "vol", label: "/opt/alchemy/sandbox", type: "task volume", parent: "task", icon: "hard-drive" },
-{
-id: "copy",
-label: "alchemy-sandbox-agent",
-type: "container · exits",
-parent: "task",
-tone: "muted",
-},
-]}
-links={[
-{ from: "app", to: "vol", label: "mounts" },
-{ from: "copy", to: "vol", label: "copies agent" },
-]}
-caption="One sandbox is one task with two containers in one VM. The agent's container fills a volume and exits. Your image's container mounts it read-only and starts the agent, which runs the image's own process."
+  nodes={[
+    {
+      id: "task",
+      label: "user-42",
+      type: "Nitro Sandbox · task",
+      tone: "accent",
+      icon: "box",
+      areas: ["app vol", "app copy"],
+      phoneAreas: ["app", "vol", "copy"],
+      colGap: 6.5,
+    },
+    {
+      id: "app",
+      label: "MyImage",
+      type: "container · your image",
+      parent: "task",
+      specs: [
+        ["entry point", "the agent"],
+        ["then runs", "ENTRYPOINT + CMD"],
+        ["listens on", "port 2468"],
+      ],
+    },
+    { id: "vol", label: "/opt/alchemy/sandbox", type: "task volume", parent: "task", icon: "hard-drive" },
+    {
+      id: "copy",
+      label: "alchemy-sandbox-agent",
+      type: "container · exits",
+      parent: "task",
+      tone: "muted",
+    },
+  ]}
+  links={[
+    { from: "app", to: "vol", label: "mounts" },
+    { from: "copy", to: "vol", label: "copies agent" },
+  ]}
+  caption="One sandbox is one task with two containers in one VM. The agent's container fills a volume and exits. Your image's container mounts it read-only and starts the agent, which runs the image's own process."
 />
 
 The container `alchemy-sandbox-agent` starts first. It copies the agent and its runtime into a volume of the task, and exits.
@@ -437,11 +434,9 @@ The code you run shares the sandbox's VM with the agent or program that answers 
 Only a Lambda Function is attached to the subnets for you. A host that already runs in the VPC, like an ECS Service, reaches sandboxes through a security group of your own that admits it: pass `securityGroups` to `CreateSandbox`, and every sandbox joins them next to the capacity provider's group.
 
 ```typescript
-const sandboxes =
-  yield *
-  AWS.ECS.CreateSandbox(Capacity, MyImage, {
-    securityGroups: [sandboxAccess.groupId],
-  });
+const sandboxes = yield* AWS.ECS.CreateSandbox(Capacity, MyImage, {
+  securityGroups: [sandboxAccess.groupId],
+});
 ```
 
 ## Where next

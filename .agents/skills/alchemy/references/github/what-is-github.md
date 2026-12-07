@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/github/what-is-github
      upstream: website/src/content/docs/github/what-is-github.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is GitHub?
 
@@ -11,15 +11,15 @@ GitHub hosts your code, and it's also part of how your code reaches production. 
 Take one setup: a repository whose Actions workflow deploys to a cloud with a credential the Stack created, and comments each preview's URL on its pull request. The Stack stores a cloud role in the repository's Actions secrets. A workflow run uses it to deploy, a production environment keeps its own secret for production jobs, and the run comments on the pull request.
 
 <Tree
-nodes={[
-{ id: "org", label: "my-org", type: "organization", icon: "brand:github" },
-{ id: "repo", label: "my-org/api", type: "repository", parent: "org", wide: true, dashed: true, icon: "book-marked" },
-{ id: "secret", label: "DEPLOY_ROLE", type: "Actions secret · every job", parent: "repo", icon: "key-round" },
-{ id: "run", label: "workflow run", type: "on push or pull request", parent: "repo", tone: "accent", icon: "play", specs: [["comments on", "the pull request"]] },
-{ id: "env", label: "production", type: "environment", parent: "repo", wide: true, dashed: true, icon: "shield-check" },
-{ id: "envSecret", label: "PROD_ROLE", type: "environment secret · deploy job only", parent: "env", icon: "key-round" },
-]}
-caption="An organization holds repositories, and your Stack sets their secrets. A repository's secrets reach every workflow job, and an environment's secrets reach only the jobs that deploy to it."
+  nodes={[
+    { id: "org", label: "my-org", type: "organization", icon: "brand:github" },
+    { id: "repo", label: "my-org/api", type: "repository", parent: "org", wide: true, dashed: true, icon: "book-marked" },
+    { id: "secret", label: "DEPLOY_ROLE", type: "Actions secret · every job", parent: "repo", icon: "key-round" },
+    { id: "run", label: "workflow run", type: "on push or pull request", parent: "repo", tone: "accent", icon: "play", specs: [["comments on", "the pull request"]] },
+    { id: "env", label: "production", type: "environment", parent: "repo", wide: true, dashed: true, icon: "shield-check" },
+    { id: "envSecret", label: "PROD_ROLE", type: "environment secret · deploy job only", parent: "env", icon: "key-round" },
+  ]}
+  caption="An organization holds repositories, and your Stack sets their secrets. A repository's secrets reach every workflow job, and an environment's secrets reach only the jobs that deploy to it."
 />
 
 ## Accounts and organizations
@@ -33,7 +33,7 @@ Connect a token once, in [Setup](/github/setup).
 A **repository** holds code and its history, and settings: visibility, the default branch, which merge strategies are allowed, and who may push. In Alchemy, a repository is a resource that converges those settings on every deploy:
 
 ```typescript title="alchemy.run.ts"
-const repo = yield * GitHub.Repository("api", { owner: "my-org", name: "api", autoInit: true });
+const repo = yield* GitHub.Repository("api", { owner: "my-org", name: "api", autoInit: true });
 ```
 
 Destroying the Stack keeps the repository by default. Its history is worth more than any one deploy.
@@ -53,12 +53,11 @@ A workflow reads its configuration from **variables** and its credentials from *
 Alchemy sets them from values your Stack produces, so a credential goes from the cloud to CI without anyone copying it:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  GitHub.Variables({
-    owner: "my-org",
-    repository: "api",
-    variables: { AWS_ROLE_ARN: role.roleArn },
-  });
+yield* GitHub.Variables({
+  owner: "my-org",
+  repository: "api",
+  variables: { AWS_ROLE_ARN: role.roleArn },
+});
 ```
 
 See [Actions secrets & variables](/github/actions-config).
@@ -76,11 +75,10 @@ A **webhook** sends an HTTP request to a URL whenever an event happens in a repo
 In Alchemy, a Worker can subscribe to a repository's events directly, and receive each one typed:
 
 ```typescript title="src/worker.ts"
-yield *
-  GitHub.consumeRepositoryEvents(
-    { owner: "my-org", repository: "api", events: ["push", "pull_request"], secret },
-    (event) => Effect.log(`received ${event.name}`),
-  );
+yield* GitHub.consumeRepositoryEvents(
+  { owner: "my-org", repository: "api", events: ["push", "pull_request"], secret },
+  (event) => Effect.log(`received ${event.name}`),
+);
 ```
 
 See [Webhooks & events](/github/events).

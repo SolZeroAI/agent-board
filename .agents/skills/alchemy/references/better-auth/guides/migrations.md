@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/guides/migrations
      upstream: website/src/content/docs/better-auth/guides/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -78,16 +78,16 @@ Use a maintenance window for changes incompatible with running instances. Rollin
 
 ## Choose the migration transport
 
-| Database layer   | Migration connection                               |
-| ---------------- | -------------------------------------------------- |
-| D1               | D1 HTTP API, or the local simulator                |
-| Neon             | Serverless driver and supplied connection URL      |
-| Aurora Data API  | RDS Data API with deployment credentials           |
-| Hyperdrive       | Origin connection supplied to the layer            |
+| Database layer | Migration connection |
+| --- | --- |
+| D1 | D1 HTTP API, or the local simulator |
+| Neon | Serverless driver and supplied connection URL |
+| Aurora Data API | RDS Data API with deployment credentials |
+| Hyperdrive | Origin connection supplied to the layer |
 | Postgres / MySQL | Connection URL, or a separate migration connection |
-| SQLite           | Same local database file                           |
-| Drizzle          | Application-owned migration tooling                |
-| Memory           | No SQL migration                                   |
+| SQLite | Same local database file |
+| Drizzle | Application-owned migration tooling |
+| Memory | No SQL migration |
 
 Runtime connectivity does not prove deploy-time connectivity. In particular, Hyperdrive migrations need access to the origin database rather than the Worker's runtime binding.
 
@@ -96,18 +96,16 @@ Runtime connectivity does not prove deploy-time connectivity. In particular, Hyp
 In `worker.ts` above, replace the `BetterAuth` call with:
 
 ```typescript
-const auth =
-  yield *
-  BetterAuth({
-    basePath: "/api/auth",
-    migrate: false,
-    emailAndPassword: { enabled: true },
-    user: {
-      additionalFields: {
-        timezone: { type: "string", required: false },
-      },
+const auth = yield* BetterAuth({
+  basePath: "/api/auth",
+  migrate: false,
+  emailAndPassword: { enabled: true },
+  user: {
+    additionalFields: {
+      timezone: { type: "string", required: false },
     },
-  });
+  },
+});
 ```
 
 With `migrate: false`, your schema pipeline must create the matching tables, columns, and indexes before deployment. Do not use it to hide a failed migration; requesting `migrate: true` with Memory or Drizzle fails because those layers do not support automatic migrations.

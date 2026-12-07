@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/volumes
      upstream: website/src/content/docs/e2b/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -11,18 +11,18 @@ A **volume** is a filesystem that lives outside any sandbox. A sandbox mounts it
 ## Files outlive the sandbox
 
 <Timeline
-end={10}
-lanes={[
-{ id: "vol", label: "Cache", type: "volume" },
-{ id: "a", label: "build 1", type: "sandbox" },
-{ id: "b", label: "build 2", type: "sandbox" },
-]}
-bars={[
-{ lane: "vol", start: 0, end: 10, label: "files in /cache", tone: "accent" },
-{ lane: "a", start: 1, end: 4, label: "fills /cache" },
-{ lane: "b", start: 6, end: 9, label: "reuses /cache" },
-]}
-caption="Each build sandbox mounts Cache at /cache. The first fills it and is killed; the files stay on the volume, and the next build starts with them."
+  end={10}
+  lanes={[
+    { id: "vol", label: "Cache", type: "volume" },
+    { id: "a", label: "build 1", type: "sandbox" },
+    { id: "b", label: "build 2", type: "sandbox" },
+  ]}
+  bars={[
+    { lane: "vol", start: 0, end: 10, label: "files in /cache", tone: "accent" },
+    { lane: "a", start: 1, end: 4, label: "fills /cache" },
+    { lane: "b", start: 6, end: 9, label: "reuses /cache" },
+  ]}
+  caption="Each build sandbox mounts Cache at /cache. The first fills it and is killed; the files stay on the volume, and the next build starts with them."
 />
 
 E2B enables volumes per team. On a team without them, deploying a volume fails with `VolumesNotEnabled`.
@@ -56,10 +56,10 @@ E2B attaches volumes only when a sandbox is created, so changing `mounts` replac
 
 ```typescript
 // in the Worker's construction
-const cache = yield * E2B.MountVolume(Cache, { path: "/cache" });
-const sandboxes = yield * E2B.CreateSandbox(MyTemplate);
+const cache = yield* E2B.MountVolume(Cache, { path: "/cache" });
+const sandboxes = yield* E2B.CreateSandbox(MyTemplate);
 // in fetch
-const sandbox = yield * sandboxes.create({ mounts: [cache] });
+const sandbox = yield* sandboxes.create({ mounts: [cache] });
 ```
 
 `MountVolume` returns a reference with the entry's fields, so it goes straight into `mounts`. Provide `E2B.MountVolumeLive`.
@@ -94,10 +94,10 @@ Inside a template program, the mount becomes part of the template. Every sandbox
 ## Create a volume per user
 
 ```typescript
-const volumes = yield * E2B.CreateVolume();
+const volumes = yield* E2B.CreateVolume();
 // in fetch:
-const home = yield * volumes.getOrCreate(`home-${user}`);
-const sandbox = yield * sandboxes.create({ mounts: [{ volume: home, path: "/home/user/work" }] });
+const home = yield* volumes.getOrCreate(`home-${user}`);
+const sandbox = yield* sandboxes.create({ mounts: [{ volume: home, path: "/home/user/work" }] });
 ```
 
 Provide `E2B.CreateVolumeHttp`. Runtime volumes are not deleted when you destroy the Worker: call `volumes.delete(home.volumeId)` when the user goes away.
@@ -105,10 +105,10 @@ Provide `E2B.CreateVolumeHttp`. Runtime volumes are not deleted when you destroy
 ## Read files without a sandbox
 
 ```typescript
-const reports = yield * E2B.ReadVolume(Reports);
+const reports = yield* E2B.ReadVolume(Reports);
 // in fetch:
-const report = yield * reports.readText("/report.json");
-const entries = yield * reports.list("/");
+const report = yield* reports.readText("/report.json");
+const entries = yield* reports.list("/");
 ```
 
 Provide `E2B.ReadVolumeHttp`. The client uses the volume's own token, looked up with the host's API key.
@@ -116,11 +116,11 @@ Provide `E2B.ReadVolumeHttp`. The client uses the volume's own token, looked up 
 ## Write files without a sandbox
 
 ```typescript
-const inputs = yield * E2B.WriteVolume(Inputs);
+const inputs = yield* E2B.WriteVolume(Inputs);
 // in fetch:
-yield * inputs.write("/task.json", JSON.stringify(task));
-yield * inputs.makeDir("/results");
-yield * inputs.remove("/old");
+yield* inputs.write("/task.json", JSON.stringify(task));
+yield* inputs.makeDir("/results");
+yield* inputs.remove("/old");
 ```
 
 `E2B.ReadWriteVolume` does both. A runtime volume's `files` is a read-write client too.

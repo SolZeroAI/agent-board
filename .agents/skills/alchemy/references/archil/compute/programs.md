@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/compute/programs
      upstream: website/src/content/docs/archil/compute/programs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Programs
 
@@ -15,7 +15,7 @@ sandbox boots. The program's port gets a public `https://` URL.
 ## The service manager keeps it running
 
 <Shell
-shell={{
+  shell={{
     label: "Api",
     type: "sandbox · https://3000-….archil.app",
     icon: "brand:archil",
@@ -28,7 +28,7 @@ shell={{
       { label: "/data", type: "Dataset · read-only", icon: "hard-drive" },
     ],
   }}
-caption="The program is a service inside its sandbox. The service manager restarts it if it crashes, and starts it each time the sandbox boots. Disks it binds are mounted before it starts."
+  caption="The program is a service inside its sandbox. The service manager restarts it if it crashes, and starts it each time the sandbox boots. Disks it binds are mounted before it starts."
 />
 
 ## Write an Effect program
@@ -112,8 +112,10 @@ reading files by key without a mount:
 +      fetch: Effect.map(files.getText("README.md"), (text) => HttpServerResponse.text(text)),
     };
 -  }),
-+  }).pipe(Effect.provide(Archil.ReadDiskHttp)),
++  }).pipe(Effect.provide(Layer.mergeAll(Archil.ReadDiskHttp, Gateway.Unprotected))),
 ```
+
+`Gateway.Unprotected` (from `alchemy/Gateway`) lets the disk's keys live in the sandbox, which is fine while the sandbox runs only this program. For a sandbox that runs code you don't trust, give it a [gateway](/ai/sandbox-gateway) instead, and the deploy fails if you provide neither.
 
 ## Write an async program
 

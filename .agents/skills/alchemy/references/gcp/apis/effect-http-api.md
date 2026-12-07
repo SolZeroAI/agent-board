@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/apis/effect-http-api
      upstream: website/src/content/docs/gcp/apis/effect-http-api.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect HTTP API on Cloud Run
 
@@ -54,7 +54,9 @@ export const createJob = HttpApiEndpoint.post("createJob", "/", {
   payload: Schema.Struct({ content: Schema.String }),
 });
 
-export const JobApi = HttpApi.make("JobApi").add(HttpApiGroup.make("Jobs").add(getJob, createJob));
+export const JobApi = HttpApi.make("JobApi").add(
+  HttpApiGroup.make("Jobs").add(getJob, createJob),
+);
 ```
 
 `JobApi` is a plain value. The server and the client both import it.
@@ -118,7 +120,11 @@ export default class JobService extends GCP.Function<JobService>()(
     };
   }).pipe(
     Effect.provide(
-      Layer.mergeAll(GCP.Firestore.ReadWriteDatabaseHttp, HttpPlatform.layer, Etag.layer),
+      Layer.mergeAll(
+        GCP.Firestore.ReadWriteDatabaseHttp,
+        HttpPlatform.layer,
+        Etag.layer,
+      ),
     ),
   ),
 ) {}
@@ -182,7 +188,9 @@ test(
 
     const jobId = yield* client.Jobs.createJob({
       payload: { content: "Ship the docs" },
-    }).pipe(Effect.retry({ schedule: Schedule.exponential("1 second"), times: 8 }));
+    }).pipe(
+      Effect.retry({ schedule: Schedule.exponential("1 second"), times: 8 }),
+    );
 
     const job = yield* client.Jobs.getJob({ query: { jobId } });
     expect(job.content).toBe("Ship the docs");
@@ -207,8 +215,8 @@ service. `GCP.Run.InvokeService` with `api` returns a typed
 
 ```typescript
 // inside the calling service's Effect
-const jobs = yield * GCP.Run.InvokeService(JobService, { api: JobApi });
-const job = yield * jobs.Jobs.getJob({ query: { jobId } });
+const jobs = yield* GCP.Run.InvokeService(JobService, { api: JobApi });
+const job = yield* jobs.Jobs.getJob({ query: { jobId } });
 ```
 
 `GCP.Run.ServeHttpApi` is a shorter way to serve the API. It adds the
@@ -241,8 +249,8 @@ export default class JobSidecar extends GCP.Run.Container<JobSidecar>()(
 
 ```typescript
 // inside the calling service's Effect
-const jobs = yield * GCP.Run.bindContainer(JobSidecar, { api: JobApi });
-const job = yield * jobs.Jobs.getJob({ query: { jobId } });
+const jobs = yield* GCP.Run.bindContainer(JobSidecar, { api: JobApi });
+const job = yield* jobs.Jobs.getJob({ query: { jobId } });
 ```
 
 ## Where next

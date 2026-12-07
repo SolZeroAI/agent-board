@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/annotations
      upstream: website/src/content/docs/domain/annotations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Annotations
 
@@ -16,8 +16,7 @@ Give each declaration a `description`, written for the person or agent who will 
 export class WithdrawMoney extends Domain.Command(
   "WithdrawMoney",
   {
-    target: AccountId,
-    input: { amount: Schema.Int },
+    input: { accountId: AccountId, amount: Schema.Int },
     events: [MoneyWithdrawn],
     rejects: [NotOpen, InsufficientFunds],
   },
@@ -59,14 +58,10 @@ export class BankApi extends Domain.Api(
 A [rejection](/domain/command#annotate-a-rejection) is a `Schema.TaggedError`, so its annotations are also its Schema's, and it takes any annotation Effect's Schema does. An HTTP API answers with the status in `httpApiStatus`, and the error's JSON Schema carries the description.
 
 ```typescript title="src/NotOwner.rejection.ts"
-export class NotOwner extends Domain.Rejection(
-  "NotOwner",
-  {},
-  {
-    httpApiStatus: 403,
-    description: "Only the account's owner may do this.",
-  },
-) {}
+export class NotOwner extends Domain.Rejection("NotOwner", {}, {
+  httpApiStatus: 403,
+  description: "Only the account's owner may do this.",
+}) {}
 ```
 
 An event's annotations are its Schema's annotations too.
@@ -88,14 +83,13 @@ declare module "@alchemy.run/domain" {
 export class WithdrawMoney extends Domain.Command(
   "WithdrawMoney",
   {
-    target: AccountId,
-    input: { amount: Schema.Int },
+    input: { accountId: AccountId, amount: Schema.Int },
     events: [MoneyWithdrawn],
     rejects: [NotOpen, InsufficientFunds],
   },
   {
     description: "Take money out of an account. The amount is in cents.",
-    examples: [{ target: "a-1", input: { amount: 2_000 } }],
+    examples: [{ input: { accountId: "a-1", amount: 2_000 } }],
   },
 ) {}
 ```

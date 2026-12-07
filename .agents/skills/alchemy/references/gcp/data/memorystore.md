@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/data/memorystore
      upstream: website/src/content/docs/gcp/data/memorystore.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Memorystore
 
@@ -15,13 +15,13 @@ binding.
 A Memorystore instance has a private IP in one of your VPC networks and nothing public. Cloud Run services run outside every VPC, so a service that uses Redis needs **Direct VPC egress**: an interface of its own on that network.
 
 <Tree
-nodes={[
-{ id: "vpc", label: "default", type: "VPC network" },
-{ id: "subnet", label: "default", type: "subnet · us-central1", parent: "vpc", dashed: true },
-{ id: "redis", label: "Cache", type: "Redis · 10.12.0.3:6379", parent: "subnet", tone: "accent" },
-{ id: "nic", label: "Api's interface", type: "Direct VPC egress", parent: "subnet" },
-]}
-caption="The Redis instance and the service's egress interface sit in the same subnet, so the service reaches the private IP. Without the interface, there's no route to it."
+  nodes={[
+    { id: "vpc", label: "default", type: "VPC network" },
+    { id: "subnet", label: "default", type: "subnet · us-central1", parent: "vpc", dashed: true },
+    { id: "redis", label: "Cache", type: "Redis · 10.12.0.3:6379", parent: "subnet", tone: "accent" },
+    { id: "nic", label: "Api's interface", type: "Direct VPC egress", parent: "subnet" },
+  ]}
+  caption="The Redis instance and the service's egress interface sit in the same subnet, so the service reaches the private IP. Without the interface, there's no route to it."
 />
 
 ## Create an instance
@@ -87,13 +87,11 @@ Without `vpcAccess`, every command times out.
 providers: `get`, `set`, `incr`, `expire`, `pipeline`, and the rest.
 
 ```typescript
-const [, count, ttl] =
-  yield *
-  redis.pipeline([
-    ["SET", "rate:alice", "0", "EX", 60, "NX"],
-    ["INCR", "rate:alice"],
-    ["TTL", "rate:alice"],
-  ]);
+const [, count, ttl] = yield* redis.pipeline([
+  ["SET", "rate:alice", "0", "EX", 60, "NX"],
+  ["INCR", "rate:alice"],
+  ["TTL", "rate:alice"],
+]);
 ```
 
 `ReadRedis` and `WriteRedis` limit the service to read or write

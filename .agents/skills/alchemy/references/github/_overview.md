@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/github
      upstream: website/src/content/docs/github/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # GitHub
 
@@ -17,30 +17,28 @@ Actions builds, tests and deploys on every push, using credentials kept in its s
 A repository, with its settings kept in code:
 
 ```typescript title="alchemy.run.ts"
-const repo = yield * GitHub.Repository("api", { owner: "my-org", name: "api", autoInit: true });
+const repo = yield* GitHub.Repository("api", { owner: "my-org", name: "api", autoInit: true });
 ```
 
 Actions variables set from another resource's outputs:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  GitHub.Variables({
-    owner: "my-org",
-    repository: "api",
-    variables: { AWS_ROLE_ARN: role.roleArn, AWS_REGION: region },
-  });
+yield* GitHub.Variables({
+  owner: "my-org",
+  repository: "api",
+  variables: { AWS_ROLE_ARN: role.roleArn, AWS_REGION: region },
+});
 ```
 
 And one comment per pull request, updated on every deploy with the preview's URL:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  GitHub.Comment("preview-comment", {
-    owner: "my-org",
-    repository: "api",
-    issueNumber: yield * Config.Number("PULL_REQUEST"),
-    body: Output.interpolate`Preview: ${website.url}`,
-  });
+yield* GitHub.Comment("preview-comment", {
+  owner: "my-org",
+  repository: "api",
+  issueNumber: yield* Config.Number("PULL_REQUEST"),
+  body: Output.interpolate`Preview: ${website.url}`,
+});
 ```
 
 ## Where to start

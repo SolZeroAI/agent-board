@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/mysql
      upstream: website/src/content/docs/railway/data/mysql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # MySQL
 
@@ -22,8 +22,8 @@ Pass a Project. Alchemy generates a unique name, password, volume,
 and a public TCP proxy.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const db = yield * Railway.MySQL("Db", { project: site });
+const site = yield* Railway.Project("Site");
+const db = yield* Railway.MySQL("Db", { project: site });
 ```
 
 :::caution[Changing `project` replaces MySQL]
@@ -75,12 +75,10 @@ resolved URI, pass [`Railway.ref`](/providers/railway/ref)
 `publicConnectionUri` is `{domain}:{proxyPort}` for laptop access.
 
 ```typescript
-const db =
-  yield *
-  Railway.MySQL("Db", {
-    project: site,
-    public: false,
-  });
+const db = yield* Railway.MySQL("Db", {
+  project: site,
+  public: false,
+});
 ```
 
 ## Where next

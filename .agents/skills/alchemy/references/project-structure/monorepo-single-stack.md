@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/project-structure/monorepo-single-stack
      upstream: website/src/content/docs/project-structure/monorepo-single-stack.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Single Stack
 
@@ -73,12 +73,12 @@ A Worker declared in `backend/` with `main: "src/worker.ts"` resolves to
 
 Anchor every path to the file that declares it, using `import.meta`:
 
-| Declaring                                 | Use                                                         |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| a Worker whose defining file is its entry | `main: import.meta.url`                                     |
-| a Worker with a separate entry file       | `main: new URL("./src/worker.ts", import.meta.url).href`    |
-| a Vite website in a subdirectory          | `rootDir: path.resolve(import.meta.dirname, "frontend")`    |
-| a custom Worker entry inside a Vite app   | `vite: { main: "src/worker.ts" }` — resolves from `rootDir` |
+| Declaring                                  | Use                                                     |
+| ------------------------------------------ | ------------------------------------------------------- |
+| a Worker whose defining file is its entry  | `main: import.meta.url`                                 |
+| a Worker with a separate entry file        | `main: new URL("./src/worker.ts", import.meta.url).href` |
+| a Vite website in a subdirectory           | `rootDir: path.resolve(import.meta.dirname, "frontend")` |
+| a custom Worker entry inside a Vite app    | `vite: { main: "src/worker.ts" }` — resolves from `rootDir` |
 
 `import.meta.url` and `import.meta.dirname` always point at the file being
 evaluated, so the resource resolves the same way no matter which directory
@@ -116,11 +116,9 @@ shares its typed client with the frontend — see
 ## The Vite website
 
 ```typescript
-const website =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    rootDir: path.resolve(import.meta.dirname, "frontend"),
-  });
+const website = yield* Cloudflare.Website.Vite("Website", {
+  rootDir: path.resolve(import.meta.dirname, "frontend"),
+});
 ```
 
 `rootDir` is Vite's `root` — where `index.html`, `vite.config.ts`, and the
@@ -131,14 +129,12 @@ workspace root, so point it at the app's directory explicitly. Anchoring with
 ## Wire the Worker's URL into the frontend
 
 ```typescript
-const website =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    rootDir: path.resolve(import.meta.dirname, "frontend"),
-    env: {
-      VITE_API_URL: backend.url.as<string>(),
-    },
-  });
+const website = yield* Cloudflare.Website.Vite("Website", {
+  rootDir: path.resolve(import.meta.dirname, "frontend"),
+  env: {
+    VITE_API_URL: backend.url.as<string>(),
+  },
+});
 ```
 
 `backend.url` is an `Output<string>` — passing it into `env` makes Alchemy
@@ -161,17 +157,15 @@ If the app ships its own Worker module (extra handlers, Durable Objects),
 point `vite.main` at it:
 
 ```typescript
-const website =
-  yield *
-  Cloudflare.Website.Vite("Website", {
-    rootDir: path.resolve(import.meta.dirname, "frontend"),
-    vite: {
-      main: "src/worker.ts",
-    },
-  });
+const website = yield* Cloudflare.Website.Vite("Website", {
+  rootDir: path.resolve(import.meta.dirname, "frontend"),
+  vite: {
+    main: "src/worker.ts",
+  },
+});
 ```
 
-`vite.main` is the one relative path that does _not_ resolve from the
+`vite.main` is the one relative path that does *not* resolve from the
 workspace root — it resolves from `rootDir`, so `src/worker.ts` means
 `frontend/src/worker.ts`.
 
@@ -193,7 +187,7 @@ export const Api = Cloudflare.Worker("Api", {
 
 ```typescript
 // alchemy.run.ts
-const api = yield * Api;
+const api = yield* Api;
 ```
 
 ## Deploy

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale
      upstream: website/src/content/docs/planetscale/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # PlanetScale
 
@@ -15,30 +15,25 @@ PlanetScale is likely the fastest managed Postgres and MySQL you can buy, at a p
 A database, a branch for this stage, and a role to connect with:
 
 ```typescript title="alchemy.run.ts"
-const database =
-  yield *
-  Planetscale.PostgresDatabase("app-db", {
-    region: { slug: "us-east" },
-    clusterSize: "PS_10",
-    migrations: "./migrations",
-  });
+const database = yield* Planetscale.PostgresDatabase("app-db", {
+  region: { slug: "us-east" },
+  clusterSize: "PS_10",
+  migrations: "./migrations",
+});
 
-const branch = yield * Planetscale.PostgresBranch("app-branch", { database, isProduction: false });
+const branch = yield* Planetscale.PostgresBranch("app-branch", { database, isProduction: false });
 
-const role =
-  yield *
-  Planetscale.PostgresRole("app-role", {
-    database,
-    branch,
-    inheritedRoles: ["postgres"],
-  });
+const role = yield* Planetscale.PostgresRole("app-role", {
+  database,
+  branch,
+  inheritedRoles: ["postgres"],
+});
 ```
 
 The role's `origin` connects anything that speaks Postgres. On Cloudflare, give it to Hyperdrive:
 
 ```typescript title="alchemy.run.ts"
-const hyperdrive =
-  yield * Cloudflare.Hyperdrive.Connection("app-hyperdrive", { origin: role.origin });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", { origin: role.origin });
 ```
 
 ## Where to start

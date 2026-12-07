@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/server
      upstream: website/src/content/docs/git/blocks/server.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # HTTP routes
 
@@ -30,17 +30,17 @@ class AppApi extends HttpApi.make("app")
   .add(AppRoutes)
   .middleware(Authentication) {}
 
-const MeLive = HttpApiBuilder.group(AppApi, "app", (h) => h.handle("me", () => CurrentUser));
-const ReposLive = HttpApiBuilder.group(AppApi, "repos", (h) =>
-  Effect.map(Git.Handlers, (defaults) => h.handleAll(defaults.repos)),
+const MeLive = HttpApiBuilder.group(AppApi, "app", h =>
+  h.handle("me", () => CurrentUser),
 );
-const ProtocolLive = HttpApiBuilder.group(AppApi, "protocol", (h) =>
-  Effect.map(Git.Handlers, (defaults) =>
-    h
-      .handleRaw("infoRefs", defaults.protocol.infoRefs)
-      .handleRaw("uploadPack", defaults.protocol.uploadPack)
-      .handleRaw("receivePack", receivePack),
-  ),
+const ReposLive = HttpApiBuilder.group(AppApi, "repos", h =>
+  Effect.map(Git.Handlers, defaults => h.handleAll(defaults.repos)),
+);
+const ProtocolLive = HttpApiBuilder.group(AppApi, "protocol", h =>
+  Effect.map(Git.Handlers, defaults => h
+    .handleRaw("infoRefs", defaults.protocol.infoRefs)
+    .handleRaw("uploadPack", defaults.protocol.uploadPack)
+    .handleRaw("receivePack", receivePack)),
 );
 const PublicRoutes = HttpApiBuilder.layer(AppApi).pipe(
   Layer.provide(Layer.mergeAll(ReposLive, ProtocolLive, MeLive)),
@@ -92,13 +92,11 @@ class AppRoutes extends HttpApiGroup.make("app").add(
 class AppApi extends HttpApi.make("app").add(AppRoutes) {}
 
 const MeLive = HttpApiBuilder.group(AppApi, "app", (h) =>
-  h.handle("me", () =>
-    Effect.gen(function* () {
-      const { user } = yield* Session;
-      if (user === null) return yield* new Unauthorized();
-      return user;
-    }),
-  ),
+  h.handle("me", () => Effect.gen(function* () {
+    const { user } = yield* Session;
+    if (user === null) return yield* new Unauthorized();
+    return user;
+  })),
 );
 ```
 
@@ -127,7 +125,7 @@ const HttpLive = Layer.mergeAll(PublicRoutes, Git.InternalApiLive).pipe(
   Layer.provide(Http.Platform),
 );
 
-const fetch = yield * HttpRouter.toHttpEffect(HttpLive);
+const fetch = yield* HttpRouter.toHttpEffect(HttpLive);
 return { fetch };
 ```
 
@@ -143,16 +141,13 @@ and merge your replacement group after the default `Git.GroupsLive`:
 
 ```typescript
 const GitHubLive = HttpApiBuilder.group(Git.Api, "github", (h) =>
-  Effect.map(Git.Handlers, (git) =>
-    h.handleAll({
-      ...git.github,
-      user: () =>
-        Effect.gen(function* () {
-          const { user } = yield* Session;
-          return HttpServerResponse.jsonUnsafe({ login: user?.id });
-        }),
+  Effect.map(Git.Handlers, (git) => h.handleAll({
+    ...git.github,
+    user: () => Effect.gen(function* () {
+      const { user } = yield* Session;
+      return HttpServerResponse.jsonUnsafe({ login: user?.id });
     }),
-  ),
+  })),
 );
 
 const CustomGitRoutes = HttpApiBuilder.layer(Git.Api).pipe(
@@ -172,14 +167,13 @@ For a subset or modified endpoint schema, use `HttpApiBuilder.group` against
 the schema you are serving:
 
 ```typescript
-class ManagementApi extends HttpApi.make("management").add(Git.Repos).prefix("/git") {}
+class ManagementApi extends HttpApi.make("management")
+  .add(Git.Repos).prefix("/git") {}
 
 const ManagementRoutes = HttpApiBuilder.layer(ManagementApi).pipe(
-  Layer.provide(
-    HttpApiBuilder.group(ManagementApi, "repos", (h) =>
-      Effect.map(Git.Handlers, (git) => h.handleAll(git.repos)),
-    ),
-  ),
+  Layer.provide(HttpApiBuilder.group(ManagementApi, "repos", (h) =>
+    Effect.map(Git.Handlers, (git) => h.handleAll(git.repos)),
+  )),
 );
 ```
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/data/branching
      upstream: website/src/content/docs/neon/data/branching.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Branching
 
@@ -12,26 +12,26 @@ takes seconds regardless of database size — cheap enough to fork a
 branch per stage, per pull request, or per experiment.
 
 <BranchGraph
-end={10}
-branches={[
-{ id: "main", label: "main", type: "production", tone: "accent" },
-{ id: "pr42", label: "pr-42", type: "preview", from: { branch: "main", at: 2.5 }, sharedUntil: 5, until: 8 },
-{ id: "pr43", label: "pr-43", type: "preview", from: { branch: "main", at: 6 }, sharedUntil: 9 },
-]}
-points={[
-{ branch: "main", at: 1, label: "orders table" },
-{ branch: "main", at: 7, label: "new rows" },
-{ branch: "pr42", at: 5, label: "first write" },
-{ branch: "pr42", at: 8, label: "stage destroyed", below: true },
-]}
-caption="A branch starts as a copy-on-write fork, dashed while it still shares its parent's storage and solid once it writes its own. A preview branch goes away with its stage."
+  end={10}
+  branches={[
+    { id: "main", label: "main", type: "production", tone: "accent" },
+    { id: "pr42", label: "pr-42", type: "preview", from: { branch: "main", at: 2.5 }, sharedUntil: 5, until: 8 },
+    { id: "pr43", label: "pr-43", type: "preview", from: { branch: "main", at: 6 }, sharedUntil: 9 },
+  ]}
+  points={[
+    { branch: "main", at: 1, label: "orders table" },
+    { branch: "main", at: 7, label: "new rows" },
+    { branch: "pr42", at: 5, label: "first write" },
+    { branch: "pr42", at: 8, label: "stage destroyed", below: true },
+  ]}
+  caption="A branch starts as a copy-on-write fork, dashed while it still shares its parent's storage and solid once it writes its own. A preview branch goes away with its stage."
 />
 
 ## Create a branch
 
 ```typescript
-const project = yield * Neon.Project("my-project");
-const dev = yield * Neon.Branch("dev-branch", { project });
+const project = yield* Neon.Project("my-project");
+const dev = yield* Neon.Branch("dev-branch", { project });
 ```
 
 With no other props, the branch forks from the project's default
@@ -46,13 +46,11 @@ how to use them.
 `parentBranch` selects which branch to fork from:
 
 ```typescript
-const dev = yield * Neon.Branch("dev", { project });
-const featureBranch =
-  yield *
-  Neon.Branch("feature", {
-    project,
-    parentBranch: dev,
-  });
+const dev = yield* Neon.Branch("dev", { project });
+const featureBranch = yield* Neon.Branch("feature", {
+  project,
+  parentBranch: dev,
+});
 ```
 
 It accepts another `Branch` resource, a `{ branchId: "br-..." }`, or
@@ -66,23 +64,19 @@ project's default branch is the parent.
 Number:
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("at-lsn", {
-    project,
-    parentLsn: "0/3FA01B0",
-  });
+const branch = yield* Neon.Branch("at-lsn", {
+  project,
+  parentLsn: "0/3FA01B0",
+});
 ```
 
 `parentTimestamp` does the same with an ISO-8601 timestamp:
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("before-incident", {
-    project,
-    parentTimestamp: "2026-06-30T12:00:00Z",
-  });
+const branch = yield* Neon.Branch("before-incident", {
+  project,
+  parentTimestamp: "2026-06-30T12:00:00Z",
+});
 ```
 
 The fork point is fixed at creation, so changing `parentLsn` or
@@ -96,12 +90,10 @@ data — useful when the parent holds data that shouldn't leak into
 development branches:
 
 ```typescript
-const schemaBranch =
-  yield *
-  Neon.Branch("schema-only", {
-    project,
-    initSource: "schema-only",
-  });
+const schemaBranch = yield* Neon.Branch("schema-only", {
+  project,
+  initSource: "schema-only",
+});
 ```
 
 The default is `"parent-data"` (schema and data). Like the fork
@@ -115,12 +107,10 @@ timestamp — a safety net for ephemeral preview branches that might
 outlive their deploy:
 
 ```typescript
-const preview =
-  yield *
-  Neon.Branch("preview", {
-    project,
-    expiresAt: "2026-07-08T00:00:00Z",
-  });
+const preview = yield* Neon.Branch("preview", {
+  project,
+  expiresAt: "2026-07-08T00:00:00Z",
+});
 ```
 
 Unlike the fork point, `expiresAt` is mutable: changing or removing
@@ -135,20 +125,18 @@ required to connect at all. `endpoints` overrides the default with
 explicit compute settings:
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("analytics", {
-    project,
-    endpoints: [
-      {
-        type: "read_write",
-        autoscalingLimitMinCu: 0.25,
-        autoscalingLimitMaxCu: 2,
-        suspendTimeoutSeconds: 300,
-      },
-      { type: "read_only" },
-    ],
-  });
+const branch = yield* Neon.Branch("analytics", {
+  project,
+  endpoints: [
+    {
+      type: "read_write",
+      autoscalingLimitMinCu: 0.25,
+      autoscalingLimitMaxCu: 2,
+      suspendTimeoutSeconds: 300,
+    },
+    { type: "read_only" },
+  ],
+});
 ```
 
 `autoscalingLimitMinCu` / `autoscalingLimitMaxCu` bound the compute

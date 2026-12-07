@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/compute/services
      upstream: website/src/content/docs/railway/compute/services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Services
 
@@ -20,14 +20,12 @@ No Docker. No registry. `url` is the generated `*.up.railway.app`
 hostname.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const api =
-  yield *
-  Railway.Service("Api", {
-    project: site,
-    image: "hashicorp/http-echo",
-    port: 5678,
-  });
+const site = yield* Railway.Project("Site");
+const api = yield* Railway.Service("Api", {
+  project: site,
+  image: "hashicorp/http-echo",
+  port: 5678,
+});
 ```
 
 `project` is the parent [Project](/railway/compute/projects). Pass
@@ -59,7 +57,7 @@ export default class Api extends Railway.Service<Api>()(
 
 `main: import.meta.url` is the bundle entrypoint. Alchemy bundles
 this file with Rolldown, generates a Dockerfile (default
-`FROM oven/bun:1`), and uploads the context. Railway builds the
+`FROM node:26-slim`), and uploads the context. Railway builds the
 image.
 
 ## Serve HTTP with `fetch`
@@ -109,8 +107,8 @@ export default class Query extends Railway.Service<Query>()(
 ```
 
 ```typescript
-const query = yield * Railway.bindService(Query);
-const greeting = yield * query.greet("sam");
+const query = yield* Railway.bindService(Query);
+const greeting = yield* query.greet("sam");
 ```
 
 See [Functions](/railway/compute/functions#schemaless-rpc) for the
@@ -169,15 +167,13 @@ There is no IpAssignment resource. Railway's edge terminates TLS on
 across whatever replicas are running. Alchemy does not pin a count.
 
 ```typescript
-const api =
-  yield *
-  Railway.Service("Api", {
-    project: site,
-    image: "hashicorp/http-echo",
-    port: 5678,
-    healthcheck: "/health",
-    healthcheckTimeout: 30,
-  });
+const api = yield* Railway.Service("Api", {
+  project: site,
+  image: "hashicorp/http-echo",
+  port: 5678,
+  healthcheck: "/health",
+  healthcheckTimeout: 30,
+});
 ```
 
 ## GitHub source, build, start, cron
@@ -189,17 +185,15 @@ GitHub connection on the Railway account. `buildCommand` /
 expression.
 
 ```typescript
-const api =
-  yield *
-  Railway.Service("Api", {
-    project: site,
-    repo: "acme/web",
-    branch: "main",
-    rootDirectory: "apps/api",
-    buildCommand: "pnpm build",
-    startCommand: "pnpm start",
-    healthcheck: "/health",
-  });
+const api = yield* Railway.Service("Api", {
+  project: site,
+  repo: "acme/web",
+  branch: "main",
+  rootDirectory: "apps/api",
+  buildCommand: "pnpm build",
+  startCommand: "pnpm start",
+  healthcheck: "/health",
+});
 ```
 
 ## Canvas groups
@@ -209,12 +203,10 @@ databases, volumes, and buckets on the canvas. IaC:
 `group("Backend", [api, worker, db])`.
 
 ```typescript
-const backend =
-  yield *
-  Railway.Group("Backend", {
-    project: site,
-    resources: [api, worker, db],
-  });
+const backend = yield* Railway.Group("Backend", {
+  project: site,
+  resources: [api, worker, db],
+});
 ```
 
 ## What a deploy does
@@ -223,9 +215,9 @@ For an image Service, Alchemy sets `source.image` and deploys with
 `serviceInstanceDeployV2`. Docker is not required.
 
 For an Effect-native Service, Alchemy bundles `main` with Rolldown
-and generates a Dockerfile (`FROM oven/bun:1` unless you pass
-`image`). If the hash matches the last successful deploy, it skips
-the upload. Otherwise it tars the context and uploads it the same
+and generates a Dockerfile (`FROM node:26-slim` unless you pass
+`image`). The container runs the bundle with Node. If the hash
+matches the last successful deploy, it skips the upload. Otherwise it tars the context and uploads it the same
 way `railway up` does. Railway builds and deploys. No local Docker
 daemon. No registry.
 
@@ -251,8 +243,10 @@ export default class Api extends Railway.Service<Api>()(
 ) {}
 ```
 
-Override the base image with `image` (must still run bun when `main`
-is set).
+Override the base image with `image`. When `main` is set, the image
+must have `node` on its `PATH`, because the entrypoint is
+`node /app/index.mjs`. Imports from `bun` or `bun:*` fail at runtime
+even though they bundle.
 
 ## Config
 
@@ -299,7 +293,7 @@ Omit `fetch`. Use `ServerHost.run` for a long-running loop:
 ```typescript
 // src/worker.ts
 import * as Railway from "@alchemy.run/railway";
-import { ServerHost } from "alchemy/Runtime/Process";
+import { ServerHost } from "alchemy/Runtime/ServerHost";
 import * as Effect from "effect/Effect";
 import { Site } from "./project.ts";
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/pull-requests
      upstream: website/src/content/docs/git/pull-requests.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Pull requests
 
@@ -13,17 +13,15 @@ nothing clones a history to answer what changed.
 ## Opening
 
 ```typescript
-const pull =
-  yield *
-  client.pulls.create({
-    params: { owner: "acme", repo: "web" },
-    payload: {
-      title: "Add the pricing page",
-      body: "Closes the last gap in the marketing site.",
-      base: "main",
-      head: "pricing",
-    },
-  });
+const pull = yield* client.pulls.create({
+  params: { owner: "acme", repo: "web" },
+  payload: {
+    title: "Add the pricing page",
+    body: "Closes the last gap in the marketing site.",
+    base: "main",
+    head: "pricing",
+  },
+});
 ```
 
 Branch names may be short or fully qualified. Numbers are per
@@ -33,12 +31,10 @@ repository and start at 1. A missing branch, or `base` equal to
 ## Listing and reading
 
 ```typescript
-const page =
-  yield *
-  client.pulls.list({
-    params: { owner: "acme", repo: "web" },
-    query: { state: "open" }, // "open" | "closed" | "merged" | "all"
-  });
+const page = yield* client.pulls.list({
+  params: { owner: "acme", repo: "web" },
+  query: { state: "open" }, // "open" | "closed" | "merged" | "all"
+});
 ```
 
 Listing is keyset-paginated, newest first. Reading one pull request
@@ -52,17 +48,15 @@ The same machinery works without a pull request:
 
 ```typescript
 // what one commit changed
-yield *
-  client.objects.commitDiff({
-    params: { owner: "acme", repo: "web", oid },
-  });
+yield* client.objects.commitDiff({
+  params: { owner: "acme", repo: "web", oid },
+});
 
 // three-dot comparison between two refs
-yield *
-  client.objects.compare({
-    params: { owner: "acme", repo: "web" },
-    query: { base: "main", head: "pricing" },
-  });
+yield* client.objects.compare({
+  params: { owner: "acme", repo: "web" },
+  query: { base: "main", head: "pricing" },
+});
 ```
 
 Comparison finds the merge base in the commit graph and diffs the two
@@ -72,11 +66,10 @@ changed rather than the size of the repository.
 ## Merging
 
 ```typescript
-yield *
-  client.pulls.merge({
-    params: { owner: "acme", repo: "web", number: 1 },
-    payload: { message: "Add the pricing page (#1)" },
-  });
+yield* client.pulls.merge({
+  params: { owner: "acme", repo: "web", number: 1 },
+  payload: { message: "Add the pricing page (#1)" },
+});
 ```
 
 The strategy is chosen for you. When the base has not moved, the ref
@@ -95,11 +88,10 @@ Pass `expectedHeadOid` so a branch that moved between the review and
 the click is refused rather than merged:
 
 ```typescript
-yield *
-  client.pulls.merge({
-    params: { owner: "acme", repo: "web", number: 1 },
-    payload: { expectedHeadOid: headOidTheUserSaw },
-  });
+yield* client.pulls.merge({
+  params: { owner: "acme", repo: "web", number: 1 },
+  payload: { expectedHeadOid: headOidTheUserSaw },
+});
 ```
 
 ## Not included

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/migrating-from-v1
      upstream: website/src/content/docs/migrating-from-v1.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrating from v1
 
@@ -279,15 +279,15 @@ export default Alchemy.Stack(
 
 ## Summary
 
-|              | v1 (async)                    | v2 (async style)             | v2 (Effect style)                  |
-| ------------ | ----------------------------- | ---------------------------- | ---------------------------------- |
-| Stack        | `await alchemy("name")`       | `Alchemy.Stack("name", ...)` | `Alchemy.Stack("name", ...)`       |
-| Resources    | `await Bucket(...)`           | `Cloudflare.R2.Bucket(...)`  | `Cloudflare.R2.Bucket(...)`        |
-| Worker entry | `entrypoint`                  | `main`                       | `main: import.meta.url`            |
-| Bindings     | `bindings: { KEY: resource }` | `env: { Key: resource }`     | `yield* Binding(ref)`              |
-| Runtime code | `async fetch(req, env)`       | `async fetch(req, env)`      | `Effect.gen(function* () { ... })` |
-| Lifecycle    | `await app.finalize()`        | automatic                    | automatic                          |
-| Type safety  | runtime errors                | typed `env` via `InferEnv`   | full Effect type system            |
+|              | v1 (async)                    | v2 (async style)              | v2 (Effect style)                  |
+| ------------ | ----------------------------- | ----------------------------- | ---------------------------------- |
+| Stack        | `await alchemy("name")`       | `Alchemy.Stack("name", ...)`  | `Alchemy.Stack("name", ...)`       |
+| Resources    | `await Bucket(...)`         | `Cloudflare.R2.Bucket(...)`    | `Cloudflare.R2.Bucket(...)`         |
+| Worker entry | `entrypoint`                  | `main`                        | `main: import.meta.url`           |
+| Bindings     | `bindings: { KEY: resource }` | `env: { Key: resource }`      | `yield* Binding(ref)`        |
+| Runtime code | `async fetch(req, env)`       | `async fetch(req, env)`       | `Effect.gen(function* () { ... })` |
+| Lifecycle    | `await app.finalize()`        | automatic                     | automatic                          |
+| Type safety  | runtime errors                | typed `env` via `InferEnv`    | full Effect type system            |
 
 ## Where next
 

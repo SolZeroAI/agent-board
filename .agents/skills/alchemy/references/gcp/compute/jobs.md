@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/compute/jobs
      upstream: website/src/content/docs/gcp/compute/jobs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloud Run jobs
 
@@ -46,22 +46,22 @@ account and only the roles its bindings ask for.
 Each time a job starts, it creates an **execution**. An execution runs `taskCount` copies of your program, called **tasks**, `parallelism` at a time. Each task reads its index from `CLOUD_RUN_TASK_INDEX`, so it can take its own share of the work. A task that fails is retried on its own, and the execution succeeds when every task has.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "t0", label: "task 0" },
-{ id: "t1", label: "task 1" },
-{ id: "t2", label: "task 2" },
-{ id: "t3", label: "task 3" },
-]}
-bars={[
-{ lane: "t0", start: 0, end: 3.4, label: "attempt 1" },
-{ lane: "t1", start: 0, end: 2, label: "fails", tone: "danger" },
-{ lane: "t1", start: 3.6, end: 6.6, label: "attempt 2" },
-{ lane: "t2", start: 2.1, end: 5.4, label: "attempt 1" },
-{ lane: "t3", start: 5.6, end: 9, label: "attempt 1" },
-]}
-marks={[{ at: 0, label: "execution starts" }, { at: 9, label: "succeeds" }]}
-caption="An execution with taskCount 4 and parallelism 2. Two tasks run at a time. Task 1's failed attempt is retried in the next free slot, and the execution succeeds when all four have."
+  end={10}
+  lanes={[
+    { id: "t0", label: "task 0" },
+    { id: "t1", label: "task 1" },
+    { id: "t2", label: "task 2" },
+    { id: "t3", label: "task 3" },
+  ]}
+  bars={[
+    { lane: "t0", start: 0, end: 3.4, label: "attempt 1" },
+    { lane: "t1", start: 0, end: 2, label: "fails", tone: "danger" },
+    { lane: "t1", start: 3.6, end: 6.6, label: "attempt 2" },
+    { lane: "t2", start: 2.1, end: 5.4, label: "attempt 1" },
+    { lane: "t3", start: 5.6, end: 9, label: "attempt 1" },
+  ]}
+  marks={[{ at: 0, label: "execution starts" }, { at: 9, label: "succeeds" }]}
+  caption="An execution with taskCount 4 and parallelism 2. Two tasks run at a time. Task 1's failed attempt is retried in the next free slot, and the execution succeeds when all four have."
 />
 
 ```diff lang="typescript"
@@ -101,7 +101,10 @@ export default class Admin extends GCP.Function<Admin>()(
     return {
       fetch: Effect.gen(function* () {
         const operation = yield* runSummarize();
-        return yield* HttpServerResponse.json({ operation: operation.name }, { status: 202 });
+        return yield* HttpServerResponse.json(
+          { operation: operation.name },
+          { status: 202 },
+        );
       }).pipe(Effect.orDie),
     };
   }).pipe(Effect.provide(GCP.Run.RunJobHttp)),
@@ -161,7 +164,7 @@ Cloud Run sets `CLOUD_RUN_EXECUTION` in the job's environment. Log it
 to find a run in the console:
 
 ```typescript
-const execution = yield * Effect.sync(() => process.env.CLOUD_RUN_EXECUTION);
+const execution = yield* Effect.sync(() => process.env.CLOUD_RUN_EXECUTION);
 ```
 
 ## Example

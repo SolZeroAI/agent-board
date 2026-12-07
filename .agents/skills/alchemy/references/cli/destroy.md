@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/destroy
      upstream: website/src/content/docs/cli/destroy.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # destroy
 
@@ -28,14 +28,14 @@ Proceed?
 
 ## Flags
 
-| Option                | Description                                                       |
-| --------------------- | ----------------------------------------------------------------- |
-| `--config, -c <file>` | Stack file to destroy (defaults to `alchemy.run.ts`)              |
-| `--stage <name>`      | Stage to destroy (defaults to `$ALCHEMY_STAGE` or `live_$USER`)   |
-| `--yes`               | Skip the approval prompt                                          |
-| `--dry-run`           | Show what would be deleted without actually deleting              |
-| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`) |
-| `--env-file <path>`   | Load environment variables from a file                            |
+| Option              | Description                                                       |
+| ------------------- | ----------------------------------------------------------------- |
+| `--config, -c <file>`            | Stack file to destroy (defaults to `alchemy.run.ts`)              |
+| `--stage <name>`    | Stage to destroy (defaults to `$ALCHEMY_STAGE` or `live_$USER`)   |
+| `--yes`             | Skip the approval prompt                                          |
+| `--dry-run`         | Show what would be deleted without actually deleting              |
+| `--profile <name>`  | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`) |
+| `--env-file <path>` | Load environment variables from a file                            |
 
 ## Examples
 
@@ -61,7 +61,7 @@ sweep reads the policy from the state row, not from your code.
 ```typescript
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 
-const data = yield * R2.Bucket("Data").pipe(RemovalPolicy.retain());
+const data = yield* R2.Bucket("Data").pipe(RemovalPolicy.retain());
 ```
 
 See [Resource lifecycle › Removal policy](/infrastructure-as-code/resource-lifecycle#removal-policy).

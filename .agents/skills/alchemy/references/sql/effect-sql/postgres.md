@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/effect-sql/postgres
      upstream: website/src/content/docs/sql/effect-sql/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -20,7 +20,9 @@ import * as Effect from "effect/Effect";
 import type * as Redacted from "effect/Redacted";
 
 export const makeQueries = <E, R>(
-  connectionString: Redacted.Redacted<string> | Effect.Effect<Redacted.Redacted<string>, E, R>,
+  connectionString:
+    | Redacted.Redacted<string>
+    | Effect.Effect<Redacted.Redacted<string>, E, R>,
 ) =>
   Effect.gen(function* () {
     const sql = yield* SQL.Postgres({ url: connectionString });
@@ -37,13 +39,11 @@ export const makeQueries = <E, R>(
 Interpolated values are parameters, never string concatenation:
 
 ```typescript
-const user = yield * sql`SELECT * FROM users WHERE id = ${id}`;
+const user = yield* sql`SELECT * FROM users WHERE id = ${id}`;
 
-yield * sql`INSERT INTO users ${sql.insert({ name, email })}`;
+yield* sql`INSERT INTO users ${sql.insert({ name, email })}`;
 
-const rows =
-  yield *
-  sql`
+const rows = yield* sql`
   SELECT * FROM users WHERE id IN ${sql.in(ids)}
 `;
 ```
@@ -57,13 +57,11 @@ fragments, `sql.csv`, `sql.and`, and identifier escaping.
 Failures surface as `SqlError` in the typed error channel:
 
 ```typescript
-const users =
-  yield *
-  sql`SELECT * FROM users`.pipe(
-    Effect.catchTag("SqlError", (e) =>
-      Effect.succeed([]).pipe(Effect.tap(() => Effect.logWarning(e))),
-    ),
-  );
+const users = yield* sql`SELECT * FROM users`.pipe(
+  Effect.catchTag("SqlError", (e) =>
+    Effect.succeed([]).pipe(Effect.tap(() => Effect.logWarning(e))),
+  ),
+);
 ```
 
 ## Transactions
@@ -72,13 +70,12 @@ Wrap a group of queries in `sql.withTransaction` — the whole effect
 commits or rolls back together:
 
 ```typescript
-yield *
-  sql.withTransaction(
-    Effect.gen(function* () {
-      yield* sql`UPDATE accounts SET balance = balance - ${amount} WHERE id = ${from}`;
-      yield* sql`UPDATE accounts SET balance = balance + ${amount} WHERE id = ${to}`;
-    }),
-  );
+yield* sql.withTransaction(
+  Effect.gen(function* () {
+    yield* sql`UPDATE accounts SET balance = balance - ${amount} WHERE id = ${from}`;
+    yield* sql`UPDATE accounts SET balance = balance + ${amount} WHERE id = ${to}`;
+  }),
+);
 ```
 
 ## Provide as a service
@@ -95,7 +92,9 @@ const makeUsers = Effect.gen(function* () {
   };
 });
 
-const users = yield * makeUsers.pipe(Effect.provide(SQL.PostgresLayer({ url: connectionString })));
+const users = yield* makeUsers.pipe(
+  Effect.provide(SQL.PostgresLayer({ url: connectionString })),
+);
 ```
 
 The layer provides `SqlClient.SqlClient` and `@effect/sql-pg`'s `PgClient` from one per-execution pool. Other drivers can satisfy the generic service, but changing engines still requires compatible SQL and transaction semantics.

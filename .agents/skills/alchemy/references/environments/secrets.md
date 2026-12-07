@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/secrets
      upstream: website/src/content/docs/environments/secrets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets & Config
 
@@ -13,7 +13,8 @@ vary per [stage](/environments/stages) and [profile](/environments/profiles).
 
 Where those values come from is the stack's business. By default
 that is `.env` plus the shell; a stack can instead read them from
-[Doppler](/environments/doppler) or [Infisical](/environments/infisical),
+[Doppler](/environments/doppler), [Infisical](/environments/infisical), or
+[1Password](/environments/1password),
 and layer several sources in a chosen order.
 See [Secret providers](/environments/secret-providers).
 
@@ -34,7 +35,7 @@ export default Cloudflare.Worker(
   "Worker",
   { main: import.meta.url },
   Effect.gen(function* () {
-    const apiKey = yield* Config.Redacted("API_KEY");
+    const apiKey = yield* Config.Redacted("API_KEY"); 
     // apiKey is Redacted<string> — usable here in Construction AND captured as a binding
 
     return {
@@ -78,12 +79,14 @@ export default Cloudflare.Worker(
 ## Transformations
 
 Any combinator works — `withDefault`, `orElse`, `mapEffect`, and so
-on. What gets bound is the _source_ value (the raw env var), not the
+on. What gets bound is the *source* value (the raw env var), not the
 transformed result; the combinators run again at runtime against that
 source.
 
 ```typescript
-const port = yield * Config.Number("PORT").pipe(Config.withDefault(3000));
+const port = yield* Config.Number("PORT").pipe(
+  Config.withDefault(3000),
+);
 ```
 
 - If `PORT` is set, its raw value is bound. At runtime `Config.Number("PORT")`
@@ -153,7 +156,7 @@ export const Worker = Cloudflare.Worker("Worker", {
   main: "./src/worker.ts",
   env: {
     API_KEY: Config.Redacted("API_KEY"),
-    HOST: Config.String("HOST"),
+    HOST:    Config.String("HOST"),
     Bucket, // resource references work the same
   },
 });

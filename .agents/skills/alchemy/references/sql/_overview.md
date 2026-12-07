@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql
      upstream: website/src/content/docs/sql/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SQL
 
@@ -23,11 +23,11 @@ See [Databases](/sql/databases) to compare engines and connection paths, with li
 
 ## Choose a client
 
-| Client        | Guides                                                                                                                                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Effect SQL    | [Postgres](/sql/effect-sql/postgres) · [MySQL](/sql/effect-sql/mysql) · [D1](/sql/effect-sql/d1) · [libSQL](/sql/effect-sql/libsql) · [Durable Objects](/sql/effect-sql/migrations#durable-object-migrations) |
-| Drizzle       | [Postgres](/sql/drizzle/postgres) · [MySQL](/sql/drizzle/mysql) · [D1](/sql/drizzle/d1) · [libSQL](/sql/drizzle/libsql) · [Durable Objects](/sql/drizzle/migrations#durable-object-migrations)                |
-| Prisma ORM v8 | [Contracts](/sql/prisma/contracts) · [Postgres](/sql/prisma/postgres) · [Migrations](/sql/prisma/migrations)                                                                                                  |
+| Client | Guides |
+| --- | --- |
+| Effect SQL | [Postgres](/sql/effect-sql/postgres) · [MySQL](/sql/effect-sql/mysql) · [D1](/sql/effect-sql/d1) · [libSQL](/sql/effect-sql/libsql) · [Durable Objects](/sql/effect-sql/migrations#durable-object-migrations) |
+| Drizzle | [Postgres](/sql/drizzle/postgres) · [MySQL](/sql/drizzle/mysql) · [D1](/sql/drizzle/d1) · [libSQL](/sql/drizzle/libsql) · [Durable Objects](/sql/drizzle/migrations#durable-object-migrations) |
+| Prisma ORM v8 | [Contracts](/sql/prisma/contracts) · [Postgres](/sql/prisma/postgres) · [Migrations](/sql/prisma/migrations) |
 
 Prisma ORM v8 requires PostgreSQL 17+ and is separate from the [Prisma hosting provider](/prisma).
 
@@ -35,20 +35,20 @@ Prisma ORM v8 requires PostgreSQL 17+ and is separate from the [Prisma hosting p
 
 ## Find an integration
 
-| Integration                                   | Guide                                                            |
-| --------------------------------------------- | ---------------------------------------------------------------- |
-| Lambda + Aurora PostgreSQL + Drizzle          | [AWS](/aws/data/drizzle-aurora)                                  |
-| Lambda + Aurora DSQL + Drizzle                | [AWS](/aws/data/drizzle-dsql)                                    |
-| Workers + Neon or PlanetScale + Drizzle       | [Cloudflare](/cloudflare/data/drizzle)                           |
-| Workers + D1 + Drizzle                        | [Cloudflare](/cloudflare/data/d1-drizzle)                        |
-| Workers + Turso + Drizzle                     | [Turso](/turso/tutorial/part-1)                                  |
-| Durable Objects + SQLite                      | [Cloudflare](/cloudflare/compute/durable-objects#sql-migrations) |
-| Fly Service + Postgres + Drizzle              | [Fly](/fly/data/drizzle-postgres)                                |
-| Hetzner Service + external Postgres + Drizzle | [Hetzner](/hetzner/data/drizzle-postgres)                        |
-| Prisma Compute + Postgres + Drizzle           | [Prisma](/prisma/data/drizzle-postgres)                          |
-| Railway Service + Postgres + Drizzle          | [Railway](/railway/data/drizzle-postgres)                        |
-| Railway Service + MySQL + Drizzle             | [Railway](/railway/data/drizzle-mysql)                           |
-| Workers + Neon + Prisma ORM                   | [Cloudflare](/cloudflare/data/prisma)                            |
+| Integration | Guide |
+| --- | --- |
+| Lambda + Aurora PostgreSQL + Drizzle | [AWS](/aws/data/drizzle-aurora) |
+| Lambda + Aurora DSQL + Drizzle | [AWS](/aws/data/drizzle-dsql) |
+| Workers + Neon or PlanetScale + Drizzle | [Cloudflare](/cloudflare/data/drizzle) |
+| Workers + D1 + Drizzle | [Cloudflare](/cloudflare/data/d1-drizzle) |
+| Workers + Turso + Drizzle | [Turso](/turso/tutorial/part-1) |
+| Durable Objects + SQLite | [Cloudflare](/cloudflare/compute/durable-objects#sql-migrations) |
+| Fly Service + Postgres + Drizzle | [Fly](/fly/data/drizzle-postgres) |
+| Hetzner Service + external Postgres + Drizzle | [Hetzner](/hetzner/data/drizzle-postgres) |
+| Prisma Compute + Postgres + Drizzle | [Prisma](/prisma/data/drizzle-postgres) |
+| Railway Service + Postgres + Drizzle | [Railway](/railway/data/drizzle-postgres) |
+| Railway Service + MySQL + Drizzle | [Railway](/railway/data/drizzle-mysql) |
+| Workers + Neon + Prisma ORM | [Cloudflare](/cloudflare/data/prisma) |
 
 See [runnable examples](https://github.com/alchemy-run/alchemy/blob/main/examples/README.md) for complete projects.
 

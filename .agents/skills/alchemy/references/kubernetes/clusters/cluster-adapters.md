@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/clusters/cluster-adapters
      upstream: website/src/content/docs/kubernetes/clusters/cluster-adapters.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cluster adapters
 
@@ -70,24 +70,29 @@ declare module "@alchemy.run/kubernetes" {
   }
 }
 
-export const EnvTokenAdapter = Layer.succeed(Kubernetes.ClusterAdapter("env-token"), {
-  kind: "Kubernetes.ClusterAdapter",
-  connect: (connection: Kubernetes.Connection) =>
-    Effect.gen(function* () {
-      if (connection.auth.kind !== "env-token" || !connection.endpoint) {
-        return yield* Effect.fail(new Error("env-token needs an endpoint and an env-token auth"));
-      }
-      const variable = connection.auth.variable;
-      return {
-        endpoint: connection.endpoint,
-        certificateAuthorityData: connection.certificateAuthorityData,
-        headers: Config.String(variable).pipe(
-          Effect.map((token) => ({ Authorization: `Bearer ${token}` })),
-          Effect.mapError((cause) => new Error(String(cause))),
-        ),
-      };
-    }),
-});
+export const EnvTokenAdapter = Layer.succeed(
+  Kubernetes.ClusterAdapter("env-token"),
+  {
+    kind: "Kubernetes.ClusterAdapter",
+    connect: (connection: Kubernetes.Connection) =>
+      Effect.gen(function* () {
+        if (connection.auth.kind !== "env-token" || !connection.endpoint) {
+          return yield* Effect.fail(
+            new Error("env-token needs an endpoint and an env-token auth"),
+          );
+        }
+        const variable = connection.auth.variable;
+        return {
+          endpoint: connection.endpoint,
+          certificateAuthorityData: connection.certificateAuthorityData,
+          headers: Config.String(variable).pipe(
+            Effect.map((token) => ({ Authorization: `Bearer ${token}` })),
+            Effect.mapError((cause) => new Error(String(cause))),
+          ),
+        };
+      }),
+  },
+);
 ```
 
 The `declare module` block adds `"env-token"` to the `auth` union,

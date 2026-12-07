@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/frontend/foldkit
      upstream: website/src/content/docs/fly/frontend/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Foldkit
 
@@ -233,11 +233,9 @@ Pass a hostname to request ACME (`Fly.Certificate`) on the App.
 at the App.
 
 ```typescript
-const site =
-  yield *
-  Fly.Website.Foldkit("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Fly.Website.Foldkit("Web", {
+  domain: "app.example.com",
+});
 ```
 
 ## Where next

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/networking
      upstream: website/src/content/docs/railway/networking.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom domains, TCP & private networks
 
@@ -15,13 +15,13 @@ Named [`PrivateNetwork`](/providers/railway/privatenetwork)s add
 custom DNS on the default `*.railway.internal` mesh.
 
 <Tree
-nodes={[
-{ id: "env", label: "production", type: "environment · private network *.railway.internal" },
-{ id: "api", label: "api", type: "Service", parent: "env", tone: "accent", specs: [["public", "api.up.railway.app"], ["private", "api.railway.internal"]] },
-{ id: "worker", label: "worker", type: "Service", parent: "env", specs: [["public", "none"], ["private", "worker.railway.internal"]] },
-{ id: "pg", label: "Postgres", type: "database", parent: "env", specs: [["public", "TCP proxy, if you add one"], ["private", "postgres.railway.internal"]] },
-]}
-caption="Services in an environment reach each other by name on its private network. Only what you publish gets a public hostname, and a database is reachable from outside only through a TCP proxy."
+  nodes={[
+    { id: "env", label: "production", type: "environment · private network *.railway.internal" },
+    { id: "api", label: "api", type: "Service", parent: "env", tone: "accent", specs: [["public", "api.up.railway.app"], ["private", "api.railway.internal"]] },
+    { id: "worker", label: "worker", type: "Service", parent: "env", specs: [["public", "none"], ["private", "worker.railway.internal"]] },
+    { id: "pg", label: "Postgres", type: "database", parent: "env", specs: [["public", "TCP proxy, if you add one"], ["private", "postgres.railway.internal"]] },
+  ]}
+  caption="Services in an environment reach each other by name on its private network. Only what you publish gets a public hostname, and a database is reachable from outside only through a TCP proxy."
 />
 
 ## Publish the Service
@@ -59,7 +59,8 @@ export default Alchemy.Stack(
 );
 ```
 
-There is no IpAssignment resource. Railway's edge terminates TLS on 443.
+There is no IpAssignment resource. Railway's edge terminates TLS on
+443.
 
 ## Custom domains
 
@@ -67,21 +68,17 @@ A CustomDomain is a user hostname on a Service. Railway issues a
 Let's Encrypt certificate once DNS is verified.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const api =
-  yield *
-  Railway.Service("Api", {
-    project: site,
-    image: "hashicorp/http-echo",
-    port: 5678,
-  });
-const www =
-  yield *
-  Railway.CustomDomain("Www", {
-    service: api,
-    environment: site,
-    domain: "www.example.com",
-  });
+const site = yield* Railway.Project("Site");
+const api = yield* Railway.Service("Api", {
+  project: site,
+  image: "hashicorp/http-echo",
+  port: 5678,
+});
+const www = yield* Railway.CustomDomain("Www", {
+  service: api,
+  environment: site,
+  domain: "www.example.com",
+});
 ```
 
 Yield `Www` in the Stack. Publish the records in `www.dnsRecords`
@@ -98,14 +95,12 @@ record.
 `service`, or `environment` replaces the CustomDomain.
 
 ```typescript
-const www =
-  yield *
-  Railway.CustomDomain("Www", {
-    service: api,
-    environment: site,
-    domain: "www.example.com",
-    targetPort: 8080,
-  });
+const www = yield* Railway.CustomDomain("Www", {
+  service: api,
+  environment: site,
+  domain: "www.example.com",
+  targetPort: 8080,
+});
 ```
 
 ## TCP proxies
@@ -123,28 +118,24 @@ already create one when `public` is true (the default). Use
 false`.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const db = yield * Railway.Postgres("Db", { project: site, public: false });
-const proxy =
-  yield *
-  Railway.TcpProxy("DbProxy", {
-    postgres: db,
-    environment: site,
-    applicationPort: 5432,
-  });
+const site = yield* Railway.Project("Site");
+const db = yield* Railway.Postgres("Db", { project: site, public: false });
+const proxy = yield* Railway.TcpProxy("DbProxy", {
+  postgres: db,
+  environment: site,
+  applicationPort: 5432,
+});
 ```
 
 Redis on `6379`:
 
 ```typescript
-const cache = yield * Railway.Redis("Cache", { project: site });
-const proxy =
-  yield *
-  Railway.TcpProxy("CacheProxy", {
-    redis: cache,
-    environment: site,
-    applicationPort: 6379,
-  });
+const cache = yield* Railway.Redis("Cache", { project: site });
+const proxy = yield* Railway.TcpProxy("CacheProxy", {
+  redis: cache,
+  environment: site,
+  applicationPort: 6379,
+});
 ```
 
 Pass a `Railway.Service` (or `{ serviceId }`) for any other
@@ -164,18 +155,14 @@ create-or-gets an additional named network. Attach a Service with
 for a custom DNS name.
 
 ```typescript
-const net =
-  yield *
-  Railway.PrivateNetwork("Mesh", {
-    environment: site,
-  });
-const endpoint =
-  yield *
-  Railway.PrivateNetworkEndpoint("ApiDns", {
-    network: net,
-    service: api,
-    name: "api",
-  });
+const net = yield* Railway.PrivateNetwork("Mesh", {
+  environment: site,
+});
+const endpoint = yield* Railway.PrivateNetworkEndpoint("ApiDns", {
+  network: net,
+  service: api,
+  name: "api",
+});
 ```
 
 Railway has no per-network delete. Destroy is a no-op; the network

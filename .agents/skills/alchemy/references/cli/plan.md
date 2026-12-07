@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/plan
      upstream: website/src/content/docs/cli/plan.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # plan
 
@@ -58,14 +58,14 @@ redacted. Deletes stay compact.
 
 ## Flags
 
-| Option                | Description                                                                                                                                        |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config, -c <file>` | Stack file to plan (defaults to `alchemy.run.ts`)                                                                                                  |
-| `--stage <name>`      | Stage to plan against (defaults to `$ALCHEMY_STAGE` or `live_$USER`)                                                                               |
-| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                                                  |
-| `--env-file <path>`   | Load environment variables from a file                                                                                                             |
-| `--adopt`             | Plan adoption of pre-existing cloud resources that conflict with this stack instead of failing (see [Adopting Resources](/cli/adopting-resources)) |
-| `--detailed`          | Show declared resource properties as YAML                                                                                                          |
+| Option              | Description                                                       |
+| ------------------- | ----------------------------------------------------------------- |
+| `--config, -c <file>`            | Stack file to plan (defaults to `alchemy.run.ts`)                 |
+| `--stage <name>`    | Stage to plan against (defaults to `$ALCHEMY_STAGE` or `live_$USER`) |
+| `--profile <name>`  | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`) |
+| `--env-file <path>` | Load environment variables from a file                            |
+| `--adopt`           | Plan adoption of pre-existing cloud resources that conflict with this stack instead of failing (see [Adopting Resources](/cli/adopting-resources)) |
+| `--detailed`        | Show declared resource properties as YAML                        |
 
 ## Where next
 

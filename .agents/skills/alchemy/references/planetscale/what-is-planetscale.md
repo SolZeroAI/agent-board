@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/what-is-planetscale
      upstream: website/src/content/docs/planetscale/what-is-planetscale.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is PlanetScale?
 
@@ -11,17 +11,17 @@ PlanetScale runs databases for you: Postgres, or MySQL on Vitess. It runs each o
 Take one small app: a Postgres database with a production branch, a branch per preview stage, and a role for the app to connect with. An organization holds the database. The database has a production branch and a branch per preview, and each branch has its own roles, which hand connection details to the app.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization", icon: "brand:planetscale" },
-{ id: "db", label: "app-db", type: "database · Postgres · us-east", parent: "org", dashed: true, icon: "brand:postgresql" },
-{ id: "main", label: "main", type: "branch · production", parent: "db", dashed: true, icon: "git-branch", areas: ["primary replicas"], colGap: 3.5 },
-{ id: "primary", label: "primary", type: "read · write", parent: "main", tone: "accent", icon: "server", specs: [["role", "prod stage"]] },
-{ id: "replicas", label: "replicas", type: "read-only", parent: "main", icon: "copy" },
-{ id: "pr", label: "pr-42", type: "branch · development", parent: "db", dashed: true, icon: "git-branch" },
-{ id: "dev", label: "primary", type: "development size", parent: "pr", icon: "server", specs: [["role", "pr-42 stage"]] },
-]}
-links={[{ from: "primary", to: "replicas", label: "copies" }]}
-caption="An organization holds databases, each in one region. A database holds branches, and each branch is its own cluster: production with replicas, development as one small node. Each stage connects through a role on its branch."
+  nodes={[
+    { id: "org", label: "acme", type: "organization", icon: "brand:planetscale" },
+    { id: "db", label: "app-db", type: "database · Postgres · us-east", parent: "org", dashed: true, icon: "brand:postgresql" },
+    { id: "main", label: "main", type: "branch · production", parent: "db", dashed: true, icon: "git-branch", areas: ["primary replicas"], colGap: 3.5 },
+    { id: "primary", label: "primary", type: "read · write", parent: "main", tone: "accent", icon: "server", specs: [["role", "prod stage"]] },
+    { id: "replicas", label: "replicas", type: "read-only", parent: "main", icon: "copy" },
+    { id: "pr", label: "pr-42", type: "branch · development", parent: "db", dashed: true, icon: "git-branch" },
+    { id: "dev", label: "primary", type: "development size", parent: "pr", icon: "server", specs: [["role", "pr-42 stage"]] },
+  ]}
+  links={[{ from: "primary", to: "replicas", label: "copies" }]}
+  caption="An organization holds databases, each in one region. A database holds branches, and each branch is its own cluster: production with replicas, development as one small node. Each stage connects through a role on its branch."
 />
 
 ## Organizations
@@ -50,7 +50,7 @@ See [Postgres](/planetscale/data/postgres) and [MySQL](/planetscale/data/mysql).
 A **branch** is a copy of a database. A **production** branch is highly available, with replicas, and serves your app. A **development** branch is a small, cheap copy of the schema, made from another branch in seconds, for trying a change.
 
 ```typescript title="alchemy.run.ts"
-const branch = yield * Planetscale.PostgresBranch("preview", { database, isProduction: false });
+const branch = yield* Planetscale.PostgresBranch("preview", { database, isProduction: false });
 ```
 
 Give each preview stage its own branch, and each pull request tests against its own schema. Destroying the stage deletes the branch.
@@ -62,8 +62,7 @@ See [Preview branches per PR](/planetscale/guides/preview-branches).
 An app connects with credentials that belong to one branch. On Postgres, a **role** is a user and password that inherits the permissions of Postgres's own roles, like `pg_read_all_data` for read-only access. On MySQL, a **password** carries a role of its own, like `readwriter`.
 
 ```typescript title="alchemy.run.ts"
-const role =
-  yield * Planetscale.PostgresRole("app", { database, branch, inheritedRoles: ["postgres"] });
+const role = yield* Planetscale.PostgresRole("app", { database, branch, inheritedRoles: ["postgres"] });
 ```
 
 Give each app the least it needs. A reporting job gets a read-only role, and the API a read-write one.
@@ -77,7 +76,7 @@ A role's `origin` holds everything a driver needs: host, port, database, user an
 Code in a Cloudflare Worker connects through **Hyperdrive**, which keeps a pool of connections near the database:
 
 ```typescript title="alchemy.run.ts"
-const hyperdrive = yield * Cloudflare.Hyperdrive.Connection("db", { origin: role.origin });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("db", { origin: role.origin });
 ```
 
 See [Hyperdrive](/cloudflare/data/hyperdrive).
@@ -93,13 +92,7 @@ See [Migrations](/planetscale/data/migrations).
 PlanetScale backs up production branches on a schedule you set in its dashboard. A **backup** can be **restored** into a new branch, with its schema and data.
 
 ```typescript title="alchemy.run.ts"
-const restored =
-  yield *
-  Planetscale.PostgresBranch("restored", {
-    database,
-    backupId: "backup-123",
-    clusterSize: "PS_10",
-  });
+const restored = yield* Planetscale.PostgresBranch("restored", { database, backupId: "backup-123", clusterSize: "PS_10" });
 ```
 
 Or seed a new branch from its parent's latest backup with `seedData`, for a preview with recent production data.

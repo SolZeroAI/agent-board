@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/data/migrations
      upstream: website/src/content/docs/planetscale/data/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -14,18 +14,18 @@ user — alchemy mints a short-lived credential for the run and deletes
 it afterwards.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "cred", label: "credential", type: "minted for this deploy" },
-{ id: "mig", label: "pr-42", type: "branch" },
-]}
-bars={[
-{ lane: "cred", start: 1, end: 8, label: "exists only now", tone: "warn" },
-{ lane: "mig", start: 1.6, end: 3.6, label: "history", tone: "default" },
-{ lane: "mig", start: 3.8, end: 7.6, label: "apply 0003_refunds" },
-]}
-marks={[{ at: 1, label: "deploy starts" }, { at: 8, label: "deleted" }]}
-caption="Each deploy mints a credential, applies only the files the branch hasn't run, and deletes the credential. No migration user outlives the deploy."
+  end={10}
+  lanes={[
+    { id: "cred", label: "credential", type: "minted for this deploy" },
+    { id: "mig", label: "pr-42", type: "branch" },
+  ]}
+  bars={[
+    { lane: "cred", start: 1, end: 8, label: "exists only now", tone: "warn" },
+    { lane: "mig", start: 1.6, end: 3.6, label: "history", tone: "default" },
+    { lane: "mig", start: 3.8, end: 7.6, label: "apply 0003_refunds" },
+  ]}
+  marks={[{ at: 1, label: "deploy starts" }, { at: 8, label: "deleted" }]}
+  caption="Each deploy mints a credential, applies only the files the branch hasn't run, and deletes the credential. No migration user outlives the deploy."
 />
 
 ## Database vs branch
@@ -33,12 +33,10 @@ caption="Each deploy mints a credential, applies only the files the branch hasn'
 On a database, migrations run against the default branch:
 
 ```typescript
-const db =
-  yield *
-  Planetscale.PostgresDatabase("MyDb", {
-    clusterSize: "PS_10",
-    migrations: "./migrations/postgres",
-  });
+const db = yield* Planetscale.PostgresDatabase("MyDb", {
+  clusterSize: "PS_10",
+  migrations: "./migrations/postgres",
+});
 ```
 
 On a branch, they run against that branch itself — the shape used in
@@ -46,12 +44,10 @@ branch-per-PR workflows, where each preview stage forks a branch and
 migrates it independently:
 
 ```typescript
-const branch =
-  yield *
-  Planetscale.PostgresBranch("app-branch", {
-    database: db,
-    migrations: "./migrations",
-  });
+const branch = yield* Planetscale.PostgresBranch("app-branch", {
+  database: db,
+  migrations: "./migrations",
+});
 ```
 
 Pairing this with a `Drizzle.Schema` resource closes the loop: the
@@ -60,19 +56,15 @@ TypeScript schema, and the branch — wired to its `out` output —
 applies whatever is new, in one deploy:
 
 ```typescript
-const schema =
-  yield *
-  Drizzle.Schema("app-schema", {
-    schema: "./src/schema.ts",
-    out: "./migrations",
-  });
+const schema = yield* Drizzle.Schema("app-schema", {
+  schema: "./src/schema.ts",
+  out: "./migrations",
+});
 
-const branch =
-  yield *
-  Planetscale.PostgresBranch("app-branch", {
-    database,
-    migrations: schema,
-  });
+const branch = yield* Planetscale.PostgresBranch("app-branch", {
+  database,
+  migrations: schema,
+});
 ```
 
 ## Ordering and hashing
@@ -128,12 +120,10 @@ is frozen. Use `migrations: { dir, table }` to put the bookkeeping in
 a differently-named table:
 
 ```typescript
-const db =
-  yield *
-  Planetscale.PostgresDatabase("MyDb", {
-    clusterSize: "PS_10",
-    migrations: { dir: "./migrations/postgres", table: "my_migrations" },
-  });
+const db = yield* Planetscale.PostgresDatabase("MyDb", {
+  clusterSize: "PS_10",
+  migrations: { dir: "./migrations/postgres", table: "my_migrations" },
+});
 ```
 
 ## Engine differences
@@ -164,13 +154,11 @@ file.
 migrations. Paths are resolved relative to the working directory:
 
 ```typescript
-const db =
-  yield *
-  Planetscale.PostgresDatabase("MyDb", {
-    clusterSize: "PS_10",
-    migrations: "./migrations/postgres",
-    importFiles: ["./seed/postgres.sql"],
-  });
+const db = yield* Planetscale.PostgresDatabase("MyDb", {
+  clusterSize: "PS_10",
+  migrations: "./migrations/postgres",
+  importFiles: ["./seed/postgres.sql"],
+});
 ```
 
 Unlike migrations, import files are not recorded in the tracking
@@ -185,12 +173,10 @@ backup's schema and data into the new branch, and `backupId` restores
 a specific backup. Both are ignored if the branch already exists.
 
 ```typescript
-const branch =
-  yield *
-  Planetscale.PostgresBranch("app-branch", {
-    database: db,
-    seedData: "last_successful_backup",
-  });
+const branch = yield* Planetscale.PostgresBranch("app-branch", {
+  database: db,
+  seedData: "last_successful_backup",
+});
 ```
 
 ## Where next

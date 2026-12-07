@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/sveltekit
      upstream: website/src/content/docs/prisma/frontend/sveltekit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SvelteKit
 
@@ -120,11 +120,9 @@ Alchemy owns the adapter in both cases.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.SvelteKit("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.SvelteKit("Web", {
+  domain: "app.example.com",
+});
 ```
 
 This creates `Prisma.CustomDomain`. Configure its returned DNS records yourself

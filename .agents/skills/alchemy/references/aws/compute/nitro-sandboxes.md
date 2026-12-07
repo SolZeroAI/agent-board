@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/nitro-sandboxes
      upstream: website/src/content/docs/aws/compute/nitro-sandboxes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Nitro Sandboxes
 
@@ -15,21 +15,21 @@ Sandboxes run on your own EC2 instances, so many of them share one machine. Use 
 Turn the feature on for an instance, and each task or pod scheduled onto it starts in its own sandbox. The instance gives the sandbox its vCPUs and memory, and Nitro keeps them separate.
 
 <Tree
-nodes={[
-{
-id: "host",
-label: "m6i.xlarge",
-type: "EC2 instance · Nitro Enclaves enabled",
-specs: [["budget", "4 vCPU × 5 = 20 sandbox vCPUs"]],
-},
-{ id: "s1", label: "user-42", type: "Nitro Sandbox · own kernel", parent: "host", tone: "accent" },
-{ id: "c1", label: "app", type: "container", parent: "s1" },
-{ id: "s2", label: "user-43", type: "Nitro Sandbox · own kernel", parent: "host", tone: "accent" },
-{ id: "c2", label: "app", type: "container", parent: "s2" },
-{ id: "s3", label: "ci-run", type: "Nitro Sandbox · own kernel", parent: "host", tone: "accent" },
-{ id: "c3", label: "runner", type: "container", parent: "s3" },
-]}
-caption="Each task or pod gets its own sandbox on the shared instance. Nothing inside one sandbox can reach another sandbox or the instance."
+  nodes={[
+    {
+      id: "host",
+      label: "m6i.xlarge",
+      type: "EC2 instance · Nitro Enclaves enabled",
+      specs: [["budget", "4 vCPU × 5 = 20 sandbox vCPUs"]],
+    },
+    { id: "s1", label: "user-42", type: "Nitro Sandbox · own kernel", parent: "host", tone: "accent" },
+    { id: "c1", label: "app", type: "container", parent: "s1" },
+    { id: "s2", label: "user-43", type: "Nitro Sandbox · own kernel", parent: "host", tone: "accent" },
+    { id: "c2", label: "app", type: "container", parent: "s2" },
+    { id: "s3", label: "ci-run", type: "Nitro Sandbox · own kernel", parent: "host", tone: "accent" },
+    { id: "c3", label: "runner", type: "container", parent: "s3" },
+  ]}
+  caption="Each task or pod gets its own sandbox on the shared instance. Nothing inside one sandbox can reach another sandbox or the instance."
 />
 
 The instance must be a type that supports Nitro Enclaves, which is most current general purpose, compute and memory families above their smallest size (`m6i.xlarge` yes, `m6i.large` no). The vCPUs of all sandboxes on an instance can add up to five times the instance's own. Memory is not shared: each sandbox's memory is set aside for it until it stops. See [supported instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nitro-sandboxes.html#nitro-sandboxes-considerations).
@@ -49,25 +49,21 @@ Start with isolated. Move to confidential when the people or software operating 
 ECS runs sandboxes on **Managed Instances**: a capacity provider whose instances ECS launches and patches. Enable sandboxes on its instances, then set the isolation mode on the task definition:
 
 ```typescript title="alchemy.run.ts"
-const capacity =
-  yield *
-  AWS.ECS.CapacityProvider("Capacity", {
-    cluster: cluster.clusterName,
-    managedInstancesProvider: {
-      instanceLaunchTemplate: {
-        networkConfiguration: { subnets: network.privateSubnetIds },
-        nitroEnclavesEnabled: true,
-      },
+const capacity = yield* AWS.ECS.CapacityProvider("Capacity", {
+  cluster: cluster.clusterName,
+  managedInstancesProvider: {
+    instanceLaunchTemplate: {
+      networkConfiguration: { subnets: network.privateSubnetIds },
+      nitroEnclavesEnabled: true,
     },
-  });
+  },
+});
 
-const task =
-  yield *
-  AWS.ECS.TaskDefinition("MyTask", {
-    requiresCompatibilities: ["MANAGED_INSTANCES"],
-    trustedExecutionConfiguration: { isolationMode: "ISOLATED_SANDBOX" },
-    containerDefinitions: [{ name: "app", image: "ghcr.io/acme/app:1" }],
-  });
+const task = yield* AWS.ECS.TaskDefinition("MyTask", {
+  requiresCompatibilities: ["MANAGED_INSTANCES"],
+  trustedExecutionConfiguration: { isolationMode: "ISOLATED_SANDBOX" },
+  containerDefinitions: [{ name: "app", image: "ghcr.io/acme/app:1" }],
+});
 ```
 
 Running it as a Service is in [ECS: Isolate each task in its own VM](/aws/compute/ecs#isolate-each-task-in-its-own-vm).
@@ -79,13 +75,12 @@ ECS isolates the task and stops there. `AWS.ECS.CreateSandbox` is Alchemy's cons
 On an EKS Auto Mode cluster, set `runtimeClassName` on a Deployment or a Job. Auto Mode provisions a node that supports sandboxes and starts each pod in its own:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  Kubernetes.Deployment("MyApp", {
-    cluster,
-    image: "ghcr.io/acme/app:1",
-    port: 8080,
-    runtimeClassName: "isolated-sandbox", // or "confidential-sandbox"
-  });
+yield* Kubernetes.Deployment("MyApp", {
+  cluster,
+  image: "ghcr.io/acme/app:1",
+  port: 8080,
+  runtimeClassName: "isolated-sandbox", // or "confidential-sandbox"
+});
 ```
 
 See [EKS: Run each pod in its own VM](/aws/compute/eks#run-each-pod-in-its-own-vm).
@@ -95,12 +90,11 @@ See [EKS: Run each pod in its own VM](/aws/compute/eks#run-each-pod-in-its-own-v
 On a plain instance, enable Nitro Enclaves at launch. You then run your own virtual machine monitor on it, usually Firecracker, and start sandboxes yourself:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  AWS.EC2.Instance("SandboxHost", {
-    imageId: AWS.EC2.amazonLinux2023(),
-    instanceType: "m6i.xlarge",
-    enclaveOptions: { enabled: true },
-  });
+yield* AWS.EC2.Instance("SandboxHost", {
+  imageId: AWS.EC2.amazonLinux2023(),
+  instanceType: "m6i.xlarge",
+  enclaveOptions: { enabled: true },
+});
 ```
 
 See [EC2: Host Nitro Sandboxes](/aws/compute/ec2#host-nitro-sandboxes).

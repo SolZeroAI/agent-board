@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/data/buckets
      upstream: website/src/content/docs/prisma/data/buckets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Buckets
 
@@ -13,19 +13,15 @@ yields the S3 credentials your app connects with.
 ```typescript
 import * as Prisma from "@alchemy.run/prisma";
 
-const bucket =
-  yield *
-  Prisma.Bucket("uploads", {
-    project,
-    name: "uploads",
-  });
+const bucket = yield* Prisma.Bucket("uploads", {
+  project,
+  name: "uploads",
+});
 
-const key =
-  yield *
-  Prisma.BucketAccessKey("uploads-key", {
-    bucket,
-    role: "read_write",
-  });
+const key = yield* Prisma.BucketAccessKey("uploads-key", {
+  bucket,
+  role: "read_write",
+});
 ```
 
 ## Bucket access key outputs
@@ -45,18 +41,16 @@ S3 clients must use `key.bucketName` — the provider-side name — as
 the bucket, not the friendly display name you chose on the bucket:
 
 ```typescript
-const app =
-  yield *
-  Prisma.Compute("api", {
-    project,
-    path: "./app",
-    env: {
-      S3_ENDPOINT: key.endpoint,
-      S3_BUCKET: key.bucketName,
-      S3_ACCESS_KEY_ID: key.accessKeyId,
-      S3_SECRET_ACCESS_KEY: key.secretAccessKey,
-    },
-  });
+const app = yield* Prisma.Compute("api", {
+  project,
+  path: "./app",
+  env: {
+    S3_ENDPOINT: key.endpoint,
+    S3_BUCKET: key.bucketName,
+    S3_ACCESS_KEY_ID: key.accessKeyId,
+    S3_SECRET_ACCESS_KEY: key.secretAccessKey,
+  },
+});
 ```
 
 ## Roles
@@ -77,12 +71,10 @@ Pass `branchId` to scope a bucket to a branch, e.g. for per-preview
 storage:
 
 ```typescript
-const previewBucket =
-  yield *
-  Prisma.Bucket("preview-uploads", {
-    project,
-    branchId: preview.branchId,
-  });
+const previewBucket = yield* Prisma.Bucket("preview-uploads", {
+  project,
+  branchId: preview.branchId,
+});
 ```
 
 ## The bucket bindings
@@ -97,7 +89,9 @@ Effect.gen(function* () {
     fetch: Effect.gen(function* () {
       yield* uploads.put("hits", "1");
       const object = yield* uploads.get("hits");
-      return yield* HttpServerResponse.text(object === null ? "" : yield* object.text());
+      return yield* HttpServerResponse.text(
+        object === null ? "" : yield* object.text(),
+      );
     }),
   };
 }).pipe(Effect.provide(Prisma.ReadWriteBucketBinding));

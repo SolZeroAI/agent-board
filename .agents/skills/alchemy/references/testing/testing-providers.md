@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/testing/testing-providers
      upstream: website/src/content/docs/testing/testing-providers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Testing Providers
 
@@ -17,8 +17,9 @@ Building the provider itself? Start at [Build a custom provider](/infrastructure
 ```typescript
 const { test } = Test.make({ providers: MyProvider.providers() });
 
-test.provider("create, update, delete", (stack) =>
-  Effect.gen(function* () {
+test.provider(
+  "create, update, delete",
+  (stack) => Effect.gen(function* () {
     // create
     const v1 = yield* stack.deploy(
       Effect.gen(function* () {
@@ -56,11 +57,11 @@ expect(v2.id).not.toBe(v1.id);
 
 ## Scratch state vs persistent state
 
-|               | `test` + `deploy(Stack)`                | `test.provider`             |
-| ------------- | --------------------------------------- | --------------------------- |
-| State store   | `state` option (default `localState()`) | private in-memory, per test |
-| Survives runs | yes (the point)                         | no                          |
-| Use case      | end-to-end against a real stack         | provider unit tests         |
+| | `test` + `deploy(Stack)` | `test.provider` |
+|---|---|---|
+| State store | `state` option (default `localState()`) | private in-memory, per test |
+| Survives runs | yes (the point) | no |
+| Use case | end-to-end against a real stack | provider unit tests |
 
 For end-to-end tests against a real deployed Stack, see [Testing a Stack](/testing/testing-a-stack).
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/services/functions
      upstream: website/src/content/docs/modal/services/functions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Functions
 
@@ -13,23 +13,23 @@ A `Modal.Function` runs your program in containers Modal scales with demand, dow
 Each call is an **input**. When inputs arrive faster than one container serves them, Modal starts another, and stops each once it's been idle for the scale-down window:
 
 <Timeline
-end={10}
-lanes={[
-{ id: "c1", label: "container 1" },
-{ id: "c2", label: "container 2" },
-]}
-bars={[
-{ lane: "c1", start: 0.4, end: 1.4, tone: "warn" },
-{ lane: "c1", start: 1.4, end: 3.2, label: "embed", tone: "accent" },
-{ lane: "c1", start: 3.4, end: 5.2, label: "embed", tone: "accent" },
-{ lane: "c1", start: 5.2, end: 7.2, label: "idle", tone: "muted" },
-{ lane: "c2", start: 3.0, end: 4.0, tone: "warn" },
-{ lane: "c2", start: 4.0, end: 5.8, label: "embed", tone: "accent" },
-{ lane: "c2", start: 5.8, end: 7.8, label: "idle", tone: "muted" },
-]}
-marks={[{ at: 3, label: "calls pile up" }]}
-legend={[{ tone: "accent", label: "call" }, { tone: "warn", label: "cold start" }, { tone: "muted", label: "idle" }]}
-caption="The first call starts a container, and a second starts when calls pile up. Each stops after the scale-down window, and with no calls nothing runs or is billed."
+  end={10}
+  lanes={[
+    { id: "c1", label: "container 1" },
+    { id: "c2", label: "container 2" },
+  ]}
+  bars={[
+    { lane: "c1", start: 0.4, end: 1.4, tone: "warn" },
+    { lane: "c1", start: 1.4, end: 3.2, label: "embed", tone: "accent" },
+    { lane: "c1", start: 3.4, end: 5.2, label: "embed", tone: "accent" },
+    { lane: "c1", start: 5.2, end: 7.2, label: "idle", tone: "muted" },
+    { lane: "c2", start: 3.0, end: 4.0, tone: "warn" },
+    { lane: "c2", start: 4.0, end: 5.8, label: "embed", tone: "accent" },
+    { lane: "c2", start: 5.8, end: 7.8, label: "idle", tone: "muted" },
+  ]}
+  marks={[{ at: 3, label: "calls pile up" }]}
+  legend={[{ tone: "accent", label: "call" }, { tone: "warn", label: "cold start" }, { tone: "muted", label: "idle" }]}
+  caption="The first call starts a container, and a second starts when calls pile up. Each stops after the scale-down window, and with no calls nothing runs or is billed."
 />
 
 ## Group it in an App
@@ -144,11 +144,7 @@ import { Inference } from "./Inference.ts";
 
 export default class Digest extends Modal.Function<Digest>()(
   "Digest",
-  {
-    main: import.meta.url,
-    app: Inference,
-    schedule: { cron: "0 9 * * *", timezone: "Europe/London" },
-  },
+  { main: import.meta.url, app: Inference, schedule: { cron: "0 9 * * *", timezone: "Europe/London" } },
   Effect.gen(function* () {
     return {
       fetch: Effect.gen(function* () {
@@ -197,8 +193,8 @@ The program runs on Bun. Calls arrive as `POST /__modal/call` with `{ args, kwar
 ## Call it with arguments
 
 ```typescript
-const embed = yield * Modal.InvokeFunction(Embed);
-const result = yield * embed.call<{ tokens: number }>(["hello modal"], { model: "small" });
+const embed = yield* Modal.InvokeFunction(Embed);
+const result = yield* embed.call<{ tokens: number }>(["hello modal"], { model: "small" });
 ```
 
 A function without RPC methods, like this one, takes positional and keyword arguments as CBOR, as Python functions do.
@@ -206,7 +202,7 @@ A function without RPC methods, like this one, takes positional and keyword argu
 ## Fan out over many inputs
 
 ```typescript
-const results = yield * embed.map<{ tokens: number }>([["a"], ["b c"], ["d e f"]]);
+const results = yield* embed.map<{ tokens: number }>([["a"], ["b c"], ["d e f"]]);
 ```
 
 Modal spreads the inputs across containers and returns the results in order.
@@ -214,8 +210,8 @@ Modal spreads the inputs across containers and returns the results in order.
 ## Spawn a call and read it later
 
 ```typescript
-const job = yield * embed.spawn(["a long document"]);
-const result = yield * embed.result(job, { timeout: "10 minutes" });
+const job = yield* embed.spawn(["a long document"]);
+const result = yield* embed.result(job, { timeout: "10 minutes" });
 ```
 
 ## Add GPUs, volumes and warm containers

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/email
      upstream: website/src/content/docs/cloudflare/email/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Email
 
@@ -8,7 +8,7 @@
 
 Email Routing turns a zone you own into a mail endpoint: rules match
 inbound mail and forward it, drop it, or hand it to a Worker — and
-once routing is enabled, Workers can also _send_ mail from the domain
+once routing is enabled, Workers can also *send* mail from the domain
 through a `send_email` binding.
 
 You need a zone first — see [Domains & DNS](/cloudflare/networking/domains).
@@ -18,14 +18,14 @@ covers sending subdomains and the enterprise Email Security suite,
 both below.
 
 <Fanout
-item={{ title: "inbound mail", lines: ["to: inbox@example.com", "from: ana@customer.example"] }}
-group="example.com · Email Routing"
-routes={[
-{ label: "rule", condition: ["to = inbox@example.com"], target: { label: "you@personal.example", type: "forward" } },
-{ label: "rule", condition: ["to = orders@example.com"], target: { label: "Orders", type: "Worker · email handler" }, match: false },
-{ label: "catch-all", condition: ["anything unmatched"], target: { label: "drop", type: "discard" }, match: false },
-]}
-caption="Rules match each inbound message in priority order and forward it, hand it to a Worker, or drop it. Mail no rule matches falls to the catch-all."
+  item={{ title: "inbound mail", lines: ["to: inbox@example.com", "from: ana@customer.example"] }}
+  group="example.com · Email Routing"
+  routes={[
+    { label: "rule", condition: ["to = inbox@example.com"], target: { label: "you@personal.example", type: "forward" } },
+    { label: "rule", condition: ["to = orders@example.com"], target: { label: "Orders", type: "Worker · email handler" }, match: false },
+    { label: "catch-all", condition: ["anything unmatched"], target: { label: "drop", type: "discard" }, match: false },
+  ]}
+  caption="Rules match each inbound message in priority order and forward it, hand it to a Worker, or drop it. Mail no rule matches falls to the catch-all."
 />
 
 ## Enable routing on the zone
@@ -33,11 +33,9 @@ caption="Rules match each inbound message in priority order and forward it, hand
 `Email.Routing` is the prerequisite for both directions:
 
 ```typescript
-const routing =
-  yield *
-  Cloudflare.Email.Routing("Routing", {
-    zone: "example.com",
-  });
+const routing = yield* Cloudflare.Email.Routing("Routing", {
+  zone: "example.com",
+});
 // routing.zoneId, routing.enabled, routing.status
 ```
 
@@ -50,11 +48,9 @@ the zone.
 Rules can only forward to addresses Cloudflare has verified:
 
 ```typescript
-const inbox =
-  yield *
-  Cloudflare.Email.Address("Inbox", {
-    email: "you@personal.example",
-  });
+const inbox = yield* Cloudflare.Email.Address("Inbox", {
+  email: "you@personal.example",
+});
 // inbox.verified, inbox.verifiedAt
 ```
 
@@ -67,14 +63,12 @@ changing `email` is a replacement.
 `Email.Rule` matches inbound mail on the zone and applies actions:
 
 ```typescript
-const rule =
-  yield *
-  Cloudflare.Email.Rule("InboxRule", {
-    zone: "example.com",
-    name: "Forward inbox to destination",
-    matchers: [{ type: "literal", field: "to", value: "inbox@example.com" }],
-    actions: [{ type: "forward", value: ["you@personal.example"] }],
-  });
+const rule = yield* Cloudflare.Email.Rule("InboxRule", {
+  zone: "example.com",
+  name: "Forward inbox to destination",
+  matchers: [{ type: "literal", field: "to", value: "inbox@example.com" }],
+  actions: [{ type: "forward", value: ["you@personal.example"] }],
+});
 ```
 
 Mail that matches no rule falls through to the zone's catch-all;
@@ -86,21 +80,19 @@ The catch-all is a per-zone singleton — `Email.CatchAll` puts the
 desired configuration and restores the prior state on destroy:
 
 ```typescript
-yield *
-  Cloudflare.Email.CatchAll("CatchAll", {
-    zone: routing.zoneId,
-    actions: [{ type: "forward", value: ["you@personal.example"] }],
-  });
+yield* Cloudflare.Email.CatchAll("CatchAll", {
+  zone: routing.zoneId,
+  actions: [{ type: "forward", value: ["you@personal.example"] }],
+});
 ```
 
 To silently discard unmatched mail instead:
 
 ```typescript
-yield *
-  Cloudflare.Email.CatchAll("DropTheRest", {
-    zone: routing.zoneId,
-    actions: [{ type: "drop" }],
-  });
+yield* Cloudflare.Email.CatchAll("DropTheRest", {
+  zone: routing.zoneId,
+  actions: [{ type: "drop" }],
+});
 ```
 
 ## Hand mail to a Worker
@@ -109,11 +101,10 @@ Both `Rule` and `CatchAll` accept a `worker` action naming a deployed
 Worker script (its `workerName` attribute):
 
 ```typescript
-yield *
-  Cloudflare.Email.CatchAll("CatchAllWorker", {
-    zone: routing.zoneId,
-    actions: [{ type: "worker", value: ["my-email-worker"] }],
-  });
+yield* Cloudflare.Email.CatchAll("CatchAllWorker", {
+  zone: routing.zoneId,
+  actions: [{ type: "worker", value: ["my-email-worker"] }],
+});
 ```
 
 Matched messages are delivered to that Worker's `email` handler
@@ -169,7 +160,9 @@ export default Cloudflare.Worker(
         return yield* HttpServerResponse.json({ ok: true });
       }).pipe(
         Effect.catchTag("SendEmailError", (error) =>
-          Effect.succeed(HttpServerResponse.text(error.message, { status: 502 })),
+          Effect.succeed(
+            HttpServerResponse.text(error.message, { status: 502 }),
+          ),
         ),
       ),
     };
@@ -189,12 +182,10 @@ enabled, and the `to:` address must be a verified destination.
 sender domain without touching the apex:
 
 ```typescript
-const sending =
-  yield *
-  Cloudflare.Email.SendingSubdomain("Mail", {
-    zoneId: zone.zoneId,
-    name: "mail.example.com",
-  });
+const sending = yield* Cloudflare.Email.SendingSubdomain("Mail", {
+  zoneId: zone.zoneId,
+  name: "mail.example.com",
+});
 // sending.enabled — true once DNS records validated
 ```
 
@@ -209,11 +200,10 @@ accounts without the entitlement get a typed
 `EmailSecurityNotEntitled` error:
 
 ```typescript
-yield *
-  Cloudflare.Email.BlockSender("KnownPhisher", {
-    pattern: "phisher@malicious.example.com",
-    patternType: "EMAIL",
-  });
+yield* Cloudflare.Email.BlockSender("KnownPhisher", {
+  pattern: "phisher@malicious.example.com",
+  patternType: "EMAIL",
+});
 ```
 
 The rest of the suite:

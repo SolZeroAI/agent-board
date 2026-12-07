@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/react-router
      upstream: website/src/content/docs/prisma/frontend/react-router.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # React Router
 
@@ -147,17 +147,17 @@ uses the same runtime environment.
 Website creates no Prisma resources. Opt into live deployment during dev:
 
 ```typescript
-export const Website = Prisma.Website.ReactRouter("Website").pipe(Alchemy.remote());
+export const Website = Prisma.Website.ReactRouter("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.ReactRouter("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.ReactRouter("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `Prisma.CustomDomain` requires the app to be on the current default

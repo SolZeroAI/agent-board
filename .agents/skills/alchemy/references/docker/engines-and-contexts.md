@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/engines-and-contexts
      upstream: website/src/content/docs/docker/engines-and-contexts.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Engines & contexts
 
@@ -9,21 +9,21 @@
 Everything Docker creates lives on one **engine**: its images, containers, networks and volumes. The `docker` CLI reaches engines through **contexts**, named endpoints such as the local socket, `ssh://deploy@example.com` or a TCP address with TLS. There's no account or region above the engine. The engine is the whole boundary, so a deploy goes wherever the context points.
 
 <Tree
-areas={["cli desktop", "cli vps"]}
-phoneAreas={["cli", "desktop", "vps"]}
-colGap={8}
-nodes={[
-{ id: "cli", label: "alchemy deploy", type: "docker CLI · your machine", icon: "square-terminal" },
-{ id: "desktop", label: "Docker Desktop", type: "engine · local socket", icon: "brand:docker", areas: ["db"] },
-{ id: "db", label: "postgres", type: "container", parent: "desktop", icon: "brand:postgresql" },
-{ id: "vps", label: "vps", type: "engine · ssh://deploy@example.com", icon: "brand:docker", areas: ["web"] },
-{ id: "web", label: "web", type: "container", parent: "vps", icon: "server", tone: "accent" },
-]}
-links={[
-{ from: "cli", to: "desktop", label: "current context" },
-{ from: "cli", to: "vps", label: "context: vps" },
-]}
-caption="A resource without a context lands on the engine the CLI's current context points at. A resource with context: vps lands on the server, over SSH. Both are in one Stack."
+  areas={["cli desktop", "cli vps"]}
+  phoneAreas={["cli", "desktop", "vps"]}
+  colGap={8}
+  nodes={[
+    { id: "cli", label: "alchemy deploy", type: "docker CLI · your machine", icon: "square-terminal" },
+    { id: "desktop", label: "Docker Desktop", type: "engine · local socket", icon: "brand:docker", areas: ["db"] },
+    { id: "db", label: "postgres", type: "container", parent: "desktop", icon: "brand:postgresql" },
+    { id: "vps", label: "vps", type: "engine · ssh://deploy@example.com", icon: "brand:docker", areas: ["web"] },
+    { id: "web", label: "web", type: "container", parent: "vps", icon: "server", tone: "accent" },
+  ]}
+  links={[
+    { from: "cli", to: "desktop", label: "current context" },
+    { from: "cli", to: "vps", label: "context: vps" },
+  ]}
+  caption="A resource without a context lands on the engine the CLI's current context points at. A resource with context: vps lands on the server, over SSH. Both are in one Stack."
 />
 
 ## The current context
@@ -83,11 +83,9 @@ An `ssh://` context runs every Docker command on the server, builds included. No
 A TCP endpoint with TLS names its certificate files by path:
 
 ```typescript
-const remote =
-  yield *
-  Docker.Context("remote", {
-    docker: "host=tcp://203.0.113.10:2376,ca=/certs/ca.pem,cert=/certs/cert.pem,key=/certs/key.pem",
-  });
+const remote = yield* Docker.Context("remote", {
+  docker: "host=tcp://203.0.113.10:2376,ca=/certs/ca.pem,cert=/certs/cert.pem,key=/certs/key.pem",
+});
 ```
 
 Docker stores the context, endpoint included, as plain text under `~/.docker/contexts`, so keep secrets out of it.
@@ -99,12 +97,10 @@ Docker stores the context, endpoint included, as plain text under `~/.docker/con
 ```typescript
 const remote = Docker.Context.lookup({ name: "prod-host" });
 
-const api =
-  yield *
-  Docker.Container("api", {
-    context: remote,
-    image: "nginx:alpine",
-  });
+const api = yield* Docker.Container("api", {
+  context: remote,
+  image: "nginx:alpine",
+});
 ```
 
 ## One target for dev, another for production
@@ -112,14 +108,12 @@ const api =
 `Alchemy.ALCHEMY_DEV` is true during `alchemy dev`, so one Stack can run locally while you develop and on the server when you deploy:
 
 ```typescript
-const dev = yield * Alchemy.ALCHEMY_DEV;
+const dev = yield* Alchemy.ALCHEMY_DEV;
 
-const target =
-  yield *
-  Docker.Context("target", {
-    name: dev ? "local" : "vps",
-    docker: dev ? undefined : "host=ssh://deploy@example.com",
-  });
+const target = yield* Docker.Context("target", {
+  name: dev ? "local" : "vps",
+  docker: dev ? undefined : "host=ssh://deploy@example.com",
+});
 ```
 
 Changing a context's endpoint updates it in place. Renaming it, or removing its endpoint, replaces it.

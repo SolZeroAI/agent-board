@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/data/roles
      upstream: website/src/content/docs/neon/data/roles.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Roles
 
@@ -19,7 +19,7 @@ data, create databases and roles, and bypass row-level security.
 Pass the branch the role lives on:
 
 ```typescript
-const app = yield * Neon.Role("App", { branch });
+const app = yield* Neon.Role("App", { branch });
 
 app.roleName; // "myapp_app_dev_x7k2..."
 app.password; // Redacted<string>
@@ -34,7 +34,7 @@ output.
 Set `name` when other code or SQL refers to the role:
 
 ```typescript
-const migrator = yield * Neon.Role("Migrator", { branch, name: "migrator" });
+const migrator = yield* Neon.Role("Migrator", { branch, name: "migrator" });
 ```
 
 Changing `name` replaces the role. The old role is deleted and you get a
@@ -45,7 +45,7 @@ new password.
 Pass `project` instead of `branch` to put the role on the default branch:
 
 ```typescript
-const migrator = yield * Neon.Role("Migrator", { project, name: "migrator" });
+const migrator = yield* Neon.Role("Migrator", { project, name: "migrator" });
 ```
 
 ## Connect as the role
@@ -57,7 +57,7 @@ const origin = Output.all(branch.origin, app.roleName, app.password).pipe(
   Output.map(([origin, user, password]) => ({ ...origin, user, password: password! })),
 );
 
-const hyperdrive = yield * Cloudflare.Hyperdrive.Connection("app-hyperdrive", { origin });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", { origin });
 ```
 
 The host, port, and database come from the branch; the user and password
@@ -68,13 +68,11 @@ come from the role.
 Set `noLogin` for a role that owns objects but never connects:
 
 ```typescript
-const owner =
-  yield *
-  Neon.Role("Owner", {
-    branch,
-    name: "app_owner",
-    noLogin: true,
-  });
+const owner = yield* Neon.Role("Owner", {
+  branch,
+  name: "app_owner",
+  noLogin: true,
+});
 ```
 
 Its `password` is `undefined`. Grant it to login roles with SQL so they can act as it:
@@ -90,12 +88,10 @@ Switching `noLogin` on or off replaces the role.
 A role created in the console is refused until you adopt it:
 
 ```typescript
-const reporting =
-  yield *
-  Neon.Role("Reporting", {
-    project,
-    name: "reporting",
-  }).pipe(adopt(true));
+const reporting = yield* Neon.Role("Reporting", {
+  project,
+  name: "reporting",
+}).pipe(adopt(true));
 ```
 
 `reporting.password` is the role's current password. If Neon no longer

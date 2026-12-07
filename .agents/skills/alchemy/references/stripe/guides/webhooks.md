@@ -1,27 +1,27 @@
 <!-- source: https://alchemy.run/stripe/guides/webhooks
      upstream: website/src/content/docs/stripe/guides/webhooks.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # React to Stripe events
 
-> consumeEvents provisions the webhook endpoint and runs one Effect per delivery. When to use it, which events to listen for, and how to manage the endpoint yourself.
+> consumeEvents creates the webhook and runs one Effect per delivery. Which events to listen for, thin events, delivery to a Lambda through EventBridge, and managing the endpoint yourself.
 
 Stripe tells you what happened asynchronously. A payment succeeded, a
 renewal was declined, a merchant finished onboarding — none of these
 come back on the request that started them. Anything your app needs to
-_know_ about billing state, it learns from webhooks.
+*know* about billing state, it learns from webhooks.
 
 <Timeline
-end={10}
-lanes={[{ id: "evt", label: "evt_1Q…", type: "invoice.paid" }]}
-bars={[
-{ lane: "evt", start: 0.2, end: 1.4, label: "500", tone: "danger" },
-{ lane: "evt", start: 2.2, end: 3.4, label: "500", tone: "danger" },
-{ lane: "evt", start: 4.6, end: 6.2, label: "timeout", tone: "danger" },
-{ lane: "evt", start: 8.4, end: 9.6, label: "200" },
-]}
-marks={[{ at: 8.4, label: "handled once" }]}
-caption="Stripe retries a delivery, further apart each time, until your endpoint answers 2xx. The same event can arrive more than once, so check its signature and skip an event id you've already handled."
+  end={10}
+  lanes={[{ id: "evt", label: "evt_1Q…", type: "invoice.paid" }]}
+  bars={[
+    { lane: "evt", start: 0.2, end: 1.4, label: "500", tone: "danger" },
+    { lane: "evt", start: 2.2, end: 3.4, label: "500", tone: "danger" },
+    { lane: "evt", start: 4.6, end: 6.2, label: "timeout", tone: "danger" },
+    { lane: "evt", start: 8.4, end: 9.6, label: "200" },
+  ]}
+  marks={[{ at: 8.4, label: "handled once" }]}
+  caption="Stripe retries a delivery, further apart each time, until your endpoint answers 2xx. The same event can arrive more than once, so check its signature and skip an event id you've already handled."
 />
 
 There are two levels:
@@ -52,7 +52,10 @@ export default class Api extends Cloudflare.Worker<Api>()(
     yield* Stripe.consumeEvents(
       "Events",
       {
-        events: [Stripe.CustomerSubscriptionCreated, Stripe.CustomerSubscriptionDeleted],
+        events: [
+          Stripe.CustomerSubscriptionCreated,
+          Stripe.CustomerSubscriptionDeleted,
+        ],
       },
       Effect.fn(function* (event) {
         // event: CustomerSubscriptionCreated | CustomerSubscriptionDeleted
@@ -70,7 +73,9 @@ export default class Api extends Cloudflare.Worker<Api>()(
     return {
       fetch: Effect.succeed(HttpServerResponse.text("ok")),
     };
-  }).pipe(Effect.provide(Stripe.ConsumeEventsLive)),
+  }).pipe(
+    Effect.provide(Stripe.ConsumeEventsLive),
+  ),
 ) {}
 ```
 
@@ -95,21 +100,97 @@ is the usual shape.
 
 The classes exported from `@alchemy.run/stripe`:
 
-| Class                                            | Event                           | You'll want it when                       |
-| ------------------------------------------------ | ------------------------------- | ----------------------------------------- |
-| `CheckoutSessionCompleted`                       | `checkout.session.completed`    | A buyer paid on hosted Checkout           |
-| `CustomerSubscriptionCreated`                    | `customer.subscription.created` | A subscription started (any path)         |
-| `CustomerSubscriptionUpdated`                    | `customer.subscription.updated` | Renewal, plan change, `past_due` recovery |
-| `CustomerSubscriptionDeleted`                    | `customer.subscription.deleted` | Cancellation completed                    |
-| `InvoicePaid`                                    | `invoice.paid`                  | A renewal charge succeeded                |
-| `InvoicePaymentFailed`                           | `invoice.payment_failed`        | A renewal charge was declined             |
-| `PaymentIntentSucceeded` / `PaymentIntentFailed` | `payment_intent.*`              | One-off payments                          |
-| `CustomerCreated` / `Updated` / `Deleted`        | `customer.*`                    | Mirror customer records                   |
-| `AccountUpdated`                                 | `account.updated`               | A Connect merchant finished onboarding    |
+| Class | Event | You'll want it when |
+|---|---|---|
+| `CheckoutSessionCompleted` | `checkout.session.completed` | A buyer paid on hosted Checkout |
+| `CustomerSubscriptionCreated` | `customer.subscription.created` | A subscription started (any path) |
+| `CustomerSubscriptionUpdated` | `customer.subscription.updated` | Renewal, plan change, `past_due` recovery |
+| `CustomerSubscriptionDeleted` | `customer.subscription.deleted` | Cancellation completed |
+| `InvoicePaid` | `invoice.paid` | A renewal charge succeeded |
+| `InvoicePaymentFailed` | `invoice.payment_failed` | A renewal charge was declined |
+| `PaymentIntentSucceeded` / `PaymentIntentFailed` | `payment_intent.*` | One-off payments |
+| `CustomerCreated` / `Updated` / `Deleted` | `customer.*` | Mirror customer records |
+| `AccountUpdated` | `account.updated` | A Connect merchant finished onboarding |
 
 [Sell a subscription](/stripe/guides/subscriptions) shows the first six
 driving an entitlement record. [Connect](/stripe/guides/connect) shows
 `AccountUpdated` driving a merchant table.
+
+## Thin events
+
+Some events Stripe only sends as **thin events**: every `v1.*` and `v2.*`
+type, such as a meter's usage errors. A thin delivery carries just the
+event's id and type. List them like any other event:
+
+```typescript
+yield* Stripe.consumeEvents(
+  "Events",
+  { events: [Stripe.InvoicePaid, Stripe.MeterErrorReportTriggered] },
+  Effect.fn(function* (event) {
+    switch (event.type) {
+      case "invoice.paid":
+        yield* Effect.log(`paid ${event.object.id}`);
+        return;
+      case "v1.billing.meter.error_report_triggered":
+        yield* Effect.log(`meter ${event.object.relatedObject?.id} has errors`, event.object.data);
+        return;
+    }
+  }),
+);
+```
+
+Your handler gets the full event: the Worker fetches it from Stripe before
+calling you, so its key can also read events. Thin events arrive on their
+own event destination at `/webhooks/stripe/thin`, next to the webhook for
+the rest.
+
+For a thin type without a class of its own, declare one:
+
+```typescript
+class AccountRequirementsUpdated extends Stripe.ThinEvent(
+  "v2.core.account[requirements].updated",
+) {}
+```
+
+## Deliver to a Lambda through EventBridge
+
+On an AWS Lambda Function, Stripe can deliver events through
+[Amazon EventBridge](/aws/messaging/eventbridge) instead of a webhook. Your
+`consumeEvents` code stays the same; provide `ConsumeEventsEventBridge` in
+place of `ConsumeEventsLive`:
+
+```typescript title="src/billing.ts"
+import * as AWS from "@alchemy.run/aws";
+import * as Stripe from "@alchemy.run/stripe";
+import { ConsumeEventsEventBridge } from "@alchemy.run/stripe/AWS";
+import * as Effect from "effect/Effect";
+
+export default class Billing extends AWS.Lambda.Function<Billing>()(
+  "Billing",
+  { main: import.meta.url },
+  Effect.gen(function* () {
+    yield* Stripe.consumeEvents(
+      "Events",
+      { events: [Stripe.InvoicePaid, Stripe.MeterErrorReportTriggered] },
+      Effect.fn(function* (event) {
+        yield* Effect.log(event.type);
+      }),
+    );
+    return {};
+  }).pipe(Effect.provide(ConsumeEventsEventBridge)),
+) {}
+```
+
+Deploying creates a Stripe event destination in the Function's account and
+region, the EventBridge event bus Stripe sends to, and a rule that invokes
+the Function for each event type you listed.
+
+The Function needs no public URL and holds no signing secret: AWS checks
+who sends each event. If the Function fails, EventBridge retries it for up
+to a day, and you can archive the bus to replay events later. EventBridge charges for partner
+events, about $1 per million, where a webhook costs nothing extra. Use it
+when losing an event while the Function is down matters, or when several
+AWS services should get the same events.
 
 ## Managing the endpoint yourself
 
@@ -118,32 +199,44 @@ Worker alchemy deploys — an existing service, a different cloud:
 
 ```typescript
 // alchemy.run.ts
-const webhook =
-  yield *
-  Stripe.WebhookEndpoint("Events", {
-    url: "https://api.example.com/stripe",
-    enabledEvents: ["customer.subscription.created"],
-  });
+const webhook = yield* Stripe.WebhookEndpoint("Events", {
+  url: "https://api.example.com/stripe",
+  enabledEvents: ["customer.subscription.created"],
+});
 ```
 
 `webhook.secret` is the signing secret; get it to that service however
 you get secrets there.
 
-If the target _is_ an alchemy Worker but you want the endpoint declared
+For thin events, or to deliver to an EventBridge bus or an Azure Event Grid
+topic you manage, declare an `EventDestination`:
+
+```typescript
+const destination = yield* Stripe.EventDestination("MeterErrors", {
+  enabledEvents: ["v1.billing.meter.error_report_triggered"],
+  webhookEndpoint: { url: "https://api.example.com/stripe/thin" },
+});
+```
+
+`destination.signingSecret` verifies its webhook deliveries. Set
+`amazonEventbridge: { awsAccountId, awsRegion }` or `azureEventGrid` instead
+of `webhookEndpoint` to deliver to a cloud's event bus.
+
+If the target *is* an alchemy Worker but you want the endpoint declared
 in the Stack rather than inside the Worker, bind the secret explicitly:
 
 ```typescript
-const api = yield * Api;
-const webhook =
-  yield *
-  Stripe.WebhookEndpoint("Events", {
-    url: Output.interpolate`${api.url}/webhooks/stripe`,
-    enabledEvents: [Stripe.CustomerSubscriptionCreated],
-  });
-yield * Stripe.bindWebhookSecret(api, webhook.secret);
+const api = yield* Api;
+const webhook = yield* Stripe.WebhookEndpoint("Events", {
+  url: Output.interpolate`${api.url}/webhooks/stripe`,
+  enabledEvents: [Stripe.CustomerSubscriptionCreated],
+});
+yield* Stripe.bindWebhookSecret(api, webhook.secret);
 ```
 
 ## Reference
 
-[WebhookEndpoint](/providers/stripe/webhookendpoint) ·
-[consumeEvents](/providers/stripe/consumeeventslive)
+[WebhookEndpoint](/providers/stripe/reference/webhook#webhookendpoint) ·
+[EventDestination](/providers/stripe/reference/webhook#eventdestination) ·
+[consumeEvents](/providers/stripe/reference/webhook#consumeeventslive) ·
+[ConsumeEventsEventBridge](/providers/stripe/aws#consumeeventseventbridge)

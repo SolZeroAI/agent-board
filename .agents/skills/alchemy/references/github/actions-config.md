@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/github/actions-config
      upstream: website/src/content/docs/github/actions-config.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Actions secrets & variables
 
@@ -26,13 +26,12 @@ wrapped with `Redacted.make` so it never appears in logs or state:
 import * as GitHub from "@alchemy.run/github";
 import * as Redacted from "effect/Redacted";
 
-yield *
-  GitHub.Secret("deploy-token", {
-    owner: "my-org",
-    repository: "my-repo",
-    name: "DEPLOY_TOKEN",
-    value: Redacted.make("my-secret-value"),
-  });
+yield* GitHub.Secret("deploy-token", {
+  owner: "my-org",
+  repository: "my-repo",
+  name: "DEPLOY_TOKEN",
+  value: Redacted.make("my-secret-value"),
+});
 ```
 
 The value is encrypted client-side with the repository's public key
@@ -49,14 +48,13 @@ Pass `environment` to scope the secret to a GitHub Actions
 environment (e.g. `production`) instead of the whole repository:
 
 ```typescript
-yield *
-  GitHub.Secret("deploy-key", {
-    owner: "my-org",
-    repository: "my-repo",
-    environment: "production",
-    name: "DEPLOY_KEY",
-    value: Redacted.make("my-secret-value"),
-  });
+yield* GitHub.Secret("deploy-key", {
+  owner: "my-org",
+  repository: "my-repo",
+  environment: "production",
+  name: "DEPLOY_KEY",
+  value: Redacted.make("my-secret-value"),
+});
 ```
 
 Environment secrets are only released to workflows once the
@@ -69,39 +67,37 @@ including its protection rules — so the environment a secret targets is
 declared in the same deploy:
 
 ```typescript
-const production =
-  yield *
-  GitHub.Environment("production", {
-    owner: "my-org",
-    repository: "my-repo",
-    name: "production",
-    waitTimer: 30,
-    preventSelfReview: true,
-    reviewers: {
-      users: ["release-manager"],
-      teams: ["platform"],
-    },
-    deploymentBranchPolicy: {
-      customBranchPolicies: ["main", "release/*"],
-    },
-  });
+const production = yield* GitHub.Environment("production", {
+  owner: "my-org",
+  repository: "my-repo",
+  name: "production",
+  waitTimer: 30,
+  preventSelfReview: true,
+  reviewers: {
+    users: ["release-manager"],
+    teams: ["platform"],
+  },
+  deploymentBranchPolicy: {
+    customBranchPolicies: ["main", "release/*"],
+  },
+});
 
-yield *
-  GitHub.Secret("deploy-key", {
-    owner: "my-org",
-    repository: "my-repo",
-    environment: production,
-    name: "DEPLOY_KEY",
-    value: Redacted.make("my-secret-value"),
-  });
+yield* GitHub.Secret("deploy-key", {
+  owner: "my-org",
+  repository: "my-repo",
+  environment: production,
+  name: "DEPLOY_KEY",
+  value: Redacted.make("my-secret-value"),
+});
 ```
 
 The `environment` prop on secrets and variables accepts either a name
 string or the `Environment` resource itself. Reviewers are referenced by
 user login and team slug — alchemy resolves them to the IDs GitHub's API
 expects. `deploymentBranchPolicy` restricts
-which branches can deploy: `{ protectedBranches: true }` or a list of
-branch name patterns via `customBranchPolicies`. Environments on private
+which refs can deploy: `{ protectedBranches: true }`, or name patterns
+for branches in `customBranchPolicies` and for tags in
+`customTagPolicies` (e.g. `["v*"]`). Environments on private
 repositories are plan-gated (Pro/Team/Enterprise); public repositories
 get them on every plan.
 
@@ -112,13 +108,12 @@ suitable for non-sensitive configuration like regions, stage labels,
 or feature flags. Workflows read it as `${{ vars.NAME }}`:
 
 ```typescript
-yield *
-  GitHub.Variable("aws-region", {
-    owner: "my-org",
-    repository: "my-repo",
-    name: "AWS_REGION",
-    value: "us-east-1",
-  });
+yield* GitHub.Variable("aws-region", {
+  owner: "my-org",
+  repository: "my-repo",
+  name: "AWS_REGION",
+  value: "us-east-1",
+});
 ```
 
 Unlike secrets, variable values are readable back, so alchemy diffs
@@ -128,14 +123,13 @@ Variables take the same `environment` prop as secrets to scope the
 variable to one Actions environment instead of the whole repository:
 
 ```typescript
-yield *
-  GitHub.Variable("region", {
-    owner: "my-org",
-    repository: "my-repo",
-    environment: "production",
-    name: "AWS_REGION",
-    value: "us-east-1",
-  });
+yield* GitHub.Variable("region", {
+  owner: "my-org",
+  repository: "my-repo",
+  environment: "production",
+  name: "AWS_REGION",
+  value: "us-east-1",
+});
 ```
 
 ## Wire in outputs from other resources
@@ -164,25 +158,23 @@ When you have more than a couple of values, `GitHub.Secrets` and
 key becomes both the logical id and the name:
 
 ```typescript
-yield *
-  GitHub.Secrets({
-    owner: "my-org",
-    repository: "my-repo",
-    secrets: {
-      AXIOM_INGEST_TOKEN: tokenValue,
-      AXIOM_DATASET_TRACES: traces.name,
-    },
-  });
+yield* GitHub.Secrets({
+  owner: "my-org",
+  repository: "my-repo",
+  secrets: {
+    AXIOM_INGEST_TOKEN: tokenValue,
+    AXIOM_DATASET_TRACES: traces.name,
+  },
+});
 
-yield *
-  GitHub.Variables({
-    owner: "my-org",
-    repository: "my-repo",
-    variables: {
-      AWS_ROLE_ARN: role.roleArn,
-      AWS_REGION: region,
-    },
-  });
+yield* GitHub.Variables({
+  owner: "my-org",
+  repository: "my-repo",
+  variables: {
+    AWS_ROLE_ARN: role.roleArn,
+    AWS_REGION: region,
+  },
+});
 ```
 
 `Secrets` accepts plain strings, `Redacted` values, or unresolved
@@ -208,7 +200,10 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "github",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), GitHub.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      GitHub.providers(),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {

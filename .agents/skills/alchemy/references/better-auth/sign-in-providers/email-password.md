@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/sign-in-providers/email-password
      upstream: website/src/content/docs/better-auth/sign-in-providers/email-password.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Email and password
 
@@ -65,25 +65,22 @@ Append to `src/mail.ts`:
 
 ```typescript
 export const makeSendMail = mailConfig.pipe(
-  Effect.map(
-    ({ from, apiKey, http }) =>
-      (to: string, subject: string, text: string) =>
-        http
-          .execute(
-            HttpClientRequest.post("https://api.resend.com/emails").pipe(
-              HttpClientRequest.bearerToken(apiKey),
-              HttpClientRequest.bodyJsonUnsafe({ from, to: [to], subject, text }),
-            ),
-          )
-          .pipe(
-            Effect.flatMap(HttpClientResponse.filterStatusOk),
-            Effect.flatMap((response) => response.text),
-            Effect.asVoid,
-            Effect.timeout("10 seconds"),
-            Effect.mapError(() => new Error("Email delivery failed")),
-            Effect.scoped,
-            Effect.runPromise,
-          ),
+  Effect.map(({ from, apiKey, http }) =>
+    (to: string, subject: string, text: string) =>
+      http.execute(
+        HttpClientRequest.post("https://api.resend.com/emails").pipe(
+          HttpClientRequest.bearerToken(apiKey),
+          HttpClientRequest.bodyJsonUnsafe({ from, to: [to], subject, text }),
+        ),
+      ).pipe(
+        Effect.flatMap(HttpClientResponse.filterStatusOk),
+        Effect.flatMap((response) => response.text),
+        Effect.asVoid,
+        Effect.timeout("10 seconds"),
+        Effect.mapError(() => new Error("Email delivery failed")),
+        Effect.scoped,
+        Effect.runPromise,
+      ),
   ),
 );
 ```
@@ -144,7 +141,10 @@ Recovery sends Better Auth's generated reset link and revokes existing sessions 
 Append to `src/auth.ts`:
 
 ```typescript
-export class Auth extends Context.Service<Auth, Effect.Success<typeof makeAuth>>()("app/Auth") {
+export class Auth extends Context.Service<
+  Auth,
+  Effect.Success<typeof makeAuth>
+>()("app/Auth") {
   static readonly layer = Layer.effect(Auth, makeAuth);
 }
 ```
@@ -211,11 +211,10 @@ export default class AuthWorker extends Cloudflare.Worker<AuthWorker>()(
     compatibility: { flags: ["nodejs_compat"] },
     assets: { directory: "./public", runWorkerFirst: ["/api/*"] },
   },
-  handlers.pipe(
-    Effect.provide(
-      Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb)), Layer.provide(FetchHttpClient.layer)),
-    ),
-  ),
+  handlers.pipe(Effect.provide(Auth.layer.pipe(
+    Layer.provide(CloudflareD1(AuthDb)),
+    Layer.provide(FetchHttpClient.layer),
+  ))),
 ) {}
 ```
 
@@ -251,26 +250,17 @@ Create `public/index.html`:
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="referrer" content="no-referrer" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
     <title>Email sign-in</title>
   </head>
   <body>
     <h1>Email sign-in</h1>
     <form id="credentials">
-      <p>
-        <label>Name <input id="name" autocomplete="name" /></label>
-      </p>
-      <p>
-        <label>Email <input id="email" type="email" autocomplete="email" /></label>
-      </p>
-      <p>
-        <label
-          >Password
-          <input id="password" type="password" minlength="8" maxlength="128" autocomplete="off"
-        /></label>
-      </p>
+      <p><label>Name <input id="name" autocomplete="name"></label></p>
+      <p><label>Email <input id="email" type="email" autocomplete="email"></label></p>
+      <p><label>Password <input id="password" type="password" minlength="8" maxlength="128" autocomplete="off"></label></p>
     </form>
     <p id="status" role="status"></p>
     <script type="module" src="/client.js"></script>
@@ -317,18 +307,14 @@ Append to `src/client.ts`:
 ```typescript
 async function run(action: () => Promise<string>) {
   const buttons = document.querySelectorAll<HTMLButtonElement>("button");
-  buttons.forEach((element) => {
-    element.disabled = true;
-  });
+  buttons.forEach((element) => { element.disabled = true; });
   try {
     status.textContent = await action();
   } catch {
     status.textContent = "Could not reach the server. Try again.";
   } finally {
     passwordInput.value = "";
-    buttons.forEach((element) => {
-      element.disabled = false;
-    });
+    buttons.forEach((element) => { element.disabled = false; });
   }
 }
 ```

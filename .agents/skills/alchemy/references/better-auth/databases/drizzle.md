@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/databases/drizzle
      upstream: website/src/content/docs/better-auth/databases/drizzle.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Drizzle
 
@@ -91,21 +91,16 @@ export const AuthDatabase = Layer.unwrap(
     const url = yield* Config.Redacted("DATABASE_URL");
     const database = Effect.gen(function* () {
       const client = yield* Effect.acquireRelease(
-        Effect.sync(
-          () =>
-            new Pool({
-              connectionString: Redacted.value(url),
-              max: 1,
-            }),
-        ),
+        Effect.sync(() => new Pool({
+          connectionString: Redacted.value(url),
+          max: 1,
+        })),
         (pool) => Effect.promise(() => pool.end()),
       );
-      return yield* Effect.sync(() =>
-        drizzle({
-          client,
-          relations: schema.authRelations,
-        }),
-      );
+      return yield* Effect.sync(() => drizzle({
+        client,
+        relations: schema.authRelations,
+      }));
     });
     return Drizzle(database, { provider: "pg", schema });
   }),

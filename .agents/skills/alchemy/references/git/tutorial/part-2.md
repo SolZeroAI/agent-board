@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/tutorial/part-2
      upstream: website/src/content/docs/git/tutorial/part-2.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 2: Control access
 
@@ -48,7 +48,9 @@ export const Authentication = HttpRouter.middleware(
     const secret = yield* (yield* GitSecret).text;
     return (httpEffect) =>
       Effect.gen(function* () {
-        const { password } = yield* HttpApiBuilder.securityDecode(HttpApiSecurity.basic);
+        const { password } = yield* HttpApiBuilder.securityDecode(
+          HttpApiSecurity.basic,
+        );
         if (Redacted.value(password) === Redacted.value(yield* secret)) {
           return yield* httpEffect;
         }

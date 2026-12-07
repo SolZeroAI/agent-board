@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/messaging/sqs
      upstream: website/src/content/docs/aws/messaging/sqs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SQS
 
@@ -13,22 +13,22 @@ SQS is a message queue. A **producer** puts a message on a Queue and moves on. A
 A standard Queue doesn't keep messages in a line. It spreads them across many servers, and each receive returns whichever messages it finds, up to 10 at a time. So consumers get messages roughly, but not exactly, in the order they were sent:
 
 <Queue
-title="Jobs · SQS Queue"
-producer={{ label: "Api", type: "producer", send: "SendMessage" }}
-consumers={[
-{ id: "w1", label: "Worker 1", type: "consumer" },
-{ id: "w2", label: "Worker 2", type: "consumer" },
-]}
-messages={[
-{ label: "job 3" },
-{ label: "job 6" },
-{ label: "job 1" },
-{ label: "job 7" },
-{ label: "job 5", to: "w1" },
-{ label: "job 2", to: "w2" },
-]}
-note="hidden"
-caption="Worker 1 has job 5 and Worker 2 has job 2, while job 1 still waits. The messages they hold stay in the Queue, hidden from everyone else."
+  title="Jobs · SQS Queue"
+  producer={{ label: "Api", type: "producer", send: "SendMessage" }}
+  consumers={[
+    { id: "w1", label: "Worker 1", type: "consumer" },
+    { id: "w2", label: "Worker 2", type: "consumer" },
+  ]}
+  messages={[
+    { label: "job 3" },
+    { label: "job 6" },
+    { label: "job 1" },
+    { label: "job 7" },
+    { label: "job 5", to: "w1" },
+    { label: "job 2", to: "w2" },
+  ]}
+  note="hidden"
+  caption="Worker 1 has job 5 and Worker 2 has job 2, while job 1 still waits. The messages they hold stay in the Queue, hidden from everyone else."
 />
 
 ## A message is received, then deleted
@@ -36,22 +36,22 @@ caption="Worker 1 has job 5 and Worker 2 has job 2, while job 1 still waits. The
 A message stays on the Queue until a consumer deletes it. Receiving it doesn't remove it. It only hides it from other consumers for the **visibility timeout**, 30 seconds by default.
 
 <Sequence
-actors={[
-{ id: "api", label: "Api", type: "producer" },
-{ id: "queue", label: "Jobs", type: "SQS Queue", tone: "accent" },
-{ id: "w1", label: "Worker", type: "consumer" },
-{ id: "w2", label: "Worker", type: "another consumer" },
-]}
-steps={[
-{ from: "api", to: "queue", label: "SendMessage" },
-{ from: "queue", to: "w1", label: "ReceiveMessage" },
-{ note: "hidden from other consumers for 30s", over: "queue" },
-{ from: "w1", to: "queue", label: "DeleteMessage", dashed: true },
-{ divider: "or, if the Worker crashes first" },
-{ note: "30s pass: visible again", over: "queue" },
-{ from: "queue", to: "w2", label: "ReceiveMessage", tone: "warn" },
-]}
-caption="Receiving a message hides it. Deleting it removes it. A message nobody deletes comes back, so the same job can run twice."
+  actors={[
+    { id: "api", label: "Api", type: "producer" },
+    { id: "queue", label: "Jobs", type: "SQS Queue", tone: "accent" },
+    { id: "w1", label: "Worker", type: "consumer" },
+    { id: "w2", label: "Worker", type: "another consumer" },
+  ]}
+  steps={[
+    { from: "api", to: "queue", label: "SendMessage" },
+    { from: "queue", to: "w1", label: "ReceiveMessage" },
+    { note: "hidden from other consumers for 30s", over: "queue" },
+    { from: "w1", to: "queue", label: "DeleteMessage", dashed: true },
+    { divider: "or, if the Worker crashes first" },
+    { note: "30s pass: visible again", over: "queue" },
+    { from: "queue", to: "w2", label: "ReceiveMessage", tone: "warn" },
+  ]}
+  caption="Receiving a message hides it. Deleting it removes it. A message nobody deletes comes back, so the same job can run twice."
 />
 
 If the consumer finishes, it deletes the message and it's gone. If the consumer crashes or times out, the message becomes visible again and another consumer receives it. So a message is never lost to a failure, but it can be delivered more than once. Write consumers so that doing a job twice is safe: check whether it's done already, or make the work idempotent.
@@ -77,13 +77,13 @@ export const Jobs = AWS.SQS.Queue("Jobs", { visibilityTimeout: "2 minutes" });
 Bind `SQS.SendMessage` in the producer. Its role gets `sqs:SendMessage` on this Queue only:
 
 ```typescript title="src/api.ts"
-const sendMessage = yield * AWS.SQS.SendMessage(Jobs);
+const sendMessage = yield* AWS.SQS.SendMessage(Jobs);
 ```
 
 A message body is a string, up to 256 KB. Send JSON:
 
 ```typescript title="src/api.ts"
-yield * sendMessage({ MessageBody: JSON.stringify({ type: "thumbnail", key }) });
+yield* sendMessage({ MessageBody: JSON.stringify({ type: "thumbnail", key }) });
 ```
 
 Provide `AWS.SQS.SendMessageHttp` to the producer. Sending returns as soon as SQS has stored the message, so the request handler can respond while the work waits.
@@ -114,22 +114,21 @@ A process on ECS or EC2 consumes the same way, with its own event source layer: 
 Failing a whole batch for one bad message repeats the work that succeeded. Instead, return the ids of the messages that failed. Lambda deletes the rest and redelivers only those:
 
 ```typescript title="src/worker.ts"
-yield *
-  AWS.SQS.consumeQueueMessages(Jobs, { batchSize: 10 }, (event) =>
-    Effect.filter(
-      event.Records,
-      (record) =>
-        handleJob(record.body).pipe(
-          Effect.as(false),
-          Effect.catchCause(() => Effect.succeed(true)),
-        ),
-      { concurrency: 4 },
-    ).pipe(
-      Effect.map((failed) => ({
-        batchItemFailures: failed.map((record) => ({ itemIdentifier: record.messageId })),
-      })),
-    ),
-  );
+yield* AWS.SQS.consumeQueueMessages(Jobs, { batchSize: 10 }, (event) =>
+  Effect.filter(
+    event.Records,
+    (record) =>
+      handleJob(record.body).pipe(
+        Effect.as(false),
+        Effect.catchCause(() => Effect.succeed(true)),
+      ),
+    { concurrency: 4 },
+  ).pipe(
+    Effect.map((failed) => ({
+      batchItemFailures: failed.map((record) => ({ itemIdentifier: record.messageId })),
+    })),
+  ),
+);
 ```
 
 Messages in a batch are processed four at a time here, and one failure no longer drags the others back onto the Queue.
@@ -139,12 +138,10 @@ Messages in a batch are processed four at a time here, and one failure no longer
 Some messages fail every time: malformed input, a bug, a record that no longer exists. Without a limit, they're retried until they expire. A **dead-letter queue** catches them instead. After a message has been received `maxReceiveCount` times, SQS moves it there:
 
 ```typescript title="alchemy.run.ts"
-const deadLetters = yield * AWS.SQS.Queue("JobsDeadLetters", { messageRetentionPeriod: "14 days" });
-const jobs =
-  yield *
-  AWS.SQS.Queue("Jobs", {
-    redrivePolicy: { deadLetterTargetArn: deadLetters.queueArn, maxReceiveCount: 5 },
-  });
+const deadLetters = yield* AWS.SQS.Queue("JobsDeadLetters", { messageRetentionPeriod: "14 days" });
+const jobs = yield* AWS.SQS.Queue("Jobs", {
+  redrivePolicy: { deadLetterTargetArn: deadLetters.queueArn, maxReceiveCount: 5 },
+});
 ```
 
 The work stops failing in a loop, and the failed messages wait for you to look at them. Put an [alarm](/aws/observability/cloudwatch) on the dead-letter queue's depth so you know when one arrives.
@@ -160,21 +157,21 @@ export const Ledger = AWS.SQS.Queue("Ledger", { fifo: true, contentBasedDeduplic
 Every message names its group, like an account id. Messages in one group are delivered one after another, and different groups are processed in parallel:
 
 ```typescript title="src/api.ts"
-yield * sendMessage({ MessageBody: body, MessageGroupId: accountId });
+yield* sendMessage({ MessageBody: body, MessageGroupId: accountId });
 ```
 
 <Queue
-title="Ledger · FIFO Queue"
-consumers={[
-{ id: "w1", label: "Worker 1", type: "consumer" },
-{ id: "w2", label: "Worker 2", type: "consumer" },
-]}
-groups={[
-{ label: "acct_ana", messages: [{ label: "ana #1", to: "w1" }, { label: "ana #2" }, { label: "ana #3" }] },
-{ label: "acct_sam", messages: [{ label: "sam #1", to: "w2" }, { label: "sam #2" }] },
-]}
-note="in flight"
-caption="Each group is a line of its own. While ana #1 is in flight, SQS hands out nothing else from acct_ana, so her entries run in order. acct_sam moves at the same time, on Worker 2."
+  title="Ledger · FIFO Queue"
+  consumers={[
+    { id: "w1", label: "Worker 1", type: "consumer" },
+    { id: "w2", label: "Worker 2", type: "consumer" },
+  ]}
+  groups={[
+    { label: "acct_ana", messages: [{ label: "ana #1", to: "w1" }, { label: "ana #2" }, { label: "ana #3" }] },
+    { label: "acct_sam", messages: [{ label: "sam #1", to: "w2" }, { label: "sam #2" }] },
+  ]}
+  note="in flight"
+  caption="Each group is a line of its own. While ana #1 is in flight, SQS hands out nothing else from acct_ana, so her entries run in order. acct_sam moves at the same time, on Worker 2."
 />
 
 FIFO queues trade throughput for that guarantee. Use one when the order of messages for the same thing matters, like the entries in one account's ledger.
@@ -184,12 +181,11 @@ FIFO queues trade throughput for that guarantee. Use one when the order of messa
 To forward a `Stream` of messages, like a table's changes or a file's lines, bind `SQS.QueueSink`. It batches messages ten at a time into `sqs:SendMessageBatch` calls:
 
 ```typescript title="src/api.ts"
-const sink = yield * AWS.SQS.QueueSink(Jobs);
-yield *
-  Stream.fromIterable(keys).pipe(
-    Stream.map((key) => JSON.stringify({ type: "thumbnail", key })),
-    Stream.run(sink),
-  );
+const sink = yield* AWS.SQS.QueueSink(Jobs);
+yield* Stream.fromIterable(keys).pipe(
+  Stream.map((key) => JSON.stringify({ type: "thumbnail", key })),
+  Stream.run(sink),
+);
 ```
 
 `QueueSinkHttp` is built on `SendMessageBatchHttp`, so provide both: `QueueSinkHttp` with `Layer.provideMerge(AWS.SQS.SendMessageBatchHttp)` beneath it.

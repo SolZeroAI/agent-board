@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/storage
      upstream: website/src/content/docs/neon/storage.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Storage
 
@@ -11,17 +11,17 @@ Neon stores files in **Buckets**, next to the database, through the same API as 
 ## A bucket belongs to a branch
 
 <Tree
-nodes={[
-{ id: "proj", label: "my-app", type: "project" },
-{ id: "main", label: "main", type: "branch · production", parent: "proj" },
-{ id: "b1", label: "Uploads", type: "private Bucket", parent: "main", dashed: true },
-{ id: "o1", label: "settings.json", type: "object", parent: "b1", tone: "accent" },
-{ id: "o2", label: "avatars/sam.png", type: "object", parent: "b1" },
-{ id: "pr", label: "pr-42", type: "branch · preview", parent: "proj" },
-{ id: "b2", label: "Uploads", type: "private Bucket", parent: "pr", dashed: true },
-{ id: "o3", label: "settings.json", type: "object", parent: "b2", tone: "accent" },
-]}
-caption="A Bucket belongs to a branch and holds objects. The preview branch has an Uploads Bucket of its own, so its files change without touching production's."
+  nodes={[
+    { id: "proj", label: "my-app", type: "project" },
+    { id: "main", label: "main", type: "branch · production", parent: "proj" },
+    { id: "b1", label: "Uploads", type: "private Bucket", parent: "main", dashed: true },
+    { id: "o1", label: "settings.json", type: "object", parent: "b1", tone: "accent" },
+    { id: "o2", label: "avatars/sam.png", type: "object", parent: "b1" },
+    { id: "pr", label: "pr-42", type: "branch · preview", parent: "proj" },
+    { id: "b2", label: "Uploads", type: "private Bucket", parent: "pr", dashed: true },
+    { id: "o3", label: "settings.json", type: "object", parent: "b2", tone: "accent" },
+  ]}
+  caption="A Bucket belongs to a branch and holds objects. The preview branch has an Uploads Bucket of its own, so its files change without touching production's."
 />
 
 A bucket is private unless you make it public. Uploads from a browser go straight to the bucket through presigned URLs, which a Function creates for one key and a short time.
@@ -29,7 +29,7 @@ A bucket is private unless you make it public. Uploads from a browser go straigh
 ## Declare a bucket
 
 ```typescript title="alchemy.run.ts"
-const uploads = yield * Neon.Bucket("Uploads", { branch, access: "private" });
+const uploads = yield* Neon.Bucket("Uploads", { branch, access: "private" });
 ```
 
 `access: "public_read"` lets anyone download its files. `cors` rules let browsers upload to it directly, and `forceDestroy` empties it when it's destroyed.
@@ -39,7 +39,7 @@ const uploads = yield * Neon.Bucket("Uploads", { branch, access: "private" });
 Bind the bucket in a Function, at the access level the Function needs:
 
 ```typescript title="src/api.ts"
-const files = yield * Neon.ReadWriteBucket(uploads);
+const files = yield* Neon.ReadWriteBucket(uploads);
 ```
 
 The client reads object metadata, gets and puts objects, and creates presigned `GET` and `PUT` URLs. `Neon.ReadBucket` and `Neon.WriteBucket` give less. Provide the matching Layer, like `Neon.ReadWriteBucketHttp`.
@@ -49,13 +49,11 @@ The client reads object metadata, gets and puts objects, and creates presigned `
 Configuration a Function reads, like defaults or feature flags, fits in one file. A `Neon.Object` declares that file and its value, and keeps the value's type:
 
 ```typescript title="alchemy.run.ts"
-const settings =
-  yield *
-  Neon.Object("Settings", {
-    bucket: uploads,
-    key: "settings.json",
-    value: { theme: "dark", pageSize: 20 },
-  });
+const settings = yield* Neon.Object("Settings", {
+  bucket: uploads,
+  key: "settings.json",
+  value: { theme: "dark", pageSize: 20 },
+});
 ```
 
 The type is inferred from `value`. Pass a type argument, or an Effect Schema to check the value when it's read.

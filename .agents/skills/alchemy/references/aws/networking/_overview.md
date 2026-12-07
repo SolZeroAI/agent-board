@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/networking
      upstream: website/src/content/docs/aws/networking/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # VPC & networking
 
@@ -52,12 +52,10 @@ A **security group** is a set of rules around each network interface: which port
 A rule can name another security group instead of an address. "Port 5432, from anything in the `App` group" lets your containers reach the database however many there are and whatever addresses they get:
 
 ```typescript title="src/network.ts"
-const database =
-  yield *
-  AWS.EC2.SecurityGroup("Database", {
-    vpcId: network.vpcId,
-    ingress: [{ ipProtocol: "tcp", fromPort: 5432, toPort: 5432, referencedGroupId: app.groupId }],
-  });
+const database = yield* AWS.EC2.SecurityGroup("Database", {
+  vpcId: network.vpcId,
+  ingress: [{ ipProtocol: "tcp", fromPort: 5432, toPort: 5432, referencedGroupId: app.groupId }],
+});
 ```
 
 ## Build the usual layout
@@ -73,17 +71,16 @@ export const AppNetwork = AWS.EC2.Network("AppNetwork", { cidrBlock: "10.42.0.0/
 The subnet ranges are worked out from the VPC's. Pass `vpcId`, `publicSubnetIds` and `privateSubnetIds` from the result to whatever runs in it:
 
 ```typescript title="alchemy.run.ts"
-const network = yield * AppNetwork;
+const network = yield* AppNetwork;
 
-yield *
-  AWS.ECS.Service("Api", {
-    cluster,
-    task: apiTask,
-    vpcId: network.vpcId,
-    subnets: network.publicSubnetIds,
-    assignPublicIp: true,
-    loadBalancer: true,
-  });
+yield* AWS.ECS.Service("Api", {
+  cluster,
+  task: apiTask,
+  vpcId: network.vpcId,
+  subnets: network.publicSubnetIds,
+  assignPublicIp: true,
+  loadBalancer: true,
+});
 ```
 
 The tasks and their load balancer share these subnets. Public subnets with public addresses let the tasks pull their image without a NAT gateway. To keep the tasks private, add NAT, below, and put them in `privateSubnetIds`.
@@ -109,66 +106,61 @@ export const AppNetwork = AWS.EC2.Network("AppNetwork", {
 `Network` returns every resource it creates, so you can keep building on it. When you need a different layout, declare the pieces yourself. A VPC and its internet gateway:
 
 ```typescript title="src/network.ts"
-const vpc =
-  yield *
-  AWS.EC2.Vpc("AppVpc", {
-    cidrBlock: "10.80.0.0/16",
-    enableDnsSupport: true,
-    enableDnsHostnames: true,
-  });
-const igw = yield * AWS.EC2.InternetGateway("AppIgw", { vpcId: vpc.vpcId });
+const vpc = yield* AWS.EC2.Vpc("AppVpc", {
+  cidrBlock: "10.80.0.0/16",
+  enableDnsSupport: true,
+  enableDnsHostnames: true,
+});
+const igw = yield* AWS.EC2.InternetGateway("AppIgw", { vpcId: vpc.vpcId });
 ```
 
 A subnet in a zone:
 
 ```typescript title="src/network.ts"
-const publicA =
-  yield *
-  AWS.EC2.Subnet("PublicA", {
-    vpcId: vpc.vpcId,
-    cidrBlock: "10.80.1.0/24",
-    availabilityZone: "us-east-1a",
-    mapPublicIpOnLaunch: true,
-  });
+const publicA = yield* AWS.EC2.Subnet("PublicA", {
+  vpcId: vpc.vpcId,
+  cidrBlock: "10.80.1.0/24",
+  availabilityZone: "us-east-1a",
+  mapPublicIpOnLaunch: true,
+});
 ```
 
 A route table that makes it public:
 
 ```typescript title="src/network.ts"
-const publicRoutes = yield * AWS.EC2.RouteTable("PublicRoutes", { vpcId: vpc.vpcId });
+const publicRoutes = yield* AWS.EC2.RouteTable("PublicRoutes", { vpcId: vpc.vpcId });
 
-yield *
-  AWS.EC2.Route("PublicInternet", {
-    routeTableId: publicRoutes.routeTableId,
-    destinationCidrBlock: "0.0.0.0/0",
-    gatewayId: igw.internetGatewayId,
-  });
+yield* AWS.EC2.Route("PublicInternet", {
+  routeTableId: publicRoutes.routeTableId,
+  destinationCidrBlock: "0.0.0.0/0",
+  gatewayId: igw.internetGatewayId,
+});
 
-yield *
-  AWS.EC2.RouteTableAssociation("PublicA", {
-    routeTableId: publicRoutes.routeTableId,
-    subnetId: publicA.subnetId,
-  });
+yield* AWS.EC2.RouteTableAssociation("PublicA", {
+  routeTableId: publicRoutes.routeTableId,
+  subnetId: publicA.subnetId,
+});
 ```
 
 And a NAT gateway for the private subnets, with a static address, in a public subnet:
 
 ```typescript title="src/network.ts"
-const eip = yield * AWS.EC2.EIP("NatEip", { domain: "vpc" });
-const nat =
-  yield *
-  AWS.EC2.NatGateway("Nat", {
-    subnetId: publicA.subnetId,
-    allocationId: eip.allocationId,
-    connectivityType: "public",
-  });
+const eip = yield* AWS.EC2.EIP("NatEip", { domain: "vpc" });
+const nat = yield* AWS.EC2.NatGateway("Nat", {
+  subnetId: publicA.subnetId,
+  allocationId: eip.allocationId,
+  connectivityType: "public",
+});
 
-yield *
-  AWS.EC2.Route("PrivateInternet", {
-    routeTableId: privateRoutes.routeTableId,
-    destinationCidrBlock: "0.0.0.0/0",
-    natGatewayId: nat.natGatewayId,
-  });
+yield* AWS.EC2.Route("PrivateInternet", {
+  routeTableId: privateRoutes.routeTableId,
+  destinationCidrBlock: "0.0.0.0/0",
+  natGatewayId: nat.natGatewayId,
+});
 ```
 
-Network ACLs, peering, interface endpoints and IPv6 gateways are in the [EC2 reference](/providers/aws/ec2/vpc).
+Network ACLs, peering, interface endpoints and IPv6 gateways are in the [EC2 reference](/providers/aws/ec2#vpc).
+
+## Run at the edge
+
+A VPC lives in a region. To run instances at AWS's edge locations, close to users, [EC2 at the edge](/aws/networking/edge) gives you a virtual edge network beside your VPC, with a gateway, routes and BGP of your own.

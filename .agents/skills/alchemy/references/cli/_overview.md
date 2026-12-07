@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli
      upstream: website/src/content/docs/cli/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # CLI
 
@@ -40,17 +40,23 @@ Each command has its own page: [deploy](/cli/deploy), [plan](/cli/plan), [destro
 
 ## Common options
 
-| Option                | Description                                                                                                                                                                           |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--stage <name>`      | Stage to target. Falls back to `$ALCHEMY_STAGE`, then `live_$USER` (`dev_$USER` for `alchemy dev`). Must match `[a-z0-9]+([-_a-z0-9]+)*`.                                             |
-| `--profile <name>`    | Auth profile from `~/.alchemy/profiles.json`. Overrides `$ALCHEMY_PROFILE`; defaults to `default`.                                                                                    |
-| `--env-file <path>`   | File to load environment variables from. Defaults to `.env`.                                                                                                                          |
-| `--yes`               | Yes to all prompts.                                                                                                                                                                   |
-| `--no-input`          | Disable prompts and the interactive TUI. Commands that would need input fail instead of hanging.                                                                                      |
-| `--config, -c <file>` | Stack entrypoint. Defaults to `alchemy.run.ts`; must exist.                                                                                                                           |
-| `--fast-distilled`    | Under Node, load each distilled SDK operation on first use. This lowers the CLI's memory and startup time for stacks that import whole providers. Same as `ALCHEMY_FAST_DISTILLED=1`. |
+| Option              | Description                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `--stage <name>`    | Stage to target. Falls back to `$ALCHEMY_STAGE`, then `live_$USER` (`dev_$USER` for `alchemy dev`). Must match `[a-z0-9]+([-_a-z0-9]+)*`. |
+| `--profile <name>`  | Auth profile from `~/.alchemy/profiles.json`. Overrides `$ALCHEMY_PROFILE`; defaults to `default`.                                      |
+| `--env-file <path>` | File to load environment variables from. Defaults to `.env`.                                                                             |
+| `--yes`             | Yes to all prompts.                                                                                                                       |
+| `--no-input`        | Disable prompts and the interactive TUI. Commands that would need input fail instead of hanging.                                          |
+| `--config, -c <file>` | Stack entrypoint. Defaults to `alchemy.run.ts`; must exist.                                                                            |
+| `--fast-distilled`  | Under Node, load each distilled SDK operation on first use. This lowers the CLI's memory and startup time for stacks that import whole providers. Same as `ALCHEMY_FAST_DISTILLED=1`. |
 
 Use `--profile` with `deploy`, `plan`, `destroy`, `dev`, `logs`, `drift`, or `state`.
+
+Set `ALCHEMY_DIR` to move the project's `.alchemy` directory, where local state, run logs, build caches and local emulator data live. Like `ALCHEMY_STAGE`, it's read from the shell, `.env` or `--env-file`. A relative path resolves from the working directory. Add the new directory to `.gitignore`, as you would `.alchemy`.
+
+```sh
+ALCHEMY_DIR=.alchemy-ci alchemy deploy
+```
 
 ## The interactive TUI
 
@@ -58,11 +64,11 @@ In an interactive terminal, `deploy`, `destroy`, and `plan` render a live TUI: t
 
 The `--no-input` flag and environment variables override the detection, in this order:
 
-| Signal                                                                                                                        | Effect             |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `--no-input` flag                                                                                                             | Force plain output |
-| `ALCHEMY_PLAIN=1` or `ALCHEMY_NO_TUI=1`                                                                                       | Force plain output |
-| `ALCHEMY_TUI=1`                                                                                                               | Force the TUI      |
+| Signal                                                                                            | Effect            |
+| ------------------------------------------------------------------------------------------------- | ----------------- |
+| `--no-input` flag                                                                                  | Force plain output |
+| `ALCHEMY_PLAIN=1` or `ALCHEMY_NO_TUI=1`                                                            | Force plain output |
+| `ALCHEMY_TUI=1`                                                                                    | Force the TUI      |
 | No TTY, `CI=1`, or a known agent env var (`CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, `CURSOR_AGENT`, `AIDER_MODEL`, `CODEX_CLI`) | Force plain output |
 
 Interactive terminals use the animated TUI; redirected and non-interactive runs use append-only output.
@@ -73,42 +79,33 @@ Plain mode never prompts — it prints the plan, makes no changes, and fails wit
 
 Every log line is a record. Output from child processes (dev servers, workerd, the local provider sidecar) is captured as records too, so it can be shown either way:
 
-| Option                      | Description                                                                                                                             |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Option | Description |
+| --- | --- |
 | `--log-format pretty\|json` | `pretty` (default) prints lines; `json` prints one record per line on stderr, with child output as written. Also `$ALCHEMY_LOG_FORMAT`. |
-| `--log-level <level>`       | Lowest level printed. Defaults to `info`. Also `$ALCHEMY_LOG_LEVEL`.                                                                    |
+| `--log-level <level>` | Lowest level printed. Defaults to `info`. Also `$ALCHEMY_LOG_LEVEL`. |
 
 Every record has the same keys:
 
-| Key          | Value                                                                                                                                                |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `time`       | Unix time in milliseconds                                                                                                                            |
-| `level`      | `trace`, `debug`, `info`, `warn`, `error` or `fatal`                                                                                                 |
-| `kind`       | `log`, `event`, `output` or `run` (see below)                                                                                                        |
-| `process`    | The alchemy process that produced it: `cli`, `exec` (the `alchemy dev` worker) or `sidecar`                                                          |
-| `scope`      | `project` or `global`                                                                                                                                |
-| `trace`      | `{ traceId, spanId }` of the span it was logged in, or of the process outside any span. Child processes and sidecar calls join their caller's trace. |
-| `attributes` | Annotations on the record, including `fqn` when it is about a resource                                                                               |
-| `data`       | Depends on `kind`                                                                                                                                    |
+| Key | Value |
+| --- | --- |
+| `time` | Unix time in milliseconds |
+| `level` | `trace`, `debug`, `info`, `warn`, `error` or `fatal` |
+| `kind` | `log`, `event`, `output` or `run` (see below) |
+| `process` | The alchemy process that produced it: `cli`, `exec` (the `alchemy dev` worker) or `sidecar` |
+| `scope` | `project` or `global` |
+| `trace` | `{ traceId, spanId }` of the span it was logged in, or of the process outside any span. Child processes and sidecar calls join their caller's trace. |
+| `attributes` | Annotations on the record, including `fqn` when it is about a resource |
+| `data` | Depends on `kind` |
 
-| `kind`   | `data`                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------- |
-| `log`    | `{ message, cause }`: a line alchemy logged                                                 |
-| `event`  | A typed event, as `Alchemist.onEvent` receives it                                           |
+| `kind` | `data` |
+| --- | --- |
+| `log` | `{ message, cause }`: a line alchemy logged |
+| `event` | A typed event, as `Alchemist.onEvent` receives it |
 | `output` | `{ stream, text }`: a line a child process wrote, exactly as written, ANSI styling included |
-| `run`    | `{ version, pid, cwd, argv }`: the first line of a run log                                  |
+| `run` | `{ version, pid, cwd, argv }`: the first line of a run log |
 
 ```json
-{
-  "time": 1793186948542,
-  "level": "info",
-  "kind": "output",
-  "process": "sidecar",
-  "scope": "project",
-  "trace": { "traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "spanId": "00f067aa0ba902b7" },
-  "attributes": { "fqn": "Web" },
-  "data": { "stream": "stdout", "text": "\u001b[32mready\u001b[39m on http://localhost:4321" }
-}
+{"time":1793186948542,"level":"info","kind":"output","process":"sidecar","scope":"project","trace":{"traceId":"4bf92f3577b34da6a3ce929d0e0e4736","spanId":"00f067aa0ba902b7"},"attributes":{"fqn":"Web"},"data":{"stream":"stdout","text":"\u001b[32mready\u001b[39m on http://localhost:4321"}}
 ```
 
 Each run also writes its records at debug level to a run log, one record per line. Project work goes to the project's `.alchemy/log/<time>-pid<pid>.ndjson`; account-level work (the state store, auth and credentials, `profile` and `provider` commands) goes to `~/.alchemy/logs/<time>-pid<pid>.ndjson`. A file is created only when a record goes to it. Child processes send their records through the CLI, so `jq` filters such as `select(.kind == "output" and .attributes.fqn == "Api")` find any of them.
@@ -119,11 +116,11 @@ Logs never leave your machine. Telemetry sends only usage spans and metrics; whe
 
 Exit codes are script-safe: `0` only means the command actually completed.
 
-| Code  | Meaning                                                                         |
-| ----- | ------------------------------------------------------------------------------- |
-| `0`   | Command completed                                                               |
-| `1`   | Failure, including a declined plan or bare `profile`/`state` without a terminal |
-| `130` | Cancelled by the user (Ctrl-C, or Escape inside a prompt)                       |
+| Code  | Meaning                                                                                             |
+| ----- | --------------------------------------------------------------------------------------------------- |
+| `0`   | Command completed                                                                                    |
+| `1`   | Failure, including a declined plan or bare `profile`/`state` without a terminal                     |
+| `130` | Cancelled by the user (Ctrl-C, or Escape inside a prompt)                                            |
 
 Running these commands in a pipeline? See [CI](/environments/ci).
 

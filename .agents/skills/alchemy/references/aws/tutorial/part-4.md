@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/tutorial/part-4
      upstream: website/src/content/docs/aws/tutorial/part-4.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 4: Stages
 
@@ -22,7 +22,6 @@ Alchemy deploys to **`live_$USER`** (e.g. `live_sam`):
 sam
 
 $ {run} alchemy deploy
-
 # deploys to stage \`live_sam\``} />
 
 Each developer on your team automatically gets a personal sandbox

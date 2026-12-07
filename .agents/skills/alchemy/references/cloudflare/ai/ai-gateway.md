@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/ai/ai-gateway
      upstream: website/src/content/docs/cloudflare/ai/ai-gateway.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Add an AI Gateway
 
@@ -14,18 +14,18 @@ Anthropic, Bedrock, …) and gives you caching, rate limiting, retries,
 DLP, and a single dashboard of every request, token, and cost.
 
 <Records
-title="Gateway · request log"
-columns={["time", "provider · model", "tokens", "cost", "cache"]}
-keys={0}
-rows={[
-["10:02:11", "workers-ai · llama-3.3", "812", "$0.0002", "miss"],
-["10:02:40", "openai · gpt-4o-mini", "1,204", "$0.0007", "miss"],
-["10:02:52", "openai · gpt-4o-mini", "1,204", "$0", "hit"],
-["10:03:05", "anthropic · claude-haiku", "960", "$0.0012", "miss"],
-["10:03:09", "workers-ai · llama-3.3", "812", "$0", "hit"],
-]}
-query={{ label: "served from cache", rows: [2, 4] }}
-caption="Every call, to any provider, goes through the gateway and lands in one log with its tokens and cost. A repeat of a prompt inside cacheTtl is answered from the cache, at no cost."
+  title="Gateway · request log"
+  columns={["time", "provider · model", "tokens", "cost", "cache"]}
+  keys={0}
+  rows={[
+    ["10:02:11", "workers-ai · llama-3.3", "812", "$0.0002", "miss"],
+    ["10:02:40", "openai · gpt-4o-mini", "1,204", "$0.0007", "miss"],
+    ["10:02:52", "openai · gpt-4o-mini", "1,204", "$0", "hit"],
+    ["10:03:05", "anthropic · claude-haiku", "960", "$0.0012", "miss"],
+    ["10:03:09", "workers-ai · llama-3.3", "812", "$0", "hit"],
+  ]}
+  query={{ label: "served from cache", rows: [2, 4] }}
+  caption="Every call, to any provider, goes through the gateway and lands in one log with its tokens and cost. A repeat of a prompt inside cacheTtl is answered from the cache, at no cost."
 />
 
 In Alchemy the gateway is a single resource. Once you've declared and

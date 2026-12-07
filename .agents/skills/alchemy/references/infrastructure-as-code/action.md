@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/action
      upstream: website/src/content/docs/infrastructure-as-code/action.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Actions
 
@@ -27,18 +27,15 @@ stack to register an instance. `yield*` returns `Output<Out>` ready to
 feed into downstream nodes:
 
 ```typescript
-const Sync = Action(
-  "Sync",
-  Effect.fn(function* (input: { table: string }) {
-    yield* Effect.log(`syncing ${input.table}`);
-    return { rows: 42 };
-  }),
-);
+const Sync = Action("Sync", Effect.fn(function* (input: { table: string }) {
+  yield* Effect.log(`syncing ${input.table}`);
+  return { rows: 42 };
+}));
 
 // In a stack — default form uses the Type as the LogicalId:
-const rows = yield * Sync({ table: bucket.name });
+const rows = yield* Sync({ table: bucket.name });
 //          ^ Output<{ rows: number }>
-rows.rows; // Output<number>
+rows.rows // Output<number>
 ```
 
 The body Effect receives the **resolved** input — any
@@ -52,17 +49,14 @@ The constructor Effect can `yield*` services, and those dependencies surface
 as `Req` on the call site:
 
 ```typescript
-const Sync = Action(
-  "Sync",
-  Effect.gen(function* () {
-    const db = yield* Database;
-    const logger = yield* Logger;
-    return Effect.fn(function* (input: { table: string }) {
-      yield* logger.info(`syncing ${input.table}`);
-      return { rows: yield* db.count(input.table) };
-    });
-  }),
-);
+const Sync = Action("Sync", Effect.gen(function* () {
+  const db = yield* Database;
+  const logger = yield* Logger;
+  return Effect.fn(function* (input: { table: string }) {
+    yield* logger.info(`syncing ${input.table}`);
+    return { rows: yield* db.count(input.table) };
+  });
+}));
 
 // `yield* Sync({...})` now requires `Database | Logger | Stack`.
 ```
@@ -76,8 +70,8 @@ Pass an explicit logical id to register more than one instance of the
 same Action definition:
 
 ```typescript
-const nightly = yield * Sync("nightly", { table: usersBucket.name });
-const hourly = yield * Sync("hourly", { table: eventsBucket.name });
+const nightly = yield* Sync("nightly", { table: usersBucket.name });
+const hourly  = yield* Sync("hourly",  { table: eventsBucket.name });
 ```
 
 ### Tagged form (service + layer)
@@ -101,7 +95,7 @@ export const SyncLive = Sync.make(
 );
 
 // In a stack:
-const rows = yield * Sync({ table: bucket.name });
+const rows = yield* Sync({ table: bucket.name });
 //          ^ requires `Sync` — add `SyncLive` to the stack's providers,
 //            or provide it locally with `Effect.provide(SyncLive)`.
 ```
@@ -112,7 +106,7 @@ bindings and Output accessors below work here too.
 
 ## Binding resources
 
-An Action's body often needs to _talk to_ the resources in your stack —
+An Action's body often needs to *talk to* the resources in your stack —
 seed a database, warm a cache, enqueue a job.
 [Bindings](/infrastructure-as-effects/binding) like
 [`Cloudflare.D1.QueryDatabase`](/cloudflare/data/d1) normally resolve
@@ -127,7 +121,10 @@ const Seed = Action(
     const db = yield* Cloudflare.D1.QueryDatabase(database);
     return Effect.fn(function* () {
       yield* db.exec("CREATE TABLE IF NOT EXISTS users (id TEXT, name TEXT)");
-      yield* db.prepare("INSERT INTO users (id, name) VALUES (?, ?)").bind("1", "Ada").run();
+      yield* db
+        .prepare("INSERT INTO users (id, name) VALUES (?, ?)")
+        .bind("1", "Ada")
+        .run();
     });
   }).pipe(Effect.provide(Cloudflare.D1.QueryDatabaseLocal)),
 );
@@ -174,10 +171,10 @@ inline and tagged `.make` forms.
 
 An Action has only two terminal states:
 
-| Action   | Symbol | When                                                                                |
-| -------- | ------ | ----------------------------------------------------------------------------------- |
-| **run**  | `λ`    | First time, or `inputHash` differs from the last persisted run, or `--force` is set |
-| **skip** | `·`    | Persisted `inputHash` matches the newly resolved input                              |
+| Action | Symbol | When |
+| --- | --- | --- |
+| **run**  | `λ` | First time, or `inputHash` differs from the last persisted run, or `--force` is set |
+| **skip** | `·` | Persisted `inputHash` matches the newly resolved input |
 
 There is no `replace` and no `delete`. When an Action is removed from the
 stack, its persisted state is dropped without the body being invoked.

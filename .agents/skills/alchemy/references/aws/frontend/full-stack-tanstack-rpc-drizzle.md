@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/full-stack-tanstack-rpc-drizzle
      upstream: website/src/content/docs/aws/frontend/full-stack-tanstack-rpc-drizzle.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Full-stack TanStack Start + RPC + Drizzle
 
@@ -48,10 +48,10 @@ export class Todo extends Schema.Class<Todo>("Todo")({
   createdAt: Schema.Date,
 }) {}
 
-export class TodoNotFound extends Schema.TaggedError<TodoNotFound>()("TodoNotFound", {
-  message: Schema.String,
-  id: Schema.String,
-}) {}
+export class TodoNotFound extends Schema.TaggedError<TodoNotFound>()(
+  "TodoNotFound",
+  { message: Schema.String, id: Schema.String },
+) {}
 
 export class TodoRpcs extends RpcGroup.make(
   Rpc.make("listTodos", { success: Schema.Array(Todo) }),
@@ -303,7 +303,12 @@ Read the query with `useAtomValue`; call mutations with `useAtomSet`:
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { createTodoAtom, deleteTodoAtom, listTodosAtom, toggleTodoAtom } from "../rpc-client.ts";
+import {
+  createTodoAtom,
+  deleteTodoAtom,
+  listTodosAtom,
+  toggleTodoAtom,
+} from "../rpc-client.ts";
 
 function TodoForm() {
   const createTodo = useAtomSet(createTodoAtom);
@@ -353,7 +358,9 @@ function TodoList() {
           <span>{todo.text}</span>
           <button
             type="button"
-            onClick={() => deleteTodo({ payload: { id: todo.id }, reactivityKeys: ["todos"] })}
+            onClick={() =>
+              deleteTodo({ payload: { id: todo.id }, reactivityKeys: ["todos"] })
+            }
           >
             Delete
           </button>

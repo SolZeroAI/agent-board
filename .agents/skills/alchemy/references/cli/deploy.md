@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/deploy
      upstream: website/src/content/docs/cli/deploy.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # deploy
 
@@ -50,17 +50,17 @@ When the plan contains no changes, the approval prompt is skipped automatically.
 
 ## Flags
 
-| Option                | Description                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config, -c <file>` | Stack file to deploy (defaults to `alchemy.run.ts`)                                                                                    |
-| `--stage <name>`      | Stage to deploy to (defaults to `$ALCHEMY_STAGE` or `live_$USER`)                                                                      |
-| `--yes`               | Skip the approval prompt                                                                                                               |
-| `--dry-run`           | Show the plan without applying (same as `alchemy plan`)                                                                                |
-| `--detailed`          | Show declared resource properties as YAML                                                                                              |
-| `--force`             | Force updates for resources that would otherwise no-op                                                                                 |
-| `--adopt`             | Adopt pre-existing cloud resources that conflict with this stack instead of failing. Useful for re-importing into a fresh state store. |
-| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                                      |
-| `--env-file <path>`   | Load environment variables from a file                                                                                                 |
+| Option              | Description                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--config, -c <file>`            | Stack file to deploy (defaults to `alchemy.run.ts`)                                                                        |
+| `--stage <name>`    | Stage to deploy to (defaults to `$ALCHEMY_STAGE` or `live_$USER`)                                                          |
+| `--yes`             | Skip the approval prompt                                                                                                   |
+| `--dry-run`         | Show the plan without applying (same as `alchemy plan`)                                                                    |
+| `--detailed`        | Show declared resource properties as YAML                                                                                  |
+| `--force`           | Force updates for resources that would otherwise no-op                                                                     |
+| `--adopt`           | Adopt pre-existing cloud resources that conflict with this stack instead of failing. Useful for re-importing into a fresh state store. |
+| `--profile <name>`  | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                  |
+| `--env-file <path>` | Load environment variables from a file                                                                                     |
 
 How `--adopt` decides what to take over is covered in [Adopting Resources](/cli/adopting-resources).
 

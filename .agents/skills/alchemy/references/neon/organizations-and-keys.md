@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/organizations-and-keys
      upstream: website/src/content/docs/neon/organizations-and-keys.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organizations and keys
 
@@ -9,19 +9,19 @@
 Everything on Neon belongs to an **organization** or to your personal account: its projects, each project's branches, its members, and its bill. Two kinds of credential are kept apart. A **management API key** lets Alchemy create and change projects. A branch's own credentials let your app reach its database.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization" },
-{ id: "app", label: "my-app", type: "project · orgId: org-…", parent: "org" },
-{ id: "main", label: "main", type: "branch", parent: "app", tone: "accent" },
-{ id: "pr", label: "pr-42", type: "branch", parent: "app" },
-{ id: "reports", label: "reports", type: "project", parent: "org" },
-{ id: "rmain", label: "main", type: "branch", parent: "reports" },
-]}
-scopes={[
-{ on: "org", label: "organization key" },
-{ on: "app", label: "project-restricted key" },
-]}
-caption="An organization holds projects, and a project holds branches. An organization key reaches every project in it, while a project-restricted key reaches only one."
+  nodes={[
+    { id: "org", label: "acme", type: "organization" },
+    { id: "app", label: "my-app", type: "project · orgId: org-…", parent: "org" },
+    { id: "main", label: "main", type: "branch", parent: "app", tone: "accent" },
+    { id: "pr", label: "pr-42", type: "branch", parent: "app" },
+    { id: "reports", label: "reports", type: "project", parent: "org" },
+    { id: "rmain", label: "main", type: "branch", parent: "reports" },
+  ]}
+  scopes={[
+    { on: "org", label: "organization key" },
+    { on: "app", label: "project-restricted key" },
+  ]}
+  caption="An organization holds projects, and a project holds branches. An organization key reaches every project in it, while a project-restricted key reaches only one."
 />
 
 ## Sign in with a profile
@@ -39,7 +39,7 @@ See [Setup](/neon/setup) for which kind of key to create.
 A personal key acts with your own access, and creates projects in your personal account. To create one in an organization, pass its id, from **Organization Settings → General information**:
 
 ```typescript
-const project = yield * Neon.Project("Application", { orgId: "org-example" });
+const project = yield* Neon.Project("Application", { orgId: "org-example" });
 ```
 
 `orgId` can't change once the project exists. Choose it before you store data.

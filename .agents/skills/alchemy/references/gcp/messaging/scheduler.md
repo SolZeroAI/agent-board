@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/messaging/scheduler
      upstream: website/src/content/docs/gcp/messaging/scheduler.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloud Scheduler
 
@@ -41,19 +41,17 @@ the run was scheduled for.
 Give each schedule its own name:
 
 ```typescript
-yield *
-  GCP.CloudScheduler.consumeSchedule(
-    "Heartbeat",
-    { schedule: "* * * * *", timeZone: "Etc/UTC" },
-    recordHeartbeat,
-  );
+yield* GCP.CloudScheduler.consumeSchedule(
+  "Heartbeat",
+  { schedule: "* * * * *", timeZone: "Etc/UTC" },
+  recordHeartbeat,
+);
 
-yield *
-  GCP.CloudScheduler.consumeSchedule(
-    "DailyRollup",
-    { schedule: "0 0 * * *", timeZone: "Etc/UTC" },
-    rollUpYesterday,
-  );
+yield* GCP.CloudScheduler.consumeSchedule(
+  "DailyRollup",
+  { schedule: "0 0 * * *", timeZone: "Etc/UTC" },
+  rollUpYesterday,
+);
 ```
 
 ## Public service, private schedules
@@ -63,23 +61,23 @@ schedule path still rejects any request without a valid token from
 Cloud Scheduler.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "hb", label: "Heartbeat", type: "* * * * *" },
-{ id: "daily", label: "DailyRollup", type: "0 0 * * *" },
-]}
-bars={[
-{ lane: "hb", start: 0.2, end: 0.9, label: "run" },
-{ lane: "hb", start: 1.7, end: 2.4, label: "run" },
-{ lane: "hb", start: 3.2, end: 3.9, label: "run" },
-{ lane: "hb", start: 4.7, end: 5.4, label: "run" },
-{ lane: "hb", start: 6.2, end: 6.9, label: "run" },
-{ lane: "hb", start: 7.7, end: 8.4, label: "run" },
-{ lane: "hb", start: 9.2, end: 9.9, label: "run" },
-{ lane: "daily", start: 4.7, end: 7.6, label: "rollUpYesterday" },
-]}
-marks={[{ at: 4.7, label: "00:00 UTC" }]}
-caption="Two Cloud Scheduler jobs call the same service, each on a private path of its own. At midnight both fire, and the service runs both handlers side by side."
+  end={10}
+  lanes={[
+    { id: "hb", label: "Heartbeat", type: "* * * * *" },
+    { id: "daily", label: "DailyRollup", type: "0 0 * * *" },
+  ]}
+  bars={[
+    { lane: "hb", start: 0.2, end: 0.9, label: "run" },
+    { lane: "hb", start: 1.7, end: 2.4, label: "run" },
+    { lane: "hb", start: 3.2, end: 3.9, label: "run" },
+    { lane: "hb", start: 4.7, end: 5.4, label: "run" },
+    { lane: "hb", start: 6.2, end: 6.9, label: "run" },
+    { lane: "hb", start: 7.7, end: 8.4, label: "run" },
+    { lane: "hb", start: 9.2, end: 9.9, label: "run" },
+    { lane: "daily", start: 4.7, end: 7.6, label: "rollUpYesterday" },
+  ]}
+  marks={[{ at: 4.7, label: "00:00 UTC" }]}
+  caption="Two Cloud Scheduler jobs call the same service, each on a private path of its own. At midnight both fire, and the service runs both handlers side by side."
 />
 
 ## Use bindings in the handler
@@ -87,15 +85,16 @@ caption="Two Cloud Scheduler jobs call the same service, each on a private path 
 Handlers use the same clients as `fetch`:
 
 ```typescript
-const writer = yield * GCP.BigQuery.WriteTable(table);
+const writer = yield* GCP.BigQuery.WriteTable(table);
 
-yield *
-  GCP.CloudScheduler.consumeSchedule(
-    "Heartbeat",
-    { schedule: "* * * * *", timeZone: "Etc/UTC" },
-    (event) =>
-      writer.insert([{ jobName: event.jobName, receivedAt: new Date() }]).pipe(Effect.orDie),
-  );
+yield* GCP.CloudScheduler.consumeSchedule(
+  "Heartbeat",
+  { schedule: "* * * * *", timeZone: "Etc/UTC" },
+  (event) =>
+    writer
+      .insert([{ jobName: event.jobName, receivedAt: new Date() }])
+      .pipe(Effect.orDie),
+);
 ```
 
 ## Start a job on a schedule

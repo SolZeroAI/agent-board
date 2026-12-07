@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/lambda
      upstream: website/src/content/docs/aws/compute/lambda.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Lambda
 
@@ -13,27 +13,27 @@ A Lambda Function is code that AWS runs when something invokes it: an HTTP reque
 Lambda runs your code in **execution environments**: small, isolated sandboxes, each holding one copy of your Function. An environment handles one invocation at a time. When invocations arrive faster than the existing environments can finish them, Lambda starts more, and when traffic drops, it stops them.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "e1", label: "environment 1" },
-{ id: "e2", label: "environment 2" },
-{ id: "e3", label: "environment 3" },
-]}
-bars={[
-{ lane: "e1", start: 0, end: 0.7, tone: "warn" },
-{ lane: "e1", start: 0.7, end: 2.6, label: "invocation" },
-{ lane: "e1", start: 2.8, end: 4.6, label: "invocation" },
-{ lane: "e1", start: 5, end: 6.8, label: "invocation" },
-{ lane: "e1", start: 7.4, end: 9.2, label: "invocation" },
-{ lane: "e2", start: 1.4, end: 2.1, tone: "warn" },
-{ lane: "e2", start: 2.1, end: 4, label: "invocation" },
-{ lane: "e2", start: 4.4, end: 6.2, label: "invocation" },
-{ lane: "e3", start: 1.6, end: 2.3, tone: "warn" },
-{ lane: "e3", start: 2.3, end: 4.2, label: "invocation" },
-]}
-marks={[{ at: 1.4, label: "traffic spikes" }]}
-legend={[{ tone: "accent", label: "invocation" }, { tone: "warn", label: "cold start" }]}
-caption="Each environment runs one invocation at a time. When more arrive than the warm ones can take, Lambda starts more, each with a cold start first."
+  end={10}
+  lanes={[
+    { id: "e1", label: "environment 1" },
+    { id: "e2", label: "environment 2" },
+    { id: "e3", label: "environment 3" },
+  ]}
+  bars={[
+    { lane: "e1", start: 0, end: 0.7, tone: "warn" },
+    { lane: "e1", start: 0.7, end: 2.6, label: "invocation" },
+    { lane: "e1", start: 2.8, end: 4.6, label: "invocation" },
+    { lane: "e1", start: 5, end: 6.8, label: "invocation" },
+    { lane: "e1", start: 7.4, end: 9.2, label: "invocation" },
+    { lane: "e2", start: 1.4, end: 2.1, tone: "warn" },
+    { lane: "e2", start: 2.1, end: 4, label: "invocation" },
+    { lane: "e2", start: 4.4, end: 6.2, label: "invocation" },
+    { lane: "e3", start: 1.6, end: 2.3, tone: "warn" },
+    { lane: "e3", start: 2.3, end: 4.2, label: "invocation" },
+  ]}
+  marks={[{ at: 1.4, label: "traffic spikes" }]}
+  legend={[{ tone: "accent", label: "invocation" }, { tone: "warn", label: "cold start" }]}
+  caption="Each environment runs one invocation at a time. When more arrive than the warm ones can take, Lambda starts more, each with a cold start first."
 />
 
 Starting a new environment is a **cold start**: Lambda loads your code and runs its setup before the first invocation, which adds tens to hundreds of milliseconds. After that the environment is **warm**, and later invocations skip the setup.
@@ -62,7 +62,7 @@ export default class Api extends AWS.Lambda.Function<Api>()(
 Yield the class in your Stack to deploy it:
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Api;
+const api = yield* Api;
 ```
 
 ## Construction runs once per environment
@@ -101,7 +101,7 @@ Requests reach it through a **Function URL**, an HTTPS endpoint AWS gives the Fu
 Return the URL from your Stack to see it after a deploy:
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Api;
+const api = yield* Api;
 return { url: api.functionUrl };
 ```
 
@@ -112,10 +112,9 @@ A Lambda Function buffers its whole response, up to 6 MB, before the caller sees
 Services invoke a Function too. A Queue delivers batches of messages, a Bucket reports new objects, a Table streams its changes, and EventBridge delivers events and schedules. Subscribe to one from Construction:
 
 ```typescript title="src/worker.ts"
-yield *
-  SQS.consumeQueueMessages(Jobs, { batchSize: 10 }, (event) =>
-    Effect.forEach(event.Records, (record) => Console.log(record.body), { discard: true }),
-  );
+yield* SQS.consumeQueueMessages(Jobs, { batchSize: 10 }, (event) =>
+  Effect.forEach(event.Records, (record) => Console.log(record.body), { discard: true }),
+);
 ```
 
 Deploy creates the subscription and the permissions it needs, and provides the event source's layer, here `AWS.Lambda.QueueEventSource`, to the Function. See [SQS](/aws/messaging/sqs), [S3 events](/aws/messaging/s3-events), [DynamoDB Streams](/aws/messaging/dynamodb-streams), [Kinesis](/aws/messaging/kinesis) and [EventBridge](/aws/messaging/eventbridge).
@@ -125,8 +124,8 @@ Deploy creates the subscription and the permissions it needs, and provides the e
 Another runtime can call a Function directly. Bind `Lambda.InvokeFunction` to it, and the caller's role gets `lambda:InvokeFunction` on that Function only:
 
 ```typescript title="src/api.ts"
-const invoke = yield * AWS.Lambda.InvokeFunction(Worker);
-yield * invoke({ InvocationType: "Event", Payload: JSON.stringify({ id }) });
+const invoke = yield* AWS.Lambda.InvokeFunction(Worker);
+yield* invoke({ InvocationType: "Event", Payload: JSON.stringify({ id }) });
 ```
 
 `"Event"` hands the payload over and returns at once. `"RequestResponse"` waits for the result. For typed calls between Functions, see [Effect RPC](/aws/apis/effect-rpc).
@@ -150,7 +149,7 @@ To vary them by stage, compute the props from the Stack:
 Stack.useSync((stack) => ({
   main: import.meta.url,
   memorySize: stack.stage === "prod" ? 1024 : 512,
-}));
+}))
 ```
 
 Without `logging`, Lambda creates the log group on the first invocation and keeps its events forever. With it, Alchemy creates the group up front with that retention, and deletes it with the Function.

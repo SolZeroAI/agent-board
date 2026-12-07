@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/frontend/static-site
      upstream: website/src/content/docs/gcp/frontend/static-site.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Static sites
 
@@ -77,25 +77,22 @@ A bucket serves files directly. There's no container and no Docker.
 ### Create the bucket
 
 ```typescript
-const bucket =
-  yield *
-  GCP.Storage.Bucket("Site", {
-    uniformBucketLevelAccess: true,
-    website: { mainPageSuffix: "index.html", notFoundPage: "404.html" },
-    forceDestroy: true,
-  });
+const bucket = yield* GCP.Storage.Bucket("Site", {
+  uniformBucketLevelAccess: true,
+  website: { mainPageSuffix: "index.html", notFoundPage: "404.html" },
+  forceDestroy: true,
+});
 ```
 
 ### Let anyone read it
 
 ```typescript
-yield *
-  GCP.IAM.Member("PublicRead", {
-    kind: "storage.bucket",
-    name: bucket.bucketName,
-    role: "roles/storage.objectViewer",
-    member: "allUsers",
-  });
+yield* GCP.IAM.Member("PublicRead", {
+  kind: "storage.bucket",
+  name: bucket.bucketName,
+  role: "roles/storage.objectViewer",
+  member: "allUsers",
+});
 ```
 
 Your organization may block `allUsers` grants with the
@@ -107,13 +104,12 @@ policies.
 `Storage.Files` uploads a directory, one object per file:
 
 ```typescript
-const files =
-  yield *
-  GCP.Storage.Files("SiteFiles", {
-    bucketName: bucket.bucketName,
-    path: fileURLToPath(new URL("./site", import.meta.url)),
-    cacheControl: (key) => (key.endsWith(".html") ? "no-cache" : "public, max-age=300"),
-  });
+const files = yield* GCP.Storage.Files("SiteFiles", {
+  bucketName: bucket.bucketName,
+  path: fileURLToPath(new URL("./site", import.meta.url)),
+  cacheControl: (key) =>
+    key.endsWith(".html") ? "no-cache" : "public, max-age=300",
+});
 ```
 
 A redeploy uploads only changed files and deletes objects for files
@@ -149,7 +145,8 @@ export default Alchemy.Stack(
     yield* GCP.Storage.Files("SiteFiles", {
       bucketName: bucket.bucketName,
       path: fileURLToPath(new URL("./site", import.meta.url)),
-      cacheControl: (key) => (key.endsWith(".html") ? "no-cache" : "public, max-age=300"),
+      cacheControl: (key) =>
+        key.endsWith(".html") ? "no-cache" : "public, max-age=300",
     });
 
     return {

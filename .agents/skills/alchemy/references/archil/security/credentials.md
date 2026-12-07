@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/security/credentials
      upstream: website/src/content/docs/archil/security/credentials.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Credentials and bindings
 
@@ -25,8 +25,8 @@ They deploy, update, and delete with the Stack like any other resource.
 Everything per user or per request comes from a binding. `CreateDisk`, `CreateSandbox`, and `CreateImage` create objects by name, with the same props the resources take:
 
 ```typescript
-const disks = yield * Archil.CreateDisk();
-const home = yield * disks.create("user-1");
+const disks = yield* Archil.CreateDisk();
+const home = yield* disks.create("user-1");
 ```
 
 Bindings that take a resource act on it: `ExecDisk(Dataset)`, `ReadDisk(Dataset)`, `BranchDisk(Seed)`, `ConnectSandbox(DevBox)`, `MountDisk(Dataset)`. Both kinds return the same disk and sandbox handles.
@@ -38,24 +38,24 @@ Objects created at run time are tagged with the stack, stage and binding (`alche
 Archil disks and sandboxes have only a name, so the tags are a name prefix: `alc-<id>-<hash of stack/stage/id>`. Each `Create…` binding puts its prefix on every name it creates.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization · aws-us-east-1" },
-{ id: "dataset", label: "myapp-dev-dataset-…", type: "Archil.Disk · in the Stack", parent: "org" },
-{ id: "prefix", label: "alc-apidisks-3f9a1c07", type: "CreateDisk on Api", parent: "org", dashed: true },
-{ id: "u1", label: "…-user-1", type: "disk", parent: "prefix" },
-{ id: "u2", label: "…-user-2", type: "disk", parent: "prefix" },
-{ id: "other", label: "notes", type: "disk · not yours", parent: "org", tone: "muted", side: true },
-]}
-scopes={[{ on: "prefix", label: "kept on destroy" }]}
-caption="A declared disk is a resource in the Stack and goes with it. Disks created while the app runs carry the binding's prefix, which names their stack, stage and binding; destroying the Stack leaves them in place."
+  nodes={[
+    { id: "org", label: "acme", type: "organization · aws-us-east-1" },
+    { id: "dataset", label: "myapp-dev-dataset-…", type: "Archil.Disk · in the Stack", parent: "org" },
+    { id: "prefix", label: "alc-apidisks-3f9a1c07", type: "CreateDisk on Api", parent: "org", dashed: true },
+    { id: "u1", label: "…-user-1", type: "disk", parent: "prefix" },
+    { id: "u2", label: "…-user-2", type: "disk", parent: "prefix" },
+    { id: "other", label: "notes", type: "disk · not yours", parent: "org", tone: "muted", side: true },
+  ]}
+  scopes={[{ on: "prefix", label: "kept on destroy" }]}
+  caption="A declared disk is a resource in the Stack and goes with it. Disks created while the app runs carry the binding's prefix, which names their stack, stage and binding; destroying the Stack leaves them in place."
 />
 
 The client's `prefix` is the value, and its `list` finds what carries it:
 
 ```typescript
-const disks = yield * Archil.CreateDisk();
-for (const disk of yield * disks.list()) {
-  yield * disks.delete(disk.name.slice(disks.prefix.length + 1));
+const disks = yield* Archil.CreateDisk();
+for (const disk of yield* disks.list()) {
+  yield* disks.delete(disk.name.slice(disks.prefix.length + 1));
 }
 ```
 
@@ -78,5 +78,5 @@ expiresAt, oneUse })` makes one at run time for a machine that mounts with
 client that shouldn't hold a key:
 
 ```typescript
-const token = yield * sandbox.createPortToken(8080, "1h");
+const token = yield* sandbox.createPortToken(8080, "1h");
 ```

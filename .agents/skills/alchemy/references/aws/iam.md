@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/iam
      upstream: website/src/content/docs/aws/iam.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # IAM and bindings
 
@@ -66,9 +66,7 @@ So far every policy has been attached to an identity, saying what it may do. Man
   "Principal": { "Service": "cloudfront.amazonaws.com" },
   "Action": ["s3:GetObject"],
   "Resource": "arn:aws:s3:::myapp-site-a1b2c3/*",
-  "Condition": {
-    "StringEquals": { "AWS:SourceArn": "arn:aws:cloudfront::123456789012:distribution/E1A2B3" }
-  }
+  "Condition": { "StringEquals": { "AWS:SourceArn": "arn:aws:cloudfront::123456789012:distribution/E1A2B3" } }
 }
 ```
 
@@ -77,23 +75,23 @@ This one lets CloudFront read the site's files, but only on behalf of one distri
 Within one account, either kind of policy can allow a request. Across accounts, both must: the caller's identity policy has to allow the call, and the resource's policy has to allow the caller's account.
 
 <Sequence
-actors={[
-{ id: "role", label: "Role", type: "account 1111" },
-{ id: "identity", label: "identity policy", type: "account 1111" },
-{ id: "resource", label: "bucket policy", type: "account 2222" },
-{ id: "bucket", label: "Bucket", type: "account 2222", tone: "accent" },
-]}
-steps={[
-{ from: "role", to: "identity", label: "may I s3:GetObject?" },
-{ from: "identity", to: "role", label: "allow", dashed: true },
-{ from: "role", to: "resource", label: "GetObject" },
-{ note: "does it trust account 1111?", over: "resource" },
-{ from: "resource", to: "bucket", label: "allow" },
-{ from: "bucket", to: "role", label: "the object", dashed: true },
-{ divider: "within one account" },
-{ note: "either policy allowing is enough", over: ["identity", "resource"] },
-]}
-caption="A call across accounts passes two checks, one in each account, and both must allow it. Within one account, either is enough. An explicit deny in either always wins."
+  actors={[
+    { id: "role", label: "Role", type: "account 1111" },
+    { id: "identity", label: "identity policy", type: "account 1111" },
+    { id: "resource", label: "bucket policy", type: "account 2222" },
+    { id: "bucket", label: "Bucket", type: "account 2222", tone: "accent" },
+  ]}
+  steps={[
+    { from: "role", to: "identity", label: "may I s3:GetObject?" },
+    { from: "identity", to: "role", label: "allow", dashed: true },
+    { from: "role", to: "resource", label: "GetObject" },
+    { note: "does it trust account 1111?", over: "resource" },
+    { from: "resource", to: "bucket", label: "allow" },
+    { from: "bucket", to: "role", label: "the object", dashed: true },
+    { divider: "within one account" },
+    { note: "either policy allowing is enough", over: ["identity", "resource"] },
+  ]}
+  caption="A call across accounts passes two checks, one in each account, and both must allow it. Within one account, either is enough. An explicit deny in either always wins."
 />
 
 Services that call your resources, like CloudFront, EventBridge, SNS or S3 notifications, have no identity policy in your account. A resource policy is the only way to let them in.
@@ -105,13 +103,13 @@ Writing that policy by hand means keeping two lists in step: the calls in the co
 A **binding** keeps them in step. It's one line in the runtime's Construction phase that returns a typed client and adds the matching statement to the runtime's role:
 
 ```typescript title="src/api.ts"
-const sendMessage = yield * SQS.SendMessage(Jobs);
+const sendMessage = yield* SQS.SendMessage(Jobs);
 ```
 
 Deploy adds `sqs:SendMessage` on the `Jobs` Queue's ARN to the Function's role. Call the client while the Function runs:
 
 ```typescript title="src/api.ts"
-yield * sendMessage({ MessageBody: JSON.stringify({ id }) });
+yield* sendMessage({ MessageBody: JSON.stringify({ id }) });
 ```
 
 The client comes from the binding's Layer, `SQS.SendMessageHttp`, which the Function provides:
@@ -139,8 +137,8 @@ Each binding is one IAM statement. Bind `S3.GetObject` as well, and the role gai
 A binding takes the resource it grants access to, so its statement names that resource's ARN and nothing else:
 
 ```typescript title="src/api.ts"
-const getObject = yield * S3.GetObject(Files);
-const putObject = yield * S3.PutObject(Uploads);
+const getObject = yield* S3.GetObject(Files);
+const putObject = yield* S3.PutObject(Uploads);
 ```
 
 The Function may read from `Files` and write to `Uploads`. It can't write to `Files`, and it can't touch any other Bucket in the account, even one created by the same Stack.
@@ -152,7 +150,7 @@ You never declare a Lambda Function's execution role. Deploying the Function cre
 The role's name and ARN are on the Function, for anything outside the Function that needs them:
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Api;
+const api = yield* Api;
 return { role: api.roleArn };
 ```
 
@@ -187,12 +185,11 @@ export const Reports = AWS.S3.Bucket("Reports", {
 Name the Bucket yourself here, so the statement can name its ARN. The other account still has to allow its own roles to make the call. Queues and KMS keys take a `policy` the same way. To let another account or a service invoke a Function, declare a permission:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  AWS.Lambda.Permission("PartnerInvoke", {
-    functionName: api.functionName,
-    action: "lambda:InvokeFunction",
-    principal: "222222222222",
-  });
+yield* AWS.Lambda.Permission("PartnerInvoke", {
+  functionName: api.functionName,
+  action: "lambda:InvokeFunction",
+  principal: "222222222222",
+});
 ```
 
 ## Grant by tag with ABAC
@@ -202,36 +199,34 @@ Bindings grant access to named resources: this Function may write to this Bucket
 **Attribute-based access control** (ABAC) writes that rule with tags. A statement's condition compares a tag on the resource with a tag on the caller, so one statement covers every matching resource, current and future:
 
 ```typescript title="alchemy.run.ts"
-const analysts =
-  yield *
-  AWS.IAM.Role("PaymentsAnalysts", {
-    assumeRolePolicyDocument: {
+const analysts = yield* AWS.IAM.Role("PaymentsAnalysts", {
+  assumeRolePolicyDocument: {
+    Version: "2012-10-17",
+    Statement: [
+      {
+        Effect: "Allow",
+        Principal: { AWS: "arn:aws:iam::123456789012:root" },
+        Action: ["sts:AssumeRole", "sts:TagSession"],
+      },
+    ],
+  },
+  tags: { team: "payments" },
+  inlinePolicies: {
+    ReadTeamTables: {
       Version: "2012-10-17",
       Statement: [
         {
           Effect: "Allow",
-          Principal: { AWS: "arn:aws:iam::123456789012:root" },
-          Action: ["sts:AssumeRole", "sts:TagSession"],
+          Action: ["dynamodb:GetItem", "dynamodb:Query"],
+          Resource: "*",
+          Condition: {
+            StringEquals: { "aws:ResourceTag/team": "${aws:PrincipalTag/team}" },
+          },
         },
       ],
     },
-    tags: { team: "payments" },
-    inlinePolicies: {
-      ReadTeamTables: {
-        Version: "2012-10-17",
-        Statement: [
-          {
-            Effect: "Allow",
-            Action: ["dynamodb:GetItem", "dynamodb:Query"],
-            Resource: "*",
-            Condition: {
-              StringEquals: { "aws:ResourceTag/team": "${aws:PrincipalTag/team}" },
-            },
-          },
-        ],
-      },
-    },
-  });
+  },
+});
 ```
 
 Tag the resources the rule should cover:
@@ -257,24 +252,22 @@ Not every action supports tag conditions. Check the service's entry in the [AWS 
 Some identities aren't runtimes: the role CI assumes to deploy, a role another service assumes, a role you hand to a partner account. Declare those with `AWS.IAM.Role`, giving its trust policy and its permissions:
 
 ```typescript title="alchemy.run.ts"
-const role =
-  yield *
-  AWS.IAM.Role("DeployRole", {
-    assumeRolePolicyDocument: {
-      Version: "2012-10-17",
-      Statement: [
-        {
-          Effect: "Allow",
-          Principal: { Federated: oidc.openIDConnectProviderArn },
-          Action: ["sts:AssumeRoleWithWebIdentity"],
-          Condition: {
-            StringLike: { "token.actions.githubusercontent.com:sub": "repo:your-org/your-repo:*" },
-          },
+const role = yield* AWS.IAM.Role("DeployRole", {
+  assumeRolePolicyDocument: {
+    Version: "2012-10-17",
+    Statement: [
+      {
+        Effect: "Allow",
+        Principal: { Federated: oidc.openIDConnectProviderArn },
+        Action: ["sts:AssumeRoleWithWebIdentity"],
+        Condition: {
+          StringLike: { "token.actions.githubusercontent.com:sub": "repo:your-org/your-repo:*" },
         },
-      ],
-    },
-    managedPolicyArns: ["arn:aws:iam::aws:policy/AdministratorAccess"],
-  });
+      },
+    ],
+  },
+  managedPolicyArns: ["arn:aws:iam::aws:policy/AdministratorAccess"],
+});
 ```
 
 This one lets GitHub Actions in one repository deploy without a stored key. The [CI tutorial](/aws/tutorial/part-5) builds it step by step.

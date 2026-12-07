@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/messaging/queues
      upstream: website/src/content/docs/cloudflare/messaging/queues.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Queues
 
@@ -13,21 +13,21 @@ A Queue carries messages from one Worker to another. The **producer** sends a me
 The consumer receives messages in batches, a few or a hundred at a time. When it finishes a batch, the messages are **acknowledged** and removed. When it fails, they're **retried** later. After too many attempts, a message moves to a **dead-letter queue**, if the Queue has one, or is dropped.
 
 <StateMachine
-states={[
-{ id: "queued", label: "queued", col: 0, row: 0, start: true },
-{ id: "batch", label: "in a batch", type: "with the consumer", col: 1, row: 0, tone: "accent" },
-{ id: "acked", label: "acknowledged", type: "removed", col: 2, row: 0, end: true },
-{ id: "retry", label: "waiting", type: "retryDelay", col: 1, row: 1, tone: "warn" },
-{ id: "dlq", label: "DeadLetters", type: "dead-letter queue", col: 2, row: 1, end: true, tone: "danger" },
-]}
-transitions={[
-{ from: "queued", to: "batch", label: "delivered" },
-{ from: "batch", to: "acked", label: "batch succeeds" },
-{ from: "batch", to: "retry", label: "batch fails", bend: 0.7 },
-{ from: "retry", to: "batch", label: "retried", bend: 0.7 },
-{ from: "retry", to: "dlq", label: "after maxRetries" },
-]}
-caption="A message leaves only when its batch succeeds. A failed batch comes back after a delay, and a message that keeps failing moves to the dead-letter queue."
+  states={[
+    { id: "queued", label: "queued", col: 0, row: 0, start: true },
+    { id: "batch", label: "in a batch", type: "with the consumer", col: 1, row: 0, tone: "accent" },
+    { id: "acked", label: "acknowledged", type: "removed", col: 2, row: 0, end: true },
+    { id: "retry", label: "waiting", type: "retryDelay", col: 1, row: 1, tone: "warn" },
+    { id: "dlq", label: "DeadLetters", type: "dead-letter queue", col: 2, row: 1, end: true, tone: "danger" },
+  ]}
+  transitions={[
+    { from: "queued", to: "batch", label: "delivered" },
+    { from: "batch", to: "acked", label: "batch succeeds" },
+    { from: "batch", to: "retry", label: "batch fails", bend: 0.7 },
+    { from: "retry", to: "batch", label: "retried", bend: 0.7 },
+    { from: "retry", to: "dlq", label: "after maxRetries" },
+  ]}
+  caption="A message leaves only when its batch succeeds. A failed batch comes back after a delay, and a message that keeps failing moves to the dead-letter queue."
 />
 
 So a message is never lost to a failed consumer, but it can be delivered more than once. Make the work safe to repeat: check whether it's done already, or write results under a key derived from the message.
@@ -51,9 +51,10 @@ export default Cloudflare.Worker(
   Effect.gen(function* () {
     const jobs = yield* Cloudflare.Queues.WriteQueue(Jobs);
     return {
-      fetch: jobs
-        .send({ type: "thumbnail", key: "avatars/sam.png" })
-        .pipe(Effect.as(HttpServerResponse.empty({ status: 202 })), Effect.orDie),
+      fetch: jobs.send({ type: "thumbnail", key: "avatars/sam.png" }).pipe(
+        Effect.as(HttpServerResponse.empty({ status: 202 })),
+        Effect.orDie,
+      ),
     };
   }).pipe(Effect.provide(Cloudflare.Queues.WriteQueueBinding)),
 );
@@ -88,12 +89,11 @@ One Worker can produce to a Queue and consume from it, or consume several Queues
 Pass settings before the handler:
 
 ```typescript title="src/consumer.ts"
-yield *
-  Cloudflare.Queues.consumeQueueMessages<Job>(
-    jobs,
-    { batchSize: 25, maxWaitTime: "5 seconds", maxRetries: 3, retryDelay: "30 seconds" },
-    handle,
-  );
+yield* Cloudflare.Queues.consumeQueueMessages<Job>(
+  jobs,
+  { batchSize: 25, maxWaitTime: "5 seconds", maxRetries: 3, retryDelay: "30 seconds" },
+  handle,
+);
 ```
 
 A batch is delivered when it reaches `batchSize` or has waited `maxWaitTime`, whichever comes first. Larger batches mean fewer invocations. A shorter wait means lower latency. `retryDelay` spaces out the retries of a failed batch.
@@ -103,21 +103,19 @@ A batch is delivered when it reaches `batchSize` or has waited `maxWaitTime`, wh
 A message that fails `maxRetries` times is dropped, unless the Queue names a **dead-letter queue**. Cloudflare doesn't alert on a dead-letter queue, so consume it too:
 
 ```typescript title="src/consumer.ts"
-const deadLetters = yield * DeadLetters;
+const deadLetters = yield* DeadLetters;
 
-yield *
-  Cloudflare.Queues.consumeQueueMessages<Job>(
-    jobs,
-    { maxRetries: 3, deadLetterQueue: deadLetters },
-    handle,
-  );
+yield* Cloudflare.Queues.consumeQueueMessages<Job>(
+  jobs,
+  { maxRetries: 3, deadLetterQueue: deadLetters },
+  handle,
+);
 
-yield *
-  Cloudflare.Queues.consumeQueueMessages<Job>(deadLetters, (messages) =>
-    Stream.runForEach(messages, (message) =>
-      Effect.logError(`gave up on ${message.body.key} after ${message.attempts} attempts`),
-    ),
-  );
+yield* Cloudflare.Queues.consumeQueueMessages<Job>(deadLetters, (messages) =>
+  Stream.runForEach(messages, (message) =>
+    Effect.logError(`gave up on ${message.body.key} after ${message.attempts} attempts`),
+  ),
+);
 ```
 
 Replace the log with what the failure needs: store the message to replay later, or alert someone. A dead-letter queue owned by another stack can be passed as `yield* Cloudflare.Queues.Queue.ref("DeadLetters", { stack: "shared", stage: "production" })`, and one Alchemy doesn't manage, by its name.
@@ -127,15 +125,14 @@ Replace the log with what the failure needs: store the message to replay later, 
 `QueueSink` turns a Queue into an Effect Sink. Run any `Stream` of message bodies into it, and it sends them in batches:
 
 ```typescript title="src/consumer.ts"
-const enriched = yield * Cloudflare.Queues.QueueSink(Enriched);
+const enriched = yield* Cloudflare.Queues.QueueSink(Enriched);
 
-yield *
-  Cloudflare.Queues.consumeQueueMessages<Click>(Clicks, (messages) =>
-    messages.pipe(
-      Stream.map((message) => ({ ...message.body, receivedAt: Date.now() })),
-      Stream.run(enriched),
-    ),
-  );
+yield* Cloudflare.Queues.consumeQueueMessages<Click>(Clicks, (messages) =>
+  messages.pipe(
+    Stream.map((message) => ({ ...message.body, receivedAt: Date.now() })),
+    Stream.run(enriched),
+  ),
+);
 ```
 
 This Worker reads one Queue, enriches each message, and writes to another. Provide `Cloudflare.Queues.QueueSinkBinding`.
@@ -145,27 +142,26 @@ This Worker reads one Queue, enriches each message, and writes to another. Provi
 Cloudflare can send its own events to a Queue: a Workflow instance completed, a Worker build failed, a bucket was created. A **subscription** connects an event source to a Queue:
 
 ```typescript title="alchemy.run.ts"
-const events = yield * Cloudflare.Queues.Queue("WorkflowEvents");
+const events = yield* Cloudflare.Queues.Queue("WorkflowEvents");
 
-yield *
-  Cloudflare.Queues.Subscription("IngestionEvents", {
-    source: worker.env.INGESTION,
-    events: ["instance.completed", "instance.errored"],
-    queueId: events.queueId,
-  });
+yield* Cloudflare.Queues.Subscription("IngestionEvents", {
+  source: worker.env.INGESTION,
+  events: ["instance.completed", "instance.errored"],
+  queueId: events.queueId,
+});
 ```
 
 The Queue still needs a consumer. These resources can be a source, directly or through `.ref(...)`:
 
-| Resource                                | Events about                        |
-| --------------------------------------- | ----------------------------------- |
-| `Cloudflare.Workflows.WorkflowResource` | Instances of that Workflow          |
-| `Cloudflare.Worker`                     | Workers Builds runs for that Worker |
-| `Cloudflare.AI.Model`                   | Batch inference for that model      |
-| `Cloudflare.KV.Namespace`               | Every namespace in the account      |
-| `Cloudflare.R2.Bucket`                  | Every bucket in the account         |
-| `Cloudflare.R2.SuperSlurperJob`         | Every migration job in the account  |
-| `Cloudflare.Vectorize.Index`            | Every index in the account          |
-| `Cloudflare.Images.Variant`             | Every image upload in the account   |
+| Resource | Events about |
+| --- | --- |
+| `Cloudflare.Workflows.WorkflowResource` | Instances of that Workflow |
+| `Cloudflare.Worker` | Workers Builds runs for that Worker |
+| `Cloudflare.AI.Model` | Batch inference for that model |
+| `Cloudflare.KV.Namespace` | Every namespace in the account |
+| `Cloudflare.R2.Bucket` | Every bucket in the account |
+| `Cloudflare.R2.SuperSlurperJob` | Every migration job in the account |
+| `Cloudflare.Vectorize.Index` | Every index in the account |
+| `Cloudflare.Images.Variant` | Every image upload in the account |
 
 The account-wide sources report on every resource of that kind, not just the one you pass. An account allows one subscription per source. Events can take a while to start arriving after a subscription is created, so check that one arrives before relying on it.

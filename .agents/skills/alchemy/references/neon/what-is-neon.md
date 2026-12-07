@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/what-is-neon
      upstream: website/src/content/docs/neon/what-is-neon.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Neon?
 
@@ -13,25 +13,25 @@ Around the database, Neon also runs Functions, object storage, user sign-in, an 
 Take one small app: an upload service with a database, a bucket and a Function, branched per preview. A project holds a branch. The branch has a compute that serves Postgres, and the Function, bucket and Auth that belong to it.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization", icon: "brand:neon" },
-{ id: "project", label: "app-db", type: "project · aws-us-east-1", parent: "org", dashed: true, icon: "folder" },
-{ id: "main", label: "main", type: "branch", parent: "project", dashed: true, icon: "git-branch", areas: ["compute fn bucket"], phoneAreas: ["fn fn", "compute bucket"], colGap: 3.5 },
-{ id: "fn", label: "Api", type: "Function", parent: "main", tone: "accent", icon: "square-function" },
-{ id: "compute", label: "compute", type: "Postgres · autoscales", parent: "main", icon: "brand:postgresql" },
-{ id: "bucket", label: "Uploads", type: "Bucket", parent: "main", icon: "archive" },
-{ id: "pr", label: "pr-42", type: "branch · copy of main", parent: "project", dashed: true, icon: "git-branch", areas: ["compute2 fn2 bucket2"], phoneAreas: ["fn2 fn2", "compute2 bucket2"], colGap: 3.5 },
-{ id: "fn2", label: "Api", type: "Function", parent: "pr", icon: "square-function" },
-{ id: "compute2", label: "compute", type: "suspends when idle", parent: "pr", icon: "brand:postgresql" },
-{ id: "bucket2", label: "Uploads", type: "Bucket", parent: "pr", icon: "archive" },
-]}
-links={[
-{ from: "fn", to: "compute", label: "SQL" },
-{ from: "fn", to: "bucket", label: "S3 API" },
-{ from: "fn2", to: "compute2", label: "SQL" },
-{ from: "fn2", to: "bucket2", label: "S3 API" },
-]}
-caption="A project is one Postgres deployment in one region. Each branch has its own compute, Functions and Buckets, and a new branch starts as a copy of its parent."
+  nodes={[
+    { id: "org", label: "acme", type: "organization", icon: "brand:neon" },
+    { id: "project", label: "app-db", type: "project · aws-us-east-1", parent: "org", dashed: true, icon: "folder" },
+    { id: "main", label: "main", type: "branch", parent: "project", dashed: true, icon: "git-branch", areas: ["compute fn bucket"], phoneAreas: ["fn fn", "compute bucket"], colGap: 3.5 },
+    { id: "fn", label: "Api", type: "Function", parent: "main", tone: "accent", icon: "square-function" },
+    { id: "compute", label: "compute", type: "Postgres · autoscales", parent: "main", icon: "brand:postgresql" },
+    { id: "bucket", label: "Uploads", type: "Bucket", parent: "main", icon: "archive" },
+    { id: "pr", label: "pr-42", type: "branch · copy of main", parent: "project", dashed: true, icon: "git-branch", areas: ["compute2 fn2 bucket2"], phoneAreas: ["fn2 fn2", "compute2 bucket2"], colGap: 3.5 },
+    { id: "fn2", label: "Api", type: "Function", parent: "pr", icon: "square-function" },
+    { id: "compute2", label: "compute", type: "suspends when idle", parent: "pr", icon: "brand:postgresql" },
+    { id: "bucket2", label: "Uploads", type: "Bucket", parent: "pr", icon: "archive" },
+  ]}
+  links={[
+    { from: "fn", to: "compute", label: "SQL" },
+    { from: "fn", to: "bucket", label: "S3 API" },
+    { from: "fn2", to: "compute2", label: "SQL" },
+    { from: "fn2", to: "bucket2", label: "S3 API" },
+  ]}
+  caption="A project is one Postgres deployment in one region. Each branch has its own compute, Functions and Buckets, and a new branch starts as a copy of its parent."
 />
 
 ## Organizations and API keys
@@ -55,7 +55,7 @@ Use one project per app. Stages share it through branches.
 A **branch** is a copy of another branch, made by copy-on-write: it shares the parent's storage until either side writes, so creating one takes a second and costs nothing up front. A branch can copy the data or only the schema, start from a past point in time, and delete itself after a while.
 
 ```typescript title="alchemy.run.ts"
-const branch = yield * Neon.Branch("preview", { project, migrations: "./migrations" });
+const branch = yield* Neon.Branch("preview", { project, migrations: "./migrations" });
 ```
 
 Give each preview stage a branch, and every pull request gets its own database, with real data, gone when the stage is destroyed.
@@ -71,7 +71,7 @@ A branch serves queries through a **compute**: a Postgres server attached to its
 A **role** is a Postgres login on a branch, with a password Neon generates. Give your app and your migrations their own:
 
 ```typescript title="alchemy.run.ts"
-const app = yield * Neon.Role("App", { branch });
+const app = yield* Neon.Role("App", { branch });
 ```
 
 See [Roles](/neon/data/roles).
@@ -93,7 +93,7 @@ See [Migrations](/neon/data/migrations).
 A **Function** runs your code on Neon, next to the database, and answers HTTP at a public URL. A **Bucket** stores files, through an S3-compatible API. A Function can subscribe to a bucket's uploads or to a schedule. All of them belong to a branch, so a preview branch has its own.
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Neon.Function("Api", { branch, main: "./src/api.ts" });
+const api = yield* Neon.Function("Api", { branch, main: "./src/api.ts" });
 ```
 
 See the [upload tutorial](/neon/tutorial).

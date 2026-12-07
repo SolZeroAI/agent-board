@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/sandboxes/images
      upstream: website/src/content/docs/modal/sandboxes/images.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Images
 
@@ -13,16 +13,16 @@ An **image** is the filesystem a Modal container starts from. Modal builds it on
 Each image starts from a registry image or from another image, and adds its own layer. A warm base runs your setup once, at deploy, so every sandbox starts with the work done:
 
 <BranchGraph
-end={6}
-branches={[
-{ id: "node", label: "Node", type: "node:22-bookworm" },
-{ id: "warm", label: "Warm", type: "from Node", from: { branch: "node", at: 2 }, tone: "accent" },
-]}
-points={[
-{ branch: "node", at: 1, label: "apt-get install git" },
-{ branch: "warm", at: 3.5, label: "git clone · pnpm install" },
-]}
-caption="Node adds git to a registry image. Warm starts from Node and installs the repository. Sandboxes from Warm start with both layers in place."
+  end={6}
+  branches={[
+    { id: "node", label: "Node", type: "node:22-bookworm" },
+    { id: "warm", label: "Warm", type: "from Node", from: { branch: "node", at: 2 }, tone: "accent" },
+  ]}
+  points={[
+    { branch: "node", at: 1, label: "apt-get install git" },
+    { branch: "warm", at: 3.5, label: "git clone · pnpm install" },
+  ]}
+  caption="Node adds git to a registry image. Warm starts from Node and installs the repository. Sandboxes from Warm start with both layers in place."
 />
 
 ## Build from a registry image
@@ -82,14 +82,12 @@ export const Warm = Modal.Image("Warm", {
 For an image per repository or per user, bind `CreateImage` and build at run time:
 
 ```typescript
-const images = yield * Modal.CreateImage(Coder);
-const image =
-  yield *
-  images.build({
-    image: "node:22-bookworm",
-    commands: [`RUN git clone https://github.com/${repo} /work`],
-  });
-const sandbox = yield * sandboxes.create({ image });
+const images = yield* Modal.CreateImage(Coder);
+const image = yield* images.build({
+  image: "node:22-bookworm",
+  commands: [`RUN git clone https://github.com/${repo} /work`],
+});
+const sandbox = yield* sandboxes.create({ image });
 ```
 
 Modal caches builds by content, so the same inputs return the same image.

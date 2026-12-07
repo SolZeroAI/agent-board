@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/what-is-prisma
      upstream: website/src/content/docs/prisma/what-is-prisma.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Prisma?
 
@@ -11,21 +11,21 @@ Prisma's data platform runs two things for you: **Prisma Postgres**, a serverles
 Take one small app: an API on Compute with a Postgres database, and a branch per preview. A workspace holds the project. Each branch of the project has its own database and app, and the app receives its database's `DATABASE_URL`.
 
 <Tree
-nodes={[
-{ id: "ws", label: "acme", type: "workspace", icon: "brand:prisma" },
-{ id: "project", label: "app", type: "project · us-east-1", parent: "ws", dashed: true, icon: "folder" },
-{ id: "main", label: "main", type: "branch · production", parent: "project", dashed: true, icon: "git-branch", areas: ["app db"], colGap: 5.5 },
-{ id: "app", label: "api", type: "Compute app", parent: "main", tone: "accent", icon: "server" },
-{ id: "db", label: "db", type: "Prisma Postgres", parent: "main", icon: "brand:postgresql" },
-{ id: "pr", label: "pr-42", type: "branch · preview", parent: "project", dashed: true, icon: "git-branch", areas: ["app2 db2"], colGap: 5.5 },
-{ id: "app2", label: "api", type: "Compute app", parent: "pr", icon: "server" },
-{ id: "db2", label: "db", type: "Prisma Postgres", parent: "pr", icon: "brand:postgresql" },
-]}
-links={[
-{ from: "app", to: "db", label: "DATABASE_URL" },
-{ from: "app2", to: "db2", label: "DATABASE_URL" },
-]}
-caption="A workspace holds projects, and a service token deploys into one workspace. Each branch of a project groups a database and the apps that use it. The first branch is production, the rest are previews."
+  nodes={[
+    { id: "ws", label: "acme", type: "workspace", icon: "brand:prisma" },
+    { id: "project", label: "app", type: "project · us-east-1", parent: "ws", dashed: true, icon: "folder" },
+    { id: "main", label: "main", type: "branch · production", parent: "project", dashed: true, icon: "git-branch", areas: ["app db"], colGap: 5.5 },
+    { id: "app", label: "api", type: "Compute app", parent: "main", tone: "accent", icon: "server" },
+    { id: "db", label: "db", type: "Prisma Postgres", parent: "main", icon: "brand:postgresql" },
+    { id: "pr", label: "pr-42", type: "branch · preview", parent: "project", dashed: true, icon: "git-branch", areas: ["app2 db2"], colGap: 5.5 },
+    { id: "app2", label: "api", type: "Compute app", parent: "pr", icon: "server" },
+    { id: "db2", label: "db", type: "Prisma Postgres", parent: "pr", icon: "brand:postgresql" },
+  ]}
+  links={[
+    { from: "app", to: "db", label: "DATABASE_URL" },
+    { from: "app2", to: "db2", label: "DATABASE_URL" },
+  ]}
+  caption="A workspace holds projects, and a service token deploys into one workspace. Each branch of a project groups a database and the apps that use it. The first branch is production, the rest are previews."
 />
 
 ## Workspaces and tokens
@@ -39,7 +39,7 @@ Connect it once, in [Setup](/prisma/setup).
 A **project** groups a database and the apps that use it. By default, creating one creates a Prisma Postgres database too, in the region you choose:
 
 ```typescript title="alchemy.run.ts"
-const project = yield * Prisma.Project("app", { region: "us-east-1" });
+const project = yield* Prisma.Project("app", { region: "us-east-1" });
 ```
 
 Apps in the project receive that database's `DATABASE_URL` without any setup.
@@ -49,7 +49,7 @@ Apps in the project receive that database's `DATABASE_URL` without any setup.
 **Prisma Postgres** is serverless Postgres: there's no instance to size, and you pay for what you use. Declare a database on its own when it needs a lifecycle separate from the project's:
 
 ```typescript title="alchemy.run.ts"
-const postgres = yield * Prisma.Postgres("db", { project });
+const postgres = yield* Prisma.Postgres("db", { project });
 ```
 
 See [Postgres](/prisma/data/postgres).
@@ -59,7 +59,7 @@ See [Postgres](/prisma/data/postgres).
 A **connection** is a set of credentials for one database. It gives you a ready-made `databaseUrl`, direct and pooled connection strings, and the parts of the URL separately, for poolers like Cloudflare Hyperdrive. Give each app its own.
 
 ```typescript title="alchemy.run.ts"
-const connection = yield * Prisma.Connection("api", { database: postgres });
+const connection = yield* Prisma.Connection("api", { database: postgres });
 ```
 
 See [Connections](/prisma/data/connections).
@@ -75,7 +75,7 @@ See [Branches](/prisma/data/branches).
 **Prisma Compute** runs your app on Bun, next to its database. Point it at a directory, and Alchemy builds the app, uploads it, and starts it. Or define it inline, as an Effect program:
 
 ```typescript title="alchemy.run.ts"
-const app = yield * Prisma.Compute("api", { project, path: "./app", build: "auto" });
+const app = yield* Prisma.Compute("api", { project, path: "./app", build: "auto" });
 ```
 
 The app listens on `PORT`, which Compute sets. There's no Docker image and no registry.

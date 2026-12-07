@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/variables
      upstream: website/src/content/docs/railway/data/variables.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Variables
 
@@ -111,14 +111,12 @@ Shared (no `service`) variables apply to every service in the
 environment. Pass `service` to scope one Variable to one Service.
 
 ```typescript
-const token =
-  yield *
-  Railway.Variable("ApiToken", {
-    project: site,
-    service: api,
-    name: "API_TOKEN",
-    value: Redacted.make("sk_live_…"),
-  });
+const token = yield* Railway.Variable("ApiToken", {
+  project: site,
+  service: api,
+  name: "API_TOKEN",
+  value: Redacted.make("sk_live_…"),
+});
 ```
 
 ## Read a Variable from a Service
@@ -136,10 +134,14 @@ export default class Api extends Railway.Service<Api>()(
   },
   Effect.gen(function* () {
     yield* ApiToken;
-    const name = yield* Config.String("API_TOKEN").pipe(Effect.orElseSucceed(() => ""));
+    const name = yield* Config.String("API_TOKEN").pipe(
+      Effect.orElseSucceed(() => ""),
+    );
 
     return {
-      fetch: Effect.succeed(HttpServerResponse.json({ name: "API_TOKEN", set: name.length > 0 })),
+      fetch: Effect.succeed(
+        HttpServerResponse.json({ name: "API_TOKEN", set: name.length > 0 }),
+      ),
     };
   }),
 ) {}
@@ -162,26 +164,24 @@ want Railway's own interpolation (IaC `db.env.DATABASE_URL`,
 `ctx.shared.SENTRY_DSN`).
 
 ```typescript
-const db = yield * Railway.Postgres("Db", { project: site });
-yield *
-  Railway.Variable("DatabaseUrl", {
-    project: site,
-    service: api,
-    name: "DATABASE_URL",
-    value: Railway.ref(db, "DATABASE_URL"),
-  });
+const db = yield* Railway.Postgres("Db", { project: site });
+yield* Railway.Variable("DatabaseUrl", {
+  project: site,
+  service: api,
+  name: "DATABASE_URL",
+  value: Railway.ref(db, "DATABASE_URL"),
+});
 ```
 
 Shared variables use the `"shared"` namespace:
 
 ```typescript
-yield *
-  Railway.Variable("ApiSentry", {
-    project: site,
-    service: api,
-    name: "SENTRY_DSN",
-    value: Railway.ref("shared", "SENTRY_DSN"),
-  });
+yield* Railway.Variable("ApiSentry", {
+  project: site,
+  service: api,
+  name: "SENTRY_DSN",
+  value: Railway.ref("shared", "SENTRY_DSN"),
+});
 ```
 
 Railway interpolates by service **name**. Set `name` on
@@ -194,14 +194,12 @@ Defaults to the Project's primary environment. Pass a
 [Environment](/railway/compute/environments) to target another one.
 
 ```typescript
-const staging = yield * Railway.Environment("Staging", { project: site });
-const token =
-  yield *
-  Railway.Variable("StagingToken", {
-    project: site,
-    environment: staging,
-    value: Redacted.make("sk_staging_…"),
-  });
+const staging = yield* Railway.Environment("Staging", { project: site });
+const token = yield* Railway.Variable("StagingToken", {
+  project: site,
+  environment: staging,
+  value: Redacted.make("sk_staging_…"),
+});
 ```
 
 ## Where next

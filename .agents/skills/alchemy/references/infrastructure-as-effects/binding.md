@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/binding
      upstream: website/src/content/docs/infrastructure-as-effects/binding.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Bindings
 
@@ -52,7 +52,9 @@ environment: { JOBS_TABLE: table.name },
 ```typescript
 // handler: hope the two above agree
 const client = new DynamoDBClient();
-await client.send(new GetItemCommand({ TableName: process.env.JOBS_TABLE, Key }));
+await client.send(
+  new GetItemCommand({ TableName: process.env.JOBS_TABLE, Key }),
+);
 ```
 
 Nothing checks that they agree. Rename the table, widen the policy,
@@ -77,14 +79,14 @@ Least privilege falls out of the shape. Bind `PutItem` as well and the
 role gains a second statement for `dynamodb:PutItem`, nothing more:
 
 ```typescript
-const getItem = yield * AWS.DynamoDB.GetItem(Jobs);
-const putItem = yield * AWS.DynamoDB.PutItem(Jobs);
+const getItem = yield* AWS.DynamoDB.GetItem(Jobs);
+const putItem = yield* AWS.DynamoDB.PutItem(Jobs);
 ```
 
 Bind several tables at once and the statement lists each of their ARNs:
 
 ```typescript
-const batchGet = yield * AWS.DynamoDB.BatchGetItem(Jobs, Audit);
+const batchGet = yield* AWS.DynamoDB.BatchGetItem(Jobs, Audit);
 ```
 
 A Runtime on another cloud binds the same way. A Cloud Run service
@@ -114,13 +116,11 @@ It returns an `Effect` with a typed error channel, so retries, timeouts,
 and error handling compose onto it:
 
 ```typescript
-const job =
-  yield *
-  getItem({ Key: { pk: { S: "job-1" } } }).pipe(
-    Effect.retry({ times: 3, schedule: Schedule.exponential("100 millis") }),
-    Effect.timeout("5 seconds"),
-    Effect.catchTag("ResourceNotFoundException", () => Effect.succeed(undefined)),
-  );
+const job = yield* getItem({ Key: { pk: { S: "job-1" } } }).pipe(
+  Effect.retry({ times: 3, schedule: Schedule.exponential("100 millis") }),
+  Effect.timeout("5 seconds"),
+  Effect.catchTag("ResourceNotFoundException", () => Effect.succeed(undefined)),
+);
 ```
 
 ## A contract and a Layer
@@ -216,22 +216,21 @@ Binding that runs an Effect or `Stream` in the background, whenever
 something happens on the resource:
 
 ```typescript
-yield *
-  AWS.SQS.consumeQueueMessages(
-    Inbound,
-    Effect.fn(function* (event) {
-      for (const record of event.Records) {
-        yield* Effect.log(record.body);
-      }
-    }),
-  );
+yield* AWS.SQS.consumeQueueMessages(
+  Inbound,
+  Effect.fn(function* (event) {
+    for (const record of event.Records) {
+      yield* Effect.log(record.body);
+    }
+  }),
+);
 ```
 
 A [Sink](/infrastructure-as-effects/sinks) is the converse, a Binding
 you sink a `Stream` into:
 
 ```typescript
-const sink = yield * AWS.SQS.QueueSink(Outbound);
+const sink = yield* AWS.SQS.QueueSink(Outbound);
 ```
 
 Both generate their permissions and configuration the same way.
@@ -242,7 +241,7 @@ A binding declaration says nothing about how it is implemented. The
 Layer you provide decides that:
 
 ```typescript
-Effect.provide(Cloudflare.R2.ReadWriteBucketHttp);
+Effect.provide(Cloudflare.R2.ReadWriteBucketHttp)
 ```
 
 Inside that Layer, the deploy-time work sits behind a guard. The
@@ -252,7 +251,7 @@ runs apart:
 ```typescript
 if (!globalThis.__ALCHEMY_RUNTIME__) {
   // deploy time only: register IAM / native bindings / env on the host
-  yield * host.bind`${resource}`(/* … */);
+  yield* host.bind`${resource}`(/* … */);
 }
 // always: return the typed runtime client
 ```
@@ -297,7 +296,7 @@ Effect.provide(
     AWS.DynamoDB.GetItemHttp, // ships getItem, grants dynamodb:GetItem
     AWS.DynamoDB.PutItemHttp, // ships putItem, grants dynamodb:PutItem
   ),
-);
+)
 ```
 
 The same choice that keeps the bundle small keeps the permissions and

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/guides/configuration
      upstream: website/src/content/docs/better-auth/guides/configuration.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Config and secrets
 
@@ -26,7 +26,10 @@ const makeAuth = Effect.gen(function* () {
   });
 });
 
-export class Auth extends Context.Service<Auth, Effect.Success<typeof makeAuth>>()("app/Auth") {
+export class Auth extends Context.Service<
+  Auth,
+  Effect.Success<typeof makeAuth>
+>()("app/Auth") {
   static readonly layer = Layer.effect(Auth, makeAuth);
 }
 ```
@@ -64,7 +67,9 @@ export default class AuthApi extends Cloudflare.Worker<AuthApi>()(
         return HttpServerResponse.text("Not found", { status: 404 });
       }),
     };
-  }).pipe(Effect.provide(Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb))))),
+  }).pipe(
+    Effect.provide(Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb)))),
+  ),
 ) {}
 ```
 

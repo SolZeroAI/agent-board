@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/waku
      upstream: website/src/content/docs/hetzner/frontend/waku.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Waku
 
@@ -151,19 +151,19 @@ are created. Wrap the site in `Alchemy.remote()` to deploy the live
 Server and Service even during dev:
 
 ```typescript
-export const Website = Hetzner.Website.Waku("Website").pipe(Alchemy.remote());
+export const Website = Hetzner.Website.Waku("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## Custom domain
 
 ```typescript
-const zone = yield * Hetzner.Zone("dns", { name: "example.com" });
-const site =
-  yield *
-  Hetzner.Website.Waku("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const zone = yield* Hetzner.Zone("dns", { name: "example.com" });
+const site = yield* Hetzner.Website.Waku("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 `domain` requires an existing [`Hetzner.Zone`](/hetzner/networking/dns)

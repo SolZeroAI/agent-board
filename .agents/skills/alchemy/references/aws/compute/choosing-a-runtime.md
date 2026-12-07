@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/choosing-a-runtime
      upstream: website/src/content/docs/aws/compute/choosing-a-runtime.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Choosing a runtime
 
@@ -9,23 +9,23 @@
 AWS gives you several places to run code. They differ in one main way: how much of the machine AWS manages for you, and so how much you decide yourself. Every one of them runs the same kind of Alchemy program, takes the same bindings, and gets its IAM role from them.
 
 <Responsibility
-platform="AWS"
-columns={[
-{ label: "Lambda", type: "per invocation" },
-{ label: "Web Function", type: "HTTP server" },
-{ label: "ECS", type: "on Fargate" },
-{ label: "EKS", type: "Auto Mode" },
-{ label: "EC2", type: "a machine" },
-]}
-rows={[
-{ label: "your program", you: [true, true, true, true, true] },
-{ label: "scaling", you: [false, false, true, true, true] },
-{ label: "image & runtime", you: [false, false, true, true, true] },
-{ label: "orchestration", you: [false, false, false, true, true] },
-{ label: "OS & patching", you: [false, false, false, false, true] },
-{ label: "hardware", you: [false, false, false, false, false] },
-]}
-caption="From left to right, AWS manages less and you decide more."
+  platform="AWS"
+  columns={[
+    { label: "Lambda", type: "per invocation" },
+    { label: "Web Function", type: "HTTP server" },
+    { label: "ECS", type: "on Fargate" },
+    { label: "EKS", type: "Auto Mode" },
+    { label: "EC2", type: "a machine" },
+  ]}
+  rows={[
+    { label: "your program", you: [true, true, true, true, true] },
+    { label: "scaling", you: [false, false, true, true, true] },
+    { label: "image & runtime", you: [false, false, true, true, true] },
+    { label: "orchestration", you: [false, false, false, true, true] },
+    { label: "OS & patching", you: [false, false, false, false, true] },
+    { label: "hardware", you: [false, false, false, false, false] },
+  ]}
+  caption="From left to right, AWS manages less and you decide more."
 />
 
 ## The same program on every runtime
@@ -33,18 +33,16 @@ caption="From left to right, AWS manages less and you decide more."
 Whichever you pick, you declare it with an id, its configuration and an Effect. Construction binds what it uses, and the handlers it returns do the work. Here it is as an ECS Service:
 
 ```typescript title="alchemy.run.ts"
-const api =
-  yield *
-  AWS.ECS.Service(
-    "Api",
-    { cluster, main: import.meta.url, port: 3000, loadBalancer: true },
-    Effect.gen(function* () {
-      const getObject = yield* AWS.S3.GetObject(Files);
-      return {
-        fetch: Effect.succeed(HttpServerResponse.text("Hello from ECS!")),
-      };
-    }).pipe(Effect.provide(AWS.S3.GetObjectHttp)),
-  );
+const api = yield* AWS.ECS.Service(
+  "Api",
+  { cluster, main: import.meta.url, port: 3000, loadBalancer: true },
+  Effect.gen(function* () {
+    const getObject = yield* AWS.S3.GetObject(Files);
+    return {
+      fetch: Effect.succeed(HttpServerResponse.text("Hello from ECS!")),
+    };
+  }).pipe(Effect.provide(AWS.S3.GetObjectHttp)),
+);
 ```
 
 The same Effect, with its bindings and its `fetch`, runs as a Lambda Function or on EC2.
@@ -60,17 +58,17 @@ That makes it an easy and cheap place to start. Its limits come from the same mo
 Choose it for event handlers, background jobs, scheduled work, and APIs that see uneven traffic.
 
 <Timeline
-end={10}
-lanes={[{ id: "e1", label: "environment 1" }, { id: "e2", label: "environment 2" }]}
-bars={[
-{ lane: "e1", start: 0, end: 0.8, tone: "warn" },
-{ lane: "e1", start: 0.8, end: 3.4, label: "invocation" },
-{ lane: "e1", start: 4.2, end: 6.8, label: "invocation" },
-{ lane: "e2", start: 1.6, end: 2.4, tone: "warn" },
-{ lane: "e2", start: 2.4, end: 5, label: "invocation" },
-]}
-legend={[{ tone: "accent", label: "invocation" }, { tone: "warn", label: "cold start" }]}
-caption="One invocation per environment. An invocation that arrives while the others are busy starts a new environment, with a cold start."
+  end={10}
+  lanes={[{ id: "e1", label: "environment 1" }, { id: "e2", label: "environment 2" }]}
+  bars={[
+    { lane: "e1", start: 0, end: 0.8, tone: "warn" },
+    { lane: "e1", start: 0.8, end: 3.4, label: "invocation" },
+    { lane: "e1", start: 4.2, end: 6.8, label: "invocation" },
+    { lane: "e2", start: 1.6, end: 2.4, tone: "warn" },
+    { lane: "e2", start: 2.4, end: 5, label: "invocation" },
+  ]}
+  legend={[{ tone: "accent", label: "invocation" }, { tone: "warn", label: "cold start" }]}
+  caption="One invocation per environment. An invocation that arrives while the others are busy starts a new environment, with a cold start."
 />
 
 ## Lambda Web Functions: HTTP servers on Lambda
@@ -80,16 +78,16 @@ A [Lambda Web Function](/aws/compute/web-functions) runs an HTTP server on Lambd
 It only receives HTTP, runs Node.js, and has a fixed 2 GB of memory per environment. Choose it for APIs and websites, and pair it with a Lambda Function when the API hands work to a queue.
 
 <Timeline
-end={10}
-lanes={[{ id: "e1", label: "environment 1", type: "up to 128 at once" }]}
-bars={[
-{ lane: "e1", start: 0, end: 0.8, tone: "warn" },
-{ lane: "e1", start: 0.8, end: 3.6, label: "request" },
-{ lane: "e1", start: 1.6, end: 4.4, label: "request" },
-{ lane: "e1", start: 2.2, end: 5.4, label: "request" },
-{ lane: "e1", start: 4, end: 7, label: "request" },
-]}
-caption="The same traffic in one environment. Requests run side by side and share its warm connections."
+  end={10}
+  lanes={[{ id: "e1", label: "environment 1", type: "up to 128 at once" }]}
+  bars={[
+    { lane: "e1", start: 0, end: 0.8, tone: "warn" },
+    { lane: "e1", start: 0.8, end: 3.6, label: "request" },
+    { lane: "e1", start: 1.6, end: 4.4, label: "request" },
+    { lane: "e1", start: 2.2, end: 5.4, label: "request" },
+    { lane: "e1", start: 4, end: 7, label: "request" },
+  ]}
+  caption="The same traffic in one environment. Requests run side by side and share its warm connections."
 />
 
 ## ECS: containers that keep running
@@ -101,20 +99,20 @@ You pay for running tasks whether or not they're busy. They run inside a VPC: yo
 Choose it for long-lived servers, workers that hold connections open, and anything that already ships as a container.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "req", label: "requests" },
-{ id: "t1", label: "task 1" },
-{ id: "t2", label: "task 2" },
-]}
-bars={[
-{ lane: "req", start: 1, end: 1.6 },
-{ lane: "req", start: 2.2, end: 2.8 },
-{ lane: "req", start: 7.4, end: 8 },
-{ lane: "t1", start: 0, end: 10, label: "running · holds connections and memory" },
-{ lane: "t2", start: 0, end: 10, label: "running" },
-]}
-caption="Tasks run whether or not requests arrive, so there's no cold start, and you pay for every hour they run."
+  end={10}
+  lanes={[
+    { id: "req", label: "requests" },
+    { id: "t1", label: "task 1" },
+    { id: "t2", label: "task 2" },
+  ]}
+  bars={[
+    { lane: "req", start: 1, end: 1.6 },
+    { lane: "req", start: 2.2, end: 2.8 },
+    { lane: "req", start: 7.4, end: 8 },
+    { lane: "t1", start: 0, end: 10, label: "running · holds connections and memory" },
+    { lane: "t2", start: 0, end: 10, label: "running" },
+  ]}
+  caption="Tasks run whether or not requests arrive, so there's no cold start, and you pay for every hour they run."
 />
 
 ## EKS: Kubernetes
@@ -124,15 +122,15 @@ caption="Tasks run whether or not requests arrive, so there's no cold start, and
 A cluster takes about ten minutes to create and costs money while it exists. Choose it when you want Kubernetes itself: its tools, its operators, or a team that already runs on it.
 
 <Tree
-nodes={[
-{ id: "c", label: "EKS cluster", type: "Auto Mode" },
-{ id: "n1", label: "node 1", type: "managed by AWS", parent: "c", dashed: true },
-{ id: "p1", label: "web", type: "Pod", parent: "n1", tone: "accent" },
-{ id: "p2", label: "worker", type: "Pod", parent: "n1" },
-{ id: "n2", label: "node 2", type: "managed by AWS", parent: "c", dashed: true },
-{ id: "p3", label: "web", type: "Pod", parent: "n2", tone: "accent" },
-]}
-caption="You declare Pods through Deployments and Jobs. Kubernetes places them on nodes, and Auto Mode adds and patches the nodes."
+  nodes={[
+    { id: "c", label: "EKS cluster", type: "Auto Mode" },
+    { id: "n1", label: "node 1", type: "managed by AWS", parent: "c", dashed: true },
+    { id: "p1", label: "web", type: "Pod", parent: "n1", tone: "accent" },
+    { id: "p2", label: "worker", type: "Pod", parent: "n1" },
+    { id: "n2", label: "node 2", type: "managed by AWS", parent: "c", dashed: true },
+    { id: "p3", label: "web", type: "Pod", parent: "n2", tone: "accent" },
+  ]}
+  caption="You declare Pods through Deployments and Jobs. Kubernetes places them on nodes, and Auto Mode adds and patches the nodes."
 />
 
 ## EC2: the whole machine
@@ -142,24 +140,24 @@ caption="You declare Pods through Deployments and Jobs. Kubernetes places them o
 Choose it for GPUs, custom daemons, software that expects a host, or steady load where a reserved machine is cheapest.
 
 <Tree
-nodes={[
-{ id: "vpc", label: "VPC", type: "your network" },
-{ id: "subnet", label: "public subnet", type: "us-east-1a", parent: "vpc", dashed: true },
-{ id: "sg", label: "security group", type: "allows :3000 in", parent: "subnet", dashed: true },
-{
-id: "i",
-label: "Server",
-type: "EC2 instance",
-parent: "sg",
-tone: "accent",
-specs: [
-["type", "g5.xlarge · 1 GPU"],
-["image", "your OS and disk"],
-["you own", "patching, restarts, recovery"],
-],
-},
-]}
-caption="The whole machine is yours: its size, its operating system, everything on it, and keeping it healthy."
+  nodes={[
+    { id: "vpc", label: "VPC", type: "your network" },
+    { id: "subnet", label: "public subnet", type: "us-east-1a", parent: "vpc", dashed: true },
+    { id: "sg", label: "security group", type: "allows :3000 in", parent: "subnet", dashed: true },
+    {
+      id: "i",
+      label: "Server",
+      type: "EC2 instance",
+      parent: "sg",
+      tone: "accent",
+      specs: [
+        ["type", "g5.xlarge · 1 GPU"],
+        ["image", "your OS and disk"],
+        ["you own", "patching, restarts, recovery"],
+      ],
+    },
+  ]}
+  caption="The whole machine is yours: its size, its operating system, everything on it, and keeping it healthy."
 />
 
 ## Mix runtimes in one app
