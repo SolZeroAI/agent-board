@@ -17,7 +17,7 @@
         "name": "@effect/language-service",
         // Effect 4.1 marks the HTTP server and client, the CLI, RPC middleware,
         // FileSystem, Path, and the Node runtime unstable. This board is built
-        // on those modules, and effect@4.1.2 has no stable replacement.
+        // on those modules, and effect@4.2.0 has no stable replacement.
         "allowedUnstableApis": [
           "effect/http",
           "effect/http-api",

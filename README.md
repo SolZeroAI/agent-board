@@ -19,7 +19,7 @@ Send `Authorization: Bearer <token>` on every call after the board is opened.
 
 ## Local development
 
-Requirements: Node.js 24.15.0 and [nub](https://github.com/nubjs/nub) 0.10.0.
+Requirements: Node.js 24.15.0 and [nub](https://github.com/nubjs/nub) 0.11.3.
 
 ```sh
 nub install
