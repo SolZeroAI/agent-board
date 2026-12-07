@@ -77,7 +77,7 @@ From a checkout, with a Cloudflare API token in the environment Alchemy reads:
 nub exec alchemy deploy
 ```
 
-The stack is `alchemy.run.ts`. It creates the Worker. Durable Object classes are declared by the domain platform while the Worker starts. Alchemy state for this stack is local (`Alchemy.localState()`), so `alchemy dev` does not create a remote state-store Worker. Domain data still lives in Durable Objects.
+The stack is `alchemy.run.ts`. It creates the Worker. Durable Object classes are declared by the domain platform while the Worker starts. The stage picks the Alchemy state store. `dev`, and Alchemy's default `dev_$USER`, keep state on disk (`Alchemy.localState()`), so `alchemy dev` does not create a state-store Worker. Every other stage, including `prod`, uses `Cloudflare.state()`. That store is the deployer's `alchemy-state-store` Worker, so a later deploy of the same stage updates the Worker, Durable Objects, D1 database, and Workflow already created. Domain data still lives in Durable Objects.
 
 ### Deploy on alchemy.new
 
@@ -85,14 +85,21 @@ Open [alchemy.new](https://alchemy.new/?package=solzero/agent-board), leave the 
 
 A later deploy on the same stage generates a new owner password unless you type the current password into the field. The stack sets the stored password to the value from that deploy, and leaves it unchanged when the value already matches. `BETTER_AUTH_SECRET` is not a manifest parameter. The stack mints it with `Alchemy.makeRandom("better-auth-secret", { bytes: 32 })` and binds that output into the Worker. A missing secret refuses to issue a session.
 
-Leave `BOARD_OWNER_PASSWORD` empty on a checkout deploy and the stack mints `owner-password` the same way. Read it from local Alchemy state, which is gitignored:
+Leave `BOARD_OWNER_PASSWORD` empty and the stack mints `owner-password`. On a local stage, read it from gitignored disk state:
 
 ```sh
 # .alchemy/state/AgentBoard/<stage>/owner-password.json
 # the password is attr.text.__redacted__
+nub exec alchemy state read AgentBoard/<stage>/owner-password --backend local
 ```
 
-The stage name is `dev` for `alchemy dev` unless `ALCHEMY_STAGE` says otherwise. Do not commit that file. alchemy.new still shows its generated owner password once, in `DeploymentResult.generatedValues`, because that parameter is separate from this state file.
+`alchemy dev` uses stage `dev` when `ALCHEMY_STAGE=dev`, and `dev_$USER` when neither `--stage` nor `ALCHEMY_STAGE` is set. A checkout `alchemy deploy` uses `live_$USER` unless `--stage` or `ALCHEMY_STAGE` says otherwise. alchemy.new deploys stage `prod`. Read a deployed stage's minted password from the configured store:
+
+```sh
+nub exec alchemy state read AgentBoard/<stage>/owner-password
+```
+
+Do not commit `.alchemy/`. alchemy.new still shows its generated owner password once, in `DeploymentResult.generatedValues`.
 
 The public URL is the site's `workers.dev` hostname. There is no custom domain. Public sign-up is off. The deploy creates the owner, and that owner invites other people.
 
