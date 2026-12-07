@@ -35,7 +35,7 @@ jobs:
       - name: Set up Nub
         uses: nubjs/setup-nub@v0
         with:
-          nub-version: 0.10.0
+          nub-version: 0.11.3
           node-version-file: .nvmrc
           node-version: "24.15.0"
           cache: ${{ inputs.cache && 'true' || 'false' }}

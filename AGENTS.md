@@ -38,7 +38,7 @@ Release versions the repository from the root `VERSION` file and, on the squash 
 
 ## Dependencies
 
-nub 0.10.0. Production dependencies are what `alchemy deploy` loads. Deploy-time imports stay in `dependencies`.
+nub 0.11.3. Production dependencies are what `alchemy deploy` loads. Deploy-time imports stay in `dependencies`.
 
 ## Release management
 

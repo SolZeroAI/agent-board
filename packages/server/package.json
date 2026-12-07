@@ -17,7 +17,7 @@
     "@alchemy.run/domain": "2.0.0-beta.85",
     "alchemy": "2.0.0-beta.85",
     "better-auth": "1.7.7",
-    "effect": "4.1.2",
+    "effect": "4.2.0",
     "kysely": "0.28.17",
     "vite": "7.3.7"
   }
