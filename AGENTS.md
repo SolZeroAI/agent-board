@@ -50,4 +50,4 @@ Do not edit `VERSION`, `CHANGELOG.md`, or `.tegami/publish-lock.yaml` on a featu
 
 ## Security and observability
 
-Bearer tokens are signed with a per-stage key from `Alchemy.Random`. Do not commit `.env` files, Alchemy state, account ids, or tokens. GitHub secret scanning is the secret check. There is no secret-scanning script in this repository.
+Bearer tokens are signed with a per-stage key from `Alchemy.Random`. Local dev (`dev` and `dev_$USER`) keeps Alchemy state in the gitignored `.alchemy/` directory. A deployed stage, including `prod`, stores that state in the deployer's `alchemy-state-store` Worker, and a redeploy of the same stage updates that stack. Do not commit `.env` files, Alchemy state, account ids, or tokens. GitHub secret scanning is the secret check. There is no secret-scanning script in this repository.
