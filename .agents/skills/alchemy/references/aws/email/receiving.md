@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/email/receiving
      upstream: website/src/content/docs/aws/email/receiving.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Email receiving
 
@@ -13,21 +13,21 @@ SES can receive mail as well as send it. Point your domain's MX record at SES, a
 Rules live in a **rule set**. An account can hold many rule sets, but SES evaluates only the **active** one. Within it, rules run in order. Each rule matches messages by recipient and runs its **actions** in order: store the raw message in a Bucket, publish to a Topic, invoke a Function, bounce, add a header, or stop.
 
 <Sequence
-actors={[
-{ id: "sender", label: "mail server", type: "the sender's" },
-{ id: "ses", label: "SES", type: "active rule set", tone: "accent" },
-{ id: "s3", label: "Inbox", type: "S3 Bucket" },
-{ id: "fn", label: "Triage", type: "Lambda Function" },
-]}
-steps={[
-{ from: "sender", to: "ses", label: "mail for support@example.com" },
-{ note: "receipt filters: allow or block by IP", over: "ses" },
-{ note: "rule 1 matches support@", over: "ses" },
-{ from: "ses", to: "s3", label: "action 1: store" },
-{ from: "ses", to: "fn", label: "action 2: invoke" },
-{ note: "then rule 2, unless an action stopped", over: "ses" },
-]}
-caption="Filters run first. Then the active rule set runs its rules in order, and each matching rule runs its actions in order."
+  actors={[
+    { id: "sender", label: "mail server", type: "the sender's" },
+    { id: "ses", label: "SES", type: "active rule set", tone: "accent" },
+    { id: "s3", label: "Inbox", type: "S3 Bucket" },
+    { id: "fn", label: "Triage", type: "Lambda Function" },
+  ]}
+  steps={[
+    { from: "sender", to: "ses", label: "mail for support@example.com" },
+    { note: "receipt filters: allow or block by IP", over: "ses" },
+    { note: "rule 1 matches support@", over: "ses" },
+    { from: "ses", to: "s3", label: "action 1: store" },
+    { from: "ses", to: "fn", label: "action 2: invoke" },
+    { note: "then rule 2, unless an action stopped", over: "ses" },
+  ]}
+  caption="Filters run first. Then the active rule set runs its rules in order, and each matching rule runs its actions in order."
 />
 
 **Receipt filters** run before any rule, allowing or blocking mail by the sending server's IP address.
@@ -67,7 +67,7 @@ A rule set starts empty — it's just the ordered container the
 rules hang off:
 
 ```typescript
-const ruleSet = yield * SES.ReceiptRuleSet("Inbound", {});
+const ruleSet = yield* SES.ReceiptRuleSet("Inbound", {});
 ```
 
 Omitting `ruleSetName` lets Alchemy generate a deterministic name
@@ -81,26 +81,22 @@ in a bucket, then notify a topic that new mail arrived. Start with
 the S3 action:
 
 ```typescript
-const bucket =
-  yield *
-  AWS.S3.Bucket("InboundMail", {
-    forceDestroy: true,
-  });
+const bucket = yield* AWS.S3.Bucket("InboundMail", {
+  forceDestroy: true,
+});
 
-const inbound =
-  yield *
-  SES.ReceiptRule("Support", {
-    ruleSetName: ruleSet.ruleSetName,
-    recipients: ["support@example.com"],
-    actions: [
-      {
-        S3Action: {
-          BucketName: bucket.bucketName,
-          ObjectKeyPrefix: "support/",
-        },
+const inbound = yield* SES.ReceiptRule("Support", {
+  ruleSetName: ruleSet.ruleSetName,
+  recipients: ["support@example.com"],
+  actions: [
+    {
+      S3Action: {
+        BucketName: bucket.bucketName,
+        ObjectKeyPrefix: "support/",
       },
-    ],
-  });
+    },
+  ],
+});
 ```
 
 SES writes the full raw MIME message to the bucket under the
@@ -115,23 +111,21 @@ Actions run in array order. Add an `SNSAction` after the S3 action
 so SES publishes a notification once the message is stored:
 
 ```typescript
-const topic = yield * AWS.SNS.Topic("InboundNotifications", {});
+const topic = yield* AWS.SNS.Topic("InboundNotifications", {});
 
-const inbound =
-  yield *
-  SES.ReceiptRule("Support", {
-    ruleSetName: ruleSet.ruleSetName,
-    recipients: ["support@example.com"],
-    actions: [
-      {
-        S3Action: {
-          BucketName: bucket.bucketName,
-          ObjectKeyPrefix: "support/",
-        },
+const inbound = yield* SES.ReceiptRule("Support", {
+  ruleSetName: ruleSet.ruleSetName,
+  recipients: ["support@example.com"],
+  actions: [
+    {
+      S3Action: {
+        BucketName: bucket.bucketName,
+        ObjectKeyPrefix: "support/",
       },
-      { SNSAction: { TopicArn: topic.topicArn, Encoding: "UTF-8" } },
-    ],
-  });
+    },
+    { SNSAction: { TopicArn: topic.topicArn, Encoding: "UTF-8" } },
+  ],
+});
 ```
 
 Anything subscribed to the topic — a queue, a Lambda, an
@@ -149,20 +143,18 @@ or `RequestResponse` (synchronous, lets the function influence
 delivery):
 
 ```typescript
-const rule =
-  yield *
-  SES.ReceiptRule("Process", {
-    ruleSetName: ruleSet.ruleSetName,
-    recipients: ["support@example.com"],
-    actions: [
-      {
-        LambdaAction: {
-          FunctionArn: processor.functionArn,
-          InvocationType: "Event",
-        },
+const rule = yield* SES.ReceiptRule("Process", {
+  ruleSetName: ruleSet.ruleSetName,
+  recipients: ["support@example.com"],
+  actions: [
+    {
+      LambdaAction: {
+        FunctionArn: processor.functionArn,
+        InvocationType: "Event",
       },
-    ],
-  });
+    },
+  ],
+});
 ```
 
 See [Lambda](/aws/compute/lambda) for standing up the `processor`
@@ -177,21 +169,19 @@ immediately behind another one in the set. Here a catch-all bounce
 runs after the support rule, rejecting mail to unknown recipients:
 
 ```typescript
-const bounce =
-  yield *
-  SES.ReceiptRule("BounceUnknown", {
-    ruleSetName: ruleSet.ruleSetName,
-    after: inbound.ruleName,
-    actions: [
-      {
-        BounceAction: {
-          SmtpReplyCode: "550",
-          Message: "Mailbox does not exist",
-          Sender: "mailer-daemon@example.com",
-        },
+const bounce = yield* SES.ReceiptRule("BounceUnknown", {
+  ruleSetName: ruleSet.ruleSetName,
+  after: inbound.ruleName,
+  actions: [
+    {
+      BounceAction: {
+        SmtpReplyCode: "550",
+        Message: "Mailbox does not exist",
+        Sender: "mailer-daemon@example.com",
       },
-    ],
-  });
+    },
+  ],
+});
 ```
 
 A rule with no `recipients` matches everything, so ordering it
@@ -205,10 +195,9 @@ Rules do nothing until their set is the account's active one.
 inbound message:
 
 ```typescript
-yield *
-  SES.ActiveReceiptRuleSet("Active", {
-    ruleSetName: ruleSet.ruleSetName,
-  });
+yield* SES.ActiveReceiptRuleSet("Active", {
+  ruleSetName: ruleSet.ruleSetName,
+});
 ```
 
 Only one rule set is active per account and region. Re-pointing
@@ -224,10 +213,9 @@ IP of inbound connections, applied before any rule runs. Block
 filters win over allow filters:
 
 ```typescript
-yield *
-  SES.ReceiptFilter("BlockBadActors", {
-    ipFilter: { policy: "Block", cidr: "203.0.113.0/24" },
-  });
+yield* SES.ReceiptFilter("BlockBadActors", {
+  ipFilter: { policy: "Block", cidr: "203.0.113.0/24" },
+});
 ```
 
 `cidr` takes a single address (`203.0.113.7`) or a range
@@ -244,19 +232,20 @@ provided as `SES.SendBounceHttp`:
 
 ```typescript
 // Construction — inside the Lambda's Effect.gen body
-const sendBounce = yield * SES.SendBounce();
+const sendBounce = yield* SES.SendBounce();
 ```
 
 At runtime, generate the bounce from the id of the message SES
 delivered to you:
 
 ```typescript
-yield *
-  sendBounce({
-    OriginalMessageId: messageId,
-    BounceSender: "mailer-daemon@example.com",
-    BouncedRecipientInfoList: [{ Recipient: "nobody@example.com", BounceType: "DoesNotExist" }],
-  });
+yield* sendBounce({
+  OriginalMessageId: messageId,
+  BounceSender: "mailer-daemon@example.com",
+  BouncedRecipientInfoList: [
+    { Recipient: "nobody@example.com", BounceType: "DoesNotExist" },
+  ],
+});
 ```
 
 Provide the implementation on the function with

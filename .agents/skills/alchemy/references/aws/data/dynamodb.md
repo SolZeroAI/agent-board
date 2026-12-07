@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/data/dynamodb
      upstream: website/src/content/docs/aws/data/dynamodb.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # DynamoDB
 
@@ -17,19 +17,19 @@ An item is a set of attributes, like a row without a fixed schema. Every item ha
 A table can also have a **sort key**. Then the partition key and the sort key together identify an item, and the items in one partition are kept in order by the sort key.
 
 <Records
-title="Orders · DynamoDB Table"
-columns={["pk", "sk", "total"]}
-keys={2}
-group={0}
-rows={[
-["user#ana", "order#0301", "$8"],
-["user#ana", "profile", ""],
-["user#sam", "order#0104", "$20"],
-["user#sam", "order#0211", "$35"],
-["user#sam", "profile", ""],
-]}
-query={{ label: 'Query pk = "user#sam", sk begins_with "order#"', rows: [2, 3] }}
-caption="Items with the same partition key live together, sorted by sort key. Sam's orders are one query: one partition, a range of sort keys."
+  title="Orders · DynamoDB Table"
+  columns={["pk", "sk", "total"]}
+  keys={2}
+  group={0}
+  rows={[
+    ["user#ana", "order#0301", "$8"],
+    ["user#ana", "profile", ""],
+    ["user#sam", "order#0104", "$20"],
+    ["user#sam", "order#0211", "$35"],
+    ["user#sam", "profile", ""],
+  ]}
+  query={{ label: 'Query pk = "user#sam", sk begins_with "order#"', rows: [2, 3] }}
+  caption="Items with the same partition key live together, sorted by sort key. Sam's orders are one query: one partition, a range of sort keys."
 />
 
 Two kinds of read are fast. **Get** one item by its full key. **Query** one partition, optionally narrowing by a range of sort keys: "Sam's orders in 2026". Anything else means a **scan**, which reads the whole table. So list the reads your app needs before you choose the keys, and pick keys that turn each one into a get or a query.
@@ -57,20 +57,19 @@ The table is created on-demand: there's no capacity to set, and you pay per read
 Bind `DynamoDB.PutItem` in a runtime. Its role gets `dynamodb:PutItem` on this table only:
 
 ```typescript title="src/api.ts"
-const putItem = yield * AWS.DynamoDB.PutItem(Orders);
+const putItem = yield* AWS.DynamoDB.PutItem(Orders);
 ```
 
 An item is written in DynamoDB's own attribute format, where each value says its type:
 
 ```typescript title="src/api.ts"
-yield *
-  putItem({
-    Item: {
-      pk: { S: "user#sam" },
-      sk: { S: "order#2026-02-11" },
-      total: { N: "42" },
-    },
-  });
+yield* putItem({
+  Item: {
+    pk: { S: "user#sam" },
+    sk: { S: "order#2026-02-11" },
+    total: { N: "42" },
+  },
+});
 ```
 
 The bindings pass this format through unchanged, so what you write is exactly what the API receives. If you'd rather work with plain objects, wrap the client in a function that converts them.
@@ -82,12 +81,10 @@ A put replaces any item with the same key. To change some attributes and keep th
 Bind `DynamoDB.GetItem` and read by the full key:
 
 ```typescript title="src/api.ts"
-const getItem = yield * AWS.DynamoDB.GetItem(Orders);
-const { Item } =
-  yield *
-  getItem({
-    Key: { pk: { S: "user#sam" }, sk: { S: "profile" } },
-  });
+const getItem = yield* AWS.DynamoDB.GetItem(Orders);
+const { Item } = yield* getItem({
+  Key: { pk: { S: "user#sam" }, sk: { S: "profile" } },
+});
 ```
 
 A missing item isn't an error: `Item` is just `undefined`.
@@ -95,7 +92,7 @@ A missing item isn't an error: `Item` is just `undefined`.
 Each binding has a client Layer named after it. Provide the ones you bind to the runtime, merged into one:
 
 ```typescript title="src/api.ts"
-Effect.provide(Layer.mergeAll(AWS.DynamoDB.GetItemHttp, AWS.DynamoDB.PutItemHttp));
+Effect.provide(Layer.mergeAll(AWS.DynamoDB.GetItemHttp, AWS.DynamoDB.PutItemHttp))
 ```
 
 ## Query a partition
@@ -103,16 +100,14 @@ Effect.provide(Layer.mergeAll(AWS.DynamoDB.GetItemHttp, AWS.DynamoDB.PutItemHttp
 Bind `DynamoDB.Query` to read many items from one partition. The key condition names the partition and, optionally, a range of sort keys:
 
 ```typescript title="src/api.ts"
-const query = yield * AWS.DynamoDB.Query(Orders);
-const { Items } =
-  yield *
-  query({
-    KeyConditionExpression: "pk = :pk AND begins_with(sk, :prefix)",
-    ExpressionAttributeValues: {
-      ":pk": { S: "user#sam" },
-      ":prefix": { S: "order#2026" },
-    },
-  });
+const query = yield* AWS.DynamoDB.Query(Orders);
+const { Items } = yield* query({
+  KeyConditionExpression: "pk = :pk AND begins_with(sk, :prefix)",
+  ExpressionAttributeValues: {
+    ":pk": { S: "user#sam" },
+    ":prefix": { S: "order#2026" },
+  },
+});
 ```
 
 Items come back in sort-key order, a page at a time. This is why the sort key above starts with `order#` and a date: one query returns a user's orders for a year, already sorted.
@@ -127,12 +122,7 @@ export const Orders = AWS.DynamoDB.Table("Orders", {
   sortKey: "sk",
   attributes: { pk: "S", sk: "S", day: "S" },
   globalSecondaryIndexes: [
-    {
-      indexName: "byDay",
-      partitionKey: "day",
-      sortKey: "sk",
-      projection: { ProjectionType: "ALL" },
-    },
+    { indexName: "byDay", partitionKey: "day", sortKey: "sk", projection: { ProjectionType: "ALL" } },
   ],
 });
 ```

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/storage/branches
      upstream: website/src/content/docs/archil/storage/branches.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Branches and checkpoints
 
@@ -11,19 +11,19 @@ A **checkpoint** is a named snapshot of a disk. It takes about 15 ms whatever th
 ## Each branch shares the seed until it writes
 
 <BranchGraph
-end={10}
-branches={[
-{ id: "seed", label: "Seed", type: "disk", tone: "accent" },
-{ id: "s42", label: "session-42", type: "branch", from: { branch: "seed", at: 3 }, sharedUntil: 5 },
-{ id: "s43", label: "session-43", type: "branch", from: { branch: "seed", at: 3 }, sharedUntil: 7 },
-]}
-points={[
-{ branch: "seed", at: 1, label: "git clone" },
-{ branch: "seed", at: 3, label: "checkpoint base" },
-{ branch: "s42", at: 5, label: "edit src/" },
-{ branch: "s43", at: 7, label: "npm test" },
-]}
-caption="Both sessions start from the checkpoint base. Each branch shares the seed's data until it writes, and its writes stay on that branch."
+  end={10}
+  branches={[
+    { id: "seed", label: "Seed", type: "disk", tone: "accent" },
+    { id: "s42", label: "session-42", type: "branch", from: { branch: "seed", at: 3 }, sharedUntil: 5 },
+    { id: "s43", label: "session-43", type: "branch", from: { branch: "seed", at: 3 }, sharedUntil: 7 },
+  ]}
+  points={[
+    { branch: "seed", at: 1, label: "git clone" },
+    { branch: "seed", at: 3, label: "checkpoint base" },
+    { branch: "s42", at: 5, label: "edit src/" },
+    { branch: "s43", at: 7, label: "npm test" },
+  ]}
+  caption="Both sessions start from the checkpoint base. Each branch shares the seed's data until it writes, and its writes stay on that branch."
 />
 
 ## Seed a disk and checkpoint it
@@ -51,8 +51,8 @@ export const Base = Effect.gen(function* () {
 `Archil.BranchDisk` gives a Worker or Lambda a client that creates branches while the app runs:
 
 ```typescript
-const seeds = yield * Archil.BranchDisk(Seed);
-const branch = yield * seeds.branch({ name: "session-42", fromCheckpoint: "base" });
+const seeds = yield* Archil.BranchDisk(Seed);
+const branch = yield* seeds.branch({ name: "session-42", fromCheckpoint: "base" });
 ```
 
 Mount it on your own host with `MountDisk` and `branch: "session-42"`. Branches share the disk's credentials, so a disk user that mounts the disk can mount any of its branches. A sandbox can't mount a branch yet.
@@ -74,7 +74,7 @@ export const Staging = Effect.gen(function* () {
 A sandbox's root filesystem is a disk too, so `fork` uses the same checkpoint and branch to copy a sandbox in milliseconds. A sandbox with mounted disks has to be stopped first.
 
 ```typescript
-const copy = yield * sandbox.fork({ name: "task-1-retry" });
+const copy = yield* sandbox.fork({ name: "task-1-retry" });
 ```
 
 ## Branches go when the disk does

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/storage/disks
      upstream: website/src/content/docs/archil/storage/disks.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Disks
 
@@ -13,23 +13,23 @@ A disk is a POSIX filesystem stored in object storage. The data clients are usin
 One disk is reachable three ways at once: mounted as a filesystem, through serverless exec, and as an S3-style bucket of objects.
 
 <Tree
-nodes={[
-{ id: "api", label: "Api", type: "sandbox", icon: "box" },
-{ id: "exec", label: "exec", type: "a microVM per call", icon: "terminal" },
-{ id: "worker", label: "Worker", type: "ReadDisk binding", icon: "square-function" },
-{ id: "disk", label: "Dataset", type: "disk", icon: "brand:archil", areas: ["cache", "bucket"] },
-{ id: "cache", label: "storage layer", type: "data in use", parent: "disk", tone: "accent", icon: "zap" },
-{ id: "bucket", label: "bucket", type: "every file", parent: "disk", icon: "archive" },
-]}
-areas={["api disk", "exec disk", "worker disk"]}
-colGap={3}
-links={[
-{ from: "api", to: "disk", label: "mounts" },
-{ from: "exec", to: "disk", label: "mounts" },
-{ from: "worker", to: "disk", label: "S3 API" },
-{ from: "cache", to: "bucket", label: "copies writes", dashed: true },
-]}
-caption="Mounts, exec calls and S3 requests all reach the same disk and see each other's writes. Archil keeps the data in use in front of the bucket and copies writes to the bucket in the background."
+  nodes={[
+    { id: "api", label: "Api", type: "sandbox", icon: "box" },
+    { id: "exec", label: "exec", type: "a microVM per call", icon: "terminal" },
+    { id: "worker", label: "Worker", type: "ReadDisk binding", icon: "square-function" },
+    { id: "disk", label: "Dataset", type: "disk", icon: "brand:archil", areas: ["cache", "bucket"] },
+    { id: "cache", label: "storage layer", type: "data in use", parent: "disk", tone: "accent", icon: "zap" },
+    { id: "bucket", label: "bucket", type: "every file", parent: "disk", icon: "archive" },
+  ]}
+  areas={["api disk", "exec disk", "worker disk"]}
+  colGap={3}
+  links={[
+    { from: "api", to: "disk", label: "mounts" },
+    { from: "exec", to: "disk", label: "mounts" },
+    { from: "worker", to: "disk", label: "S3 API" },
+    { from: "cache", to: "bucket", label: "copies writes", dashed: true },
+  ]}
+  caption="Mounts, exec calls and S3 requests all reach the same disk and see each other's writes. Archil keeps the data in use in front of the bucket and copies writes to the bucket in the background."
 />
 
 Create a disk for each user or session at run time, and declare the few shared ones in your Stack.
@@ -39,8 +39,8 @@ Create a disk for each user or session at run time, and declare the few shared o
 `Archil.CreateDisk` gives a Worker or Lambda a client that creates disks by name:
 
 ```typescript
-const disks = yield * Archil.CreateDisk();
-const home = yield * disks.create(`user-${user}`);
+const disks = yield* Archil.CreateDisk();
+const home = yield* disks.create(`user-${user}`);
 ```
 
 Calling `create` again with the same name returns the same disk. `get`, `list`, and `delete` work on the disks this client created.
@@ -59,9 +59,9 @@ Restrict where it can be mounted from with `allowedIps`, and stop sandboxes and 
 ## Run commands against a disk
 
 ```typescript
-const dataset = yield * Archil.ExecDisk(Dataset);
-const result = yield * dataset.exec("wc -l /mnt/archil/*.csv");
-const hits = yield * dataset.grep({ pattern: "TODO", directory: "src", recursive: true });
+const dataset = yield* Archil.ExecDisk(Dataset);
+const result = yield* dataset.exec("wc -l /mnt/archil/*.csv");
+const hits = yield* dataset.grep({ pattern: "TODO", directory: "src", recursive: true });
 ```
 
 `ExecDisks` mounts several disks in one call, at paths under `/mnt/archil`.
@@ -71,9 +71,9 @@ const hits = yield * dataset.grep({ pattern: "TODO", directory: "src", recursive
 Every disk is also an S3-style bucket. `ReadDisk`, `WriteDisk`, and `ReadWriteDisk` use it:
 
 ```typescript
-const files = yield * Archil.ReadWriteDisk(Dataset);
-yield * files.put("notes/today.md", "# Today");
-const url = yield * files.share("notes/today.md", 3600);
+const files = yield* Archil.ReadWriteDisk(Dataset);
+yield* files.put("notes/today.md", "# Today");
+const url = yield* files.share("notes/today.md", 3600);
 ```
 
 A write that conflicts with a mounted client's lock fails with `ObjectConflict`.

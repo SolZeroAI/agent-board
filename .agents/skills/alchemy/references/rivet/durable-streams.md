@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/durable-streams
      upstream: website/src/content/docs/rivet/durable-streams.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Durable Streams
 
@@ -11,19 +11,19 @@ A **Durable Stream** is an append-only log with a durable, replayable history. W
 Take a chat room's messages. Each room has a stream, keyed by the room's name. The room appends every message, a page loads the history from the start, and a live view follows new messages as they arrive:
 
 <Log
-lanes={[
-{
-id: "lobby",
-label: "ChatLog/lobby",
-records: ["sam: hello", "ana: hi!", "sam: lunch?", "ana: yes"],
-},
-]}
-cursors={[
-{ lane: "lobby", at: 2, label: "read({ from })" },
-{ lane: "lobby", at: 4, label: "tail()", below: true },
-]}
-writer="append"
-caption="Messages stay in the order they were appended. A read returns them from an offset and says where to read next; a tail is caught up, and gets each new message as it's appended."
+  lanes={[
+    {
+      id: "lobby",
+      label: "ChatLog/lobby",
+      records: ["sam: hello", "ana: hi!", "sam: lunch?", "ana: yes"],
+    },
+  ]}
+  cursors={[
+    { lane: "lobby", at: 2, label: "read({ from })" },
+    { lane: "lobby", at: 4, label: "tail()", below: true },
+  ]}
+  writer="append"
+  caption="Messages stay in the order they were appended. A read returns them from an offset and says where to read next; a tail is caught up, and gets each new message as it's appended."
 />
 
 ## Run Rivet Services
@@ -93,8 +93,8 @@ export default class Room extends Rivet.DurableObject<Room>()(
 `read` returns the messages from an offset, the start by default, and where to read next:
 
 ```typescript
-const { messages, next, upToDate } = yield * log.read("lobby");
-const later = yield * log.read("lobby", { from: next });
+const { messages, next, upToDate } = yield* log.read("lobby");
+const later = yield* log.read("lobby", { from: next });
 ```
 
 `from: "now"` skips the history. A read of a stream nobody appended to fails with `Rivet.DurableStreamNotFound`.
@@ -104,10 +104,9 @@ const later = yield * log.read("lobby", { from: next });
 `tail` is a `Stream` of every message from an offset, then each new one as it's appended:
 
 ```typescript
-yield *
-  log
-    .tail("lobby", { from: next })
-    .pipe(Stream.runForEach((message) => Console.log(`${message.user}: ${message.text}`)));
+yield* log.tail("lobby", { from: next }).pipe(
+  Stream.runForEach((message) => Console.log(`${message.user}: ${message.text}`)),
+);
 ```
 
 It reconnects on its own when the connection drops, from the last offset it saw, and ends when the stream is closed.
@@ -155,8 +154,8 @@ export class ChatLog extends Rivet.DurableStream<ChatLog>()("ChatLog", {
 `close` makes a stream final: reads and tails keep working, and appends fail with `Rivet.DurableStreamConflict`. `delete` removes it and its history:
 
 ```typescript
-yield * log.close("lobby");
-yield * log.delete("kitchen");
+yield* log.close("lobby");
+yield* log.delete("kitchen");
 ```
 
 ## Write exactly once
@@ -164,7 +163,7 @@ yield * log.delete("kitchen");
 A writer that retries can append the same message twice. Give each append a producer, and a repeated one is written once:
 
 ```typescript
-yield * log.append("lobby", message, { producer: { id: "room-lobby", epoch: 1, seq: 42 } });
+yield* log.append("lobby", message, { producer: { id: "room-lobby", epoch: 1, seq: 42 } });
 ```
 
 `seq` goes up by one per append, and `epoch` goes up when the writer restarts. An append with an older epoch than the stream has seen fails with `Rivet.DurableStreamStaleProducer`.

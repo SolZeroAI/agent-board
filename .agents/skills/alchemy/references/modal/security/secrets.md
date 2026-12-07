@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/security/secrets
      upstream: website/src/content/docs/modal/security/secrets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets
 
@@ -76,10 +76,10 @@ A sandbox your code creates takes them by id. Read the id while the Worker is co
 
 ```typescript
 // construction phase
-const openaiId = yield * (yield * OpenAI).secretId;
+const openaiId = yield* (yield* OpenAI).secretId;
 // in a handler
-const openai = { secretId: yield * openaiId };
-const sandbox = yield * sandboxes.create({ secrets: [openai] });
+const openai = { secretId: yield* openaiId };
+const sandbox = yield* sandboxes.create({ secrets: [openai] });
 ```
 
 ## Add it to requests, never into the sandbox
@@ -87,37 +87,33 @@ const sandbox = yield * sandboxes.create({ secrets: [openai] });
 Code an agent writes can print its environment. To keep a key from it, leave the Secret out of `secrets` and give the sandbox an **outbound policy**: for requests to the hosts you name, Modal replaces headers with the Secret's value on their way out.
 
 <Boundaries
-nodes={[
-{ id: "code", label: "agent code", type: "no key", col: 0, row: 0 },
-{ id: "egress", label: "Modal egress", type: "outbound policy", col: 1, row: 0, tone: "accent" },
-{ id: "openai", label: "api.openai.com", col: 1, row: 1 },
-]}
-zones={[{ id: "sbx", label: "session-sam", type: "Sandbox", nodes: ["code"] }]}
-links={[
-{ from: "code", to: "egress", label: "request" },
-{ from: "egress", to: "openai", label: "+ Authorization" },
-]}
-caption="The agent's request leaves the sandbox without a key. Modal's egress adds the Authorization header from the Secret, only for api.openai.com."
+  nodes={[
+    { id: "code", label: "agent code", type: "no key", col: 0, row: 0 },
+    { id: "egress", label: "Modal egress", type: "outbound policy", col: 1, row: 0, tone: "accent" },
+    { id: "openai", label: "api.openai.com", col: 1, row: 1 },
+  ]}
+  zones={[{ id: "sbx", label: "session-sam", type: "Sandbox", nodes: ["code"] }]}
+  links={[
+    { from: "code", to: "egress", label: "request" },
+    { from: "egress", to: "openai", label: "+ Authorization" },
+  ]}
+  caption="The agent's request leaves the sandbox without a key. Modal's egress adds the Authorization header from the Secret, only for api.openai.com."
 />
 
 ```typescript
-const sandbox =
-  yield *
-  sandboxes.create({
-    outboundPolicy: {
-      routes: [
-        {
-          https: {
-            domains: ["api.openai.com"],
-            headerReplacements: [
-              { secret: openai, headers: { Authorization: "Bearer $OPENAI_API_KEY" } },
-            ],
-          },
+const sandbox = yield* sandboxes.create({
+  outboundPolicy: {
+    routes: [
+      {
+        https: {
+          domains: ["api.openai.com"],
+          headerReplacements: [{ secret: openai, headers: { Authorization: "Bearer $OPENAI_API_KEY" } }],
         },
-        { any: {} },
-      ],
-    },
-  });
+      },
+      { any: {} },
+    ],
+  },
+});
 ```
 
 `$OPENAI_API_KEY` names a variable in the Secret. The last route, `{ any: {} }`, lets every other request through unchanged; leave it out to allow only the routes you list.
@@ -127,9 +123,9 @@ const sandbox =
 A user's own token doesn't belong in your Stack. Bind `CreateSecret` to an environment and put one by name while the Worker runs:
 
 ```typescript
-const secrets = yield * Modal.CreateSecret(MyEnv);
-const github = yield * secrets.put(`github-${user}`, { GITHUB_TOKEN: token });
-const sandbox = yield * sandboxes.create({ secrets: [github] });
+const secrets = yield* Modal.CreateSecret(MyEnv);
+const github = yield* secrets.put(`github-${user}`, { GITHUB_TOKEN: token });
+const sandbox = yield* sandboxes.create({ secrets: [github] });
 ```
 
 Provide `Modal.CreateSecretHttp`. The Worker's service user gets `contributor` in the environment. Secrets created this way carry the stack, stage and binding in their name, and stay when the Stack is destroyed.
@@ -139,8 +135,8 @@ Provide `Modal.CreateSecretHttp`. The Worker's service user gets `contributor` i
 `WriteSecret` replaces the values of one Secret the Stack declares, like a token you rotate on a schedule. Modal never returns a Secret's values, so there is no read binding:
 
 ```typescript
-const openai = yield * Modal.WriteSecret(OpenAI);
-yield * openai.put({ OPENAI_API_KEY: next });
+const openai = yield* Modal.WriteSecret(OpenAI);
+yield* openai.put({ OPENAI_API_KEY: next });
 ```
 
 ## Give a sandbox a cloud identity, not a key
@@ -148,17 +144,13 @@ yield * openai.put({ OPENAI_API_KEY: next });
 For a cloud that trusts an OIDC issuer, like AWS or Google Cloud, a sandbox needs no stored key at all. Create it with `includeOidcIdentityToken`, and Modal sets `MODAL_IDENTITY_TOKEN`: a token Modal signs as `https://oidc.modal.com`, whose subject names the workspace, environment and app.
 
 ```typescript
-const sandbox =
-  yield *
-  sandboxes.create({
-    image: "amazon/aws-cli",
-    includeOidcIdentityToken: true,
-  });
-const role =
-  yield *
-  sandbox.exec(
-    `aws sts assume-role-with-web-identity --role-arn ${roleArn} --role-session-name sandbox --web-identity-token "$MODAL_IDENTITY_TOKEN"`,
-  );
+const sandbox = yield* sandboxes.create({
+  image: "amazon/aws-cli",
+  includeOidcIdentityToken: true,
+});
+const role = yield* sandbox.exec(
+  `aws sts assume-role-with-web-identity --role-arn ${roleArn} --role-session-name sandbox --web-identity-token "$MODAL_IDENTITY_TOKEN"`,
+);
 ```
 
 The role trusts Modal's issuer and matches the token's subject, so only your workspace's sandboxes can assume it, and the credentials it returns expire on their own. `includeX509Svid` serves a certificate that names the sandbox instead, for AWS IAM Roles Anywhere.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b/templates
      upstream: website/src/content/docs/e2b/templates.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Templates
 
@@ -11,21 +11,21 @@ A **template** is the image a sandbox boots from. E2B builds it on its side, so 
 ## A template is built once, then snapshotted
 
 <Timeline
-end={10}
-lanes={[
-{ id: "build", label: "MyTemplate", type: "template" },
-{ id: "s1", label: "user-42", type: "sandbox" },
-{ id: "s2", label: "user-43", type: "sandbox" },
-]}
-bars={[
-{ lane: "build", start: 0, end: 3, label: "build image" },
-{ lane: "build", start: 3, end: 5, label: "startCmd" },
-{ lane: "build", start: 5, end: 7, label: "snapshot", tone: "accent" },
-{ lane: "s1", start: 7.5, end: 10, label: "running" },
-{ lane: "s2", start: 8.5, end: 10, label: "running" },
-]}
-marks={[{ at: 5, label: "readyCmd passes" }]}
-caption="A deploy builds the template once and snapshots it when readyCmd passes. Sandboxes created later start from the snapshot, with the start command already running."
+  end={10}
+  lanes={[
+    { id: "build", label: "MyTemplate", type: "template" },
+    { id: "s1", label: "user-42", type: "sandbox" },
+    { id: "s2", label: "user-43", type: "sandbox" },
+  ]}
+  bars={[
+    { lane: "build", start: 0, end: 3, label: "build image" },
+    { lane: "build", start: 3, end: 5, label: "startCmd" },
+    { lane: "build", start: 5, end: 7, label: "snapshot", tone: "accent" },
+    { lane: "s1", start: 7.5, end: 10, label: "running" },
+    { lane: "s2", start: 8.5, end: 10, label: "running" },
+  ]}
+  marks={[{ at: 5, label: "readyCmd passes" }]}
+  caption="A deploy builds the template once and snapshots it when readyCmd passes. Sandboxes created later start from the snapshot, with the start command already running."
 />
 
 ## Build from a registry image
@@ -101,16 +101,14 @@ E2B uses the credentials to pull the base image only. ECR (`awsAccessKeyId`, `aw
 ## Build templates while your app runs
 
 ```typescript
-const templates = yield * E2B.CreateTemplate();
+const templates = yield* E2B.CreateTemplate();
 // in fetch:
-const template =
-  yield *
-  templates.getOrBuild({
-    name: `repo-${slug}`,
-    image: "node:22-bookworm",
-    files: [{ path: "/home/user/app/package.json", contents: packageJson }],
-    run: ["cd /home/user/app && npm install"],
-  });
+const template = yield* templates.getOrBuild({
+  name: `repo-${slug}`,
+  image: "node:22-bookworm",
+  files: [{ path: "/home/user/app/package.json", contents: packageJson }],
+  run: ["cd /home/user/app && npm install"],
+});
 ```
 
 A runtime build takes E2B's own build inputs: a base `image` or `fromTemplate`, then `env`, `files` from memory, and `run` steps. `getOrBuild` builds only when no ready build of the same inputs exists. Delete runtime templates when you no longer need them: destroying the Worker does not.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/registries
      upstream: website/src/content/docs/docker/registries.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Registries & credentials
 
@@ -11,18 +11,18 @@ A **registry** stores images under repositories, like `ghcr.io/acme/api`, and se
 Registry credentials are the only credentials Docker resources take. You give them to one resource, and only that resource's build and push see them. Nothing runs `docker login`, so your own logins on the machine stay as they are.
 
 <Tree
-areas={["machine registry"]}
-phoneAreas={["machine", "registry"]}
-colGap={4}
-nodes={[
-{ id: "machine", label: "your machine", type: "alchemy deploy", icon: "laptop", areas: ["push", "config"] },
-{ id: "push", label: "Docker.Image api", type: "build + push", parent: "machine", tone: "accent", icon: "package", specs: [["registry", "ghcr.io · GITHUB_TOKEN"]] },
-{ id: "config", label: "~/.docker", type: "your logins · untouched", parent: "machine", tone: "muted", icon: "folder" },
-{ id: "registry", label: "ghcr.io", type: "registry", icon: "warehouse", areas: ["repo"] },
-{ id: "repo", label: "acme/api", type: "repository", parent: "registry", icon: "package" },
-]}
-links={[{ from: "push", to: "repo", label: "pushes" }]}
-caption="The token goes to that one Image's build and push, through a config that exists only for the command. Your ~/.docker logins and contexts are never read or changed."
+  areas={["machine registry"]}
+  phoneAreas={["machine", "registry"]}
+  colGap={4}
+  nodes={[
+    { id: "machine", label: "your machine", type: "alchemy deploy", icon: "laptop", areas: ["push", "config"] },
+    { id: "push", label: "Docker.Image api", type: "build + push", parent: "machine", tone: "accent", icon: "package", specs: [["registry", "ghcr.io · GITHUB_TOKEN"]] },
+    { id: "config", label: "~/.docker", type: "your logins · untouched", parent: "machine", tone: "muted", icon: "folder" },
+    { id: "registry", label: "ghcr.io", type: "registry", icon: "warehouse", areas: ["repo"] },
+    { id: "repo", label: "acme/api", type: "repository", parent: "registry", icon: "package" },
+  ]}
+  links={[{ from: "push", to: "repo", label: "pushes" }]}
+  caption="The token goes to that one Image's build and push, through a config that exists only for the command. Your ~/.docker logins and contexts are never read or changed."
 />
 
 ## Push an image
@@ -67,17 +67,15 @@ The same credentials authenticate the build, so a Dockerfile can start `FROM` a 
 
 ```typescript
 // Dockerfile: FROM registry.example.com/base:v1
-const image =
-  yield *
-  Docker.Image("api", {
-    name: "registry.example.com/acme/api",
-    build: { context: "./api" },
-    registry: {
-      server: "registry.example.com",
-      username: "deploy",
-      password: yield * Config.Redacted("REGISTRY_PASSWORD"),
-    },
-  });
+const image = yield* Docker.Image("api", {
+  name: "registry.example.com/acme/api",
+  build: { context: "./api" },
+  registry: {
+    server: "registry.example.com",
+    username: "deploy",
+    password: yield* Config.Redacted("REGISTRY_PASSWORD"),
+  },
+});
 ```
 
 Logging in during a build needs Buildx 0.26+ (Docker Desktop 4.44+). With an older Buildx, the push still works, but a private base image needs a `docker login` on the machine first.

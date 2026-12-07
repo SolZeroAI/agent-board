@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/ec2
      upstream: website/src/content/docs/aws/compute/ec2.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # EC2
 
@@ -13,23 +13,23 @@ EC2 gives you a virtual machine, called an **instance**. You choose its size, it
 An **image** (AMI) is the disk an instance boots from: an operating system and whatever is installed on it. An **instance type** is its size: `t3.micro` has 2 vCPUs and 1 GB of memory, `g5.xlarge` has a GPU. A **subnet** is where it sits on your [network](/aws/networking), and **security groups** decide what can reach it.
 
 <Tree
-nodes={[
-{ id: "vpc", label: "VPC", type: "your network" },
-{ id: "subnet", label: "public subnet", type: "us-east-1a", parent: "vpc", dashed: true },
-{ id: "sg", label: "security group", type: "allows :3000 in", parent: "subnet", dashed: true },
-{
-id: "server",
-label: "Server",
-type: "instance",
-parent: "sg",
-tone: "accent",
-specs: [
-["type", "t3.small · 2 vCPU · 2 GB"],
-["image", "Amazon Linux (AMI)"],
-],
-},
-]}
-caption="An instance boots from its image at the size its type sets. It sits in a subnet of your VPC, behind security groups that decide what can reach it."
+  nodes={[
+    { id: "vpc", label: "VPC", type: "your network" },
+    { id: "subnet", label: "public subnet", type: "us-east-1a", parent: "vpc", dashed: true },
+    { id: "sg", label: "security group", type: "allows :3000 in", parent: "subnet", dashed: true },
+    {
+      id: "server",
+      label: "Server",
+      type: "instance",
+      parent: "sg",
+      tone: "accent",
+      specs: [
+        ["type", "t3.small · 2 vCPU · 2 GB"],
+        ["image", "Amazon Linux (AMI)"],
+      ],
+    },
+  ]}
+  caption="An instance boots from its image at the size its type sets. It sits in a subnet of your VPC, behind security groups that decide what can reach it."
 />
 
 You pay for an instance by the second while it runs, busy or idle.
@@ -39,13 +39,11 @@ You pay for an instance by the second while it runs, busy or idle.
 Image ids differ by region, so look one up instead of writing it down. `amazonLinux()` finds the latest Amazon Linux image at deploy time. `ubuntu2404()` and the others work the same way:
 
 ```typescript title="alchemy.run.ts"
-const instance =
-  yield *
-  AWS.EC2.Instance("Box", {
-    imageId: AWS.EC2.amazonLinux(),
-    instanceType: "t3.micro",
-    subnetId: network.publicSubnetIds[0],
-  });
+const instance = yield* AWS.EC2.Instance("Box", {
+  imageId: AWS.EC2.amazonLinux(),
+  instanceType: "t3.micro",
+  subnetId: network.publicSubnetIds[0],
+});
 ```
 
 The instance's `instanceId`, `publicIpAddress` and `privateIpAddress` are on the result.
@@ -58,10 +56,7 @@ Give an instance `main`, and it runs your Effect program as a service. The progr
 export default class Server extends AWS.EC2.Instance<Server>()(
   "Server",
   Effect.gen(function* () {
-    const network = yield* AWS.EC2.Network("AppNetwork", {
-      cidrBlock: "10.81.0.0/16",
-      availabilityZones: 1,
-    });
+    const network = yield* AWS.EC2.Network("AppNetwork", { cidrBlock: "10.81.0.0/16", availabilityZones: 1 });
     const web = yield* AWS.EC2.SecurityGroup("Web", {
       vpcId: network.vpcId,
       ingress: [{ ipProtocol: "tcp", fromPort: 3000, toPort: 3000, cidrIpv4: "0.0.0.0/0" }],
@@ -104,7 +99,7 @@ roleManagedPolicyArns: ["arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"],
 With the Session Manager policy above, open a shell from the AWS console or CLI, with no open port and no key. For SSH, declare a key pair and give its name to the instance:
 
 ```typescript title="alchemy.run.ts"
-const key = yield * AWS.EC2.KeyPair("BoxKey", { keyType: "ed25519" });
+const key = yield* AWS.EC2.KeyPair("BoxKey", { keyType: "ed25519" });
 ```
 
 Pass `keyName: key.keyName` in the instance's props. The private key comes back `Redacted` on the key pair, and port 22 must be open in its security group.
@@ -115,19 +110,73 @@ An instance is as reachable as its subnet and security groups make it. In a publ
 
 Open only the ports you serve, to only the sources that need them. See [VPC & networking](/aws/networking).
 
+## Run on a Dedicated Host
+
+Instances normally share physical servers with other AWS accounts. A **Dedicated Host** is a server allocated to your account alone, for licences that count sockets and cores, compliance rules, or [EC2 at the edge](/aws/networking/edge). It holds instances of one family:
+
+```typescript title="alchemy.run.ts"
+const host = yield* AWS.EC2.DedicatedHost("Host", {
+  availabilityZone: "us-west-2a",
+  instanceFamily: "m5",
+});
+```
+
+Place an instance on it with `hostId`:
+
+```typescript title="alchemy.run.ts"
+const server = yield* AWS.EC2.Instance("Server", {
+  imageId: AWS.EC2.amazonLinux2023(),
+  instanceType: "m5.large",
+  subnetId: network.privateSubnetIds[0],
+  hostId: host.hostId,
+});
+```
+
+The subnet must be in the host's zone. Without a `hostId`, `tenancy: "host"` lets EC2 pick one of your hosts that has `autoPlacement: "on"`, and `tenancy: "dedicated"` runs the instance on hardware no other account uses, without a host to manage. An instance can't move hosts or change tenancy, so changing either replaces it.
+
+A host is billed by the second while it's allocated, whether or not instances run on it, and destroying it stops the charge. When EC2 has no spare host of a family in a zone, allocation fails with `InsufficientHostCapacity`. Try another zone or family.
+
+## Join a secondary network
+
+A **secondary network** sits beside your VPC on separate infrastructure. It carries RDMA traffic between GPU instances (`rdma`), or the traffic of [EC2 at the edge](/aws/networking/edge) (`virtual-edge`). An instance joins one through an interface in a secondary subnet:
+
+```typescript title="alchemy.run.ts"
+const rdma = yield* AWS.EC2.SecondaryNetwork("Rdma", {
+  networkType: "rdma",
+  ipv4CidrBlock: "172.31.0.0/16",
+});
+
+const rdmaA = yield* AWS.EC2.SecondarySubnet("RdmaA", {
+  secondaryNetworkId: rdma.secondaryNetworkId,
+  ipv4CidrBlock: "172.31.0.0/24",
+  availabilityZone: "us-east-2a",
+});
+```
+
+Give the instance its interface at launch with `secondaryInterfaces`:
+
+```typescript title="alchemy.run.ts"
+const trainer = yield* AWS.EC2.Instance("Trainer", {
+  imageId,
+  instanceType,
+  subnetId: network.privateSubnetIds[0],
+  secondaryInterfaces: [{ secondarySubnetId: rdmaA.secondarySubnetId, networkCardIndex: 1 }],
+});
+```
+
+Only instance types with secondary network cards can join, and they're offered through capacity reservations. The VPC interface stays on network card 0. Interfaces can't be added or removed after launch, so changing `secondaryInterfaces` replaces the instance.
+
 ## Host Nitro Sandboxes
 
 An instance can run [Nitro Sandboxes](/aws/compute/nitro-sandboxes): lightweight VMs that the Nitro hypervisor isolates from the instance and from each other, so one machine can host many workloads you don't trust. Sandboxes use the same switch as Nitro Enclaves, set at launch:
 
 ```typescript title="alchemy.run.ts"
-const host =
-  yield *
-  AWS.EC2.Instance("SandboxHost", {
-    imageId: AWS.EC2.amazonLinux2023(),
-    instanceType: "m6i.xlarge",
-    subnetId: network.privateSubnetIds[0],
-    enclaveOptions: { enabled: true },
-  });
+const host = yield* AWS.EC2.Instance("SandboxHost", {
+  imageId: AWS.EC2.amazonLinux2023(),
+  instanceType: "m6i.xlarge",
+  subnetId: network.privateSubnetIds[0],
+  enclaveOptions: { enabled: true },
+});
 ```
 
 The instance type must support Nitro Enclaves: most current families do, except their smallest size. The setting can't change on a running instance, so changing it replaces the instance.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/organizations-and-keys
      upstream: website/src/content/docs/daytona/organizations-and-keys.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organizations and API keys
 
@@ -13,23 +13,23 @@ Everything you run on Daytona belongs to an **organization**: its sandboxes, sna
 Every call to Daytona carries an **API key**, and every key belongs to exactly one organization. A key's permissions apply to a kind of object, not to one object: a key with `write:sandboxes` can create any sandbox in its organization.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization · one bill" },
-{ id: "sam", label: "user-sam", type: "sandbox", parent: "org" },
-{ id: "ana", label: "user-ana", type: "sandbox", parent: "org" },
-{ id: "base", label: "Base", type: "snapshot", parent: "org" },
-{
-id: "key",
-label: "ApiBaseSandboxesApiKey",
-type: "API key",
-parent: "org",
-tone: "accent",
-side: true,
-specs: [["permissions", "write:sandboxes · delete:sandboxes"]],
-},
-]}
-scopes={[{ on: "org", label: "key reaches every sandbox here" }]}
-caption="An API key belongs to one organization, and its permissions cover every object of a kind in it. The Api Worker's key can create and delete any sandbox in acme, and nothing else."
+  nodes={[
+    { id: "org", label: "acme", type: "organization · one bill" },
+    { id: "sam", label: "user-sam", type: "sandbox", parent: "org" },
+    { id: "ana", label: "user-ana", type: "sandbox", parent: "org" },
+    { id: "base", label: "Base", type: "snapshot", parent: "org" },
+    {
+      id: "key",
+      label: "ApiBaseSandboxesApiKey",
+      type: "API key",
+      parent: "org",
+      tone: "accent",
+      side: true,
+      specs: [["permissions", "write:sandboxes · delete:sandboxes"]],
+    },
+  ]}
+  scopes={[{ on: "org", label: "key reaches every sandbox here" }]}
+  caption="An API key belongs to one organization, and its permissions cover every object of a kind in it. The Api Worker's key can create and delete any sandbox in acme, and nothing else."
 />
 
 ## Sign in with a profile
@@ -74,15 +74,15 @@ export const Team = Daytona.Organization("Team", { defaultRegionId: "us" });
 
 Each binding creates its own key for its Worker or Lambda, named after the host, with only what its calls need:
 
-| Binding                           | Permissions                                                                  |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| `CreateSandbox`, `ConnectSandbox` | `write:sandboxes`, `delete:sandboxes`                                        |
-| `CreateVolume`                    | `read:volumes`, `write:volumes`, `delete:volumes`                            |
-| `CreateSecret`                    | `manage:secrets`                                                             |
-| `CreateSnapshot`                  | `write:snapshots`, `delete:snapshots`, `write:sandboxes`, `delete:sandboxes` |
-| `ReadOrganization`                | `read:limits`                                                                |
-| `ReadUsage`                       | `read:billing`                                                               |
-| `ReadAuditLogs`                   | `read:audit_logs`                                                            |
+| Binding | Permissions |
+| --- | --- |
+| `CreateSandbox`, `ConnectSandbox` | `write:sandboxes`, `delete:sandboxes` |
+| `CreateVolume` | `read:volumes`, `write:volumes`, `delete:volumes` |
+| `CreateSecret` | `manage:secrets` |
+| `CreateSnapshot` | `write:snapshots`, `delete:snapshots`, `write:sandboxes`, `delete:sandboxes` |
+| `ReadOrganization` | `read:limits` |
+| `ReadUsage` | `read:billing` |
+| `ReadAuditLogs` | `read:audit_logs` |
 
 Because permissions apply per kind, the bindings also label what they create and stay inside it: `CreateSandbox(Base)` only lists sandboxes created from `Base`, and `CreateVolume({ prefix: "user-" })` refuses volume names that don't start with `user-`.
 

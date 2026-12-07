@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/compute/services
      upstream: website/src/content/docs/hetzner/compute/services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Services
 
@@ -13,12 +13,12 @@ bundles with Rolldown, copies over SSH, and runs under systemd with
 deploy script — and several Services can share one Server.
 
 <Tree
-nodes={[
-{ id: "srv", label: "app", type: "Server · cpx12 · ubuntu-24.04 · fsn1" },
-{ id: "api", label: "api", type: "systemd unit · port + /health", parent: "srv", tone: "accent", specs: [["restart", "always"]] },
-{ id: "worker", label: "worker", type: "systemd unit · no port", parent: "srv", specs: [["restart", "always"]] },
-]}
-caption="Several Services share one Server, each as its own systemd unit that restarts when it crashes. A Service with a port must answer /health before the deploy succeeds."
+  nodes={[
+    { id: "srv", label: "app", type: "Server · cpx12 · ubuntu-24.04 · fsn1" },
+    { id: "api", label: "api", type: "systemd unit · port + /health", parent: "srv", tone: "accent", specs: [["restart", "always"]] },
+    { id: "worker", label: "worker", type: "systemd unit · no port", parent: "srv", specs: [["restart", "always"]] },
+  ]}
+  caption="Several Services share one Server, each as its own systemd unit that restarts when it crashes. A Service with a port must answer /health before the deploy succeeds."
 />
 
 ## Declare a Service
@@ -54,7 +54,7 @@ and the bundle's `code.hash`.
 One SSH session, using the Server's Alchemy-managed deploy key:
 
 1. Bundle `main` with Rolldown into a single ESM file (a generated
-   bootstrap wires up the Bun HTTP server, logging, and config from
+   bootstrap wires up the Node HTTP server, logging, and config from
    the environment).
 2. Attach and mount any [bound Volumes](/hetzner/data/volumes).
 3. Unpack the bundle to `/opt/<unitName>/`, write the env file, and
@@ -64,7 +64,8 @@ One SSH session, using the Server's Alchemy-managed deploy key:
    [Service]
    WorkingDirectory=/opt/<unitName>
    EnvironmentFile=-/opt/<unitName>/env
-   ExecStart=/root/.bun/bin/bun --no-install /opt/<unitName>/index.mjs
+   Environment=HOST=0.0.0.0
+   ExecStart=/usr/bin/env node /opt/<unitName>/index.mjs
    Restart=always
    RestartSec=5
    ```
@@ -138,7 +139,7 @@ long-running loop — a worker, a queue consumer, a cron-ish daemon:
 ```typescript
 // src/worker.ts
 import * as Hetzner from "@alchemy.run/hetzner";
-import { ServerHost } from "alchemy/Runtime/Process";
+import { ServerHost } from "alchemy/Runtime/ServerHost";
 import * as Effect from "effect/Effect";
 
 export default class Worker extends Hetzner.Service<Worker>()(

@@ -1,10 +1,10 @@
 <!-- source: https://alchemy.run/hetzner/frontend/websites
      upstream: website/src/content/docs/hetzner/frontend/websites.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Websites
 
-> Deploy Vite, Astro, Next.js, vinext, Nuxt, React Router, SolidStart, SvelteKit, TanStack Start, Waku, Octane, Foldkit, Vocs, or any static build to Hetzner with first-class Website resources.
+> Deploy Vite, Astro, Next.js, vinext, Nuxt, React Router, SolidStart, SvelteKit, TanStack Start, Waku, Octane, Foldkit, Effect UI, Vocs, or any static build to Hetzner with first-class Website resources.
 
 Alchemy deploys frontends to Hetzner with a family of
 `Hetzner.Website` resources. Each one builds your project
@@ -53,6 +53,7 @@ Service. `domain` requires an existing Hetzner DNS
 - [`Octane`](/hetzner/frontend/octane) — OctaneJS SSR. Alchemy wraps
   native Node output; no hosting adapter is needed in `octane.config.ts`.
 - [`Foldkit`](/hetzner/frontend/foldkit) — Foldkit SPA, SSR, and prerendered apps
+- [`EffectUI`](/hetzner/frontend/effect-ui) — Effect UI SPA, SSR, and prerendered apps
   SPA; deep links fall back to `index.html`.
 - [`Vocs`](/hetzner/frontend/vocs) — prerendered Vocs docs;
   extensionless pages (`/about` → `about/index.html`).
@@ -69,22 +70,23 @@ files — an unchanged project skips the build.
 
 ## What's supported
 
-| Framework                           | Resource        | Guide                                              |
-| ----------------------------------- | --------------- | -------------------------------------------------- |
-| React / Vue / Solid SPA             | `Vite`          | [Vite](/hetzner/frontend/vite)                     |
-| TanStack Start (React & Solid)      | `TanStackStart` | [TanStack Start](/hetzner/frontend/tanstack-start) |
-| React Router                        | `ReactRouter`   | [React Router](/hetzner/frontend/react-router)     |
-| SolidStart                          | `SolidStart`    | [SolidStart](/hetzner/frontend/solidstart)         |
-| Astro                               | `Astro`         | [Astro](/hetzner/frontend/astro)                   |
-| Next.js                             | `Nextjs`        | [Next.js](/hetzner/frontend/nextjs)                |
-| vinext                              | `Vinext`        | [vinext](/hetzner/frontend/vinext)                 |
-| Nuxt                                | `Nuxt`          | [Nuxt](/hetzner/frontend/nuxt)                     |
-| SvelteKit                           | `SvelteKit`     | [SvelteKit](/hetzner/frontend/sveltekit)           |
-| Waku                                | `Waku`          | [Waku](/hetzner/frontend/waku)                     |
-| OctaneJS                            | `Octane`        | [Octane](/hetzner/frontend/octane)                 |
-| Foldkit                             | `Foldkit`       | [Foldkit](/hetzner/frontend/foldkit)               |
-| Vocs                                | `Vocs`          | [Vocs](/hetzner/frontend/vocs)                     |
-| Zola, Hugo, or any static generator | `StaticSite`    | [Static sites](/hetzner/frontend/static-site)      |
+| Framework | Resource | Guide |
+| --- | --- | --- |
+| React / Vue / Solid SPA | `Vite` | [Vite](/hetzner/frontend/vite) |
+| TanStack Start (React & Solid) | `TanStackStart` | [TanStack Start](/hetzner/frontend/tanstack-start) |
+| React Router | `ReactRouter` | [React Router](/hetzner/frontend/react-router) |
+| SolidStart | `SolidStart` | [SolidStart](/hetzner/frontend/solidstart) |
+| Astro | `Astro` | [Astro](/hetzner/frontend/astro) |
+| Next.js | `Nextjs` | [Next.js](/hetzner/frontend/nextjs) |
+| vinext | `Vinext` | [vinext](/hetzner/frontend/vinext) |
+| Nuxt | `Nuxt` | [Nuxt](/hetzner/frontend/nuxt) |
+| SvelteKit | `SvelteKit` | [SvelteKit](/hetzner/frontend/sveltekit) |
+| Waku | `Waku` | [Waku](/hetzner/frontend/waku) |
+| OctaneJS | `Octane` | [Octane](/hetzner/frontend/octane) |
+| Foldkit | `Foldkit` | [Foldkit](/hetzner/frontend/foldkit) |
+| Effect UI | `EffectUI` | [Effect UI](/hetzner/frontend/effect-ui) |
+| Vocs | `Vocs` | [Vocs](/hetzner/frontend/vocs) |
+| Zola, Hugo, or any static generator | `StaticSite` | [Static sites](/hetzner/frontend/static-site) |
 
 See
 [examples/hetzner-website-vite](https://github.com/alchemy-run/alchemy/tree/main/examples/hetzner-website-vite)
@@ -94,7 +96,7 @@ for a Vite SPA sharing a Server with an API unit.
 
 Use the resource named after your framework. `Astro`, `Nextjs`,
 `Nuxt`, `ReactRouter`, `SolidStart`, `SvelteKit`,
-`TanStackStart`, `Waku`, `Octane`, `Foldkit`, and `Vocs` each
+`TanStackStart`, `Waku`, `Octane`, `Foldkit`, `EffectUI`, and `Vocs` each
 drive that framework's programmatic build and know its output
 layout, config surface, and dev server.
 
@@ -118,14 +120,12 @@ whatever the framework already does (`VITE_*` for Vite). It is
 not Worker bindings and not AWS `server.environment`.
 
 ```typescript
-const site =
-  yield *
-  Hetzner.Website.Vite("Web", {
-    server,
-    env: {
-      VITE_API_URL: api.url,
-    },
-  });
+const site = yield* Hetzner.Website.Vite("Web", {
+  server,
+  env: {
+    VITE_API_URL: api.url,
+  },
+});
 ```
 
 Server code reads `process.env`.
@@ -145,13 +145,11 @@ does not create a Zone. Alchemy adds an A
 public IPv4. Passing `domain` without `zone` fails.
 
 ```typescript
-const site =
-  yield *
-  Hetzner.Website.Astro("Web", {
-    server,
-    domain: "app.example.com",
-    zone,
-  });
+const site = yield* Hetzner.Website.Astro("Web", {
+  server,
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 `url` is `http://app.example.com:3000`. The Service itself does
@@ -174,6 +172,7 @@ not terminate TLS.
   [Waku](/hetzner/frontend/waku),
   [Octane](/hetzner/frontend/octane),
   [Foldkit](/hetzner/frontend/foldkit),
+  [Effect UI](/hetzner/frontend/effect-ui),
   [Vocs](/hetzner/frontend/vocs).
 - [Servers](/hetzner/compute/servers) and
   [Services](/hetzner/compute/services) — the VM and systemd

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/setup
      upstream: website/src/content/docs/gcp/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -123,7 +123,9 @@ a stack to a region regardless of the credential, provide
 export default Alchemy.Stack(
   "App",
   {
-    providers: GCP.providers().pipe(Layer.provideMerge(GCP.Region("europe-west1"))),
+    providers: GCP.providers().pipe(
+      Layer.provideMerge(GCP.Region("europe-west1")),
+    ),
     state: GCP.state(),
   },
   program,
@@ -140,7 +142,9 @@ endpoint (Secret Manager, Parameter Manager) go to
 residency, send every regional request to its regional endpoint:
 
 ```typescript
-GCP.providers().pipe(Layer.provideMerge(GCP.RegionalEndpoints("prefer")));
+GCP.providers().pipe(
+  Layer.provideMerge(GCP.RegionalEndpoints("prefer")),
+);
 ```
 
 ## Cleaning up

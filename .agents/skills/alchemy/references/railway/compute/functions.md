@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/compute/functions
      upstream: website/src/content/docs/railway/compute/functions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Functions, templates & VMs
 
@@ -77,7 +77,9 @@ export default class Api extends Railway.Service<Api>()(
   Effect.gen(function* () {
     const query = yield* Railway.bindFunction(Query);
     return {
-      fetch: query.greet("sam").pipe(Effect.map((greeting) => HttpServerResponse.text(greeting))),
+      fetch: query
+        .greet("sam")
+        .pipe(Effect.map((greeting) => HttpServerResponse.text(greeting))),
     };
   }),
 ) {}
@@ -95,31 +97,27 @@ when the Function is not an Effect class. Alchemy generates a
 set.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const ping =
-  yield *
-  Railway.Function("Ping", {
-    project: site,
-    source: `
+const site = yield* Railway.Project("Site");
+const ping = yield* Railway.Function("Ping", {
+  project: site,
+  source: `
     Bun.serve({
       hostname: "0.0.0.0",
       port: Number(process.env.PORT ?? 3000),
       fetch() { return new Response("ok"); },
     });
   `,
-  });
+});
 ```
 
 `path` is the CLI `--path` equivalent. The file is read at
 plan/reconcile.
 
 ```typescript
-const ping =
-  yield *
-  Railway.Function("Ping", {
-    project: site,
-    path: "./fn.ts",
-  });
+const ping = yield* Railway.Function("Ping", {
+  project: site,
+  path: "./fn.ts",
+});
 ```
 
 ## Cron Function
@@ -128,13 +126,11 @@ const ping =
 HTTP domains are skipped unless `http: true` is set explicitly.
 
 ```typescript
-const job =
-  yield *
-  Railway.Function("Cleanup", {
-    project: site,
-    source: `console.log("tick");`,
-    cronSchedule: "0 * * * *",
-  });
+const job = yield* Railway.Function("Cleanup", {
+  project: site,
+  source: `console.log("tick");`,
+  cronSchedule: "0 * * * *",
+});
 ```
 
 ## Marketplace templates
@@ -143,13 +139,11 @@ const job =
 Project to deploy into it, or omit `project` and Alchemy creates one.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const db =
-  yield *
-  Railway.Template("Postgres", {
-    templateId: "postgres",
-    project: site,
-  });
+const site = yield* Railway.Project("Site");
+const db = yield* Railway.Template("Postgres", {
+  templateId: "postgres",
+  project: site,
+});
 ```
 
 ## Sandboxes
@@ -159,18 +153,15 @@ with checkpoints, destroy it when the task is done. Sandboxes are
 Priority Boarding.
 
 ```typescript
-const box =
-  yield *
-  Railway.Sandbox("Box", {
-    environment: site,
-    idleTimeoutMinutes: 5,
-  });
-yield *
-  Railway.execSandbox({
-    sandboxId: box.sandboxId,
-    environmentId: box.environmentId,
-    command: "echo hello",
-  });
+const box = yield* Railway.Sandbox("Box", {
+  environment: site,
+  idleTimeoutMinutes: 5,
+});
+yield* Railway.execSandbox({
+  sandboxId: box.sandboxId,
+  environmentId: box.environmentId,
+  command: "echo hello",
+});
 ```
 
 ## Cloud agents
@@ -180,14 +171,12 @@ entrypoint. Variables are create-only and may use
 [`Railway.ref`](/providers/railway/ref).
 
 ```typescript
-const agent =
-  yield *
-  Railway.CloudAgent("Coder", {
-    environment: site,
-    variables: {
-      DATABASE_URL: Railway.ref(db, "DATABASE_URL"),
-    },
-  });
+const agent = yield* Railway.CloudAgent("Coder", {
+  environment: site,
+  variables: {
+    DATABASE_URL: Railway.ref(db, "DATABASE_URL"),
+  },
+});
 ```
 
 ## Where next

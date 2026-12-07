@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/tutorial/part-5
      upstream: website/src/content/docs/git/tutorial/part-5.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 5: Add your application's API
 
@@ -85,7 +85,9 @@ const MeLive = HttpApiBuilder.group(AppApi, "app", (h) =>
   ),
 );
 
-export const AppApiLive = HttpApiBuilder.layer(AppApi).pipe(Layer.provide(MeLive));
+export const AppApiLive = HttpApiBuilder.layer(AppApi).pipe(
+  Layer.provide(MeLive),
+);
 ```
 
 The handler reads `Session`, which the middleware from Part 4 supplies.

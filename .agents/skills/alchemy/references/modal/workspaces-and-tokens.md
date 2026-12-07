@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/workspaces-and-tokens
      upstream: website/src/content/docs/modal/workspaces-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Workspaces and tokens
 
@@ -15,17 +15,17 @@ A **workspace** holds your apps, images, Volumes, Dicts, Queues and Secrets, the
 **Environments** divide the workspace. Every workspace starts with `main`. Names are unique per environment, so a `Weights` Volume in `prod` and one in `dev` are two Volumes.
 
 <Tree
-nodes={[
-{ id: "ws", label: "acme", type: "workspace" },
-{ id: "dev", label: "MyEnv-dev", type: "environment", parent: "ws" },
-{ id: "devCoder", label: "Coder", type: "app", parent: "dev" },
-{ id: "devWeights", label: "Weights", type: "Volume", parent: "dev" },
-{ id: "prod", label: "MyEnv-prod", type: "environment", parent: "ws" },
-{ id: "prodCoder", label: "Coder", type: "app", parent: "prod" },
-{ id: "prodWeights", label: "Weights", type: "Volume", parent: "prod" },
-]}
-scopes={[{ on: "prod", label: "Api service user: contributor" }]}
-caption="Two stages, two environments, with the same names inside each. The Api Worker's service user is a contributor in the prod environment and has no role in dev."
+  nodes={[
+    { id: "ws", label: "acme", type: "workspace" },
+    { id: "dev", label: "MyEnv-dev", type: "environment", parent: "ws" },
+    { id: "devCoder", label: "Coder", type: "app", parent: "dev" },
+    { id: "devWeights", label: "Weights", type: "Volume", parent: "dev" },
+    { id: "prod", label: "MyEnv-prod", type: "environment", parent: "ws" },
+    { id: "prodCoder", label: "Coder", type: "app", parent: "prod" },
+    { id: "prodWeights", label: "Weights", type: "Volume", parent: "prod" },
+  ]}
+  scopes={[{ on: "prod", label: "Api service user: contributor" }]}
+  caption="Two stages, two environments, with the same names inside each. The Api Worker's service user is a contributor in the prod environment and has no role in dev."
 />
 
 ## Environments keep stages apart
@@ -69,7 +69,7 @@ A token is a token id (`ak-…`) and a secret (`as-…`). It acts on everything 
 The [stage](/environments/stages) decides **what** you deploy: its own environment and the names inside it. The profile decides **where**: which workspace's token Alchemy uses.
 
 <PackageManagers
-script={`{run} alchemy profile create prod
+  script={`{run} alchemy profile create prod
 {run} alchemy profile edit --profile prod --add Modal
 {run} alchemy deploy --stage prod --profile prod
 {run} alchemy deploy --stage pr-42 --profile default`}
@@ -82,7 +82,7 @@ Many stages can share a workspace, each in its own environment. Give production 
 Your runtimes never get your token. When a Worker or Lambda binds a Modal object, deploy creates a **service user** for it and grants it a role in the bound object's environment: `viewer` to read, `contributor` to write or create.
 
 ```typescript
-const sandboxes = yield * Modal.CreateSandbox(Warm);
+const sandboxes = yield* Modal.CreateSandbox(Warm);
 ```
 
 This Worker's service user is a `contributor` in `Warm`'s environment, and nothing in any other. Keep workloads that shouldn't touch each other in separate environments.

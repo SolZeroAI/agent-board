@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/workflows
      upstream: website/src/content/docs/cloudflare/compute/workflows.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Workflows
 
@@ -25,24 +25,24 @@ fan-out of messages, [Queues](/cloudflare/messaging/queues); a fixed schedule,
 Each run of a Workflow is an **instance**, started with an input. Its body is a series of **steps**. When a step finishes, its result is saved. If the instance fails or the machine running it goes away, Cloudflare runs the body again from the top, and every step that already finished returns its saved result instead of running again.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "charge", label: "charge card", type: "step" },
-{ id: "sleep", label: "sleep 24h", type: "step" },
-{ id: "email", label: "send reminder", type: "step" },
-]}
-bars={[
-{ lane: "charge", start: 0, end: 1, label: "runs, result saved" },
-{ lane: "charge", start: 7.2, end: 7.4, label: "returns saved result" },
-{ lane: "sleep", start: 1, end: 6, label: "no compute while it waits", tone: "muted" },
-{ lane: "sleep", start: 7.4, end: 7.6, label: "already done" },
-{ lane: "email", start: 6, end: 6.8, label: "fails", tone: "danger" },
-{ lane: "email", start: 7.6, end: 9.2, label: "runs again" },
-]}
-marks={[{ at: 7.2, label: "body reruns" }]}
-legend={[{ tone: "accent", label: "runs" }, { tone: "muted", label: "waits" }, { tone: "danger", label: "fails" }]}
-ticks={[{ at: 0, label: "day 1" }, { at: 6, label: "day 2" }, { at: 10, label: "" }]}
-caption="When the run fails, the body runs again from the top. Finished steps return their saved results at once, and only the step that failed runs again."
+  end={10}
+  lanes={[
+    { id: "charge", label: "charge card", type: "step" },
+    { id: "sleep", label: "sleep 24h", type: "step" },
+    { id: "email", label: "send reminder", type: "step" },
+  ]}
+  bars={[
+    { lane: "charge", start: 0, end: 1, label: "runs, result saved" },
+    { lane: "charge", start: 7.2, end: 7.4, label: "returns saved result" },
+    { lane: "sleep", start: 1, end: 6, label: "no compute while it waits", tone: "muted" },
+    { lane: "sleep", start: 7.4, end: 7.6, label: "already done" },
+    { lane: "email", start: 6, end: 6.8, label: "fails", tone: "danger" },
+    { lane: "email", start: 7.6, end: 9.2, label: "runs again" },
+  ]}
+  marks={[{ at: 7.2, label: "body reruns" }]}
+  legend={[{ tone: "accent", label: "runs" }, { tone: "muted", label: "waits" }, { tone: "danger", label: "fails" }]}
+  ticks={[{ at: 0, label: "day 1" }, { at: 6, label: "day 2" }, { at: 10, label: "" }]}
+  caption="When the run fails, the body runs again from the top. Finished steps return their saved results at once, and only the step that failed runs again."
 />
 
 So the work inside a step happens once, even if the body runs many times. Keep anything with side effects, a charge, an email, a write, inside a step. A sleep or a wait for an event costs nothing while it lasts, whether it's seconds or weeks.
@@ -74,8 +74,10 @@ export default class MyWorkflow extends Cloudflare.Workflow<MyWorkflow>()(
 persists its result:
 
 ```typescript
-const greeted =
-  yield * Cloudflare.Workflows.task("greet", Effect.succeed(`Hello, ${input.value}!`));
+const greeted = yield* Cloudflare.Workflows.task(
+  "greet",
+  Effect.succeed(`Hello, ${input.value}!`),
+);
 ```
 
 An optional third argument configures the step's retry policy, a
@@ -83,13 +85,11 @@ timeout, and a rollback handler that runs if the workflow later
 fails:
 
 ```typescript
-const charged =
-  yield *
-  Cloudflare.Workflows.task("charge-card", chargeCard, {
-    retries: { limit: 3, delay: "5 seconds", backoff: "exponential" },
-    timeout: "1 minute",
-    rollback: ({ output }) => (output ? refund(output.chargeId) : Effect.void),
-  });
+const charged = yield* Cloudflare.Workflows.task("charge-card", chargeCard, {
+  retries: { limit: 3, delay: "5 seconds", backoff: "exponential" },
+  timeout: "1 minute",
+  rollback: ({ output }) => (output ? refund(output.chargeId) : Effect.void),
+});
 ```
 
 Inside a step, `yield* Cloudflare.Workflows.WorkflowStepContext`
@@ -102,11 +102,13 @@ Cloudflare's configured step retry policy; catching the failure **outside** the
 task runs after that policy is exhausted:
 
 ```typescript
-const receipt =
-  yield *
-  Cloudflare.Workflows.task("charge", chargeCard, {
-    retries: { limit: 2, delay: "1 second", backoff: "constant" },
-  }).pipe(Effect.catchTag("CardDeclined", (error) => Effect.succeed({ declined: error.reason })));
+const receipt = yield* Cloudflare.Workflows.task("charge", chargeCard, {
+  retries: { limit: 2, delay: "1 second", backoff: "constant" },
+}).pipe(
+  Effect.catchTag("CardDeclined", (error) =>
+    Effect.succeed({ declined: error.reason }),
+  ),
+);
 ```
 
 `Effect.die(error)` and `Effect.orDie` are terminal for that step: they do not
@@ -153,8 +155,8 @@ until a timestamp. Names are replay keys — every step and sleep
 needs a stable one:
 
 ```typescript
-yield * Cloudflare.Workflows.sleep("cooldown", "30 seconds");
-yield * Cloudflare.Workflows.sleepUntil("deadline", new Date("2026-08-01"));
+yield* Cloudflare.Workflows.sleep("cooldown", "30 seconds");
+yield* Cloudflare.Workflows.sleepUntil("deadline", new Date("2026-08-01"));
 ```
 
 ## Wait for external events
@@ -165,11 +167,9 @@ resolves with the same `{ payload, timestamp, type }` event object as
 the native `step.waitForEvent`:
 
 ```typescript
-const approval =
-  yield *
-  Cloudflare.Workflows.waitForEvent<{
-    approved: boolean;
-  }>("approval", { type: "approval", timeout: "1 day" });
+const approval = yield* Cloudflare.Workflows.waitForEvent<{
+  approved: boolean;
+}>("approval", { type: "approval", timeout: "1 day" });
 
 if (approval.payload.approved) {
   // ...
@@ -178,8 +178,8 @@ if (approval.payload.approved) {
 
 ```typescript
 // from a Worker route
-const instance = yield * workflow.get(instanceId);
-yield * instance.sendEvent({ type: "approval", payload: { approved: true } });
+const instance = yield* workflow.get(instanceId);
+yield* instance.sendEvent({ type: "approval", payload: { approved: true } });
 ```
 
 An instance parked in `waitForEvent` still reports `running` from
@@ -333,9 +333,9 @@ its current state:
 ```typescript
 if (request.url.startsWith("/workflow/status/")) {
   const instanceId = request.url.split("/workflow/status/")[1] ?? "";
-  const instance = yield * workflow.get(instanceId);
-  const status = yield * instance.status();
-  return yield * HttpServerResponse.json(status);
+  const instance = yield* workflow.get(instanceId);
+  const status = yield* instance.status();
+  return yield* HttpServerResponse.json(status);
 }
 ```
 
@@ -352,17 +352,15 @@ Workflows finish asynchronously, so callers (and tests) poll the
 status route with a bounded `Effect.repeat` until a terminal state:
 
 ```typescript
-const status =
-  yield *
-  client.get(`${url}/workflow/status/${instanceId}`).pipe(
-    Effect.flatMap((res) => res.json),
-    Effect.map((json) => json as { status: string }),
-    Effect.repeat({
-      schedule: Schedule.spaced("2 seconds"),
-      until: (s) => s.status === "complete" || s.status === "errored",
-      times: 12,
-    }),
-  );
+const status = yield* client.get(`${url}/workflow/status/${instanceId}`).pipe(
+  Effect.flatMap((res) => res.json),
+  Effect.map((json) => json as { status: string }),
+  Effect.repeat({
+    schedule: Schedule.spaced("2 seconds"),
+    until: (s) => s.status === "complete" || s.status === "errored",
+    times: 12,
+  }),
+);
 ```
 
 ## Async Workers
@@ -383,9 +381,18 @@ export const Worker = Cloudflare.Worker("Worker", {
 });
 ```
 
-Add `scriptName` to bind a workflow hosted by another Worker script
-— bindings only, so deploy the host first. The full async-handler
-example lives in the API reference.
+To bind a workflow another Worker script hosts, pass its `scriptName`
+and its `workflowName`, which the host's binding exposes:
+
+```typescript
+MY_WORKFLOW: Cloudflare.Workflow<{ value: string }>("MyWorkflow", {
+  className: "MyWorkflow",
+  scriptName: host.workerName,
+  workflowName: host.env.MY_WORKFLOW.workflowName,
+}),
+```
+
+The full async-handler example lives in the API reference.
 
 ## Send lifecycle events to a Queue
 
@@ -393,15 +400,14 @@ Pass a Workflow binding from the declared Worker's `env` directly to
 `Queues.Subscription`:
 
 ```typescript
-const worker = yield * Worker;
-const queue = yield * Cloudflare.Queues.Queue("WorkflowEventsQueue");
+const worker = yield* Worker;
+const queue = yield* Cloudflare.Queues.Queue("WorkflowEventsQueue");
 
-yield *
-  Cloudflare.Queues.Subscription("WorkflowEvents", {
-    source: worker.env.MY_WORKFLOW,
-    events: ["instance.completed", "instance.errored"],
-    queueId: queue.queueId,
-  });
+yield* Cloudflare.Queues.Subscription("WorkflowEvents", {
+  source: worker.env.MY_WORKFLOW,
+  events: ["instance.completed", "instance.errored"],
+  queueId: queue.queueId,
+});
 ```
 
 The binding's physical name is an `Output`, so the subscription waits for
@@ -412,12 +418,11 @@ binding metadata such as `className` and `scriptName` is not stored.
 For an already-deployed Workflow, use its resource reference directly:
 
 ```typescript
-yield *
-  Cloudflare.Queues.Subscription("WorkflowEvents", {
-    source: yield * Cloudflare.Workflow.ref("MyWorkflow"),
-    events: ["instance.completed", "instance.errored"],
-    queueId: queue.queueId,
-  });
+yield* Cloudflare.Queues.Subscription("WorkflowEvents", {
+  source: yield* Cloudflare.Workflow.ref("MyWorkflow"),
+  events: ["instance.completed", "instance.errored"],
+  queueId: queue.queueId,
+});
 ```
 
 `Workflow.ref` delegates to `Workflows.WorkflowResource.ref`: it reads
@@ -454,7 +459,7 @@ Related:
 - [Queues](/cloudflare/messaging/queues) — when buffered messages are enough
   (no checkpointed steps).
 - [Cron triggers](/cloudflare/messaging/cron) — Worker-level schedules;
-  prefer native Workflow `schedules` when the job _is_ the Workflow.
+  prefer native Workflow `schedules` when the job *is* the Workflow.
 
 Reference:
 

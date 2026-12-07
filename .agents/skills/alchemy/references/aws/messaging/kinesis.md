@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/messaging/kinesis
      upstream: website/src/content/docs/aws/messaging/kinesis.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Kinesis
 
@@ -13,16 +13,16 @@ Kinesis Data Streams is an ordered log of **records**. Producers append records,
 A stream is split into **shards**. Each record carries a **partition key**, and Kinesis sends every record with the same key to the same shard. Within a shard, records are kept in the order they arrived.
 
 <Log
-lanes={[
-{ id: "s1", label: "shard 1", records: ["#1 placed", "#3 placed", "#1 paid", "#1 shipped"] },
-{ id: "s2", label: "shard 2", records: ["#2 placed", "#2 paid", "#4 placed"] },
-]}
-cursors={[
-{ lane: "s1", at: 2, label: "Audit" },
-{ lane: "s2", at: 1, label: "Audit" },
-]}
-writer="PutRecord"
-caption="The partition key picks the shard, so every record for order #1 is in shard 1, in order. A consumer reads each shard in parallel, at its own position."
+  lanes={[
+    { id: "s1", label: "shard 1", records: ["#1 placed", "#3 placed", "#1 paid", "#1 shipped"] },
+    { id: "s2", label: "shard 2", records: ["#2 placed", "#2 paid", "#4 placed"] },
+  ]}
+  cursors={[
+    { lane: "s1", at: 2, label: "Audit" },
+    { lane: "s2", at: 1, label: "Audit" },
+  ]}
+  writer="PutRecord"
+  caption="The partition key picks the shard, so every record for order #1 is in shard 1, in order. A consumer reads each shard in parallel, at its own position."
 />
 
 So the guarantee is per key: every event for `order#1` arrives in the order it happened. Events for different orders may interleave. Choose the partition key as the thing whose history must stay in order, usually an entity's id.
@@ -44,12 +44,11 @@ Keep records longer than a day with `retentionPeriod`, up to a year, so a new co
 Bind `Kinesis.PutRecord` in the producer. Its role gets `kinesis:PutRecord` on this stream:
 
 ```typescript title="src/api.ts"
-const putRecord = yield * AWS.Kinesis.PutRecord(Events);
-yield *
-  putRecord({
-    PartitionKey: orderId,
-    Data: new TextEncoder().encode(JSON.stringify({ type: "order.paid", orderId })),
-  });
+const putRecord = yield* AWS.Kinesis.PutRecord(Events);
+yield* putRecord({
+  PartitionKey: orderId,
+  Data: new TextEncoder().encode(JSON.stringify({ type: "order.paid", orderId })),
+});
 ```
 
 `Data` is bytes, so JSON, Avro or protobuf all work. Provide `AWS.Kinesis.PutRecordHttp` to the runtime. To write up to 500 records in one call, bind `Kinesis.PutRecords`. To write a whole `Stream`, bind `Kinesis.StreamSink`.

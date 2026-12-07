@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/networking/federated-apis
      upstream: website/src/content/docs/cloudflare/networking/federated-apis.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Federated APIs
 
@@ -43,7 +43,9 @@ export class OrdersGroup extends HttpApiGroup.make("orders")
   .prefix("/orders") {}
 
 // What clients see at the one URL.
-export class StoreApi extends HttpApi.make("StoreApi").add(ProductsGroup).add(OrdersGroup) {}
+export class StoreApi extends HttpApi.make("StoreApi")
+  .add(ProductsGroup)
+  .add(OrdersGroup) {}
 
 // What each Worker serves.
 export class ProductsApi extends HttpApi.make("ProductsApi").add(ProductsGroup) {}
@@ -153,11 +155,11 @@ to the Worker that owns its path.
 Routes take precedence over the custom domain. When several patterns
 match, the most specific one wins:
 
-| Request     | Worker     | Why                  |
-| ----------- | ---------- | -------------------- |
-| `/products` | `Products` | `/products*` matches |
-| `/orders/7` | `Orders`   | `/orders*` matches   |
-| `/about`    | `Home`     | no route matches     |
+| Request          | Worker     | Why                                  |
+| ---------------- | ---------- | ------------------------------------ |
+| `/products`      | `Products` | `/products*` matches                 |
+| `/orders/7`      | `Orders`   | `/orders*` matches                   |
+| `/about`         | `Home`     | no route matches                     |
 
 A trailing `*` matches any suffix, so `/orders/*` does not match
 `/orders` itself — use `/orders*` to claim both.
@@ -166,11 +168,10 @@ Opt a path out of a route with a route that has no `script`. Matching
 requests fall through to the domain Worker:
 
 ```typescript
-yield *
-  Cloudflare.Workers.WorkerRoute("ProductsHealth", {
-    zoneId: zone.zoneId,
-    pattern: "api.example.com/products/health",
-  });
+yield* Cloudflare.Workers.WorkerRoute("ProductsHealth", {
+  zoneId: zone.zoneId,
+  pattern: "api.example.com/products/health",
+});
 ```
 
 ## Call it from a client
@@ -179,14 +180,12 @@ Use `StoreApi` against the one URL. The client doesn't know the API is
 split across Workers:
 
 ```typescript
-const client = yield * HttpApiClient.make(StoreApi, { baseUrl: url });
+const client = yield* HttpApiClient.make(StoreApi, { baseUrl: url });
 
-const product = yield * client.products.get({ params: { id: "widget" } });
-const order =
-  yield *
-  client.orders.create({
-    payload: { productId: product.id, quantity: 3 },
-  });
+const product = yield* client.products.get({ params: { id: "widget" } });
+const order = yield* client.orders.create({
+  payload: { productId: product.id, quantity: 3 },
+});
 ```
 
 ## Run it locally
@@ -215,21 +214,20 @@ Use only `routes` when no Worker should own the whole hostname. Add a
 proxied placeholder record so the hostname resolves through Cloudflare:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("ApiPlaceholder", {
-    zoneId: zone.zoneId,
-    name: "api.example.com",
-    type: "AAAA",
-    content: "100::",
-    proxied: true,
-  });
+yield* Cloudflare.DNS.Record("ApiPlaceholder", {
+  zoneId: zone.zoneId,
+  name: "api.example.com",
+  type: "AAAA",
+  content: "100::",
+  proxied: true,
+});
 ```
 
 Read the hostname's URL from any route. It's `https://api.example.com`
 when deployed and a local URL under `alchemy dev`:
 
 ```typescript
-const products = yield * Products;
+const products = yield* Products;
 return { url: products.routes[0].url };
 ```
 

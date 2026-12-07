@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/data/redis
      upstream: website/src/content/docs/fly/data/redis.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Redis
 
@@ -20,7 +20,7 @@ Alchemy generates a unique name unless you pass one. Default
 cheapest `addOnPlans` row (free or pay-as-you-go).
 
 ```typescript
-const cache = yield * Fly.Redis("Cache");
+const cache = yield* Fly.Redis("Cache");
 ```
 
 :::note
@@ -33,12 +33,10 @@ reclaimable.
 Pass `name` when you want a stable Upstash database name.
 
 ```typescript
-const cache =
-  yield *
-  Fly.Redis("Cache", {
-    name: "my-cache",
-    primaryRegion: "iad",
-  });
+const cache = yield* Fly.Redis("Cache", {
+  name: "my-cache",
+  primaryRegion: "iad",
+});
 ```
 
 :::caution[Changing `name` replaces Redis]
@@ -82,11 +80,9 @@ export default class Api extends Fly.Service<Api>()(
 Enable eviction for cache workloads. Updated in place.
 
 ```typescript
-const cache =
-  yield *
-  Fly.Redis("Cache", {
-    eviction: true,
-  });
+const cache = yield* Fly.Redis("Cache", {
+  eviction: true,
+});
 ```
 
 ## Read replicas
@@ -95,12 +91,10 @@ const cache =
 must not include the primary region.
 
 ```typescript
-const cache =
-  yield *
-  Fly.Redis("Cache", {
-    primaryRegion: "iad",
-    readRegions: ["sjc"],
-  });
+const cache = yield* Fly.Redis("Cache", {
+  primaryRegion: "iad",
+  readRegions: ["sjc"],
+});
 ```
 
 ## Plan
@@ -109,11 +103,9 @@ Omit `plan` for the cheapest listed plan. Pass a plan id or display
 name to pin one. Fixed plans are billed.
 
 ```typescript
-const cache =
-  yield *
-  Fly.Redis("Cache", {
-    plan: "Pay-as-you-go",
-  });
+const cache = yield* Fly.Redis("Cache", {
+  plan: "Pay-as-you-go",
+});
 ```
 
 :::caution[Fixed plans are billed]

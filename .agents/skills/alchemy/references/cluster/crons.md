@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/crons
      upstream: website/src/content/docs/cluster/crons.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Crons
 
@@ -9,19 +9,19 @@
 A cron runs a job on a schedule, once per scheduled time across the whole cluster, however many runners there are. Each run is a persisted message, so a run that's due while its runner restarts still happens.
 
 <Timeline
-end={12}
-lanes={[{ id: "cluster", label: "Cleanup" }]}
-bars={[
-{ lane: "cluster", start: 0, end: 1, label: "run", tone: "accent" },
-{ lane: "cluster", start: 3.5, end: 6.5, label: "outage", tone: "warn" },
-{ lane: "cluster", start: 8, end: 9, label: "run", tone: "accent" },
-]}
-ticks={[
-{ at: 0, label: "Mon 03:00" },
-{ at: 4, label: "Tue 03:00" },
-{ at: 8, label: "Wed 03:00" },
-]}
-caption="Monday's and Wednesday's runs happen once each, on whichever runner owns the cron. Tuesday's falls in an outage and is more than an hour old when the runners return, so it's skipped."
+  end={12}
+  lanes={[{ id: "cluster", label: "Cleanup" }]}
+  bars={[
+    { lane: "cluster", start: 0, end: 1, label: "run", tone: "accent" },
+    { lane: "cluster", start: 3.5, end: 6.5, label: "outage", tone: "warn" },
+    { lane: "cluster", start: 8, end: 9, label: "run", tone: "accent" },
+  ]}
+  ticks={[
+    { at: 0, label: "Mon 03:00" },
+    { at: 4, label: "Tue 03:00" },
+    { at: 8, label: "Wed 03:00" },
+  ]}
+  caption="Monday's and Wednesday's runs happen once each, on whichever runner owns the cron. Tuesday's falls in an outage and is more than an hour old when the runners return, so it's skipped."
 />
 
 ## Declare and implement it

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/tutorial/part-4
      upstream: website/src/content/docs/git/tutorial/part-4.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 4: Give users their own credentials
 
@@ -104,9 +104,9 @@ import { Auth } from "./auth.ts";
 export const ResolveUser = Effect.gen(function* () {
   const auth = yield* Auth;
   return Effect.gen(function* () {
-    const session = yield* auth
-      .getSession()
-      .pipe(Effect.catchTag("BetterAuthApiError", () => Effect.succeed(null)));
+    const session = yield* auth.getSession().pipe(
+      Effect.catchTag("BetterAuthApiError", () => Effect.succeed(null)),
+    );
     return session ? { id: session.user.id.toLowerCase() } : null;
   });
 });

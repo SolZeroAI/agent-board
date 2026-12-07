@@ -1,13 +1,13 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/sinks
      upstream: website/src/content/docs/infrastructure-as-effects/sinks.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sinks
 
 > A Sink is the write-side dual of an Event Source — a Binding that exposes a resource as an Effect Sink, batching writes into the batch API with least-privilege IAM.
 
 A **Sink** is the dual of an [Event Source](/infrastructure-as-effects/event-sources):
-a [Binding](/infrastructure-as-effects/binding) for _writing_ that
+a [Binding](/infrastructure-as-effects/binding) for *writing* that
 exposes a resource as an Effect
 [`Sink`](https://effect.website/docs/sink/introduction/). Where an
 Event Source hands you records, a Sink accepts a
@@ -52,7 +52,11 @@ export default class Publisher extends AWS.Lambda.Function<Publisher>()(
       }),
     };
   }).pipe(
-    Effect.provide(AWS.SQS.QueueSinkHttp.pipe(Layer.provideMerge(AWS.SQS.SendMessageBatchHttp))),
+    Effect.provide(
+      AWS.SQS.QueueSinkHttp.pipe(
+        Layer.provideMerge(AWS.SQS.SendMessageBatchHttp),
+      ),
+    ),
   ),
 ) {}
 ```
@@ -124,11 +128,10 @@ becomes **one** call to the underlying batch API. To control batch
 size, rechunk the stream before running it into the sink:
 
 ```typescript
-yield *
-  Stream.fromIterable(messages).pipe(
-    Stream.rechunk(10), // one SendMessageBatch call per 10 messages
-    Stream.run(sink),
-  );
+yield* Stream.fromIterable(messages).pipe(
+  Stream.rechunk(10), // one SendMessageBatch call per 10 messages
+  Stream.run(sink),
+);
 ```
 
 ## Source → transform → sink
@@ -236,7 +239,10 @@ Effect.gen(function* () {
   );
 }).pipe(
   Effect.provide(
-    Layer.mergeAll(Cloudflare.Queues.EventSourceLive, Cloudflare.Queues.QueueSinkBinding),
+    Layer.mergeAll(
+      Cloudflare.Queues.EventSourceLive,
+      Cloudflare.Queues.QueueSinkBinding,
+    ),
   ),
 );
 ```

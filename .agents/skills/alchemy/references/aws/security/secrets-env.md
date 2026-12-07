@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/security/secrets-env
      upstream: website/src/content/docs/aws/security/secrets-env.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets & env
 
@@ -13,10 +13,12 @@ Your code needs values it shouldn't hard-code: an API key for a payment provider
 Read a value with `effect/Config` in a runtime's Construction phase, and the deploy sets it on the Lambda Function as an environment variable. How `Config` reaches a runtime, on any cloud, is in [Secrets and Config](/environments/secrets).
 
 ```typescript title="src/api.ts"
-const apiKey = yield * Config.Redacted("STRIPE_API_KEY");
+const apiKey = yield* Config.Redacted("STRIPE_API_KEY");
 ```
 
-On AWS, a Function's environment variables are part of its configuration. Lambda encrypts them at rest, and together they can be at most 4 KB. Larger values go in Secrets Manager.
+On AWS, a Function's environment variables are part of its configuration, so anyone who can read the configuration (`lambda:GetFunctionConfiguration`) reads them. A `Redacted` value is kept out of it: the deploy puts every `Redacted` value in one SSM SecureString parameter of the Function's own, and names it in `ALCHEMY_SECRET_ENV`. The Function reads that parameter into its environment as it starts, before your code runs, so `Config.Redacted` and `process.env` read it as before. A Web Function does the same in each revision; an async Web Function, which ships your server as is, keeps its environment as you give it.
+
+Together, a Function's environment variables can be at most 4 KB. Larger values go in Secrets Manager.
 
 ## Values from a secrets manager
 
@@ -61,25 +63,21 @@ So keep values from your own `.env`, read only by your code, in Config. Put valu
 Declare a secret and give it a value as `Redacted`, so it stays out of logs and state:
 
 ```typescript title="alchemy.run.ts"
-const webhookSecret =
-  yield *
-  AWS.SecretsManager.Secret("WebhookSecret", {
-    secretString: yield * Config.Redacted("WEBHOOK_SECRET"),
-  });
+const webhookSecret = yield* AWS.SecretsManager.Secret("WebhookSecret", {
+  secretString: yield* Config.Redacted("WEBHOOK_SECRET"),
+});
 ```
 
 Or let Secrets Manager generate the value at deploy time, so it never exists in your repo or your `.env`:
 
 ```typescript title="alchemy.run.ts"
-const dbSecret =
-  yield *
-  AWS.SecretsManager.Secret("DbSecret", {
-    generateSecretString: {
-      secretStringTemplate: JSON.stringify({ username: "app" }),
-      generateStringKey: "password",
-      PasswordLength: 32,
-    },
-  });
+const dbSecret = yield* AWS.SecretsManager.Secret("DbSecret", {
+  generateSecretString: {
+    secretStringTemplate: JSON.stringify({ username: "app" }),
+    generateStringKey: "password",
+    PasswordLength: 32,
+  },
+});
 ```
 
 The stored value is the template with a random `password` added, the shape Aurora and RDS Proxy expect. Destroying a secret deletes it at once, with no recovery window.
@@ -89,13 +87,13 @@ The stored value is the template with a random `password` added, the shape Auror
 Bind `SecretsManager.GetSecretValue`. The runtime's role gets permission to read this one secret:
 
 ```typescript title="src/api.ts"
-const getDbSecret = yield * AWS.SecretsManager.GetSecretValue(dbSecret);
+const getDbSecret = yield* AWS.SecretsManager.GetSecretValue(dbSecret);
 ```
 
 Call it while the runtime runs. `SecretString` comes back `Redacted`:
 
 ```typescript title="src/api.ts"
-const { SecretString } = yield * getDbSecret();
+const { SecretString } = yield* getDbSecret();
 const { password } = JSON.parse(Redacted.value(SecretString!)) as { password: string };
 ```
 

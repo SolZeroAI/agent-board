@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes
      upstream: website/src/content/docs/kubernetes/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Kubernetes
 
@@ -17,20 +17,18 @@ You describe what should exist, three copies of this server, a job every night, 
 A cluster to deploy to. `LocalCluster` starts one on your machine, so you can try everything without a hosted cluster:
 
 ```typescript title="alchemy.run.ts"
-const cluster = yield * Kubernetes.LocalCluster("Cluster", { name: "alchemy" });
+const cluster = yield* Kubernetes.LocalCluster("Cluster", { name: "alchemy" });
 ```
 
 A replicated server from a public image, with a Service in front of it:
 
 ```typescript title="alchemy.run.ts"
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    image: "ghcr.io/stefanprodan/podinfo:6.15.0",
-    port: 9898,
-    replicas: 2,
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  image: "ghcr.io/stefanprodan/podinfo:6.15.0",
+  port: 9898,
+  replicas: 2,
+});
 ```
 
 And the Stack that holds them:

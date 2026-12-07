@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/networking/domains
      upstream: website/src/content/docs/cloudflare/networking/domains.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Domains & DNS
 
@@ -18,15 +18,15 @@ over an existing zone or record only when you explicitly opt in,
 so a deploy can never clobber DNS it doesn't own.
 
 <Tree
-nodes={[
-{ id: "zone", label: "example.com", type: "zone · name servers on Cloudflare" },
-{ id: "a", label: "api.example.com", type: "A · proxied", parent: "zone" },
-{ id: "c", label: "app.example.com", type: "CNAME · proxied", parent: "zone" },
-{ id: "mx", label: "example.com", type: "MX · mail", parent: "zone" },
-{ id: "w", label: "shop.example.com", type: "Worker custom domain", parent: "zone", tone: "accent" },
-]}
-scopes={[{ on: "zone", label: "DNSSEC · zone settings" }]}
-caption="A zone holds one domain's DNS records and its settings. A Worker's custom domain is a hostname in the zone that the Worker answers."
+  nodes={[
+    { id: "zone", label: "example.com", type: "zone · name servers on Cloudflare" },
+    { id: "a", label: "api.example.com", type: "A · proxied", parent: "zone" },
+    { id: "c", label: "app.example.com", type: "CNAME · proxied", parent: "zone" },
+    { id: "mx", label: "example.com", type: "MX · mail", parent: "zone" },
+    { id: "w", label: "shop.example.com", type: "Worker custom domain", parent: "zone", tone: "accent" },
+  ]}
+  scopes={[{ on: "zone", label: "DNSSEC · zone settings" }]}
+  caption="A zone holds one domain's DNS records and its settings. A Worker's custom domain is a hostname in the zone that the Worker answers."
 />
 
 ## Create a zone
@@ -36,11 +36,9 @@ A zone is one resource declaration:
 ```typescript
 import * as Cloudflare from "@alchemy.run/cloudflare";
 
-const zone =
-  yield *
-  Cloudflare.Zone.Zone("MyZone", {
-    name: "example.com",
-  });
+const zone = yield* Cloudflare.Zone.Zone("MyZone", {
+  name: "example.com",
+});
 // zone.zoneId, zone.nameServers, zone.status, ...
 ```
 
@@ -49,17 +47,16 @@ Cloudflare assigns name servers to the new zone
 moves from `pending` to `active` once Cloudflare detects proof of
 ownership.
 
-Zones default to **retain**: destroying the stack does _not_
+Zones default to **retain**: destroying the stack does *not*
 delete the zone in Cloudflare. Opt in to actual deletion with
 `destroy()`:
 
 ```typescript
 import { destroy } from "alchemy/RemovalPolicy";
 
-yield *
-  Cloudflare.Zone.Zone("MyZone", {
-    name: "example.com",
-  }).pipe(destroy());
+yield* Cloudflare.Zone.Zone("MyZone", {
+  name: "example.com",
+}).pipe(destroy());
 ```
 
 ## Adopt an existing zone
@@ -72,11 +69,9 @@ whose name matches a pre-existing zone fails with an
 ```typescript
 import { adopt } from "alchemy/AdoptPolicy";
 
-const zone =
-  yield *
-  Cloudflare.Zone.Zone("MyZone", {
-    name: "example.com",
-  }).pipe(adopt(true));
+const zone = yield* Cloudflare.Zone.Zone("MyZone", {
+  name: "example.com",
+}).pipe(adopt(true));
 // zone.zoneId, zone.nameServers, zone.accountId, ...
 ```
 
@@ -93,14 +88,13 @@ ownership gating works under the hood is covered in
 plain A record:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("ApiA", {
-    zoneId: zone.zoneId,
-    name: "api.example.com",
-    type: "A",
-    content: "203.0.113.42",
-    ttl: 300,
-  });
+yield* Cloudflare.DNS.Record("ApiA", {
+  zoneId: zone.zoneId,
+  name: "api.example.com",
+  type: "A",
+  content: "203.0.113.42",
+  ttl: 300,
+});
 ```
 
 Set `proxied: true` to send traffic through Cloudflare's proxy
@@ -109,15 +103,14 @@ Cloudflare's automatic TTL — the default when `ttl` is omitted —
 and only `A`, `AAAA`, and `CNAME` records are proxiable:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("AppCname", {
-    zoneId: zone.zoneId,
-    name: "app.example.com",
-    type: "CNAME",
-    content: `${tunnel.tunnelId}.cfargotunnel.com`,
-    proxied: true,
-    comment: "app behind a Cloudflare Tunnel",
-  });
+yield* Cloudflare.DNS.Record("AppCname", {
+  zoneId: zone.zoneId,
+  name: "app.example.com",
+  type: "CNAME",
+  content: `${tunnel.tunnelId}.cfargotunnel.com`,
+  proxied: true,
+  comment: "app behind a Cloudflare Tunnel",
+});
 ```
 
 A record is tracked by its Cloudflare record id, so changing its
@@ -169,12 +162,11 @@ Cloudflare default — so the resource patches the value on deploy
 and restores the original on destroy:
 
 ```typescript
-yield *
-  Cloudflare.Zone.Setting("AlwaysUseHttps", {
-    zoneId: zone.zoneId,
-    settingId: "always_use_https",
-    value: "on",
-  });
+yield* Cloudflare.Zone.Setting("AlwaysUseHttps", {
+  zoneId: zone.zoneId,
+  settingId: "always_use_https",
+  value: "on",
+});
 ```
 
 `Cloudflare.DNS.Dnssec` signs the zone. Activation completes at
@@ -182,11 +174,9 @@ your registrar: paste the `ds` attribute (the DS record) there,
 and Cloudflare reports `pending` until it's in place:
 
 ```typescript
-const dnssec =
-  yield *
-  Cloudflare.DNS.Dnssec("ZoneDnssec", {
-    zoneId: zone.zoneId,
-  });
+const dnssec = yield* Cloudflare.DNS.Dnssec("ZoneDnssec", {
+  zoneId: zone.zoneId,
+});
 // Paste `dnssec.ds` at your registrar to complete activation.
 ```
 

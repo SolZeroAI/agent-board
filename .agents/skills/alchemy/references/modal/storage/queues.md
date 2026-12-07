@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/storage/queues
      upstream: website/src/content/docs/modal/storage/queues.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Queues
 
@@ -13,18 +13,18 @@ A **Queue** hands work from whoever puts it to whoever takes it: a Worker, a San
 A Queue can split into **partitions**, each with its own items in order. A consumer takes from one partition and never sees another's:
 
 <Queue
-title="Jobs · Modal Queue"
-producer={{ label: "Api", type: "Worker", send: "put" }}
-consumers={[
-{ id: "sam", label: "session-sam", type: "Sandbox" },
-{ id: "ana", label: "session-ana", type: "Sandbox" },
-]}
-groups={[
-{ label: "sam", messages: [{ label: "lint", to: "sam" }, { label: "test" }] },
-{ label: "ana", messages: [{ label: "build", to: "ana" }, { label: "deploy" }] },
-]}
-note="taken"
-caption="The Worker puts each user's tasks in that user's partition. session-sam has taken lint, and test waits behind it; session-ana never sees either."
+  title="Jobs · Modal Queue"
+  producer={{ label: "Api", type: "Worker", send: "put" }}
+  consumers={[
+    { id: "sam", label: "session-sam", type: "Sandbox" },
+    { id: "ana", label: "session-ana", type: "Sandbox" },
+  ]}
+  groups={[
+    { label: "sam", messages: [{ label: "lint", to: "sam" }, { label: "test" }] },
+    { label: "ana", messages: [{ label: "build", to: "ana" }, { label: "deploy" }] },
+  ]}
+  note="taken"
+  caption="The Worker puts each user's tasks in that user's partition. session-sam has taken lint, and test waits behind it; session-ana never sees either."
 />
 
 ## Declare a Queue
@@ -38,8 +38,8 @@ export const Jobs = Modal.Queue("Jobs", {});
 ## Put work on it
 
 ```typescript
-const jobs = yield * Modal.WriteQueue(Jobs);
-yield * jobs.put({ repo: "alchemy-run/alchemy", command: "pnpm test" });
+const jobs = yield* Modal.WriteQueue(Jobs);
+yield* jobs.put({ repo: "alchemy-run/alchemy", command: "pnpm test" });
 ```
 
 Provide `Modal.WriteQueueHttp`.
@@ -47,8 +47,8 @@ Provide `Modal.WriteQueueHttp`.
 ## Take work off it
 
 ```typescript
-const jobs = yield * Modal.ReadQueue(Jobs);
-const batch = yield * jobs.take({ count: 10, timeout: "5 seconds" });
+const jobs = yield* Modal.ReadQueue(Jobs);
+const batch = yield* jobs.take({ count: 10, timeout: "5 seconds" });
 ```
 
 `take` removes items. `peek` reads them without removing.
@@ -56,6 +56,6 @@ const batch = yield * jobs.take({ count: 10, timeout: "5 seconds" });
 ## Put and take by partition
 
 ```typescript
-yield * jobs.put(task, { partition: user });
-const mine = yield * jobs.take({ partition: user });
+yield* jobs.put(task, { partition: user });
+const mine = yield* jobs.take({ partition: user });
 ```

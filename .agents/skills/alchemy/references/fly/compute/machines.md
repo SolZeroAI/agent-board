@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/compute/machines
      upstream: website/src/content/docs/fly/compute/machines.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Machines
 
@@ -21,24 +21,22 @@ export const Site = Fly.App("Site");
 Pin a [region](/fly/compute/regions), an image, and a guest:
 
 ```typescript
-const web =
-  yield *
-  Fly.Machine("Web", {
-    app: Site,
-    region: "iad",
-    image: "nginx:alpine",
-    guest: { cpuKind: "shared", cpus: 1, memoryMb: 256 },
-    services: [
-      {
-        protocol: "tcp",
-        internalPort: 80,
-        ports: [
-          { port: 80, handlers: ["http"], forceHttps: true },
-          { port: 443, handlers: ["tls", "http"] },
-        ],
-      },
-    ],
-  });
+const web = yield* Fly.Machine("Web", {
+  app: Site,
+  region: "iad",
+  image: "nginx:alpine",
+  guest: { cpuKind: "shared", cpus: 1, memoryMb: 256 },
+  services: [
+    {
+      protocol: "tcp",
+      internalPort: 80,
+      ports: [
+        { port: 80, handlers: ["http"], forceHttps: true },
+        { port: 443, handlers: ["tls", "http"] },
+      ],
+    },
+  ],
+});
 ```
 
 `region` replaces on change. `image` updates in place by default; the
@@ -57,17 +55,15 @@ managing Apps and addresses, use a [Service](/fly/compute/services).
 Use `containers` for a group that shares one Machine. Each named container has its own image and can set `cmd`, `entrypoint`, `env`, startup `dependsOn`, and Pilot `healthChecks`. Use `cmd` and `entrypoint` to override startup; container `exec` overrides are not supported. Existing single-image `init.exec` is unchanged. Check intervals and timeouts are numeric seconds. A dependency condition can be `started`, `healthy`, or `exited_successfully`.
 
 ```typescript
-const preview =
-  yield *
-  Fly.Machine("Preview", {
-    app: Site,
-    region: "iad",
-    guest: { cpus: 1, memoryMb: 1024 },
-    containers: [
-      { name: "api", image: apiImage, healthChecks: [{ http: { port: 3000, path: "/health" } }] },
-      { name: "worker", image: workerImage, dependsOn: [{ name: "api", condition: "healthy" }] },
-    ],
-  });
+const preview = yield* Fly.Machine("Preview", {
+  app: Site,
+  region: "iad",
+  guest: { cpus: 1, memoryMb: 1024 },
+  containers: [
+    { name: "api", image: apiImage, healthChecks: [{ http: { port: 3000, path: "/health" } }] },
+    { name: "worker", image: workerImage, dependsOn: [{ name: "api", condition: "healthy" }] },
+  ],
+});
 ```
 
 `count` duplicates the entire group. A rolling change to one container can restart the whole group; attached volumes stay with their Machine. Machine `env` and bindings remain shared, while container `env` is passed to Fly as a per-container override. Configure Machine or service readiness checks for every critical component before treating a deploy as ready: Pilot container checks and dependencies control startup, not Alchemy's rollout readiness. Blue/green also supports named containers when every image is an immutable
@@ -87,41 +83,37 @@ with different configuration. Fly's proxy load-balances published
 `services` across them.
 
 ```typescript
-const web1 =
-  yield *
-  Fly.Machine("Web1", {
-    app: Site,
-    region: "iad",
-    image: "nginx:alpine",
-    services: [
-      {
-        protocol: "tcp",
-        internalPort: 80,
-        ports: [
-          { port: 80, handlers: ["http"], forceHttps: true },
-          { port: 443, handlers: ["tls", "http"] },
-        ],
-      },
-    ],
-  });
+const web1 = yield* Fly.Machine("Web1", {
+  app: Site,
+  region: "iad",
+  image: "nginx:alpine",
+  services: [
+    {
+      protocol: "tcp",
+      internalPort: 80,
+      ports: [
+        { port: 80, handlers: ["http"], forceHttps: true },
+        { port: 443, handlers: ["tls", "http"] },
+      ],
+    },
+  ],
+});
 
-const web2 =
-  yield *
-  Fly.Machine("Web2", {
-    app: Site,
-    region: "iad",
-    image: "nginx:alpine",
-    services: [
-      {
-        protocol: "tcp",
-        internalPort: 80,
-        ports: [
-          { port: 80, handlers: ["http"], forceHttps: true },
-          { port: 443, handlers: ["tls", "http"] },
-        ],
-      },
-    ],
-  });
+const web2 = yield* Fly.Machine("Web2", {
+  app: Site,
+  region: "iad",
+  image: "nginx:alpine",
+  services: [
+    {
+      protocol: "tcp",
+      internalPort: 80,
+      ports: [
+        { port: 80, handlers: ["http"], forceHttps: true },
+        { port: 443, handlers: ["tls", "http"] },
+      ],
+    },
+  ],
+});
 ```
 
 Both `Fly.Machine` and [`Service`](/fly/compute/services) support
@@ -157,15 +149,13 @@ Remove a Machine from the stack. The next deploy deletes it.
 ## Env, restart, metadata
 
 ```typescript
-const worker =
-  yield *
-  Fly.Machine("Worker", {
-    app: Site,
-    region: "iad",
-    image: "my-image:tag",
-    env: { LOG_LEVEL: "info" },
-    restart: { policy: "always" },
-  });
+const worker = yield* Fly.Machine("Worker", {
+  app: Site,
+  region: "iad",
+  image: "my-image:tag",
+  env: { LOG_LEVEL: "info" },
+  restart: { policy: "always" },
+});
 ```
 
 Alchemy stamps `alchemy.stack` / `alchemy.stage` / `alchemy.id` /
@@ -184,14 +174,12 @@ Pass disks as `mounts`. Alchemy creates a Volume in the Machine's
 app and region. A Volume attaches to one Machine.
 
 ```typescript
-const box =
-  yield *
-  Fly.Machine("Box", {
-    app: Site,
-    region: "iad",
-    image: "nginx:alpine",
-    mounts: [{ path: "/data", sizeGb: 1 }],
-  });
+const box = yield* Fly.Machine("Box", {
+  app: Site,
+  region: "iad",
+  image: "nginx:alpine",
+  mounts: [{ path: "/data", sizeGb: 1 }],
+});
 ```
 
 From a Service, prefer [`MountVolume`](/fly/data/volumes) so the

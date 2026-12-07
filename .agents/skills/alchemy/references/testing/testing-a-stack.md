@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/testing/testing-a-stack
      upstream: website/src/content/docs/testing/testing-a-stack.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Testing a Stack
 
@@ -24,7 +24,11 @@ import * as Layer from "effect/Layer";
 import Stack from "../alchemy.run.ts";
 
 const { test, beforeAll, afterAll, deploy, destroy } = Test.make({
-  providers: Layer.mergeAll(Cloudflare.providers(), Drizzle.providers(), Neon.providers()),
+  providers: Layer.mergeAll(
+    Cloudflare.providers(),
+    Drizzle.providers(),
+    Neon.providers(),
+  ),
   state: Alchemy.localState(),
 });
 ```
@@ -130,11 +134,9 @@ test(
 ```typescript
 import * as Schedule from "effect/Schedule";
 
-const response =
-  yield *
-  HttpClient.get(`${url}/health`).pipe(
-    Effect.retry({ schedule: Schedule.exponential("500 millis"), times: 10 }),
-  );
+const response = yield* HttpClient.get(`${url}/health`).pipe(
+  Effect.retry({ schedule: Schedule.exponential("500 millis"), times: 10 }),
+);
 ```
 
 A Cloudflare Durable Object that stayed busy through a redeploy can answer with the old code for up to 5 minutes. Deploy test stages with `codeUpdateStrategy: { mode: "immediate" }`, or address a new object in each test. See [Tests can see the old code](/cloudflare/compute/code-updates#tests-can-see-the-old-code).
@@ -144,17 +146,15 @@ A Cloudflare Durable Object that stayed busy through a redeploy can answer with 
 Queues drain, workflows complete, and crons fire asynchronously — poll with a bounded declarative schedule, never a deadline loop:
 
 ```typescript
-const status =
-  yield *
-  HttpClient.get(`${url}/workflow/status/${instanceId}`).pipe(
-    Effect.flatMap((res) => res.json),
-    Effect.map((body) => body as { status: string }),
-    Effect.repeat({
-      schedule: Schedule.spaced("2 seconds"),
-      until: (s) => s.status === "complete",
-      times: 30,
-    }),
-  );
+const status = yield* HttpClient.get(`${url}/workflow/status/${instanceId}`).pipe(
+  Effect.flatMap((res) => res.json),
+  Effect.map((body) => body as { status: string }),
+  Effect.repeat({
+    schedule: Schedule.spaced("2 seconds"),
+    until: (s) => s.status === "complete",
+    times: 30,
+  }),
+);
 ```
 
 Bounded `times` fails fast instead of leaking into the runner timeout; `while (Date.now() < deadline)` loops ignore interruption.
@@ -165,7 +165,7 @@ Destroy on CI, keep the Stack alive locally for fast iteration:
 
 ```typescript
 afterAll.skipIf(!!process.env.NO_DESTROY)(destroy(Stack)); // keep alive with NO_DESTROY=1
-afterAll.skipIf(!process.env.CI)(destroy(Stack)); // destroy on CI only
+afterAll.skipIf(!process.env.CI)(destroy(Stack));          // destroy on CI only
 ```
 
 Locally, the deployed Stack plus cached state make re-runs near-instant. Hook semantics live in [Hooks](/testing/test-harness#hooks).
@@ -176,7 +176,9 @@ Already ran `alchemy deploy` and just want to hit the URL? Swap the deploy for a
 
 ```typescript
 const stack = beforeAll(
-  process.env.SKIP_DEPLOY ? Effect.succeed({ url: process.env.STACK_URL! }) : deploy(Stack),
+  process.env.SKIP_DEPLOY
+    ? Effect.succeed({ url: process.env.STACK_URL! })
+    : deploy(Stack),
 );
 ```
 
@@ -189,7 +191,7 @@ Give every file's `Test.make` the same remote state and the same stage — ident
 const { test, beforeAll, afterAll, deploy, destroy } = Test.make({
   providers: Cloudflare.providers(),
   state: Cloudflare.state(), // remote, shared across files and runners
-  stage: "shared", // same stage → same Stack instance
+  stage: "shared",           // same stage → same Stack instance
 });
 ```
 

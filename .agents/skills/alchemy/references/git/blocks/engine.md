@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/engine
      upstream: website/src/content/docs/git/blocks/engine.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Engine operations
 
@@ -20,7 +20,9 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import { Authentication } from "./authentication.ts";
 import { receivePack } from "./receive-pack.ts";
 
-class AppApi extends HttpApi.make("app").add(GitHttp.Protocol).middleware(Authentication) {}
+class AppApi extends HttpApi.make("app")
+  .add(GitHttp.Protocol)
+  .middleware(Authentication) {}
 
 const ProtocolLive = HttpApiBuilder.group(AppApi, "protocol", (h) =>
   Effect.gen(function* () {
@@ -29,7 +31,7 @@ const ProtocolLive = HttpApiBuilder.group(AppApi, "protocol", (h) =>
     return h
       .handleRaw("infoRefs", defaults.protocol.infoRefs)
       .handleRaw("uploadPack", defaults.protocol.uploadPack)
-      .handleRaw("receivePack", (input) => receivePack(git, input));
+      .handleRaw("receivePack", input => receivePack(git, input));
   }),
 );
 ```
@@ -49,29 +51,29 @@ shows this with `Session` and native API middleware.
 Inside your receive-pack handler:
 
 ```typescript
-const push = yield * GitHttp.ReceivePack.decode(request);
+const push = yield* GitHttp.ReceivePack.decode(request);
 if (push._tag === "Probe") return GitHttp.ReceivePack.probeResponse();
 
-const repo = yield * git.repositories.get(params);
-yield * checkRefChanges(repo, push.updates);
+const repo = yield* git.repositories.get(params);
+yield* checkRefChanges(repo, push.updates);
 
-const prepared = yield * git.preparePush(repo, push.input);
-yield * validateContents(prepared);
+const prepared = yield* git.preparePush(repo, push.input);
+yield* validateContents(prepared);
 
-const result = yield * git.commitPush(prepared);
+const result = yield* git.commitPush(prepared);
 return GitHttp.ReceivePack.response(push, result);
 ```
 
 Run the whole operation inside `Effect.scoped`. These steps have different effects:
 
-| Step                                 | What happens                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `ReceivePack.decode(request)`        | Decode bounded command pkt-lines. Keep the pack streaming and retain negotiated capabilities.   |
-| Application policy                   | Check the caller, repository, proposed refs, or database permissions before ingesting the pack. |
-| `engine.preparePush(repo, input)`    | Verify and stage objects; check connectivity. No refs move.                                     |
-| Application validation               | Inspect incoming objects and existing objects through the prepared view.                        |
-| `engine.commitPush(prepared)`        | Recheck connectivity and apply ref CAS, respecting negotiated atomic behavior.                  |
-| `ReceivePack.response(push, result)` | Encode Git report-status and sideband framing.                                                  |
+| Step | What happens |
+| --- | --- |
+| `ReceivePack.decode(request)` | Decode bounded command pkt-lines. Keep the pack streaming and retain negotiated capabilities. |
+| Application policy | Check the caller, repository, proposed refs, or database permissions before ingesting the pack. |
+| `engine.preparePush(repo, input)` | Verify and stage objects; check connectivity. No refs move. |
+| Application validation | Inspect incoming objects and existing objects through the prepared view. |
+| `engine.commitPush(prepared)` | Recheck connectivity and apply ref CAS, respecting negotiated atomic behavior. |
+| `ReceivePack.response(push, result)` | Encode Git report-status and sideband framing. |
 
 The input and prepared push are scoped and single-use. Exiting without commit
 aborts staging. A second commit, use after scope closure, or a commit through a
@@ -81,9 +83,9 @@ deleting spilled bytes, because an interrupted RPC may already have committed.
 ## Read incoming content
 
 ```typescript
-const object = yield * prepared.readObject(update.newOid);
+const object = yield* prepared.readObject(update.newOid);
 if (object?.type === 1) {
-  const commit = yield * Git.parseCommit(object.content);
+  const commit = yield* Git.parseCommit(object.content);
   // Inspect the commit's tree with prepared.readObject(commit.tree).
 }
 ```
@@ -126,15 +128,13 @@ database needs an application transaction or version protocol as well.
 The same policy can guard the other mutation paths:
 
 ```typescript
-const prepared =
-  yield *
-  git.prepareRefUpdate(repo, {
-    ref: "refs/heads/main",
-    newOid,
-    expectedOid, // null means the ref must not exist
-  });
-yield * checkRefChanges(repo, prepared.updates);
-const ref = yield * prepared.commit;
+const prepared = yield* git.prepareRefUpdate(repo, {
+  ref: "refs/heads/main",
+  newOid,
+  expectedOid, // null means the ref must not exist
+});
+yield* checkRefChanges(repo, prepared.updates);
+const ref = yield* prepared.commit;
 ```
 
 `prepareRefRemoval(repo, { ref, expectedOid })` prepares a deletion.
@@ -169,10 +169,10 @@ For a background operation or a protocol implementation of your own, construct
 input from decoded updates and a stream of raw pack bytes:
 
 ```typescript
-const input = yield * Git.Push.fromStream(updates, packStream, { atomic: true });
-const prepared = yield * git.preparePush(repo, input);
-yield * validateContents(prepared);
-const result = yield * git.commitPush(prepared);
+const input = yield* Git.Push.fromStream(updates, packStream, { atomic: true });
+const prepared = yield* git.preparePush(repo, input);
+yield* validateContents(prepared);
+const result = yield* git.commitPush(prepared);
 ```
 
 No `HttpServerRequest` is required. Run this in `Effect.scoped`. Use `Stream.empty`

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner
      upstream: website/src/content/docs/hetzner/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Hetzner
 
@@ -19,11 +19,7 @@ A Server is a declaration:
 ```typescript title="src/server.ts"
 import * as Hetzner from "@alchemy.run/hetzner";
 
-export const Box = Hetzner.Server("Box", {
-  serverType: "cx22",
-  image: "ubuntu-24.04",
-  location: "nbg1",
-});
+export const Box = Hetzner.Server("Box", { serverType: "cx22", image: "ubuntu-24.04", location: "nbg1" });
 ```
 
 A Service is your program on it:

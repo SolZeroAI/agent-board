@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/security/iam
      upstream: website/src/content/docs/gcp/security/iam.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # IAM & bindings
 
@@ -13,22 +13,22 @@ IAM decides, on every request to Google Cloud, whether the caller may do what it
 A **principal** is who's asking: a Google account, a group, or a **service account**, the identity code runs as. A **role** is a named set of permissions: `roles/pubsub.publisher` holds `pubsub.topics.publish`. An **IAM policy** on a resource binds principals to roles on that resource.
 
 <Tree
-nodes={[
-{ id: "org", label: "example.com", type: "organization" },
-{ id: "project", label: "my-app-prod", type: "project", parent: "org" },
-{
-id: "events",
-label: "Events",
-type: "Pub/Sub topic",
-parent: "project",
-tone: "accent",
-specs: [["policy", "pubsub.publisher → alch-api-…"]],
-},
-{ id: "audit", label: "Audit", type: "Pub/Sub topic", parent: "project" },
-{ id: "links", label: "Links", type: "Firestore database", parent: "project" },
-]}
-scopes={[{ on: "project", label: "viewer → dev-team@" }]}
-caption="The dev team's viewer role on the project covers every resource in it. The Api's service account holds pubsub.publisher in the Events topic's own policy, so it can publish there and nowhere else."
+  nodes={[
+    { id: "org", label: "example.com", type: "organization" },
+    { id: "project", label: "my-app-prod", type: "project", parent: "org" },
+    {
+      id: "events",
+      label: "Events",
+      type: "Pub/Sub topic",
+      parent: "project",
+      tone: "accent",
+      specs: [["policy", "pubsub.publisher → alch-api-…"]],
+    },
+    { id: "audit", label: "Audit", type: "Pub/Sub topic", parent: "project" },
+    { id: "links", label: "Links", type: "Firestore database", parent: "project" },
+  ]}
+  scopes={[{ on: "project", label: "viewer → dev-team@" }]}
+  caption="The dev team's viewer role on the project covers every resource in it. The Api's service account holds pubsub.publisher in the Events topic's own policy, so it can publish there and nowhere else."
 />
 
 Policies live on the organization, folders, projects and individual resources, and a grant applies to everything beneath where it's made. So the narrowest grant is on the resource itself. Some services also accept an **IAM Condition** on a project-level grant, limiting it to resources whose names match.
@@ -38,7 +38,7 @@ Policies live on the organization, folders, projects and individual resources, a
 Giving a container permission to call an API normally takes three separate steps: create a service account, attach it to the Cloud Run service, and add a role binding to an IAM policy. Alchemy does all three from the line that gets you the client:
 
 ```typescript
-const events = yield * GCP.PubSub.WriteTopic(topic);
+const events = yield* GCP.PubSub.WriteTopic(topic);
 ```
 
 That creates or reuses a service account for this runtime, grants it `roles/pubsub.publisher` in that one topic's IAM policy, passes the runtime whatever it needs to call the topic, and returns a typed client, `events.publish(...)`, to call from a handler. It's the GCP counterpart of an IAM statement on a Lambda's role.
@@ -72,14 +72,14 @@ resource rather than an API operation — the same Read / Write /
 ReadWrite split as Cloudflare's R2 and KV bindings. Ask for the least
 you need; `ReadWrite` is the union of the other two.
 
-| Resource               | Read                                                           | Write                                                           | ReadWrite           |
-| ---------------------- | -------------------------------------------------------------- | --------------------------------------------------------------- | ------------------- |
-| `Storage.Bucket`       | `ReadBucket`: `head`, `get`, `list`                            | `WriteBucket`: `put`, `delete`                                  | `ReadWriteBucket`   |
-| `PubSub.Topic`         | —                                                              | `WriteTopic`: `publish`, `publishBatch`                         | —                   |
-| `PubSub.Subscription`  | `ReadSubscription`: `pull`, `acknowledge`, `modifyAckDeadline` | —                                                               | —                   |
-| `Firestore.Database`   | `ReadDatabase`: `get`, `list`, `query`                         | `WriteDatabase`: `set`, `update`, `create`, `delete`            | `ReadWriteDatabase` |
-| `BigQuery.Table`       | `ReadTable`: `list`, `query`                                   | `WriteTable`: `insert`                                          | `ReadWriteTable`    |
-| `SecretManager.Secret` | `ReadSecret`: `access`, `accessBytes`                          | `WriteSecret`: `addVersion`, `disableVersion`, `destroyVersion` | `ReadWriteSecret`   |
+| Resource | Read | Write | ReadWrite |
+| --- | --- | --- | --- |
+| `Storage.Bucket` | `ReadBucket`: `head`, `get`, `list` | `WriteBucket`: `put`, `delete` | `ReadWriteBucket` |
+| `PubSub.Topic` | — | `WriteTopic`: `publish`, `publishBatch` | — |
+| `PubSub.Subscription` | `ReadSubscription`: `pull`, `acknowledge`, `modifyAckDeadline` | — | — |
+| `Firestore.Database` | `ReadDatabase`: `get`, `list`, `query` | `WriteDatabase`: `set`, `update`, `create`, `delete` | `ReadWriteDatabase` |
+| `BigQuery.Table` | `ReadTable`: `list`, `query` | `WriteTable`: `insert` | `ReadWriteTable` |
+| `SecretManager.Secret` | `ReadSecret`: `access`, `accessBytes` | `WriteSecret`: `addVersion`, `disableVersion`, `destroyVersion` | `ReadWriteSecret` |
 
 A topic is only ever written to and a subscription only ever read, so
 Pub/Sub has one client each. The clients speak plain JavaScript:
@@ -89,10 +89,10 @@ a missing document or secret version reads as `undefined` rather than
 an error.
 
 ```typescript
-const db = yield * GCP.Firestore.ReadWriteDatabase(database);
-const doc = yield * db.get("counters/visits");
+const db = yield* GCP.Firestore.ReadWriteDatabase(database);
+const doc = yield* db.get("counters/visits");
 const count = typeof doc?.fields.count === "number" ? doc.fields.count : 0;
-yield * db.set("counters/visits", { count: count + 1 });
+yield* db.set("counters/visits", { count: count + 1 });
 ```
 
 Everything without an access-level client — KMS `Encrypt` / `Decrypt`,
@@ -103,25 +103,25 @@ services — is a per-operation binding that returns one callable.
 
 Each binding grants the narrowest predefined role that covers it:
 
-| Binding                                        | Role                                                   | Granted on                               |
-| ---------------------------------------------- | ------------------------------------------------------ | ---------------------------------------- |
-| `Storage.ReadBucket`                           | `roles/storage.objectViewer`                           | the bucket                               |
-| `Storage.WriteBucket`, `ReadWriteBucket`       | `roles/storage.objectUser`                             | the bucket                               |
-| `PubSub.WriteTopic`                            | `roles/pubsub.publisher`                               | the topic                                |
-| `PubSub.ReadSubscription`                      | `roles/pubsub.subscriber`                              | the subscription                         |
-| `Firestore.ReadDatabase`                       | `roles/datastore.viewer`                               | the project, conditioned on the database |
-| `Firestore.WriteDatabase`, `ReadWriteDatabase` | `roles/datastore.user`                                 | the project, conditioned on the database |
-| `BigQuery.ReadTable`                           | `roles/bigquery.dataViewer` + `roles/bigquery.jobUser` | the table + the project                  |
-| `BigQuery.WriteTable`                          | `roles/bigquery.dataEditor`                            | the table                                |
-| `BigQuery.ReadWriteTable`                      | `roles/bigquery.dataEditor` + `roles/bigquery.jobUser` | the table + the project                  |
-| `BigQuery.Query`                               | `roles/bigquery.dataViewer` + `roles/bigquery.jobUser` | the dataset's access list + the project  |
-| `SecretManager.ReadSecret`                     | `roles/secretmanager.secretAccessor`                   | the secret                               |
-| `SecretManager.WriteSecret`                    | `roles/secretmanager.secretVersionManager`             | the secret                               |
-| `SecretManager.ReadWriteSecret`                | both of the above                                      | the secret                               |
-| `KMS.Encrypt` / `Decrypt`                      | `roles/cloudkms.cryptoKeyEncrypter` / `Decrypter`      | the key                                  |
-| `CloudTasks.CreateTask`                        | `roles/cloudtasks.enqueuer`                            | the queue                                |
-| `Run.RunJob`                                   | `roles/run.jobsExecutorWithOverrides`                  | the job                                  |
-| `SQL.*`                                        | `roles/cloudsql.*`                                     | the project, conditioned on the instance |
+| Binding | Role | Granted on |
+| --- | --- | --- |
+| `Storage.ReadBucket` | `roles/storage.objectViewer` | the bucket |
+| `Storage.WriteBucket`, `ReadWriteBucket` | `roles/storage.objectUser` | the bucket |
+| `PubSub.WriteTopic` | `roles/pubsub.publisher` | the topic |
+| `PubSub.ReadSubscription` | `roles/pubsub.subscriber` | the subscription |
+| `Firestore.ReadDatabase` | `roles/datastore.viewer` | the project, conditioned on the database |
+| `Firestore.WriteDatabase`, `ReadWriteDatabase` | `roles/datastore.user` | the project, conditioned on the database |
+| `BigQuery.ReadTable` | `roles/bigquery.dataViewer` + `roles/bigquery.jobUser` | the table + the project |
+| `BigQuery.WriteTable` | `roles/bigquery.dataEditor` | the table |
+| `BigQuery.ReadWriteTable` | `roles/bigquery.dataEditor` + `roles/bigquery.jobUser` | the table + the project |
+| `BigQuery.Query` | `roles/bigquery.dataViewer` + `roles/bigquery.jobUser` | the dataset's access list + the project |
+| `SecretManager.ReadSecret` | `roles/secretmanager.secretAccessor` | the secret |
+| `SecretManager.WriteSecret` | `roles/secretmanager.secretVersionManager` | the secret |
+| `SecretManager.ReadWriteSecret` | both of the above | the secret |
+| `KMS.Encrypt` / `Decrypt` | `roles/cloudkms.cryptoKeyEncrypter` / `Decrypter` | the key |
+| `CloudTasks.CreateTask` | `roles/cloudtasks.enqueuer` | the queue |
+| `Run.RunJob` | `roles/run.jobsExecutorWithOverrides` | the job |
+| `SQL.*` | `roles/cloudsql.*` | the project, conditioned on the instance |
 
 ## How grants are scoped
 
@@ -132,7 +132,7 @@ A grant lands in the narrowest place GCP lets it, in this order:
    secrets, KMS keys, Cloud Tasks queues, Run jobs and services, and
    BigQuery tables all have one.
 2. **The dataset access list** for BigQuery datasets, which have no
-   `setIamPolicy`: the access list _is_ the dataset's policy, so
+   `setIamPolicy`: the access list *is* the dataset's policy, so
    Alchemy adds the account as an access entry.
 3. **The project policy under an IAM Condition** for services that
    have no per-resource policy but support conditions — Firestore,
@@ -158,7 +158,7 @@ from Firestore for a few minutes.
 
 ## Adding and removing
 
-The set of bindings you yield _is_ the desired IAM state. The host
+The set of bindings you yield *is* the desired IAM state. The host
 records every grant it made; on the next deploy, a grant no binding
 asks for any more is revoked from that resource — delete a `yield*` and
 the permission goes away. For an account Alchemy created, the project
@@ -188,7 +188,9 @@ export default class Api extends GCP.Function<Api>()(
   Effect.gen(function* () {
     const events = yield* GCP.PubSub.WriteTopic(topic);
     // ...
-  }).pipe(Effect.provide([GCP.PubSub.WriteTopicHttp])),
+  }).pipe(
+    Effect.provide([GCP.PubSub.WriteTopicHttp]),
+  ),
 ) {}
 ```
 
@@ -203,10 +205,11 @@ Bindings return the operation's real error union, so the failure modes
 are in the type rather than in a status-code comparison:
 
 ```typescript
-yield *
-  db
-    .create(`links/${code}`, { url })
-    .pipe(Effect.catchTag("GCP.Firestore.DocumentAlreadyExists", () => Effect.succeed(undefined)));
+yield* db.create(`links/${code}`, { url }).pipe(
+  Effect.catchTag("GCP.Firestore.DocumentAlreadyExists", () =>
+    Effect.succeed(undefined),
+  ),
+);
 ```
 
 `Forbidden`, `BadRequest`, and client-specific tags such as
@@ -222,18 +225,17 @@ Google calls your code. Each one is a contract in the source service
 plus an implementation layer for the kind of host, the same split AWS
 uses for `SQS.consumeQueueMessages` with Lambda or a server host:
 
-| Consume with                         | Contract                             | Push hosts (Service, Function)                  | Pull hosts (Job, WorkerPool)   |
-| ------------------------------------ | ------------------------------------ | ----------------------------------------------- | ------------------------------ |
-| `GCP.PubSub.consumeTopicMessages`    | `PubSub.TopicEventSource`            | `GCP.Run.TopicEventSource`                      | `GCP.Run.TopicPullEventSource` |
-| `GCP.Storage.consumeBucketEvents`    | `Storage.BucketEventSource`          | `Storage.BucketEventSourceLive` + a topic layer | same                           |
-| `GCP.CloudScheduler.consumeSchedule` | `CloudScheduler.ScheduleEventSource` | `GCP.Run.ScheduleEventSource`                   | —                              |
-| `GCP.Eventarc.consumeEvents`         | `Eventarc.EventSource`               | `GCP.Run.EventarcEventSource`                   | —                              |
+| Consume with | Contract | Push hosts (Service, Function) | Pull hosts (Job, WorkerPool) |
+| --- | --- | --- | --- |
+| `GCP.PubSub.consumeTopicMessages` | `PubSub.TopicEventSource` | `GCP.Run.TopicEventSource` | `GCP.Run.TopicPullEventSource` |
+| `GCP.Storage.consumeBucketEvents` | `Storage.BucketEventSource` | `Storage.BucketEventSourceLive` + a topic layer | same |
+| `GCP.CloudScheduler.consumeSchedule` | `CloudScheduler.ScheduleEventSource` | `GCP.Run.ScheduleEventSource` | — |
+| `GCP.Eventarc.consumeEvents` | `Eventarc.EventSource` | `GCP.Run.EventarcEventSource` | — |
 
 ```typescript
-yield *
-  GCP.PubSub.consumeTopicMessages(orders, (messages) =>
-    messages.pipe(Stream.runForEach(({ message }) => handle(message))),
-  );
+yield* GCP.PubSub.consumeTopicMessages(orders, (messages) =>
+  messages.pipe(Stream.runForEach(({ message }) => handle(message))),
+);
 // …provided with Effect.provide(GCP.Run.TopicEventSource)
 ```
 

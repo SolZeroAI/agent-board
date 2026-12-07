@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/tutorial/part-5
      upstream: website/src/content/docs/archil/tutorial/part-5.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 5: Testing
 
@@ -45,14 +45,10 @@ A new program sandbox can take a few seconds to answer:
 const run = (url: string, command: string) =>
   Effect.gen(function* () {
     const client = yield* HttpClient.HttpClient;
-    const res = yield* client
-      .execute(HttpClientRequest.post(`${url}/run`).pipe(HttpClientRequest.bodyText(command)))
-      .pipe(
-        Effect.flatMap((res) =>
-          res.status >= 500 ? Effect.fail(new Error(`HTTP ${res.status}`)) : Effect.succeed(res),
-        ),
-        Effect.retry({ schedule: Schedule.spaced("2 seconds"), times: 20 }),
-      );
+    const res = yield* client.execute(HttpClientRequest.post(`${url}/run`).pipe(HttpClientRequest.bodyText(command))).pipe(
+      Effect.flatMap((res) => (res.status >= 500 ? Effect.fail(new Error(`HTTP ${res.status}`)) : Effect.succeed(res))),
+      Effect.retry({ schedule: Schedule.spaced("2 seconds"), times: 20 }),
+    );
     return (yield* res.json) as { stdout: string; exitCode: number };
   });
 ```

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/ci
      upstream: website/src/content/docs/environments/ci.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # CI
 
@@ -107,21 +107,21 @@ By the end you'll have:
 
 > Interactive `DeployWorkflow` widget; see the live page for its rendered output.
 
-:::note[STAGE Variable Logic]
-The `STAGE` environment variable is computed from the GitHub event:
+   :::note[STAGE Variable Logic]
+   The `STAGE` environment variable is computed from the GitHub event:
 
-```yaml
-env:
-  STAGE: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || (github.ref == 'refs/heads/main' && 'prod' || github.ref_name) }}
-```
+   ```yaml
+   env:
+     STAGE: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || (github.ref == 'refs/heads/main' && 'prod' || github.ref_name) }}
+   ```
 
-- Pull request events → `pr-{number}`
-- Pushes to `main` → `prod`
-- Other branches → the branch name
+   - Pull request events → `pr-{number}`
+   - Pushes to `main` → `prod`
+   - Other branches → the branch name
 
-The cleanup job includes a safety check to prevent accidental destruction
-of the production environment.
-:::
+   The cleanup job includes a safety check to prevent accidental destruction
+   of the production environment.
+   :::
 
 3. **Add provider credentials**
 
@@ -218,7 +218,10 @@ import * as Redacted from "effect/Redacted";
 export default Alchemy.Stack(
   "github",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), GitHub.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      GitHub.providers(),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -288,7 +291,7 @@ A few details worth knowing:
 `Cloudflare.state()` keeps the state-store worker's bearer token in
 the account-wide [Cloudflare Secrets Store](https://developers.cloudflare.com/secrets-store/).
 On every CI run Alchemy reads that secret back by uploading a
-short-lived edge-preview worker that _binds_ the secret — and
+short-lived edge-preview worker that *binds* the secret — and
 binding a Secrets Store secret to a worker (even an ephemeral
 preview) requires the **`Secrets Store Write`** permission, not
 just `Read`. `Read` is only enough to enumerate the store via
@@ -344,7 +347,10 @@ import * as Redacted from "effect/Redacted";
 export default Alchemy.Stack(
   "github",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), GitHub.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      GitHub.providers(),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -443,7 +449,10 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "github",
   {
-    providers: Layer.mergeAll(AWS.providers(), GitHub.providers()),
+    providers: Layer.mergeAll(
+      AWS.providers(),
+      GitHub.providers(),
+    ),
   },
   Effect.gen(function* () {
     const oidc = yield* AWS.IAM.OpenIDConnectProvider("GitHubOidc", {
@@ -469,16 +478,20 @@ export default Alchemy.Stack(
             Action: ["sts:AssumeRoleWithWebIdentity"],
             Condition: {
               StringEquals: {
-                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:aud":
+                  "sts.amazonaws.com",
               },
               StringLike: {
-                "token.actions.githubusercontent.com:sub": "repo:your-org/your-repo:*",
+                "token.actions.githubusercontent.com:sub":
+                  "repo:your-org/your-repo:*",
               },
             },
           },
         ],
       },
-      managedPolicyArns: ["arn:aws:iam::aws:policy/AdministratorAccess"],
+      managedPolicyArns: [
+        "arn:aws:iam::aws:policy/AdministratorAccess",
+      ],
     });
 
     const region = yield* AWS.Region;

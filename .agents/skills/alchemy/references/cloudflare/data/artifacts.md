@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/artifacts
      upstream: website/src/content/docs/cloudflare/data/artifacts.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Store Git Repos with Artifacts
 
@@ -14,7 +14,7 @@ repo and hands back a clone URL plus a token.
 ## Declare the namespace
 
 An Artifacts namespace is the container for your repos. It's
-_implicit_ — nothing to provision — so the resource is just a
+*implicit* — nothing to provision — so the resource is just a
 binding marker. Repos are created at runtime through the binding.
 
 ```typescript

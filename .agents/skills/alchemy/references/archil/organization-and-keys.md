@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/organization-and-keys
      upstream: website/src/content/docs/archil/organization-and-keys.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organization and keys
 
@@ -13,20 +13,20 @@ Everything you create on Archil belongs to a personal account or an **organizati
 Inside it, each region keeps its own disks and sandboxes, and an API key works in one region only.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization · one bill" },
-{ id: "use1", label: "aws-us-east-1", type: "region", parent: "org" },
-{ id: "dataset", label: "Dataset", type: "disk", parent: "use1" },
-{ id: "home", label: "user-42", type: "disk", parent: "use1" },
-{ id: "api", label: "Api", type: "sandbox", parent: "use1" },
-{ id: "euw1", label: "aws-eu-west-1", type: "region", parent: "org", side: true },
-{ id: "archive", label: "Archive", type: "disk", parent: "euw1" },
-]}
-scopes={[
-{ on: "use1", label: "API key key-…" },
-{ on: "dataset", label: "disk user" },
-]}
-caption="An API key reaches everything in one region of one organization. A disk user reaches one disk, so a host holding it can't touch any other."
+  nodes={[
+    { id: "org", label: "acme", type: "organization · one bill" },
+    { id: "use1", label: "aws-us-east-1", type: "region", parent: "org" },
+    { id: "dataset", label: "Dataset", type: "disk", parent: "use1" },
+    { id: "home", label: "user-42", type: "disk", parent: "use1" },
+    { id: "api", label: "Api", type: "sandbox", parent: "use1" },
+    { id: "euw1", label: "aws-eu-west-1", type: "region", parent: "org", side: true },
+    { id: "archive", label: "Archive", type: "disk", parent: "euw1" },
+  ]}
+  scopes={[
+    { on: "use1", label: "API key key-…" },
+    { on: "dataset", label: "disk user" },
+  ]}
+  caption="An API key reaches everything in one region of one organization. A disk user reaches one disk, so a host holding it can't touch any other."
 />
 
 ## Store your key in a profile
@@ -60,7 +60,7 @@ Archil has no tags, so Alchemy tells stages apart by name. Each stage's disks an
 Archil can't scope an API key, and only creates new ones from a console session, so a deployed host never gets a key of its own. Bindings that touch one disk give their host a **disk user** instead: an S3 key pair for `ReadDisk`, `WriteDisk` and `ReadWriteDisk`, or a mount token for `MountDisk` on your own hosts. Archil checks each one, and destroying the Stack removes them.
 
 ```typescript
-const files = yield * Archil.ReadDisk(Dataset);
+const files = yield* Archil.ReadDisk(Dataset);
 ```
 
 Bindings that call the control plane (`ExecDisk`, `CreateDisk`, `BranchDisk`, `CreateSandbox`, `ConnectSandbox`, `CreateImage`) run with the key you deploy with. Rotate it in the console and redeploy.

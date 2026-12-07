@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/security/access-control
      upstream: website/src/content/docs/modal/security/access-control.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Access control
 
@@ -11,15 +11,15 @@ A Modal Function or Server calls Modal as its own container, over the API socket
 ## A binding reaches only its environment
 
 <Tree
-nodes={[
-{ id: "ws", label: "acme", type: "workspace", icon: "brand:modal" },
-{ id: "prod", label: "Production", type: "environment", parent: "ws", icon: "folder" },
-{ id: "coder", label: "Coder", type: "app", parent: "prod", icon: "app-window" },
-{ id: "weights", label: "Weights", type: "Volume", parent: "prod", icon: "hard-drive" },
-{ id: "dev", label: "Dev", type: "environment", parent: "ws", side: true, tone: "muted", icon: "folder" },
-]}
-scopes={[{ on: "prod", label: "Api's service user · contributor" }]}
-caption="The Worker Api binds a Sandbox in Coder, so its service user is a contributor in Production and nothing else. It can't touch Dev."
+  nodes={[
+    { id: "ws", label: "acme", type: "workspace", icon: "brand:modal" },
+    { id: "prod", label: "Production", type: "environment", parent: "ws", icon: "folder" },
+    { id: "coder", label: "Coder", type: "app", parent: "prod", icon: "app-window" },
+    { id: "weights", label: "Weights", type: "Volume", parent: "prod", icon: "hard-drive" },
+    { id: "dev", label: "Dev", type: "environment", parent: "ws", side: true, tone: "muted", icon: "folder" },
+  ]}
+  scopes={[{ on: "prod", label: "Api's service user · contributor" }]}
+  caption="The Worker Api binds a Sandbox in Coder, so its service user is a contributor in Production and nothing else. It can't touch Dev."
 />
 
 ## Restrict an environment
@@ -67,11 +67,7 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "App",
   {
-    providers: Layer.mergeAll(
-      Cloudflare.providers(),
-      Modal.providers(),
-      Modal.DeployerHostIdentity,
-    ),
+    providers: Layer.mergeAll(Cloudflare.providers(), Modal.providers(), Modal.DeployerHostIdentity),
   },
   Effect.gen(function* () {
     return {};
@@ -84,8 +80,8 @@ Hosts then act with your token's workspace-wide access, not just the roles their
 ## Who may call RPC methods
 
 ```typescript
-const embed = yield * Modal.InvokeFunction(Embed);
-const api = yield * Modal.FetchServer(Api);
+const embed = yield* Modal.InvokeFunction(Embed);
+const api = yield* Modal.FetchServer(Api);
 ```
 
 Each binding mints its own key for that caller and target. The caller keeps the key as a secret, the target keeps only its SHA-256, and every RPC call carries the key. A Function or Server answers RPC calls only from callers whose binding issued a key, so anything else in the workspace, including code with Modal access, gets `401`.
@@ -103,7 +99,7 @@ A program with `restrictModalAccess` can't call Modal as its container. Its bind
 ## Share one port with a token
 
 ```typescript
-const { url, token } = yield * sandbox.connectToken({ port: 8080, userMetadata: user });
+const { url, token } = yield* sandbox.connectToken({ port: 8080, userMetadata: user });
 ```
 
 The token opens that port only.

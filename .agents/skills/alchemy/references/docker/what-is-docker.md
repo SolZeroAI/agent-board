@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/what-is-docker
      upstream: website/src/content/docs/docker/what-is-docker.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Docker?
 
@@ -11,31 +11,31 @@ Docker packages a program with everything it needs to run, its runtime, librarie
 Take one small app: an `api` container that talks to Postgres, which keeps its data on a volume. Your `docker` CLI reaches an engine through a context. The engine holds the images, runs each one as a container, connects the two on a network where they find each other by name, and keeps the volume outside any container.
 
 <Tree
-areas={["cli engine"]}
-phoneAreas={["engine", "cli"]}
-colGap={3.5}
-nodes={[
-{ id: "cli", label: "docker", type: "CLI", icon: "square-terminal" },
-{
-id: "engine", label: "dockerd", type: "engine · local or ssh://vps", icon: "brand:docker", colGap: 3,
-areas: ["vol net net", "vol pgImage apiImage"],
-phoneAreas: ["net net", "pgImage apiImage", "vol vol"],
-},
-{ id: "net", label: "app-network", type: "network", parent: "engine", dashed: true, icon: "network", areas: ["pg api"], phoneAreas: ["pg api"], colGap: 3 },
-{ id: "pg", label: "postgres", type: "container", parent: "net", tone: "accent", icon: "brand:postgresql" },
-{ id: "api", label: "api", type: "container", parent: "net", icon: "server" },
-{ id: "pgImage", label: "postgres:18", type: "image", parent: "engine", icon: "package" },
-{ id: "apiImage", label: "acme/api", type: "image · built", parent: "engine", icon: "package" },
-{ id: "vol", label: "pgdata", type: "volume", parent: "engine", icon: "hard-drive" },
-]}
-links={[
-{ from: "cli", to: "engine", label: "context" },
-{ from: "api", to: "pg", label: ":5432" },
-{ from: "pg", to: "pgImage", label: "runs" },
-{ from: "api", to: "apiImage", label: "runs" },
-{ from: "pg", to: "vol", label: "mounts" },
-]}
-caption="A context points the CLI at one engine. The engine holds images, containers, networks and volumes. There's no account and no region: the engine is the boundary, and nothing on it is visible from another engine."
+  areas={["cli engine"]}
+  phoneAreas={["engine", "cli"]}
+  colGap={3.5}
+  nodes={[
+    { id: "cli", label: "docker", type: "CLI", icon: "square-terminal" },
+    {
+      id: "engine", label: "dockerd", type: "engine · local or ssh://vps", icon: "brand:docker", colGap: 3,
+      areas: ["vol net net", "vol pgImage apiImage"],
+      phoneAreas: ["net net", "pgImage apiImage", "vol vol"],
+    },
+    { id: "net", label: "app-network", type: "network", parent: "engine", dashed: true, icon: "network", areas: ["pg api"], phoneAreas: ["pg api"], colGap: 3 },
+    { id: "pg", label: "postgres", type: "container", parent: "net", tone: "accent", icon: "brand:postgresql" },
+    { id: "api", label: "api", type: "container", parent: "net", icon: "server" },
+    { id: "pgImage", label: "postgres:18", type: "image", parent: "engine", icon: "package" },
+    { id: "apiImage", label: "acme/api", type: "image · built", parent: "engine", icon: "package" },
+    { id: "vol", label: "pgdata", type: "volume", parent: "engine", icon: "hard-drive" },
+  ]}
+  links={[
+    { from: "cli", to: "engine", label: "context" },
+    { from: "api", to: "pg", label: ":5432" },
+    { from: "pg", to: "pgImage", label: "runs" },
+    { from: "api", to: "apiImage", label: "runs" },
+    { from: "pg", to: "vol", label: "mounts" },
+  ]}
+  caption="A context points the CLI at one engine. The engine holds images, containers, networks and volumes. There's no account and no region: the engine is the boundary, and nothing on it is visible from another engine."
 />
 
 ## Engines and contexts
@@ -45,7 +45,7 @@ The **Docker engine** (`dockerd`) is the background service that builds images a
 The `docker` command talks to one engine at a time, and a **context** names which: the local socket, a server over SSH, or a TCP endpoint with TLS. There's no account or token. Whoever can reach an engine's socket can do anything on it.
 
 ```typescript title="alchemy.run.ts"
-const vps = yield * Docker.Context("vps", { docker: "host=ssh://deploy@example.com" });
+const vps = yield* Docker.Context("vps", { docker: "host=ssh://deploy@example.com" });
 ```
 
 [Podman](https://podman.io) runs the same images through a Docker-compatible CLI, so it works here too.
@@ -59,8 +59,8 @@ An **image** is a read-only filesystem plus the command to run. A **Dockerfile**
 An image is named by a repository and a **tag**, like `postgres:18-alpine`. A tag can move to a new image; a **digest** (`sha256:…`) names exactly one. Build an image from a Dockerfile, or pull one that already exists:
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Docker.Image("api", { name: "acme/api", build: { context: "./api" } });
-const postgres = yield * Docker.RemoteImage("postgres", { name: "postgres", tag: "18-alpine" });
+const api = yield* Docker.Image("api", { name: "acme/api", build: { context: "./api" } });
+const postgres = yield* Docker.RemoteImage("postgres", { name: "postgres", tag: "18-alpine" });
 ```
 
 See [Build images](/docker/build-images) and [Pull & mirror images](/docker/remote-images).
@@ -76,13 +76,11 @@ See [Registries & credentials](/docker/registries) and [Images on cloud runtimes
 A **container** is a running image: a process with its own filesystem, network and resource limits, isolated from the rest of the machine. Its filesystem is a thin writable layer on top of the image, and it's gone when the container is removed.
 
 ```typescript title="alchemy.run.ts"
-const db =
-  yield *
-  Docker.Container("postgres", {
-    image: postgres,
-    ports: [{ external: 15432, internal: 5432 }],
-    start: true,
-  });
+const db = yield* Docker.Container("postgres", {
+  image: postgres,
+  ports: [{ external: 15432, internal: 5432 }],
+  start: true,
+});
 ```
 
 A container **publishes** a port to make it reachable from the machine, here `localhost:15432`.

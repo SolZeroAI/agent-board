@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/contributions
      upstream: website/src/content/docs/infrastructure-as-code/contributions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Provider Contributions
 
@@ -182,12 +182,12 @@ optional, and `alchemy state` reports the ones a store doesn't have:
 +};
 ```
 
-| Operation   | Runs for                    |
-| ----------- | --------------------------- |
-| `bootstrap` | `alchemy state bootstrap`   |
-| `teardown`  | `alchemy state teardown`    |
-| `logs`      | `alchemy state logs`        |
-| `tailLogs`  | `alchemy state logs --tail` |
+| Operation   | Runs for                     |
+| ----------- | ---------------------------- |
+| `bootstrap` | `alchemy state bootstrap`    |
+| `teardown`  | `alchemy state teardown`     |
+| `logs`      | `alchemy state logs`         |
+| `tailLogs`  | `alchemy state logs --tail`  |
 
 Each operation receives the store's options spread into its input, as in
 `bootstrap: ({ name, force }) => ...`, and Alchemy provides the

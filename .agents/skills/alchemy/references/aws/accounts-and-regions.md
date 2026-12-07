@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/accounts-and-regions
      upstream: website/src/content/docs/aws/accounts-and-regions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Accounts and regions
 
@@ -15,70 +15,62 @@ An AWS account holds resources, the identities that may use them, and the bill f
 So accounts are how you keep environments apart. Put production in an account of its own. Give staging, shared development and, if you like, each engineer their own accounts too. A mistake in development then can't reach production data, because no policy in the development account can name it.
 
 <Tree
-nodes={[
-{ id: "root", label: "Root", type: "organization" },
-{ id: "mgmt", label: "management", type: "pays the bill", parent: "root", tone: "accent", side: true },
-{ id: "workloads", label: "Workloads", type: "OU", parent: "root" },
-{ id: "sandbox", label: "Sandbox", type: "OU", parent: "root", side: true },
-{ id: "prodOu", label: "Prod", type: "OU", parent: "workloads" },
-{ id: "nonprod", label: "Non-prod", type: "OU", parent: "workloads" },
-{ id: "prod", label: "prod", type: "account", parent: "prodOu" },
-{ id: "staging", label: "staging", type: "account", parent: "nonprod" },
-{ id: "dev", label: "dev", type: "account", parent: "nonprod" },
-{ id: "sam", label: "sam", type: "account", parent: "sandbox" },
-]}
-scopes={[{ on: "workloads", label: "SCP DenyOtherRegions" }]}
-caption="An organization is a tree: OUs hold accounts and other OUs. A policy attached to an OU applies to every account inside it, so the Workloads accounts can only use the regions it allows."
+  nodes={[
+    { id: "root", label: "Root", type: "organization" },
+    { id: "mgmt", label: "management", type: "pays the bill", parent: "root", tone: "accent", side: true },
+    { id: "workloads", label: "Workloads", type: "OU", parent: "root" },
+    { id: "sandbox", label: "Sandbox", type: "OU", parent: "root", side: true },
+    { id: "prodOu", label: "Prod", type: "OU", parent: "workloads" },
+    { id: "nonprod", label: "Non-prod", type: "OU", parent: "workloads" },
+    { id: "prod", label: "prod", type: "account", parent: "prodOu" },
+    { id: "staging", label: "staging", type: "account", parent: "nonprod" },
+    { id: "dev", label: "dev", type: "account", parent: "nonprod" },
+    { id: "sam", label: "sam", type: "account", parent: "sandbox" },
+  ]}
+  scopes={[{ on: "workloads", label: "SCP DenyOtherRegions" }]}
+  caption="An organization is a tree: OUs hold accounts and other OUs. A policy attached to an OU applies to every account inside it, so the Workloads accounts can only use the regions it allows."
 />
 
 An **organization** groups those accounts under one payer, the **management account**. Under its **root** sit **organizational units** (OUs), which hold accounts and other OUs, so you can shape it like your teams and environments. Declare the tree from a Stack deployed to the management account:
 
 ```typescript title="alchemy.run.ts"
-const root = yield * AWS.Organizations.Root("Root", {});
-const workloads =
-  yield *
-  AWS.Organizations.OrganizationalUnit("Workloads", {
-    parentId: root.rootId,
-    name: "workloads",
-  });
-const prod =
-  yield *
-  AWS.Organizations.Account("Prod", {
-    name: "prod",
-    email: "aws-prod@example.com",
-    parentId: workloads.ouId,
-  });
+const root = yield* AWS.Organizations.Root("Root", {});
+const workloads = yield* AWS.Organizations.OrganizationalUnit("Workloads", {
+  parentId: root.rootId,
+  name: "workloads",
+});
+const prod = yield* AWS.Organizations.Account("Prod", {
+  name: "prod",
+  email: "aws-prod@example.com",
+  parentId: workloads.ouId,
+});
 ```
 
 A **service control policy** (SCP) attached to an OU caps what every account below it may do, whatever those accounts' own IAM policies say. Turn SCPs on for the root once, then attach one:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  AWS.Organizations.RootPolicyType("ScpEnabled", {
-    rootId: root.rootId,
-    policyType: "SERVICE_CONTROL_POLICY",
-  });
-const denyRegions =
-  yield *
-  AWS.Organizations.Policy("DenyOtherRegions", {
-    type: "SERVICE_CONTROL_POLICY",
-    document: {
-      Version: "2012-10-17",
-      Statement: [
-        {
-          Effect: "Deny",
-          NotAction: ["iam:*", "organizations:*", "sts:*"],
-          Resource: "*",
-          Condition: { StringNotEquals: { "aws:RequestedRegion": ["us-east-1", "us-west-2"] } },
-        },
-      ],
-    },
-  });
-yield *
-  AWS.Organizations.PolicyAttachment("DenyRegionsOnWorkloads", {
-    policyId: denyRegions.policyId,
-    targetId: workloads.ouId,
-  });
+yield* AWS.Organizations.RootPolicyType("ScpEnabled", {
+  rootId: root.rootId,
+  policyType: "SERVICE_CONTROL_POLICY",
+});
+const denyRegions = yield* AWS.Organizations.Policy("DenyOtherRegions", {
+  type: "SERVICE_CONTROL_POLICY",
+  document: {
+    Version: "2012-10-17",
+    Statement: [
+      {
+        Effect: "Deny",
+        NotAction: ["iam:*", "organizations:*", "sts:*"],
+        Resource: "*",
+        Condition: { StringNotEquals: { "aws:RequestedRegion": ["us-east-1", "us-west-2"] } },
+      },
+    ],
+  },
+});
+yield* AWS.Organizations.PolicyAttachment("DenyRegionsOnWorkloads", {
+  policyId: denyRegions.policyId,
+  targetId: workloads.ouId,
+});
 ```
 
 People sign in once, through **IAM Identity Center**, and pick the account and role they want to work in.
@@ -126,7 +118,7 @@ export AWS_REGION=eu-west-1
 Read the current region inside your Stack when another resource needs it:
 
 ```typescript title="alchemy.run.ts"
-const region = yield * AWS.Region;
+const region = yield* AWS.Region;
 ```
 
 ## Availability Zones spread a region out

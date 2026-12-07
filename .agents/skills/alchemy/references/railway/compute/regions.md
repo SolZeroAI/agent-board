@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/compute/regions
      upstream: website/src/content/docs/railway/compute/regions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Regions
 
@@ -43,12 +43,10 @@ Postgres `region` is shared by the service instance and its Volume.
 Changing it **replaces** Postgres.
 
 ```typescript
-const db =
-  yield *
-  Railway.Postgres("Db", {
-    project: site,
-    region: "us-west2",
-  });
+const db = yield* Railway.Postgres("Db", {
+  project: site,
+  region: "us-west2",
+});
 ```
 
 ## Volumes stay in the region
@@ -57,13 +55,11 @@ A Volume is created in one region. Changing `region` replaces the
 Volume. Attach it to a Service in the same region.
 
 ```typescript
-const data =
-  yield *
-  Railway.Volume("Data", {
-    project: site,
-    mountPath: "/data",
-    region: "us-west2",
-  });
+const data = yield* Railway.Volume("Data", {
+  project: site,
+  mountPath: "/data",
+  region: "us-west2",
+});
 ```
 
 ## Bucket regions
@@ -71,22 +67,20 @@ const data =
 Buckets speak S3. Their region codes are short:
 
 ```typescript
-const data =
-  yield *
-  Railway.Bucket("Data", {
-    project: site,
-    region: "sjc",
-  });
+const data = yield* Railway.Bucket("Data", {
+  project: site,
+  region: "sjc",
+});
 ```
 
 Default is `sjc`. Changing `region` replaces the Bucket.
 
-| Code  | Location                  |
-| ----- | ------------------------- |
+| Code | Location |
+| --- | --- |
 | `sjc` | San Jose, California (US) |
-| `iad` | Ashburn, Virginia (US)    |
-| `ams` | Amsterdam, Netherlands    |
-| `sin` | Singapore                 |
+| `iad` | Ashburn, Virginia (US) |
+| `ams` | Amsterdam, Netherlands |
+| `sin` | Singapore |
 
 ## Service region codes
 
@@ -95,13 +89,13 @@ what Railway published as of 2026. See
 [Railway regions](https://docs.railway.com/reference/regions) for
 the live set.
 
-| Code              | Location               |
-| ----------------- | ---------------------- |
-| `us-west1`        | Oregon, USA            |
-| `us-west2`        | California, USA        |
-| `us-east4`        | Virginia, USA          |
-| `europe-west4`    | Amsterdam, Netherlands |
-| `asia-southeast1` | Singapore              |
+| Code | Location |
+| --- | --- |
+| `us-west1` | Oregon, USA |
+| `us-west2` | California, USA |
+| `us-east4` | Virginia, USA |
+| `europe-west4` | Amsterdam, Netherlands |
+| `asia-southeast1` | Singapore |
 
 ## Where next
 

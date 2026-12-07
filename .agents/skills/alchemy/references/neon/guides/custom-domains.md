@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/guides/custom-domains
      upstream: website/src/content/docs/neon/guides/custom-domains.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom domains
 
@@ -28,12 +28,10 @@ Inside your stack, using an existing `api` Function:
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const domain =
-  yield *
-  Neon.CustomDomain("ApiDomain", {
-    function: api,
-    hostname: "api.example.com",
-  });
+const domain = yield* Neon.CustomDomain("ApiDomain", {
+  function: api,
+  hostname: "api.example.com",
+});
 ```
 
 Return `domain.cnameTarget` in the stack outputs so the DNS operator can copy the
@@ -46,13 +44,11 @@ For a Website, use its `domain` prop instead of declaring a second registration
 for the same hostname:
 
 ```typescript
-const site =
-  yield *
-  Neon.Website.Vite("Web", {
-    branch,
-    rootDir: "./web",
-    domain: "app.example.com",
-  });
+const site = yield* Neon.Website.Vite("Web", {
+  branch,
+  rootDir: "./web",
+  domain: "app.example.com",
+});
 ```
 
 The live Website exposes the registration as `site.domain` and its target as
@@ -64,13 +60,13 @@ or HTTPS is ready.
 
 At your DNS provider, configure:
 
-| Field  | Value                                                        |
-| ------ | ------------------------------------------------------------ |
-| Type   | `CNAME`                                                      |
-| Name   | `api` or `api.example.com`, according to the provider's UI   |
+| Field | Value |
+| --- | --- |
+| Type | `CNAME` |
+| Name | `api` or `api.example.com`, according to the provider's UI |
 | Target | The exact `cnameTarget` output, without `https://` or a path |
-| Proxy  | Disabled / DNS-only; on Cloudflare this is the grey cloud    |
-| TTL    | Your DNS provider's normal value                             |
+| Proxy | Disabled / DNS-only; on Cloudflare this is the grey cloud |
+| TTL | Your DNS provider's normal value |
 
 After reviewing their ownership, remove conflicting A, AAAA, or CNAME records for
 that hostname. A proxy can prevent Neon validation even when the browser appears
@@ -81,13 +77,11 @@ publish the CNAME for you. Pass the DNS host as `dns`, and keep Cloudflare recor
 DNS-only (the default):
 
 ```typescript
-const site =
-  yield *
-  Neon.Website.Vite("Web", {
-    branch,
-    rootDir: "./web",
-    domain: { name: "app.example.com", dns: Cloudflare.DNS.Adapter() },
-  });
+const site = yield* Neon.Website.Vite("Web", {
+  branch,
+  rootDir: "./web",
+  domain: { name: "app.example.com", dns: Cloudflare.DNS.Adapter() },
+});
 ```
 
 See [DNS Adapters](/infrastructure-as-code/dns-adapters).
@@ -113,12 +107,12 @@ Functions → Custom Domains**. Check the target Function, DNS status, and any
 reported reason. The resource also exposes `status`, `dnsStatus`, `bindingStatus`,
 and `statusReason` when returned by Neon.
 
-| Reported problem                      | Action                                                                                              |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cname-not-pointing-at-edge`          | Correct the target, disable DNS proxying, remove conflicts, and allow propagation                   |
-| `caa-blocks-lets-encrypt`             | Review CAA on the hostname and its parent domains; authorize Let's Encrypt                          |
-| `binding-missing`                     | Verify the intended Function still exists; contact Neon Support if internal routing remains missing |
-| Hostname already registered elsewhere | Resolve ownership of the existing mapping; do not bypass it with blanket adoption                   |
+| Reported problem | Action |
+| --- | --- |
+| `cname-not-pointing-at-edge` | Correct the target, disable DNS proxying, remove conflicts, and allow propagation |
+| `caa-blocks-lets-encrypt` | Review CAA on the hostname and its parent domains; authorize Let's Encrypt |
+| `binding-missing` | Verify the intended Function still exists; contact Neon Support if internal routing remains missing |
+| Hostname already registered elsewhere | Resolve ownership of the existing mapping; do not bypass it with blanket adoption |
 
 ## Verify HTTPS and application behavior
 

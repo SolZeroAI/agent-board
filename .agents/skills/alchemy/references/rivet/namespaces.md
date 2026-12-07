@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/namespaces
      upstream: website/src/content/docs/rivet/namespaces.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Control planes and namespaces
 
@@ -11,17 +11,17 @@ Everything a Rivet app has lives on a **control plane**: every instance's data, 
 A control plane is divided into **namespaces**. Each namespace has its own pools and its own instances, so the same class in two namespaces is two separate sets of instances.
 
 <Tree
-nodes={[
-{ id: "cp", label: "Control plane", type: "RivetHetzner.ServerControlPlane" },
-{ id: "dev", label: "dev", type: "namespace", parent: "cp" },
-{ id: "prod", label: "prod", type: "namespace", parent: "cp" },
-{ id: "devPool", label: "Default", type: "pool", parent: "dev" },
-{ id: "devLobby", label: "lobby", type: "Room", parent: "dev", dashed: true },
-{ id: "prodPool", label: "Default", type: "pool", parent: "prod" },
-{ id: "prodServices", label: "services", type: "pool", parent: "prod" },
-{ id: "prodLobby", label: "lobby", type: "Room", parent: "prod", dashed: true },
-]}
-caption="One control plane, two namespaces. The dev lobby and the prod lobby are two instances that never meet, and each namespace has its own pools."
+  nodes={[
+    { id: "cp", label: "Control plane", type: "RivetHetzner.ServerControlPlane" },
+    { id: "dev", label: "dev", type: "namespace", parent: "cp" },
+    { id: "prod", label: "prod", type: "namespace", parent: "cp" },
+    { id: "devPool", label: "Default", type: "pool", parent: "dev" },
+    { id: "devLobby", label: "lobby", type: "Room", parent: "dev", dashed: true },
+    { id: "prodPool", label: "Default", type: "pool", parent: "prod" },
+    { id: "prodServices", label: "services", type: "pool", parent: "prod" },
+    { id: "prodLobby", label: "lobby", type: "Room", parent: "prod", dashed: true },
+  ]}
+  caption="One control plane, two namespaces. The dev lobby and the prod lobby are two instances that never meet, and each namespace has its own pools."
 />
 
 ## A namespace for every stage

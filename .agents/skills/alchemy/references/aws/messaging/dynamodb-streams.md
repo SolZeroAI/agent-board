@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/messaging/dynamodb-streams
      upstream: website/src/content/docs/aws/messaging/dynamodb-streams.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # DynamoDB Streams
 
@@ -13,17 +13,17 @@ A DynamoDB Stream is a table's own change log. Every insert, update and delete b
 The table writes the record as part of the change, so there's no second write to forget or to fail. Records for one item stay in order. Records for different items may be read in parallel.
 
 <Log
-lanes={[
-{
-id: "stream",
-label: "Orders",
-type: "table stream",
-records: ["INSERT #1", "MODIFY #1", "INSERT #2", "MODIFY #2", "REMOVE #1"],
-},
-]}
-cursors={[{ lane: "stream", at: 3, label: "Indexer" }]}
-writer="every write"
-caption="Every write to the table appends a change record, as part of the write. Records for one item stay in order, and the consumer reads them shortly after."
+  lanes={[
+    {
+      id: "stream",
+      label: "Orders",
+      type: "table stream",
+      records: ["INSERT #1", "MODIFY #1", "INSERT #2", "MODIFY #2", "REMOVE #1"],
+    },
+  ]}
+  cursors={[{ lane: "stream", at: 3, label: "Indexer" }]}
+  writer="every write"
+  caption="Every write to the table appends a change record, as part of the write. Records for one item stay in order, and the consumer reads them shortly after."
 />
 
 Each record says what happened, `INSERT`, `MODIFY` or `REMOVE`, the item's keys, and, depending on the stream's **view type**, the item as it was before, after, or both.
@@ -57,7 +57,7 @@ There's nothing to turn on first. Deploy enables the stream on the table, create
 By default a record carries the item's keys. Ask for the item itself with `streamViewType`:
 
 ```typescript title="src/indexer.ts"
-yield * AWS.DynamoDB.consumeTableChanges(orders, { streamViewType: "NEW_AND_OLD_IMAGES" }, handle);
+yield* AWS.DynamoDB.consumeTableChanges(orders, { streamViewType: "NEW_AND_OLD_IMAGES" }, handle);
 ```
 
 `NEW_IMAGE` carries the item after the change, `OLD_IMAGE` before it, and `NEW_AND_OLD_IMAGES` both, which lets a consumer see exactly which attributes changed. Pick the smallest one your consumer needs.
@@ -70,7 +70,7 @@ The images are in DynamoDB's attribute format. Type the event with your item's s
     event.Records,
     (record) => Console.log(record.dynamodb.NewImage?.total.N ?? "(deleted)"),
     { discard: true },
-  );
+  )
 ```
 
 ## Start from the right place
@@ -78,12 +78,11 @@ The images are in DynamoDB's attribute format. Type the event with your item's s
 A new subscription starts with changes made after it exists, `startingPosition: "LATEST"`. To process what the stream still holds from the last 24 hours, start from `"TRIM_HORIZON"`:
 
 ```typescript title="src/indexer.ts"
-yield *
-  AWS.DynamoDB.consumeTableChanges(
-    orders,
-    { streamViewType: "NEW_IMAGE", startingPosition: "TRIM_HORIZON", batchSize: 10 },
-    handle,
-  );
+yield* AWS.DynamoDB.consumeTableChanges(
+  orders,
+  { streamViewType: "NEW_IMAGE", startingPosition: "TRIM_HORIZON", batchSize: 10 },
+  handle,
+);
 ```
 
 `batchSize` caps the records per invocation. Larger batches cost fewer invocations. Smaller ones retry less work when one fails.
@@ -104,7 +103,7 @@ Report the first record that failed instead, and Lambda keeps everything before 
       );
       if (!ok) return { batchItemFailures: [{ itemIdentifier: record.dynamodb.SequenceNumber! }] };
     }
-  });
+  })
 ```
 
 A record that can never succeed blocks the stream for its items until it expires. Catch errors that retrying won't fix, and move on.

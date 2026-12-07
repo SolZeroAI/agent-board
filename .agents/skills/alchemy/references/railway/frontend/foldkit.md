@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/frontend/foldkit
      upstream: website/src/content/docs/railway/frontend/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Foldkit
 
@@ -234,11 +234,9 @@ Pass a hostname to attach a
 `url` becomes `https://{domain}`.
 
 ```typescript
-const site =
-  yield *
-  Railway.Website.Foldkit("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Railway.Website.Foldkit("Web", {
+  domain: "app.example.com",
+});
 ```
 
 ## Where next

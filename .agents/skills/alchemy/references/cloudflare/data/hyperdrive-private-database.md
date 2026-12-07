@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/hyperdrive-private-database
      upstream: website/src/content/docs/cloudflare/data/hyperdrive-private-database.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Private database (Workers VPC)
 
@@ -295,16 +295,15 @@ Hyperdrive, the VPC Service, and the tunnel.
 a database your machine can reach:
 
 ```typescript
-yield *
-  Cloudflare.Hyperdrive.Connection("Hyperdrive", {
-    origin: {/* ... */},
-    dev: {
-      scheme: "postgres",
-      host: "localhost",
-      port: 5432,
-      database: "app",
-      user: "postgres",
-      password: Redacted.make("postgres"),
-    },
-  });
+yield* Cloudflare.Hyperdrive.Connection("Hyperdrive", {
+  origin: { /* ... */ },
+  dev: {
+    scheme: "postgres",
+    host: "localhost",
+    port: 5432,
+    database: "app",
+    user: "postgres",
+    password: Redacted.make("postgres"),
+  },
+});
 ```

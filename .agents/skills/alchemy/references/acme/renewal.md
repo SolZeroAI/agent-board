@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/renewal
      upstream: website/src/content/docs/acme/renewal.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Renewal & revocation
 
@@ -53,15 +53,15 @@ credentials before the old certificate expires.
 
 ## Understand which changes issue again
 
-| Change                                      | Result                                                         |
-| ------------------------------------------- | -------------------------------------------------------------- |
-| Certificate is inside `renewBefore`         | Update: issue a new certificate and key                        |
-| Identifier set changes                      | Update: issue again                                            |
-| Certificate `keyAlgorithm` changes          | Update: issue again                                            |
-| `preferredChain` changes                    | Update: issue again                                            |
-| Issuing account URL changes                 | Replace the certificate resource                               |
+| Change | Result |
+| --- | --- |
+| Certificate is inside `renewBefore` | Update: issue a new certificate and key |
+| Identifier set changes | Update: issue again |
+| Certificate `keyAlgorithm` changes | Update: issue again |
+| `preferredChain` changes | Update: issue again |
+| Issuing account URL changes | Replace the certificate resource |
 | Solver or propagation settings alone change | Keep the valid certificate; use new settings on later issuance |
-| `revokeOnDelete` changes                    | Update deletion policy without issuing again                   |
+| `revokeOnDelete` changes | Update deletion policy without issuing again |
 
 An ordinary renewal updates the stored certificate; it does not automatically
 revoke the previous one. Retain any old material securely if your operational

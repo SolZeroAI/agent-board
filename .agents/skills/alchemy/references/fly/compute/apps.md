@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/compute/apps
      upstream: website/src/content/docs/fly/compute/apps.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Apps
 
@@ -23,18 +23,18 @@ when you need one directly:
   [Group Services in one App](/fly/compute/services#group-services-in-one-app).
 
 <Tree
-nodes={[
-{ id: "app", label: "api", type: "App · global · api.fly.dev" },
-{ id: "iad", label: "iad", type: "region", parent: "app", dashed: true },
-{ id: "lhr", label: "lhr", type: "region", parent: "app", dashed: true },
-{ id: "m1", label: "Machine", type: "shared-cpu-1x", parent: "iad", tone: "accent" },
-{ id: "m2", label: "Machine", type: "shared-cpu-1x", parent: "iad", tone: "accent" },
-{ id: "m3", label: "Machine", type: "shared-cpu-1x", parent: "lhr", tone: "accent" },
-{ id: "secrets", label: "Secrets", type: "env on every Machine", parent: "app", side: true },
-{ id: "ips", label: "IPs", type: "shared v4 · v6", parent: "app", side: true },
-{ id: "cert", label: "Certificate", type: "api.example.com", parent: "app", side: true },
-]}
-caption="An App is global. Its Machines run in regions, and its secrets, addresses and certificates belong to the App, so every Machine shares them."
+  nodes={[
+    { id: "app", label: "api", type: "App · global · api.fly.dev" },
+    { id: "iad", label: "iad", type: "region", parent: "app", dashed: true },
+    { id: "lhr", label: "lhr", type: "region", parent: "app", dashed: true },
+    { id: "m1", label: "Machine", type: "shared-cpu-1x", parent: "iad", tone: "accent" },
+    { id: "m2", label: "Machine", type: "shared-cpu-1x", parent: "iad", tone: "accent" },
+    { id: "m3", label: "Machine", type: "shared-cpu-1x", parent: "lhr", tone: "accent" },
+    { id: "secrets", label: "Secrets", type: "env on every Machine", parent: "app", side: true },
+    { id: "ips", label: "IPs", type: "shared v4 · v6", parent: "app", side: true },
+    { id: "cert", label: "Certificate", type: "api.example.com", parent: "app", side: true },
+  ]}
+  caption="An App is global. Its Machines run in regions, and its secrets, addresses and certificates belong to the App, so every Machine shares them."
 />
 
 ## Create an App
@@ -42,7 +42,7 @@ caption="An App is global. Its Machines run in regions, and its secrets, address
 Alchemy generates a unique name unless you pass one.
 
 ```typescript
-const site = yield * Fly.App("Site");
+const site = yield* Fly.App("Site");
 ```
 
 `url` is `https://{appName}.fly.dev`. Nothing answers there until a
@@ -61,11 +61,9 @@ reclaimable.
 Pass `name` when you need a stable `fly.dev` hostname.
 
 ```typescript
-const site =
-  yield *
-  Fly.App("Site", {
-    name: "my-site",
-  });
+const site = yield* Fly.App("Site", {
+  name: "my-site",
+});
 ```
 
 :::caution[Changing `name` replaces the App]

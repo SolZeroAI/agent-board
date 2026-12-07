@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal
      upstream: website/src/content/docs/modal/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Modal
 
@@ -35,10 +35,10 @@ export const Warm = Modal.Image("Warm", {
 A runtime starts a sandbox from `Warm` for each task, with the repository already in `/work`, and stops it when the task is done:
 
 ```typescript
-const sandboxes = yield * Modal.CreateSandbox(Warm);
-const sandbox = yield * sandboxes.create({ timeout: "5 minutes" });
-const result = yield * sandbox.exec(["git", "-C", "/work", "log", "-1"]);
-yield * sandbox.terminate();
+const sandboxes = yield* Modal.CreateSandbox(Warm);
+const sandbox = yield* sandboxes.create({ timeout: "5 minutes" });
+const result = yield* sandbox.exec(["git", "-C", "/work", "log", "-1"]);
+yield* sandbox.terminate();
 ```
 
 And the Stack deploys them:

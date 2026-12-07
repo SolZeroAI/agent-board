@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/tokens
      upstream: website/src/content/docs/turso/tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Tokens
 
@@ -11,20 +11,20 @@ Turso has two kinds of tokens. A database token lets an app run SQL. An API toke
 Workers that use [Connect](/turso/connections) or [ManageDatabases](/turso/database-per-tenant) get their tokens for you. Create one yourself when an app outside your Stack needs access.
 
 <Tree
-nodes={[
-{ id: "g", label: "Tenants", type: "group" },
-{ id: "d1", label: "tenant-acme", type: "database", parent: "g", specs: [["DatabaseToken", "read-only · 2w"]] },
-{ id: "d2", label: "tenant-globex", type: "database", parent: "g" },
-{ id: "d3", label: "tenant-new", type: "database · created later", parent: "g", tone: "muted" },
-]}
-scopes={[{ on: "g", label: "GroupToken: every database, even later ones" }]}
-caption="A database token reaches one database. A group token reaches every database in its group, including ones created after it."
+  nodes={[
+    { id: "g", label: "Tenants", type: "group" },
+    { id: "d1", label: "tenant-acme", type: "database", parent: "g", specs: [["DatabaseToken", "read-only · 2w"]] },
+    { id: "d2", label: "tenant-globex", type: "database", parent: "g" },
+    { id: "d3", label: "tenant-new", type: "database · created later", parent: "g", tone: "muted" },
+  ]}
+  scopes={[{ on: "g", label: "GroupToken: every database, even later ones" }]}
+  caption="A database token reaches one database. A group token reaches every database in its group, including ones created after it."
 />
 
 ## A token for one database
 
 ```typescript
-const token = yield * Turso.DatabaseToken("Token", { database: db.name });
+const token = yield* Turso.DatabaseToken("Token", { database: db.name });
 ```
 
 Give `db.url` and `token.token` to your app. `token.token` is `Redacted`, so it doesn't show up in logs.
@@ -32,13 +32,11 @@ Give `db.url` and `token.token` to your app. `token.token` is `Redacted`, so it 
 ## A read-only token that expires
 
 ```typescript
-const token =
-  yield *
-  Turso.DatabaseToken("Reader", {
-    database: db.name,
-    authorization: "read-only",
-    expiration: "2w",
-  });
+const token = yield* Turso.DatabaseToken("Reader", {
+  database: db.name,
+  authorization: "read-only",
+  expiration: "2w",
+});
 ```
 
 When the token is about to expire, the next deploy makes a new one.
@@ -46,7 +44,7 @@ When the token is about to expire, the next deploy makes a new one.
 ## A token for a whole group
 
 ```typescript
-const token = yield * Turso.GroupToken("Token", { group: group.name });
+const token = yield* Turso.GroupToken("Token", { group: group.name });
 ```
 
 A group token works for every database in the group, even ones created later.
@@ -60,7 +58,7 @@ So give tokens you share an `expiration`. To cancel every token for a database a
 ## An API token
 
 ```typescript
-const token = yield * Turso.ApiToken("Ci", {});
+const token = yield* Turso.ApiToken("Ci", {});
 ```
 
 This token can change anything in your organization. Destroying it cancels it.
@@ -68,12 +66,10 @@ This token can change anything in your organization. Destroying it cancels it.
 ## Limit it to one group
 
 ```typescript
-const token =
-  yield *
-  Turso.ApiToken("Provisioner", {
-    group: group.name,
-    scopes: ["read", "db:create", "db:delete", "db:mint-token"],
-  });
+const token = yield* Turso.ApiToken("Provisioner", {
+  group: group.name,
+  scopes: ["read", "db:create", "db:delete", "db:mint-token"],
+});
 ```
 
 This token only works on databases in `group`. `read-only` and `full-access` are shortcuts for common sets of scopes.

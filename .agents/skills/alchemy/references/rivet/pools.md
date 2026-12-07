@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/pools
      upstream: website/src/content/docs/rivet/pools.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Pool
 
@@ -39,15 +39,15 @@ Each deploy builds one program for the pool, holding every class it runs, and ro
 Classes with similar needs share a pool and its machines. The rooms and the greeter run on the same nodes:
 
 <Tree
-nodes={[
-{ id: "pool", label: "Default", type: "pool: Room, Greeter" },
-{ id: "n1", label: "node 1", parent: "pool", dashed: true },
-{ id: "n2", label: "node 2", parent: "pool", dashed: true },
-{ id: "lobby", label: "lobby", type: "Room", parent: "n1" },
-{ id: "sam", label: "sam", type: "Greeter", parent: "n1" },
-{ id: "kitchen", label: "kitchen", type: "Room", parent: "n2" },
-]}
-caption="Every node in a pool runs every class on it. The control plane starts each instance on one of them, so a node holds instances of both classes."
+  nodes={[
+    { id: "pool", label: "Default", type: "pool: Room, Greeter" },
+    { id: "n1", label: "node 1", parent: "pool", dashed: true },
+    { id: "n2", label: "node 2", parent: "pool", dashed: true },
+    { id: "lobby", label: "lobby", type: "Room", parent: "n1" },
+    { id: "sam", label: "sam", type: "Greeter", parent: "n1" },
+    { id: "kitchen", label: "kitchen", type: "Room", parent: "n2" },
+  ]}
+  caption="Every node in a pool runs every class on it. The control plane starts each instance on one of them, so a node holds instances of both classes."
 />
 
 One pool is the right start. Fewer pools means fewer machines idling.
@@ -71,9 +71,7 @@ Both join the same control plane, so a room on `Default` still calls a class on 
 More nodes run more rooms at once:
 
 ```typescript title="src/cluster.ts"
-export const Default = RivetDocker.SwarmPool("Default", { replicas: 3 }).pipe(
-  Layer.provide(Cluster),
-);
+export const Default = RivetDocker.SwarmPool("Default", { replicas: 3 }).pipe(Layer.provide(Cluster));
 ```
 
 A single room still runs on one node at a time, so more nodes help a pool with many busy rooms, not one very busy room.
@@ -89,5 +87,24 @@ export const Default = RivetRailway.ServicePool("Default").pipe(Layer.provide(Cl
 ```
 
 Keep the two close when you can: every call to a room passes through the control plane.
+
+## Join it from your own process
+
+A process Alchemy didn't build, such as an existing server or a test, can join a pool as one of its nodes. `RivetNode.serve` hosts classes in that process until it's interrupted, and `RivetNode.connect` reaches any class's instances through the gateway. Both read the connection from `RIVET_ENDPOINT`, `RIVET_TOKEN`, `RIVET_NAMESPACE` and `RIVET_POOL`, the variables a pool sets on the nodes it builds:
+
+```typescript title="src/server.ts"
+import * as RivetNode from "@alchemy.run/rivet/Node";
+import * as Effect from "effect/Effect";
+import Room from "./Room.ts";
+
+export const main = Effect.gen(function* () {
+  yield* RivetNode.serve([Room]).pipe(Effect.forkScoped);
+
+  const rooms = yield* RivetNode.connect(Room);
+  yield* rooms.getByName("lobby").join();
+}).pipe(Effect.scoped);
+```
+
+Pass `endpoint`, `token`, `namespace` or `pool` to either one to set a field in code instead. Each class's outer Effect runs once, in `serve`, with the context it's given, so provide the services the classes yield. `serve` also takes RivetKit's `registry` settings, actor `options` by class, which win over the [ones a class sets](/rivet/durable-objects#tune-when-it-sleeps), the `shutdown` grace period, and a `connected` Effect that runs once the node has registered. The process owns its signals: interrupt `serve` to stop the node. `connect` takes `headers`, computed for each call, such as the caller's trace.
 
 Next, choose a platform: [Docker](/rivet/docker), [AWS](/rivet/aws), [GCP](/rivet/gcp), [Kubernetes](/rivet/kubernetes), [Fly](/rivet/fly), [Hetzner](/rivet/hetzner), [Railway](/rivet/railway) or [Rivet Cloud](/rivet/rivet-cloud).

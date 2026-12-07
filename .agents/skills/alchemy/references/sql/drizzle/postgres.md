@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/drizzle/postgres
      upstream: website/src/content/docs/sql/drizzle/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -82,21 +82,25 @@ channel:
 ```typescript
 import { eq } from "drizzle-orm";
 
-const [created] = yield * db.insert(Users).values({ name, email }).returning();
+const [created] = yield* db
+  .insert(Users)
+  .values({ name, email })
+  .returning();
 
-const [removed] = yield * db.delete(Users).where(eq(Users.id, id)).returning();
+const [removed] = yield* db
+  .delete(Users)
+  .where(eq(Users.id, id))
+  .returning();
 ```
 
 Because `relations` was passed to `Drizzle.Postgres`, the typed
 `db.query.*` API is available:
 
 ```typescript
-const user =
-  yield *
-  db.query.Users.findFirst({
-    where: { id },
-    with: { posts: true },
-  });
+const user = yield* db.query.Users.findFirst({
+  where: { id },
+  with: { posts: true },
+});
 ```
 
 ## Generate and review migrations

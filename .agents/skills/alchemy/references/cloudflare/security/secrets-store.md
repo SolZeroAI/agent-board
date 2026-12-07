@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/security/secrets-store
      upstream: website/src/content/docs/cloudflare/security/secrets-store.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets Store & auth tokens
 
@@ -16,19 +16,19 @@ Take a bearer-token-protected Worker: a
 and a `ReadSecret` binding that checks it on every request.
 
 <Tree
-nodes={[
-{ id: "acct", label: "my-company", type: "account", areas: ["api store", "admin store"], phoneAreas: ["store store", "api admin"], colGap: 3 },
-{ id: "api", label: "Api", type: "Worker", parent: "acct" },
-{ id: "admin", label: "Admin", type: "Worker", parent: "acct" },
-{ id: "store", label: "AuthSecrets", type: "Secrets Store", parent: "acct", areas: ["tok", "key"], phoneAreas: ["tok key"] },
-{ id: "tok", label: "AuthToken", type: "secret", parent: "store", tone: "accent" },
-{ id: "key", label: "StripeKey", type: "secret", parent: "store" },
-]}
-links={[
-{ from: "api", to: "tok", label: "reads" },
-{ from: "admin", to: "store", label: "reads" },
-]}
-caption="Secrets live once in the account's store, and any Worker bound to a secret reads its current value. Changing it needs no redeploy."
+  nodes={[
+    { id: "acct", label: "my-company", type: "account", areas: ["api store", "admin store"], phoneAreas: ["store store", "api admin"], colGap: 3 },
+    { id: "api", label: "Api", type: "Worker", parent: "acct" },
+    { id: "admin", label: "Admin", type: "Worker", parent: "acct" },
+    { id: "store", label: "AuthSecrets", type: "Secrets Store", parent: "acct", areas: ["tok", "key"], phoneAreas: ["tok key"] },
+    { id: "tok", label: "AuthToken", type: "secret", parent: "store", tone: "accent" },
+    { id: "key", label: "StripeKey", type: "secret", parent: "store" },
+  ]}
+  links={[
+    { from: "api", to: "tok", label: "reads" },
+    { from: "admin", to: "store", label: "reads" },
+  ]}
+  caption="Secrets live once in the account's store, and any Worker bound to a secret reads its current value. Changing it needs no redeploy."
 />
 
 ## Create the store
@@ -109,8 +109,11 @@ export default class Api extends Cloudflare.Worker<Api>()(
 
         if (request.url.startsWith("/protected")) {
           const authHeader = request.headers.authorization;
-          const expected = yield* authToken;
-          if (!authHeader || authHeader !== `Bearer ${Redacted.value(expected)}`) {
+          const expected = yield* authToken.get();
+          if (
+            !authHeader ||
+            authHeader !== `Bearer ${Redacted.value(expected)}`
+          ) {
             return HttpServerResponse.text("unauthorized", { status: 401 });
           }
           return HttpServerResponse.text("ok");
@@ -131,10 +134,8 @@ export default class Api extends Cloudflare.Worker<Api>()(
 ) {}
 ```
 
-The client returned by `ReadSecret` is itself an Effect that resolves
-to the secret's current value, so `yield* authToken` reads it —
-`.get()` does the same thing as a callable, and `.raw` exposes the
-underlying Cloudflare `SecretsStoreSecret` binding. Reads can fail
+`authToken.get()` reads the secret's current value, and `.raw`
+exposes the underlying Cloudflare `SecretsStoreSecret` binding. Reads can fail
 with a typed `SecretError`, handled here with `Effect.catchTag`.
 
 :::caution
@@ -232,11 +233,11 @@ Both end up as bindings on the Worker — pick based on where the value
 lives and who shares it:
 
 - **Env vars** ([`Config.Redacted`](/environments/secrets)) — the value
-  comes from _your_ environment (`.env`, CI secrets, or a [secret provider](/environments/secret-providers) like Doppler) at deploy time
+  comes from *your* environment (`.env`, CI secrets, or a [secret provider](/environments/secret-providers) like Doppler) at deploy time
   and is baked into that one Worker. Right for third-party API keys
   and per-app config. See [Secrets & env](/cloudflare/security/secrets-env)
   for the step-by-step.
-- **Secrets Store** — the value lives in _Cloudflare's_ account-level
+- **Secrets Store** — the value lives in *Cloudflare's* account-level
   store. One secret can be bound into many Workers, reads happen at
   runtime so a rotation propagates without redeploying every
   consumer, and the dashboard redacts it. Right for shared

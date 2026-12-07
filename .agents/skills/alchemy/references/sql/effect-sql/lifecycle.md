@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/effect-sql/lifecycle
      upstream: website/src/content/docs/sql/effect-sql/lifecycle.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connection lifecycle
 
@@ -29,8 +29,8 @@ Construct the query service once during application initialization and call `lis
 ## One client per execution
 
 ```typescript
-const users = yield * sql`SELECT * FROM users`;
-const posts = yield * sql`SELECT * FROM posts`;
+const users = yield* sql`SELECT * FROM users`;
+const posts = yield* sql`SELECT * FROM posts`;
 ```
 
 For each constructed client, queries in the same scope reuse one underlying client; distinct client constructions do not share pools. The first query builds it and scope closure runs its finalizers. Merely constructing a client during plan or deploy does not connect; migration resources connect separately when applying migrations.
@@ -39,7 +39,7 @@ For each constructed client, queries in the same scope reuse one underlying clie
 
 ```typescript
 // Build the client during initialization; run queries in the handler.
-const sql = yield * SQL.Postgres({ url: connectionString });
+const sql = yield* SQL.Postgres({ url: connectionString });
 
 return {
   fetch: Effect.gen(function* () {
@@ -54,13 +54,12 @@ On workerd, sockets belong to the creating request's I/O context, so a pool cann
 ## Narrowing with Effect.scoped
 
 ```typescript
-yield *
-  Effect.scoped(
-    Effect.gen(function* () {
-      yield* sql`SELECT * FROM users`;
-      yield* sql`SELECT * FROM posts`;
-    }),
-  );
+yield* Effect.scoped(
+  Effect.gen(function* () {
+    yield* sql`SELECT * FROM users`;
+    yield* sql`SELECT * FROM posts`;
+  }),
+);
 ```
 
 A nested `Effect.scoped` gives these queries their own memo and cleanup boundary, releasing the client before the outer request ends. The memo key and finalizer target are the same scope object.

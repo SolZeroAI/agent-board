@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/compute/cloud-functions
      upstream: website/src/content/docs/gcp/compute/cloud-functions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloud Functions
 
@@ -57,13 +57,12 @@ A 2nd-gen function is served by a Cloud Run service. Grant
 `roles/run.invoker` to `allUsers` on that service to open it up:
 
 ```typescript
-yield *
-  GCP.IAM.Member("PublicInvoker", {
-    kind: "run.service",
-    name: notes.service.as<string>(),
-    role: "roles/run.invoker",
-    member: "allUsers",
-  });
+yield* GCP.IAM.Member("PublicInvoker", {
+  kind: "run.service",
+  name: notes.service.as<string>(),
+  role: "roles/run.invoker",
+  member: "allUsers",
+});
 ```
 
 Without it, callers need a Google identity token.
@@ -74,10 +73,9 @@ Event sources work as on Cloud Run. Provide the Cloud Functions
 implementation:
 
 ```typescript
-yield *
-  GCP.PubSub.consumeTopicMessages(Orders, (messages) =>
-    messages.pipe(Stream.runForEach(({ message }) => Effect.log(message))),
-  );
+yield* GCP.PubSub.consumeTopicMessages(Orders, (messages) =>
+  messages.pipe(Stream.runForEach(({ message }) => Effect.log(message))),
+);
 // …provided with Effect.provide(GCP.CloudFunctions.TopicEventSource)
 ```
 
@@ -86,15 +84,13 @@ yield *
 Leave out `main` to deploy an archive you built yourself:
 
 ```typescript
-const hello =
-  yield *
-  GCP.CloudFunctions.Function("Hello", {
-    buildConfig: {
-      runtime: "nodejs22",
-      entryPoint: "helloHttp",
-      source: { storageSource: { bucket: "my-source", object: "hello.zip" } },
-    },
-  });
+const hello = yield* GCP.CloudFunctions.Function("Hello", {
+  buildConfig: {
+    runtime: "nodejs26",
+    entryPoint: "helloHttp",
+    source: { storageSource: { bucket: "my-source", object: "hello.zip" } },
+  },
+});
 ```
 
 ## Cloud Functions or Cloud Run?

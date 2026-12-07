@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/data/postgres
      upstream: website/src/content/docs/fly/data/postgres.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Postgres
 
@@ -22,11 +22,9 @@ Neon or PlanetScale, then bind
 unless you pass one.
 
 ```typescript
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+});
 ```
 
 Alchemy defaults compute to [`iad`](/fly/compute/regions). Pass
@@ -78,29 +76,23 @@ resource. Alchemy applies pending files on deploy over the direct
 URI and records them in `__alchemy_migrations`.
 
 ```typescript
-const schema =
-  yield *
-  Drizzle.Schema("app-schema", {
-    schema: "./src/schema.ts",
-    out: "./migrations",
-  });
+const schema = yield* Drizzle.Schema("app-schema", {
+  schema: "./src/schema.ts",
+  out: "./migrations",
+});
 
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-    migrations: schema,
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+  migrations: schema,
+});
 ```
 
 ```typescript
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-    migrations: "./migrations",
-    importFiles: ["./seed.sql"],
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+  migrations: "./migrations",
+  importFiles: ["./seed.sql"],
+});
 ```
 
 MPG is on the org private network. Deploy-time apply needs a
@@ -112,12 +104,10 @@ route to that network.
 `scale`, `performance`. Default is `basic`.
 
 ```typescript
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-    plan: "starter",
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+  plan: "starter",
+});
 ```
 
 :::note[Create-only]
@@ -129,12 +119,10 @@ Changing `plan` later is ignored. Fly has no cluster update API.
 `volumeSizeGb` is the initial disk. Fly defaults to 10 GB.
 
 ```typescript
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-    volumeSizeGb: 20,
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+  volumeSizeGb: 20,
+});
 ```
 
 :::note[Create-only]
@@ -146,12 +134,10 @@ Changing `volumeSizeGb` later is ignored.
 `postgis: true` enables PostGIS at create.
 
 ```typescript
-const db =
-  yield *
-  Fly.Postgres("Db", {
-    region: "iad",
-    postgis: true,
-  });
+const db = yield* Fly.Postgres("Db", {
+  region: "iad",
+  postgis: true,
+});
 ```
 
 :::note[Create-only]

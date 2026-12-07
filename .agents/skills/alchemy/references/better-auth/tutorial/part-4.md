@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/tutorial/part-4
      upstream: website/src/content/docs/better-auth/tutorial/part-4.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 4: Protect API endpoints
 
@@ -21,9 +21,10 @@ export const User = Schema.Struct({
   email: Schema.String,
 });
 
-export class CurrentUser extends Context.Service<CurrentUser, typeof User.Type>()(
-  "app/CurrentUser",
-) {}
+export class CurrentUser extends Context.Service<
+  CurrentUser,
+  typeof User.Type
+>()("app/CurrentUser") {}
 ```
 
 Handlers receive only the user fields they need. Session tokens stay out of API responses.

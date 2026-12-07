@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/command/memoization
      upstream: website/src/content/docs/command/memoization.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Memoization: builds & one-off commands
 
@@ -22,15 +22,13 @@ tracks it in state:
 import * as Command from "alchemy/Command";
 import * as Console from "effect/Console";
 
-const build =
-  yield *
-  Command.Build("vite-build", {
-    command: "npm run build",
-    cwd: "./frontend",
-    outdir: "dist",
-  });
-yield * Console.log(build.outdir); // path to the dist directory, relative to process.cwd()
-yield * Console.log(build.hash.output); // hash of the output files (when memo is enabled)
+const build = yield* Command.Build("vite-build", {
+  command: "npm run build",
+  cwd: "./frontend",
+  outdir: "dist",
+});
+yield* Console.log(build.outdir); // path to the dist directory, relative to process.cwd()
+yield* Console.log(build.hash.output); // hash of the output files (when memo is enabled)
 ```
 
 Reconcile runs the command, then verifies it actually produced
@@ -50,11 +48,10 @@ walking upward — so a monorepo-root lockfile counts) is hashed too.
 Narrow the scope with explicit globs when the default is too broad:
 
 ```typescript
-yield *
-  Command.Exec("codegen", {
-    command: "npm run codegen",
-    memo: { include: ["schema/**"] },
-  });
+yield* Command.Exec("codegen", {
+  command: "npm run codegen",
+  memo: { include: ["schema/**"] },
+});
 ```
 
 The lockfile default only applies when both `include` and `exclude`
@@ -84,7 +81,7 @@ and vice versa. Consumers resolve it against their own cwd:
 ```typescript
 import * as Path from "effect/Path";
 
-const path = yield * Path.Path;
+const path = yield* Path.Path;
 const absolute = path.resolve(build.outdir);
 ```
 
@@ -102,13 +99,12 @@ only `hash.input` is recorded.
 ```typescript
 import * as Redacted from "effect/Redacted";
 
-yield *
-  Command.Exec("migrate", {
-    command: "npm run db:migrate",
-    env: {
-      DATABASE_URL: Redacted.make("postgres://..."),
-    },
-  });
+yield* Command.Exec("migrate", {
+  command: "npm run db:migrate",
+  env: {
+    DATABASE_URL: Redacted.make("postgres://..."),
+  },
+});
 ```
 
 `Redacted` env values are unwrapped at spawn time, so the secret

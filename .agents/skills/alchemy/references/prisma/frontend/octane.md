@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/octane
      upstream: website/src/content/docs/prisma/frontend/octane.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Octane
 
@@ -106,10 +106,9 @@ passed to Compute as process environment.
 new ServerRoute({
   path: "/api/greeting",
   methods: ["GET"],
-  handler: async () =>
-    Response.json({
-      greeting: process.env.GREETING ?? "hello",
-    }),
+  handler: async () => Response.json({
+    greeting: process.env.GREETING ?? "hello",
+  }),
 });
 ```
 
@@ -131,11 +130,9 @@ Use `.pipe(Alchemy.remote())` to opt into live deployment during dev.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Octane("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.Octane("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Configure the returned DNS records yourself and verify status before

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/tutorial/part-4
      upstream: website/src/content/docs/gcp/tutorial/part-4.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 4: Stages
 
@@ -19,7 +19,6 @@ Without `--stage`, Alchemy deploys to `live_$USER`:
 sam
 
 $ {run} alchemy deploy
-
 # deploys to stage \`live_sam\``} />
 
 Every developer gets a personal copy with no setup. The stage comes

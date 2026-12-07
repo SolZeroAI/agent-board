@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/sandboxes/volumes
      upstream: website/src/content/docs/daytona/sandboxes/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -11,17 +11,17 @@ A **volume** is a persistent disk, backed by object storage, that sandboxes moun
 ## Files outlive every sandbox
 
 <Timeline
-end={10}
-lanes={[
-{ id: "vol", label: "volume user-sam" },
-{ id: "sbx", label: "sam's sandboxes" },
-]}
-bars={[
-{ lane: "vol", start: 0, end: 10, label: "/home/daytona/work keeps its files" },
-{ lane: "sbx", start: 0.5, end: 3.5, label: "sandbox, Monday" },
-{ lane: "sbx", start: 6, end: 9.5, label: "sandbox, Friday" },
-]}
-caption="Sam's Monday sandbox is deleted, and Friday's new sandbox mounts the same volume at the same path. The files Sam left are still there."
+  end={10}
+  lanes={[
+    { id: "vol", label: "volume user-sam" },
+    { id: "sbx", label: "sam's sandboxes" },
+  ]}
+  bars={[
+    { lane: "vol", start: 0, end: 10, label: "/home/daytona/work keeps its files" },
+    { lane: "sbx", start: 0.5, end: 3.5, label: "sandbox, Monday" },
+    { lane: "sbx", start: 6, end: 9.5, label: "sandbox, Friday" },
+  ]}
+  caption="Sam's Monday sandbox is deleted, and Friday's new sandbox mounts the same volume at the same path. The files Sam left are still there."
 />
 
 ## Declare a shared volume
@@ -50,8 +50,8 @@ export const DevBox = Daytona.Sandbox("DevBox", {
 ## Mount it in sandboxes you create
 
 ```typescript
-const cache = yield * Daytona.MountVolume(Cache, { path: "/cache" });
-const sandbox = yield * sandboxes.create({ mounts: [cache] });
+const cache = yield* Daytona.MountVolume(Cache, { path: "/cache" });
+const sandbox = yield* sandboxes.create({ mounts: [cache] });
 ```
 
 In a Worker, `MountVolume` returns a mount entry for the sandboxes you create. In a sandbox that runs a program, it mounts the volume into that sandbox.
@@ -59,8 +59,8 @@ In a Worker, `MountVolume` returns a mount entry for the sandboxes you create. I
 ## One volume per user
 
 ```typescript
-const volumes = yield * Daytona.CreateVolume({ prefix: "user-" });
-const home = yield * volumes.getOrCreate({ name: `user-${user}` });
+const volumes = yield* Daytona.CreateVolume({ prefix: "user-" });
+const home = yield* volumes.getOrCreate({ name: `user-${user}` });
 ```
 
 The Worker's key can read, create and delete volumes. `getOrCreate` waits until a new volume is ready. Volumes have only a name, so `prefix` is how you find the ones the Worker created: the binding refuses names outside it. They are not deleted when the stack is destroyed; `volumes.list()` and delete the names with your prefix to clean them up.
@@ -68,7 +68,7 @@ The Worker's key can read, create and delete volumes. `getOrCreate` waits until 
 ## Delete a volume
 
 ```typescript
-yield * volumes.delete(home.volumeId);
+yield* volumes.delete(home.volumeId);
 ```
 
 Deleting a volume deletes its files. A volume can't be deleted while a sandbox mounts it, and Daytona releases it about a minute after that sandbox is deleted, so `delete` fails with `VolumeInUse` until then: retry later rather than holding a request open.

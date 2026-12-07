@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/clone-and-push
      upstream: website/src/content/docs/git/clone-and-push.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloning & pushing
 
@@ -31,9 +31,7 @@ secret, an `Alchemy.Random` the stack outputs. `alchemy deploy` prints
 it:
 
 <PackageManagers script={`{run} alchemy deploy
-
 # { url: "https://…workers.dev", secret: "9f2c…" }
-
 export TOKEN=9f2c…`} />
 
 ### A Better Auth API key
@@ -56,11 +54,15 @@ The token is whatever your middleware accepts. The one
 Basic password and asks Better Auth whose key it is:
 
 ```typescript
-const { password } = yield * HttpApiBuilder.securityDecode(HttpApiSecurity.basic);
+const { password } = yield* HttpApiBuilder.securityDecode(
+  HttpApiSecurity.basic,
+);
 const key = Redacted.value(password);
 if (key !== "") {
-  const verified = yield * auth.api.verifyApiKey({ body: { key } });
-  return verified.valid && verified.key ? { id: verified.key.referenceId } : undefined;
+  const verified = yield* auth.api.verifyApiKey({ body: { key } });
+  return verified.valid && verified.key
+    ? { id: verified.key.referenceId }
+    : undefined;
 }
 ```
 
@@ -85,16 +87,16 @@ with no credential at all; the tutorial's does.
 
 ## What is supported
 
-| Capability        | Notes                                                |
-| ----------------- | ---------------------------------------------------- |
-| Clone             | served from a precomputed bundle when one is current |
-| Incremental fetch | `multi_ack_detailed` with `no-done`                  |
-| Shallow clone     | `--depth`, including deepening later                 |
-| Push              | thin packs with offset and reference deltas          |
-| Atomic push       | all refs move or none do                             |
-| Force push        | compare-and-swap on the old value                    |
-| Tags              | lightweight and annotated, with peeled advertisement |
-| Status            | `report-status`, `report-status-v2`, side-band       |
+| Capability | Notes |
+| --- | --- |
+| Clone | served from a precomputed bundle when one is current |
+| Incremental fetch | `multi_ack_detailed` with `no-done` |
+| Shallow clone | `--depth`, including deepening later |
+| Push | thin packs with offset and reference deltas |
+| Atomic push | all refs move or none do |
+| Force push | compare-and-swap on the old value |
+| Tags | lightweight and annotated, with peeled advertisement |
+| Status | `report-status`, `report-status-v2`, side-band |
 
 Every push runs a full connectivity check. The objects it references
 must already exist or arrive in the same pack, so a repository is never

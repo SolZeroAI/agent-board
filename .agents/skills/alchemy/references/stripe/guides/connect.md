@@ -1,13 +1,13 @@
 <!-- source: https://alchemy.run/stripe/guides/connect
      upstream: website/src/content/docs/stripe/guides/connect.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Onboard merchants with Connect
 
 > Build a Connect platform on a Cloudflare Worker — create Express accounts, send merchants through hosted onboarding, and learn from account.updated when they can take payments.
 
 Stripe Connect is for platforms: a marketplace, a SaaS that invoices
-on behalf of its customers, anything where _other businesses_ get paid
+on behalf of its customers, anything where *other businesses* get paid
 through your app. Each of those businesses becomes a **connected
 account** with its own Stripe identity. Your platform creates it,
 sends the owner through Stripe's onboarding form, and — once Stripe
@@ -41,18 +41,18 @@ account. Do that once at
 :::
 
 <StateMachine
-states={[
-{ id: "created", label: "created", type: "connected account", col: 0, row: 0, start: true },
-{ id: "onboarding", label: "onboarding", type: "on Stripe's form", col: 1, row: 0, tone: "warn" },
-{ id: "submitted", label: "details submitted", type: "Stripe verifying", col: 2, row: 0 },
-{ id: "enabled", label: "charges_enabled", type: "can take payments", col: 2, row: 1, tone: "accent", end: true },
-]}
-transitions={[
-{ from: "created", to: "onboarding", label: "onboarding link" },
-{ from: "onboarding", to: "submitted", label: "merchant finishes" },
-{ from: "submitted", to: "enabled", label: "account.updated" },
-]}
-caption="Your platform never sets these states. Stripe moves the account along and tells you with account.updated, and your app gates payments on the charges_enabled it stored."
+  states={[
+    { id: "created", label: "created", type: "connected account", col: 0, row: 0, start: true },
+    { id: "onboarding", label: "onboarding", type: "on Stripe's form", col: 1, row: 0, tone: "warn" },
+    { id: "submitted", label: "details submitted", type: "Stripe verifying", col: 2, row: 0 },
+    { id: "enabled", label: "charges_enabled", type: "can take payments", col: 2, row: 1, tone: "accent", end: true },
+  ]}
+  transitions={[
+    { from: "created", to: "onboarding", label: "onboarding link" },
+    { from: "onboarding", to: "submitted", label: "merchant finishes" },
+    { from: "submitted", to: "enabled", label: "account.updated" },
+  ]}
+  caption="Your platform never sets these states. Stripe moves the account along and tells you with account.updated, and your app gates payments on the charges_enabled it stored."
 />
 
 ## The merchant table
@@ -103,34 +103,33 @@ links. Both add `accounts_write` to the Worker's token.
 ## Listen for `account.updated`
 
 This is the piece most first attempts skip. Stripe fires
-`account.updated` on _every_ change to _any_ connected account — most
+`account.updated` on *every* change to *any* connected account — most
 importantly when the merchant finishes onboarding and
 `charges_enabled` flips to `true`. `consumeEvents` provisions the
 endpoint; the handler copies the flags into D1.
 
 ```typescript
-yield *
-  Stripe.consumeEvents(
-    "Events",
-    { events: [Stripe.AccountUpdated] },
-    Effect.fn(function* (event) {
-      const account = event.object;
-      yield* db
-        .prepare(
-          `UPDATE merchants
+    yield* Stripe.consumeEvents(
+      "Events",
+      { events: [Stripe.AccountUpdated] },
+      Effect.fn(function* (event) {
+        const account = event.object;
+        yield* db
+          .prepare(
+            `UPDATE merchants
                SET details_submitted = ?, charges_enabled = ?, payouts_enabled = ?, updated_at = unixepoch()
              WHERE id = ?`,
-        )
-        .bind(
-          account.details_submitted ? 1 : 0,
-          account.charges_enabled ? 1 : 0,
-          account.payouts_enabled ? 1 : 0,
-          account.id,
-        )
-        .run()
-        .pipe(Effect.orDie);
-    }),
-  );
+          )
+          .bind(
+            account.details_submitted ? 1 : 0,
+            account.charges_enabled ? 1 : 0,
+            account.payouts_enabled ? 1 : 0,
+            account.id,
+          )
+          .run()
+          .pipe(Effect.orDie);
+      }),
+    );
 ```
 
 ## Minting an onboarding link
@@ -141,13 +140,13 @@ has expired — your job there is to mint a fresh one. Factor it out
 because two routes need it:
 
 ```typescript
-const onboardingLink = (merchantId: string, origin: string) =>
-  createAccountLink({
-    account: merchantId,
-    type: "account_onboarding",
-    return_url: `${origin}/merchants/${merchantId}/onboarded`,
-    refresh_url: `${origin}/merchants/${merchantId}/onboarding/refresh`,
-  });
+    const onboardingLink = (merchantId: string, origin: string) =>
+      createAccountLink({
+        account: merchantId,
+        type: "account_onboarding",
+        return_url: `${origin}/merchants/${merchantId}/onboarded`,
+        refresh_url: `${origin}/merchants/${merchantId}/onboarding/refresh`,
+      });
 ```
 
 ## The routes
@@ -158,38 +157,40 @@ Create the Express account requesting the capabilities the platform
 needs, store the id, and return the first onboarding link:
 
 ```typescript
-if (request.method === "POST" && url.pathname === "/merchants") {
-  const body = (yield * request.json) as { email?: string };
-  if (!body.email) {
-    return yield * HttpServerResponse.json({ error: "email is required" }, { status: 400 });
-  }
+        if (request.method === "POST" && url.pathname === "/merchants") {
+          const body = (yield* request.json) as { email?: string };
+          if (!body.email) {
+            return yield* HttpServerResponse.json(
+              { error: "email is required" },
+              { status: 400 },
+            );
+          }
 
-  const account =
-    yield *
-    createAccount({
-      type: "express",
-      country: "US",
-      email: body.email,
-      capabilities: {
-        card_payments: { requested: true },
-        transfers: { requested: true },
-      },
-    }).pipe(Effect.orDie);
+          const account = yield* createAccount({
+            type: "express",
+            country: "US",
+            email: body.email,
+            capabilities: {
+              card_payments: { requested: true },
+              transfers: { requested: true },
+            },
+          }).pipe(Effect.orDie);
 
-  yield *
-    db
-      .prepare("INSERT INTO merchants (id, email) VALUES (?, ?)")
-      .bind(account.id, body.email)
-      .run()
-      .pipe(Effect.orDie);
+          yield* db
+            .prepare("INSERT INTO merchants (id, email) VALUES (?, ?)")
+            .bind(account.id, body.email)
+            .run()
+            .pipe(Effect.orDie);
 
-  const link = yield * onboardingLink(account.id, url.origin).pipe(Effect.orDie);
+          const link = yield* onboardingLink(account.id, url.origin).pipe(
+            Effect.orDie,
+          );
 
-  return (
-    yield *
-    HttpServerResponse.json({ merchantId: account.id, onboardingUrl: link.url }, { status: 201 })
-  );
-}
+          return yield* HttpServerResponse.json(
+            { merchantId: account.id, onboardingUrl: link.url },
+            { status: 201 },
+          );
+        }
 ```
 
 `type: "express"` gives merchants a lightweight Stripe dashboard and
@@ -203,26 +204,29 @@ A merchant who abandoned onboarding comes back. Check they exist, mint
 a new link:
 
 ```typescript
-if (
-  request.method === "POST" &&
-  segments.length === 3 &&
-  segments[0] === "merchants" &&
-  segments[2] === "onboarding"
-) {
-  const merchantId = segments[1];
-  const row =
-    yield *
-    db
-      .prepare("SELECT id FROM merchants WHERE id = ?")
-      .bind(merchantId)
-      .first<{ id: string }>()
-      .pipe(Effect.orDie);
-  if (row === null) {
-    return yield * HttpServerResponse.json({ error: "Unknown merchant" }, { status: 404 });
-  }
-  const link = yield * onboardingLink(merchantId, url.origin).pipe(Effect.orDie);
-  return yield * HttpServerResponse.json({ onboardingUrl: link.url });
-}
+        if (
+          request.method === "POST" &&
+          segments.length === 3 &&
+          segments[0] === "merchants" &&
+          segments[2] === "onboarding"
+        ) {
+          const merchantId = segments[1];
+          const row = yield* db
+            .prepare("SELECT id FROM merchants WHERE id = ?")
+            .bind(merchantId)
+            .first<{ id: string }>()
+            .pipe(Effect.orDie);
+          if (row === null) {
+            return yield* HttpServerResponse.json(
+              { error: "Unknown merchant" },
+              { status: 404 },
+            );
+          }
+          const link = yield* onboardingLink(merchantId, url.origin).pipe(
+            Effect.orDie,
+          );
+          return yield* HttpServerResponse.json({ onboardingUrl: link.url });
+        }
 ```
 
 Your `refresh_url` page should call this and redirect.
@@ -230,29 +234,31 @@ Your `refresh_url` page should call this and redirect.
 ### `GET /merchants/:id` — are they live?
 
 ```typescript
-if (request.method === "GET" && segments.length === 2 && segments[0] === "merchants") {
-  const merchant =
-    yield *
-    db
-      .prepare("SELECT * FROM merchants WHERE id = ?")
-      .bind(segments[1])
-      .first<Merchant>()
-      .pipe(Effect.orDie);
-  if (merchant === null) {
-    return yield * HttpServerResponse.json({ error: "Unknown merchant" }, { status: 404 });
-  }
-  return (
-    yield *
-    HttpServerResponse.json({
-      id: merchant.id,
-      email: merchant.email,
-      onboarded: merchant.details_submitted === 1,
-      chargesEnabled: merchant.charges_enabled === 1,
-      payoutsEnabled: merchant.payouts_enabled === 1,
-      updatedAt: merchant.updated_at,
-    })
-  );
-}
+        if (
+          request.method === "GET" &&
+          segments.length === 2 &&
+          segments[0] === "merchants"
+        ) {
+          const merchant = yield* db
+            .prepare("SELECT * FROM merchants WHERE id = ?")
+            .bind(segments[1])
+            .first<Merchant>()
+            .pipe(Effect.orDie);
+          if (merchant === null) {
+            return yield* HttpServerResponse.json(
+              { error: "Unknown merchant" },
+              { status: 404 },
+            );
+          }
+          return yield* HttpServerResponse.json({
+            id: merchant.id,
+            email: merchant.email,
+            onboarded: merchant.details_submitted === 1,
+            chargesEnabled: merchant.charges_enabled === 1,
+            payoutsEnabled: merchant.payouts_enabled === 1,
+            updatedAt: merchant.updated_at,
+          });
+        }
 ```
 
 `chargesEnabled` is the gate. Until it's `true`, keep the merchant on
@@ -386,7 +392,10 @@ export default class Api extends Cloudflare.Worker<Api>()(
         if (request.method === "POST" && url.pathname === "/merchants") {
           const body = (yield* request.json) as { email?: string };
           if (!body.email) {
-            return yield* HttpServerResponse.json({ error: "email is required" }, { status: 400 });
+            return yield* HttpServerResponse.json(
+              { error: "email is required" },
+              { status: 400 },
+            );
           }
 
           const account = yield* createAccount({
@@ -405,7 +414,9 @@ export default class Api extends Cloudflare.Worker<Api>()(
             .run()
             .pipe(Effect.orDie);
 
-          const link = yield* onboardingLink(account.id, url.origin).pipe(Effect.orDie);
+          const link = yield* onboardingLink(account.id, url.origin).pipe(
+            Effect.orDie,
+          );
 
           return yield* HttpServerResponse.json(
             { merchantId: account.id, onboardingUrl: link.url },
@@ -426,9 +437,14 @@ export default class Api extends Cloudflare.Worker<Api>()(
             .first<{ id: string }>()
             .pipe(Effect.orDie);
           if (row === null) {
-            return yield* HttpServerResponse.json({ error: "Unknown merchant" }, { status: 404 });
+            return yield* HttpServerResponse.json(
+              { error: "Unknown merchant" },
+              { status: 404 },
+            );
           }
-          const link = yield* onboardingLink(merchantId, url.origin).pipe(Effect.orDie);
+          const link = yield* onboardingLink(merchantId, url.origin).pipe(
+            Effect.orDie,
+          );
           return yield* HttpServerResponse.json({ onboardingUrl: link.url });
         }
 
@@ -445,14 +461,21 @@ export default class Api extends Cloudflare.Worker<Api>()(
           );
         }
 
-        if (request.method === "GET" && segments.length === 2 && segments[0] === "merchants") {
+        if (
+          request.method === "GET" &&
+          segments.length === 2 &&
+          segments[0] === "merchants"
+        ) {
           const merchant = yield* db
             .prepare("SELECT * FROM merchants WHERE id = ?")
             .bind(segments[1])
             .first<Merchant>()
             .pipe(Effect.orDie);
           if (merchant === null) {
-            return yield* HttpServerResponse.json({ error: "Unknown merchant" }, { status: 404 });
+            return yield* HttpServerResponse.json(
+              { error: "Unknown merchant" },
+              { status: 404 },
+            );
           }
           return yield* HttpServerResponse.json({
             id: merchant.id,
@@ -464,7 +487,10 @@ export default class Api extends Cloudflare.Worker<Api>()(
           });
         }
 
-        return yield* HttpServerResponse.json({ error: "Not found" }, { status: 404 });
+        return yield* HttpServerResponse.json(
+          { error: "Not found" },
+          { status: 404 },
+        );
       }),
     };
   }).pipe(

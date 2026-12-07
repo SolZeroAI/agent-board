@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso
      upstream: website/src/content/docs/turso/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Turso
 
@@ -34,8 +34,8 @@ Each deploy runs any new migrations. See [Migrations](/turso/migrations).
 `Turso.Connect` gives the Worker the database's URL and a token. Pass it to [Drizzle](/sql/drizzle/libsql) or [Effect SQL](/sql/effect-sql/libsql):
 
 ```typescript
-const conn = yield * Turso.Connect(Db);
-const db = yield * Drizzle.LibSQL(conn);
+const conn = yield* Turso.Connect(Db);
+const db = yield* Drizzle.LibSQL(conn);
 ```
 
 See [Connections](/turso/connections).
@@ -43,9 +43,9 @@ See [Connections](/turso/connections).
 Turso databases are cheap, so you can give each customer their own. `Turso.ManageDatabases` lets a Worker create, query, and delete databases in one group:
 
 ```typescript
-const tenants = yield * Turso.ManageDatabases(Tenants);
-const acme = yield * tenants.create("acme");
-const sql = yield * SQL.LibSQL(tenants.connect(acme.name));
+const tenants = yield* Turso.ManageDatabases(Tenants);
+const acme = yield* tenants.create("acme");
+const sql = yield* SQL.LibSQL(tenants.connect(acme.name));
 ```
 
 See [Database per tenant](/turso/database-per-tenant).

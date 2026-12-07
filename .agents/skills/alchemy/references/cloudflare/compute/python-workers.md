@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/python-workers
      upstream: website/src/content/docs/cloudflare/compute/python-workers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Python Workers
 
@@ -98,7 +98,11 @@ vendors `[project.dependencies]` with uv and uploads them under
 name = "my-worker"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["fastapi", "httpx", "humanize"]
+dependencies = [
+  "fastapi",
+  "httpx<0.29", # 0.29 opens raw sockets, which Workers can't
+  "humanize",
+]
 ```
 
 ```python
@@ -208,19 +212,17 @@ The runtime's Python version follows Cloudflare's compatibility
 rules, and alchemy targets the matching uv interpreter and wheel
 index automatically:
 
-| Python | Selected when                                                                                       |
-| ------ | --------------------------------------------------------------------------------------------------- |
+| Python | Selected when |
+| ------ | ------------- |
 | 3.13   | `compatibility.date >= "2025-09-29"` (alchemy's default date) or the `python_workers_20250116` flag |
-| 3.12   | earlier dates, or the `no_python_workers_20250116` flag                                             |
+| 3.12   | earlier dates, or the `no_python_workers_20250116` flag |
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Worker", {
-    main: "./src/worker.py",
-    // pin Python 3.12
-    compatibility: { flags: ["no_python_workers_20250116"] },
-  });
+const worker = yield* Cloudflare.Worker("Worker", {
+  main: "./src/worker.py",
+  // pin Python 3.12
+  compatibility: { flags: ["no_python_workers_20250116"] },
+});
 ```
 
 ## Local dev

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/frontend/websites
      upstream: website/src/content/docs/gcp/frontend/websites.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Websites
 
@@ -42,24 +42,25 @@ machine.
 
 ## Pick your framework
 
-| Framework                        | Resource        | Guide                                          |
-| -------------------------------- | --------------- | ---------------------------------------------- |
-| React / Vite SPA                 | `Vite`          | [React SPA](/gcp/frontend/vite-spa)            |
-| Vue                              | `Vite`          | [Vue](/gcp/frontend/vue)                       |
-| Any Vite app                     | `Vite`          | [Vite](/gcp/frontend/vite)                     |
-| Foldkit                          | `Foldkit`       | [Foldkit](/gcp/frontend/foldkit)               |
-| Astro                            | `Astro`         | [Astro](/gcp/frontend/astro)                   |
-| Next.js                          | `Nextjs`        | [Next.js](/gcp/frontend/nextjs)                |
-| vinext                           | `Vinext`        | [vinext](/gcp/frontend/vinext)                 |
-| Nuxt                             | `Nuxt`          | [Nuxt](/gcp/frontend/nuxt)                     |
-| SvelteKit                        | `SvelteKit`     | [SvelteKit](/gcp/frontend/sveltekit)           |
-| TanStack Start                   | `TanStackStart` | [TanStack Start](/gcp/frontend/tanstack-start) |
-| React Router                     | `ReactRouter`   | [React Router](/gcp/frontend/react-router)     |
-| SolidStart                       | `SolidStart`    | [SolidStart](/gcp/frontend/solidstart)         |
-| Waku                             | `Waku`          | [Waku](/gcp/frontend/waku)                     |
-| Octane                           | `Octane`        | [Octane](/gcp/frontend/octane)                 |
-| Vocs                             | `Vocs`          | [Vocs](/gcp/frontend/vocs)                     |
-| Hugo, Zola, any static generator | `StaticSite`    | [Static sites](/gcp/frontend/static-site)      |
+| Framework | Resource | Guide |
+| --- | --- | --- |
+| React / Vite SPA | `Vite` | [React SPA](/gcp/frontend/vite-spa) |
+| Vue | `Vite` | [Vue](/gcp/frontend/vue) |
+| Any Vite app | `Vite` | [Vite](/gcp/frontend/vite) |
+| Foldkit | `Foldkit` | [Foldkit](/gcp/frontend/foldkit) |
+| Effect UI | `EffectUI` | [Effect UI](/gcp/frontend/effect-ui) |
+| Astro | `Astro` | [Astro](/gcp/frontend/astro) |
+| Next.js | `Nextjs` | [Next.js](/gcp/frontend/nextjs) |
+| vinext | `Vinext` | [vinext](/gcp/frontend/vinext) |
+| Nuxt | `Nuxt` | [Nuxt](/gcp/frontend/nuxt) |
+| SvelteKit | `SvelteKit` | [SvelteKit](/gcp/frontend/sveltekit) |
+| TanStack Start | `TanStackStart` | [TanStack Start](/gcp/frontend/tanstack-start) |
+| React Router | `ReactRouter` | [React Router](/gcp/frontend/react-router) |
+| SolidStart | `SolidStart` | [SolidStart](/gcp/frontend/solidstart) |
+| Waku | `Waku` | [Waku](/gcp/frontend/waku) |
+| Octane | `Octane` | [Octane](/gcp/frontend/octane) |
+| Vocs | `Vocs` | [Vocs](/gcp/frontend/vocs) |
+| Hugo, Zola, any static generator | `StaticSite` | [Static sites](/gcp/frontend/static-site) |
 
 Use the resource named after your framework. Use `Vite` for a
 client-only app. Use `StaticSite` for any build command that writes a
@@ -71,14 +72,12 @@ directory of files.
 resources:
 
 ```typescript
-const site =
-  yield *
-  GCP.Website.Nuxt("Website", {
-    env: {
-      GREETING: "Hello from Cloud Run!",
-      API_URL: api.uri,
-    },
-  });
+const site = yield* GCP.Website.Nuxt("Website", {
+  env: {
+    GREETING: "Hello from Cloud Run!",
+    API_URL: api.uri,
+  },
+});
 ```
 
 Server code reads them from `process.env`.
@@ -88,13 +87,11 @@ Server code reads them from `process.env`.
 Every site takes the same Cloud Run settings:
 
 ```typescript
-const site =
-  yield *
-  GCP.Website.Nextjs("Website", {
-    scaling: { minInstanceCount: 1 },
-    resources: { limits: { cpu: "1", memory: "1Gi" } },
-    timeout: "60s",
-  });
+const site = yield* GCP.Website.Nextjs("Website", {
+  scaling: { minInstanceCount: 1 },
+  resources: { limits: { cpu: "1", memory: "1Gi" } },
+  timeout: "60s",
+});
 ```
 
 `minInstanceCount: 1` keeps one instance warm, so the first visitor
@@ -107,7 +104,7 @@ identity token, for an internal tool behind
 [IAP](https://cloud.google.com/iap) or a load balancer:
 
 ```typescript
-const site = yield * GCP.Website.Vite("Admin", { public: false });
+const site = yield* GCP.Website.Vite("Admin", { public: false });
 ```
 
 ## Skip unchanged builds
@@ -116,13 +113,11 @@ Alchemy hashes your project's files and skips the build and the image
 push when nothing changed. Limit the hash to the files that matter:
 
 ```typescript
-const site =
-  yield *
-  GCP.Website.Astro("Website", {
-    memo: {
-      include: ["src/**", "public/**", "package.json", "astro.config.ts"],
-    },
-  });
+const site = yield* GCP.Website.Astro("Website", {
+  memo: {
+    include: ["src/**", "public/**", "package.json", "astro.config.ts"],
+  },
+});
 ```
 
 ## Local development

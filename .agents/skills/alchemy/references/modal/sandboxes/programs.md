@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/sandboxes/programs
      upstream: website/src/content/docs/modal/sandboxes/programs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Programs
 
@@ -13,7 +13,7 @@ A `Modal.Sandbox` is a program Alchemy bundles into an image. Every sandbox you 
 The program's code lives in the image. Its environment, including the token its bindings use, lives in a Modal Secret attached to every sandbox:
 
 <Shell
-shell={{
+  shell={{
     label: "agent-1",
     type: "Sandbox · from MySandbox",
     icon: "brand:modal",
@@ -22,7 +22,7 @@ shell={{
       { label: "env", type: "Modal Secret", icon: "key-round" },
     ],
   }}
-caption="The image holds the program. The env comes from a Secret attached at start, so it never goes into the image."
+  caption="The image holds the program. The env comes from a Secret attached at start, so it never goes into the image."
 />
 
 ## Write the program
@@ -49,10 +49,10 @@ Run `alchemy deploy`. Modal builds the image; you don't need Docker.
 ## Start one and call it
 
 ```typescript
-const sandboxes = yield * Modal.CreateSandbox(MySandbox);
-const sandbox = yield * sandboxes.create({ timeout: "10 minutes" });
-const port = yield * sandbox.getTcpPort();
-const response = yield * port.fetch(HttpClientRequest.get("/"));
+const sandboxes = yield* Modal.CreateSandbox(MySandbox);
+const sandbox = yield* sandboxes.create({ timeout: "10 minutes" });
+const port = yield* sandbox.getTcpPort();
+const response = yield* port.fetch(HttpClientRequest.get("/"));
 ```
 
 Provide `Modal.CreateSandboxHttp`. `getTcpPort()` is the program's port, reached through the sandbox's tunnel.
@@ -60,7 +60,7 @@ Provide `Modal.CreateSandboxHttp`. `getTcpPort()` is the program's port, reached
 ## Use bindings from the program
 
 ```typescript
-const models = yield * Modal.ReadVolume(Models);
+const models = yield* Modal.ReadVolume(Models);
 ```
 
 The token the binding needs is in the program's env, never in the image.

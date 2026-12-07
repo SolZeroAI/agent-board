@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/apis/api-gateway
      upstream: website/src/content/docs/aws/apis/api-gateway.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # REST API (API Gateway v1)
 
@@ -40,26 +40,23 @@ Use **`yield* AWS.AWSEnvironment`** for `region` and `accountId` when building A
 For **private** HTTP integrations, create a **`AWS.ApiGateway.VpcLink`** with your load balancer target ARNs, then reference `vpcLinkId` as **`integration.connectionId`** with **`connectionType: "VPC_LINK"`** on `AWS.ApiGateway.Method` (`integration.uri` points at your private backend URL).
 
 ```typescript
-const link =
-  yield *
-  AWS.ApiGateway.VpcLink("InternalLink", {
-    name: "internal-nlb",
-    targetArns: [loadBalancer.loadBalancerArn],
-  });
+const link = yield* AWS.ApiGateway.VpcLink("InternalLink", {
+  name: "internal-nlb",
+  targetArns: [loadBalancer.loadBalancerArn],
+});
 
-yield *
-  AWS.ApiGateway.Method("PrivateGet", {
-    restApiId: api.restApiId,
-    resourceId: resource.resourceId,
-    httpMethod: "GET",
-    integration: {
-      type: "HTTP_PROXY",
-      integrationHttpMethod: "GET",
-      uri: "https://api.internal.example/resource",
-      connectionType: "VPC_LINK",
-      connectionId: link.vpcLinkId,
-    },
-  });
+yield* AWS.ApiGateway.Method("PrivateGet", {
+  restApiId: api.restApiId,
+  resourceId: resource.resourceId,
+  httpMethod: "GET",
+  integration: {
+    type: "HTTP_PROXY",
+    integrationHttpMethod: "GET",
+    uri: "https://api.internal.example/resource",
+    connectionType: "VPC_LINK",
+    connectionId: link.vpcLinkId,
+  },
+});
 ```
 
 See also [VpcLink](/providers/aws/apigateway/vpclink) in the generated API reference.
@@ -71,12 +68,10 @@ Serve the API from your own hostname instead of the default `execute-api` URL. Y
 ### Request a certificate
 
 ```typescript
-const cert =
-  yield *
-  AWS.ACM.Certificate("ApiCertificate", {
-    domainName: "api.example.com",
-    hostedZoneId: "Z1234567890",
-  });
+const cert = yield* AWS.ACM.Certificate("ApiCertificate", {
+  domainName: "api.example.com",
+  hostedZoneId: "Z1234567890",
+});
 ```
 
 With `hostedZoneId` set, the provider creates the DNS validation records in Route 53 and waits for the certificate to be issued. Note that `AWS.ACM.Certificate` always requests the certificate in **`us-east-1`** (the region CloudFront and **EDGE** endpoints require) — a **REGIONAL** domain name needs a certificate in the API's own region, so outside `us-east-1` pass a pre-provisioned regional certificate ARN instead.
@@ -84,14 +79,12 @@ With `hostedZoneId` set, the provider creates the DNS validation records in Rout
 ### Create the domain name
 
 ```typescript
-const domain =
-  yield *
-  AWS.ApiGateway.DomainName("ApiDomain", {
-    domainName: "api.example.com",
-    regionalCertificateArn: cert.certificateArn,
-    endpointConfiguration: { types: ["REGIONAL"] },
-    securityPolicy: "TLS_1_2",
-  });
+const domain = yield* AWS.ApiGateway.DomainName("ApiDomain", {
+  domainName: "api.example.com",
+  regionalCertificateArn: cert.certificateArn,
+  endpointConfiguration: { types: ["REGIONAL"] },
+  securityPolicy: "TLS_1_2",
+});
 ```
 
 A regional domain exposes `regionalDomainName` and `regionalHostedZoneId` — the alias target for DNS. (EDGE domains use `certificateArn` and the `distributionDomainName` / `distributionHostedZoneId` attributes instead.)
@@ -99,12 +92,11 @@ A regional domain exposes `regionalDomainName` and `regionalHostedZoneId` — th
 ### Map the API to the domain
 
 ```typescript
-yield *
-  AWS.ApiGateway.BasePathMapping("Root", {
-    domainName: domain.domainName,
-    restApiId: api.restApiId,
-    stage: stage.stageName,
-  });
+yield* AWS.ApiGateway.BasePathMapping("Root", {
+  domainName: domain.domainName,
+  restApiId: api.restApiId,
+  stage: stage.stageName,
+});
 ```
 
 Omitting `basePath` maps the domain root; set `basePath: "v1"` to serve the stage under `https://api.example.com/v1`.
@@ -112,16 +104,15 @@ Omitting `basePath` maps the domain root; set `basePath: "v1"` to serve the stag
 ### Point DNS at the domain
 
 ```typescript
-yield *
-  AWS.Route53.Record("ApiAlias", {
-    hostedZoneId: "Z1234567890",
-    name: "api.example.com",
-    type: "A",
-    aliasTarget: {
-      hostedZoneId: domain.regionalHostedZoneId.as<string>(),
-      dnsName: domain.regionalDomainName.as<string>(),
-    },
-  });
+yield* AWS.Route53.Record("ApiAlias", {
+  hostedZoneId: "Z1234567890",
+  name: "api.example.com",
+  type: "A",
+  aliasTarget: {
+    hostedZoneId: domain.regionalHostedZoneId.as<string>(),
+    dnsName: domain.regionalDomainName.as<string>(),
+  },
+});
 ```
 
 An alias **A** record targets the regional endpoint; `.as<string>()` narrows the optional outputs. See [DomainName](/providers/aws/apigateway/domainname) and [BasePathMapping](/providers/aws/apigateway/basepathmapping) in the API reference, and the [custom domains guide](/aws/networking/custom-domains) for the broader pattern (CloudFront, static sites).

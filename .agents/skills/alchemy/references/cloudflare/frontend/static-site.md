@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/frontend/static-site
      upstream: website/src/content/docs/cloudflare/frontend/static-site.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Static sites
 
@@ -28,15 +28,13 @@ give a plain [Worker](/cloudflare/compute/workers) just an assets
 directory:
 
 ```typescript
-const site =
-  yield *
-  Cloudflare.Worker("Site", {
-    assets: {
-      directory: "./public",
-      htmlHandling: "drop-trailing-slash",
-    },
-    domain: "static.example.com",
-  });
+const site = yield* Cloudflare.Worker("Site", {
+  assets: {
+    directory: "./public",
+    htmlHandling: "drop-trailing-slash",
+  },
+  domain: "static.example.com",
+});
 ```
 
 ## Deploy a Zola site
@@ -136,7 +134,7 @@ const Website = Cloudflare.Website.StaticSite(
 );
 ```
 
-`main` points at a Worker that runs _before_ asset serving thanks to
+`main` points at a Worker that runs *before* asset serving thanks to
 `assets: { runWorkerFirst: true }` — the docs site uses it to rewrite OG and
 canonical tags with `HTMLRewriter` and serve 301 redirects, then delegates
 everything else to `env.ASSETS.fetch(request)`.
@@ -147,15 +145,13 @@ During `alchemy dev`, the `dev` prop replaces the build with your
 framework's own dev server:
 
 ```typescript
-const site =
-  yield *
-  Cloudflare.Website.StaticSite("Website", {
-    command: "zola build",
-    outdir: "public",
-    dev: {
-      command: "zola serve",
-    },
-  });
+const site = yield* Cloudflare.Website.StaticSite("Website", {
+  command: "zola build",
+  outdir: "public",
+  dev: {
+    command: "zola serve",
+  },
+});
 ```
 
 `dev.command` is spawned as a long-lived sidecar process tied to the stack's

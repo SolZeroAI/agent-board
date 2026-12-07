@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/frontend/waku
      upstream: website/src/content/docs/railway/frontend/waku.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Waku
 
@@ -154,11 +154,9 @@ export const Website = Railway.Website.Waku("Website").pipe(Alchemy.remote());
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Railway.Website.Waku("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Railway.Website.Waku("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `domain` attaches a [`Railway.CustomDomain`](/railway/networking)

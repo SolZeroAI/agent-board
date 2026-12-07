@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/security/secrets
      upstream: website/src/content/docs/daytona/security/secrets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets
 
@@ -11,22 +11,22 @@ Code in a sandbox, or an agent driving it, shouldn't be able to read your tokens
 ## The sandbox sees only a placeholder
 
 <Boundaries
-nodes={[
-{ id: "npm", label: "npm install", type: "$NPM_TOKEN = placeholder", col: 0, row: 0, tone: "accent" },
-{ id: "proxy", label: "egress proxy", type: "swaps the value in", col: 0, row: 1 },
-{ id: "registry", label: "registry.npmjs.org", type: "gets the real token", col: 0, row: 2 },
-{ id: "other", label: "any other host", type: "gets the placeholder", col: 1, row: 1 },
-]}
-zones={[
-{ id: "sandbox", label: "sandbox", type: "never sees the value", nodes: ["npm"], tone: "warn", labelAt: "right" },
-{ id: "daytona", label: "Daytona", nodes: ["proxy"], labelAt: "right" },
-]}
-links={[
-{ from: "npm", to: "proxy", label: "request" },
-{ from: "proxy", to: "registry", label: "real value" },
-{ from: "proxy", to: "other", label: "placeholder" },
-]}
-caption="The sandbox holds only a placeholder. On its way out, a request to registry.npmjs.org gets the real token; a request anywhere else keeps the placeholder."
+  nodes={[
+    { id: "npm", label: "npm install", type: "$NPM_TOKEN = placeholder", col: 0, row: 0, tone: "accent" },
+    { id: "proxy", label: "egress proxy", type: "swaps the value in", col: 0, row: 1 },
+    { id: "registry", label: "registry.npmjs.org", type: "gets the real token", col: 0, row: 2 },
+    { id: "other", label: "any other host", type: "gets the placeholder", col: 1, row: 1 },
+  ]}
+  zones={[
+    { id: "sandbox", label: "sandbox", type: "never sees the value", nodes: ["npm"], tone: "warn", labelAt: "right" },
+    { id: "daytona", label: "Daytona", nodes: ["proxy"], labelAt: "right" },
+  ]}
+  links={[
+    { from: "npm", to: "proxy", label: "request" },
+    { from: "proxy", to: "registry", label: "real value" },
+    { from: "proxy", to: "other", label: "placeholder" },
+  ]}
+  caption="The sandbox holds only a placeholder. On its way out, a request to registry.npmjs.org gets the real token; a request anywhere else keeps the placeholder."
 />
 
 ## Declare a secret for some hosts
@@ -63,10 +63,9 @@ export const DevBox = Daytona.Sandbox("DevBox", {
 A Worker can create a secret per user and hand it to that user's sandbox:
 
 ```typescript
-const secrets = yield * Daytona.CreateSecret();
-const github =
-  yield * secrets.put({ name: `github-${user}`, value: token, hosts: ["api.github.com"] });
-const sandbox = yield * sandboxes.create({ secrets: [{ GITHUB_TOKEN: github.name }] });
+const secrets = yield* Daytona.CreateSecret();
+const github = yield* secrets.put({ name: `github-${user}`, value: token, hosts: ["api.github.com"] });
+const sandbox = yield* sandboxes.create({ secrets: [{ GITHUB_TOKEN: github.name }] });
 ```
 
 The Worker's key has `manage:secrets`. Putting the same name again replaces the value. Each secret the binding creates carries `stack/stage/id` in its description, and is not deleted when the stack is destroyed: `secrets.list()` and match the description to clean them up.

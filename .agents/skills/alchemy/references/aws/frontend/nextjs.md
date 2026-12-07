@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/nextjs
      upstream: website/src/content/docs/aws/frontend/nextjs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Next.js
 
@@ -162,11 +162,9 @@ infrastructure even during dev.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.Nextjs("Web", {
-    domain: { name: "app.example.com" },
-  });
+const site = yield* AWS.Website.Nextjs("Web", {
+  domain: { name: "app.example.com" },
+});
 ```
 
 The hosted zone is inferred from the hostname. Pass `hostedZoneId` to

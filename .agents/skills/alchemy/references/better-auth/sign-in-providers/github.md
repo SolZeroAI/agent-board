@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/sign-in-providers/github
      upstream: website/src/content/docs/better-auth/sign-in-providers/github.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # GitHub
 
@@ -24,12 +24,16 @@ import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 
 export const githubCredentials = Effect.gen(function* () {
-  const enabled = yield* Config.Boolean("GITHUB_ENABLED").pipe(Config.withDefault(false));
+  const enabled = yield* Config.Boolean("GITHUB_ENABLED").pipe(
+    Config.withDefault(false),
+  );
   if (!enabled) return undefined;
 
   return {
     clientId: yield* Config.String("GITHUB_CLIENT_ID"),
-    clientSecret: Redacted.value(yield* Config.Redacted("GITHUB_CLIENT_SECRET")),
+    clientSecret: Redacted.value(
+      yield* Config.Redacted("GITHUB_CLIENT_SECRET"),
+    ),
   };
 });
 ```
@@ -68,7 +72,10 @@ Options stay directly in `BetterAuth`; without `AUTH_BASE_URL`, it derives the o
 Append to `src/auth.ts`:
 
 ```typescript
-export class Auth extends Context.Service<Auth, Effect.Success<typeof makeAuth>>()("app/Auth") {
+export class Auth extends Context.Service<
+  Auth,
+  Effect.Success<typeof makeAuth>
+>()("app/Auth") {
   static readonly layer = Layer.effect(Auth, makeAuth);
 }
 ```
@@ -97,7 +104,9 @@ import * as Layer from "effect/Layer";
 import { Auth } from "./auth.ts";
 import { AuthDb } from "./database.ts";
 
-export const AuthLive = Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb)));
+export const AuthLive = Auth.layer.pipe(
+  Layer.provide(CloudflareD1(AuthDb)),
+);
 ```
 
 `CloudflareD1` supplies the native Worker binding and supported automatic schema migrations. Alchemy also provisions Better Auth's stable signing secret automatically; do not create a manual secret or migration script.
@@ -158,8 +167,8 @@ Create `public/index.html`:
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GitHub sign-in</title>
   </head>
   <body>
@@ -213,8 +222,7 @@ async function signIn(): Promise<string> {
   return "Redirecting to GitHub…";
 }
 
-document
-  .querySelector<HTMLButtonElement>("#sign-in")!
+document.querySelector<HTMLButtonElement>("#sign-in")!
   .addEventListener("click", () => void run(signIn));
 ```
 
@@ -231,8 +239,7 @@ async function readSession(): Promise<string> {
   return data ? `Signed in as ${data.user.name}` : "Not signed in.";
 }
 
-document
-  .querySelector<HTMLButtonElement>("#session")!
+document.querySelector<HTMLButtonElement>("#session")!
   .addEventListener("click", () => void run(readSession));
 void run(readSession);
 ```
@@ -249,8 +256,7 @@ async function signOut(): Promise<string> {
   return error ? "Could not sign out. Try again." : "Signed out.";
 }
 
-document
-  .querySelector<HTMLButtonElement>("#sign-out")!
+document.querySelector<HTMLButtonElement>("#sign-out")!
   .addEventListener("click", () => void run(signOut));
 ```
 

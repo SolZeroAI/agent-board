@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/http-api
      upstream: website/src/content/docs/domain/http-api.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Plain HTTP and OpenAPI
 
@@ -25,12 +25,12 @@ Nothing is published unless `expose` lists it: a command or a query by its name,
 
 `BankHttp` has:
 
-| Field      | Value                                                                     |
-| ---------- | ------------------------------------------------------------------------- |
-| `group`    | The `HttpApiGroup`, one endpoint per published call, named after the Api. |
-| `api`      | An `HttpApi` with only that group.                                        |
-| `layer`    | The handlers of the group in `api`.                                       |
-| `layerFor` | `layerFor(MyHttpApi)`: the handlers of the group in your own `HttpApi`.   |
+| Field      | Value                                                                              |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `group`    | The `HttpApiGroup`, one endpoint per published call, named after the Api.         |
+| `api`      | An `HttpApi` with only that group.                                                 |
+| `layer`    | The handlers of the group in `api`.                                                |
+| `layerFor` | `layerFor(MyHttpApi)`: the handlers of the group in your own `HttpApi`.            |
 
 ## Serve it
 
@@ -71,15 +71,15 @@ const handlers = Layer.mergeAll(BankHttp.layerFor(PublicApi), StatusLive);
 
 Each published call becomes one endpoint, by one rule:
 
-| Call                                             | Endpoint                     | Input                                                                   |
-| ------------------------------------------------ | ---------------------------- | ----------------------------------------------------------------------- |
-| A command                                        | `POST /<Command>`            | A JSON body: `target`, an optional `commandId`, and the input           |
-| A query                                          | `QUERY /<Query>`             | A JSON body: the `input`, and an optional `atLeast`, `after` and `take` |
-| A view's or aggregate's `get`, a stream's `peek` | `GET /<Name>/{key}`          | `?stream=&version=` (from a receipt) waits for that write               |
-| A view's `snapshot`                              | `GET /<Name>/{key}/snapshot` | `?stream=&version=` waits for that write                                |
-| A view's or stream's `list`                      | `GET /<Name>/{key}/list`     | `?order=&take=&after=`                                                  |
-| `watch`                                          | `GET /<Name>/{key}/watch`    | None. Answers with Server-Sent Events                                   |
-| `events`                                         | `GET /<Name>/{key}/events`   | `?after=` a cursor. Answers with Server-Sent Events                     |
+| Call                           | Endpoint                    | Input                                                    |
+| ------------------------------ | --------------------------- | -------------------------------------------------------- |
+| A command                      | `POST /<Command>`           | A JSON body: an optional `commandId`, the `input`, and an optional `consistency` |
+| A query                        | `QUERY /<Query>`            | A JSON body: the `input`, and an optional `atLeast`, `after` and `take` |
+| A view's or aggregate's `get`, a stream's `peek` | `GET /<Name>/{key}`        | `?stream=&version=` (from a receipt) waits for that write |
+| A view's `snapshot`            | `GET /<Name>/{key}/snapshot` | `?stream=&version=` waits for that write               |
+| A view's or stream's `list`    | `GET /<Name>/{key}/list`   | `?order=&take=&after=`                                   |
+| `watch`                        | `GET /<Name>/{key}/watch`  | None. Answers with Server-Sent Events                    |
+| `events`                       | `GET /<Name>/{key}/events` | `?after=` a cursor. Answers with Server-Sent Events      |
 
 A command's body is the same JSON as its RPC payload, and every answer is the same JSON the typed client receives: a command answers with its receipt (`reply`, `stream`, `version`), a query with its result (`{ entries, cursor }` when it is paged), and a read with the key's state (`null` for a key with nothing in it) or a page. The key of a read is in the path, because a read takes no body. `GET /AccountSummary/c-1-main?stream=…&version=3` reads your own write after a deposit. `stream` and `version` go together.
 
@@ -88,14 +88,10 @@ Every answer carries `cache-control: private, no-store`. It is for one caller, s
 A query or a read whose answer may be kept says so with the `httpApiCacheControl` [annotation](/domain/annotations). Its successful answers carry that header; its failures, live reads and every command keep `private, no-store`:
 
 ```typescript title="src/Rates.query.ts"
-export class Rates extends Domain.Query(
-  "Rates",
-  {
-    input: { base: Schema.String },
-    success: Rate,
-  },
-  { httpApiCacheControl: "public, max-age=60" },
-) {}
+export class Rates extends Domain.Query("Rates", {
+  input: { base: Schema.String },
+  success: Rate,
+}, { httpApiCacheControl: "public, max-age=60" }) {}
 ```
 
 Use `public` only when the answer is the same for every caller. A shared cache does not know the middleware read a session, so it would hand one caller's answer to the next. `private, max-age=5` lets each caller's browser keep its own answer.
@@ -103,7 +99,7 @@ Use `public` only when the answer is the same for every caller. A shared cache d
 ```shellsession
 $ curl -X POST https://bank.example.com/DepositMoney \
     -H 'content-type: application/json' -H 'cookie: session=…' \
-    -d '{"target":"c-1-main","input":{"amount":500}}'
+    -d '{"input":{"accountId":"c-1-main","amount":500}}'
 {"reply":{"balance":1500},"stream":"Account/c-1-main","version":3}
 ```
 
@@ -132,7 +128,7 @@ spec.paths["/DepositMoney"].post.description;
 
 ## Live reads
 
-`watch` and `events` answer with Server-Sent Events. Each value the typed client would receive is one event, its JSON in `data`: `{ state, cursor }` for `watch`, then one per change, and for `events` each entry, a `CaughtUp` frame, then live entries. A browser reads them with `EventSource`:
+`watch` and `events` answer with Server-Sent Events. Each value the typed client would receive is one event, its JSON in `data`: `{ state, cursor, position }` for a view's `watch` (`{ state, cursor }` for a stream's), then one per change, and for `events` each entry, a `CaughtUp` frame, then live entries. A browser reads them with `EventSource`:
 
 ```typescript
 const summary = new EventSource(`/AccountSummary/${accountId}/watch`);
@@ -182,16 +178,12 @@ export class PartnerApi extends HttpApi.make("PartnerApi").add(Accounts) {}
 export const AccountsLive = HttpApiBuilder.group(PartnerApi, "Accounts", (handlers) =>
   handlers.handle(
     "GetBalance",
-    Effect.fn(
-      function* ({ params, request }) {
-        const bank = yield* CustomerApi.clientInProcess;
-        // the caller's headers, so the view's middleware sees who is asking
-        const summary = yield* bank.AccountSummary.get(params.id, { headers: request.headers });
-        return { balance: summary?.balance ?? 0 };
-      },
-      Effect.scoped,
-      Effect.orDie,
-    ),
+    Effect.fn(function* ({ params, request }) {
+      const bank = yield* CustomerApi.clientInProcess;
+      // the caller's headers, so the view's middleware sees who is asking
+      const summary = yield* bank.AccountSummary.get(params.id, { headers: request.headers });
+      return { balance: summary?.balance ?? 0 };
+    }, Effect.scoped, Effect.orDie),
   ),
 );
 ```

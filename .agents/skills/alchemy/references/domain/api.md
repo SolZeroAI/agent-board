@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/api
      upstream: website/src/content/docs/domain/api.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Api
 
@@ -71,20 +71,24 @@ Policies, projections and external systems are never on an Api. They run inside 
 
 ### Commands
 
-A command becomes a method that takes its target and input together, and returns the receipt with the reply. Its middleware runs first, and its aggregate's `decide` has the final say.
+A command becomes a method that takes its input, and returns the receipt with the reply. Its middleware runs first, and whatever implements it, an aggregate or a [decision](/domain/decision), has the final say.
+
+The receipt has the `stream` and `version` the command committed at. `commits` lists every stream it committed to: more than one for a command a decision implements.
+
+The method answers at the commit, a moment before the model's views have the command. Pass `consistency: "strong"` to answer once they have applied it, so a read of a view after it includes the command. See [Choose when it answers](/domain/command#choose-when-it-answers).
 
 ```typescript title="packages/server/test/apiEntries.ts"
-const { reply } = yield * bank.DepositMoney(accountId, { amount: 500 });
+const { reply } = yield* bank.DepositMoney({ accountId, amount: 500 });
 ```
 
 ### Views
 
-A view becomes a namespace with five reads: `get` for the current state, `watch` for the state and every change, each with its cursor, `events` for its emitted events (history, a `CaughtUp` frame, then live), `list` for a page of them, and `snapshot` for the state with the cursor it is valid at. Streams send the same shapes; see [Know when a live read is current](/domain/view#know-when-a-live-read-is-current). `get`, `list` and `snapshot` also take `atLeast`, to read your own write, and fail with `ConsistencyTimeout` if the view hasn't applied it within 10 seconds. Its middleware and its Layer's `validate` decide who may read which key, on every read and on every change while a client watches.
+A view becomes a namespace with five reads: `get` for the current state, `watch` for the state and every change, each with its cursor, `events` for its emitted events (history, a `CaughtUp` frame, then live), `list` for a page of them, and `snapshot` for the state with the cursor it is valid at. Streams send the same shapes; see [Know when a live read is current](/domain/view#know-when-a-live-read-is-current). `get`, `list` and `snapshot` also take `atLeast`, one receipt or several, to wait for a command that answered at its commit, and fail with `ConsistencyTimeout` if the view hasn't applied it within 10 seconds. Its middleware and its Layer's `validate` decide who may read which key, on every read and on every change while a client watches.
 
 ```typescript title="packages/server/test/apiEntries.ts"
-const summary = yield * bank.AccountSummary.get(accountId);
+const summary = yield* bank.AccountSummary.get(accountId);
 const summaries = bank.AccountSummary.watch(accountId);
-const page = yield * bank.Statement.list(accountId, { order: "desc", take: 10 });
+const page = yield* bank.Statement.list(accountId, { order: "desc", take: 10 });
 ```
 
 ### Streams
@@ -92,7 +96,7 @@ const page = yield * bank.Statement.list(accountId, { order: "desc", take: 10 })
 A stream becomes a namespace like a view's, with `peek` in place of `get`: the latest entry is the current value. It's guarded the same way, by its middleware and its Layer's `validate`, judged against the latest entry. See [Stream](/domain/stream).
 
 ```typescript title="packages/server/test/apiEntries.ts"
-const card = yield * bank.AccountCard.peek(accountId);
+const card = yield* bank.AccountCard.peek(accountId);
 const cards = bank.AccountCard.watch(accountId);
 ```
 
@@ -101,8 +105,8 @@ const cards = bank.AccountCard.watch(accountId);
 A query becomes a method that takes its input, and options to page (`take`, `after`) and to read your own write (`atLeast`). A paged query's method also streams it: `entries` yields every entry and `pages` every page, following the cursors for you. Its middleware runs first, then its handler checks the caller and reads the store. See [Query](/domain/query).
 
 ```typescript title="packages/server/test/CustomerApi.test.ts"
-const first = yield * sam.AccountLedger({ account: accountId }, { atLeast: receipt, take: 1 });
-const rest = yield * sam.AccountLedger({ account: accountId }, { after: first.cursor! });
+const first = yield* sam.AccountLedger({ account: accountId }, { atLeast: receipt, take: 1 });
+const rest = yield* sam.AccountLedger({ account: accountId }, { after: first.cursor! });
 ```
 
 ## List what a client may reach
@@ -200,21 +204,21 @@ Commands, `get`, `peek` and `list` are plain requests. Live reads, `watch` and `
 A Worker can serve several Apis by routing on the path. The example bank serves customers on `/api` and support agents on `/support`:
 
 ```typescript title="packages/server/src/BankWorker.ts"
-if (path.startsWith("/api")) return yield * customerApi.fetch;
-if (path.startsWith("/support")) return yield * supportApi.fetch;
+if (path.startsWith("/api")) return yield* customerApi.fetch;
+if (path.startsWith("/support")) return yield* supportApi.fetch;
 ```
 
 See [Cloudflare Durable Objects](/domain/cloudflare) for how the model is hosted.
 
 ## Call it with a typed client
 
-`Api.client` builds a client typed from the Api's entries. Each command is a method that takes the target, the input, and optional call options like `headers`. Each query is a method that takes its input. Each view or stream is a namespace with its reads.
+`Api.client` builds a client typed from the Api's entries. Each command is a method that takes the input and optional call options like `headers`. Each query is a method that takes its input. Each view or stream is a namespace with its reads.
 
 ```typescript title="packages/domain/test/depositAndWatch.ts"
 export const depositAndWatch = Effect.gen(function* () {
   const bank = yield* CustomerApi.client;
   const accountId = AccountId.make("c-1-main");
-  const { reply } = yield* bank.DepositMoney(accountId, { amount: 1_000 });
+  const { reply } = yield* bank.DepositMoney({ accountId, amount: 1_000 });
   yield* Effect.log(`balance ${reply.balance}`);
   yield* bank.AccountSummary.watch(accountId).pipe(
     Stream.take(2),
@@ -230,7 +234,7 @@ The client needs to know how to reach the server. `Domain.protocolWebSocket(url)
 Each protocol also has a shortcut on the Api that provides it:
 
 ```typescript
-const bank = yield * CustomerApi.clientWebSocket(url);
+const bank = yield* CustomerApi.clientWebSocket(url);
 // is short for
 // CustomerApi.client.pipe(Effect.provide(Domain.protocolWebSocket(url)))
 ```
@@ -241,9 +245,9 @@ Every call's error type says exactly what can fail. It's one of the rejections t
 
 ```typescript title="packages/server/test/withdraw.ts"
 export const withdraw = Effect.fn(function* (bank: CustomerClient, accountId: AccountId) {
-  const receipt = yield* bank
-    .WithdrawMoney(accountId, { amount: 2_000 }, mfa)
-    .pipe(Effect.catchTag("InsufficientFunds", (r) => Effect.fail(`only ${r.balance} available`)));
+  const receipt = yield* bank.WithdrawMoney({ accountId, amount: 2_000 }, mfa).pipe(
+    Effect.catchTag("InsufficientFunds", (r) => Effect.fail(`only ${r.balance} available`)),
+  );
   return receipt.reply.balance;
 });
 ```
@@ -280,10 +284,10 @@ return CustomerApi.layerClient.pipe(
 Anything that sends a command asks for the client, and doesn't care how it's connected:
 
 ```typescript title="packages/web/src/Bank.ts"
-const bank = yield * CustomerApi.Client;
+const bank = yield* CustomerApi.Client;
 ```
 
-See [Integrate with foldkit](/domain/foldkit) for a full browser app.
+See [Frontends](/domain/frontends) for a full browser app.
 
 ## Call it in process
 
@@ -298,7 +302,7 @@ const asSystem = Layer.succeed(Session, (effect) =>
 
 export const depositFromWebhook = Effect.fn(function* (accountId: AccountId, amount: number) {
   const bank = yield* CustomerApi.clientInProcess.pipe(Effect.provide(asSystem));
-  return yield* bank.DepositMoney(accountId, { amount });
+  return yield* bank.DepositMoney({ accountId, amount });
 }, Effect.scoped);
 ```
 

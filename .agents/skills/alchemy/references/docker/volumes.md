@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/volumes
      upstream: website/src/content/docs/docker/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -9,18 +9,18 @@
 A container's own filesystem is removed with the container, and most changes to a container [recreate it](/docker/containers#what-a-change-does). A **volume** is storage the engine keeps outside any container. Mount it at a path, and whatever is written there stays on the volume when the container goes, ready for the next one.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "c", label: "postgres", type: "container" },
-{ id: "v", label: "postgres-data", type: "volume" },
-]}
-bars={[
-{ lane: "c", start: 0, end: 4.6, label: "postgres:17", tone: "accent" },
-{ lane: "c", start: 5.2, end: 10, label: "postgres:18 · recreated", tone: "accent" },
-{ lane: "v", start: 0, end: 10, label: "/var/lib/postgresql/data", tone: "muted" },
-]}
-marks={[{ at: 4.6, label: "image changed" }]}
-caption="Changing the image removes the container and creates a new one. The volume outlives both, so the new container starts on the old data."
+  end={10}
+  lanes={[
+    { id: "c", label: "postgres", type: "container" },
+    { id: "v", label: "postgres-data", type: "volume" },
+  ]}
+  bars={[
+    { lane: "c", start: 0, end: 4.6, label: "postgres:17", tone: "accent" },
+    { lane: "c", start: 5.2, end: 10, label: "postgres:18 · recreated", tone: "accent" },
+    { lane: "v", start: 0, end: 10, label: "/var/lib/postgresql/data", tone: "muted" },
+  ]}
+  marks={[{ at: 4.6, label: "image changed" }]}
+  caption="Changing the image removes the container and creates a new one. The volume outlives both, so the new container starts on the old data."
 />
 
 ## Mount a volume
@@ -59,14 +59,12 @@ export default Alchemy.Stack(
 When `hostPath` is a path, Docker mounts that directory instead, a **bind mount**:
 
 ```typescript
-const web =
-  yield *
-  Docker.Container("web", {
-    image: "nginx:alpine",
-    volumes: [{ hostPath: "/srv/site", containerPath: "/usr/share/nginx/html", readOnly: true }],
-    ports: [{ external: 8080, internal: 80 }],
-    start: true,
-  });
+const web = yield* Docker.Container("web", {
+  image: "nginx:alpine",
+  volumes: [{ hostPath: "/srv/site", containerPath: "/usr/share/nginx/html", readOnly: true }],
+  ports: [{ external: 8080, internal: 80 }],
+  start: true,
+});
 ```
 
 The path is on the engine's machine, which on a remote [context](/docker/engines-and-contexts) is the server, not your laptop. Docker Desktop shares only the folders listed in its file sharing settings.
@@ -76,11 +74,9 @@ The path is on the engine's machine, which on a remote [context](/docker/engines
 A volume uses the `local` driver by default, a directory on the engine's disk (its `mountpoint` attribute). `driverOpts` passes options to the driver, such as mounting an NFS share:
 
 ```typescript
-const shared =
-  yield *
-  Docker.Volume("shared", {
-    driverOpts: { type: "nfs", o: "addr=10.0.0.1,rw", device: ":/exports/shared" },
-  });
+const shared = yield* Docker.Volume("shared", {
+  driverOpts: { type: "nfs", o: "addr=10.0.0.1,rw", device: ":/exports/shared" },
+});
 ```
 
 ## When the data is deleted
@@ -92,7 +88,7 @@ To keep a volume when the Stack is destroyed, retain it. Alchemy then forgets it
 ```typescript
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 
-const data = yield * Docker.Volume("postgres-data").pipe(RemovalPolicy.retain());
+const data = yield* Docker.Volume("postgres-data").pipe(RemovalPolicy.retain());
 ```
 
 See [Removal policy](/infrastructure-as-code/resource-lifecycle#removal-policy). For a volume created outside the Stack, look it up. Alchemy reads it and never removes it:
@@ -110,7 +106,7 @@ To manage a volume created outside the Stack, adopt it:
 ```typescript
 import { adopt } from "alchemy/AdoptPolicy";
 
-const data = yield * Docker.Volume("postgres-data", { name: "pgdata" }).pipe(adopt(true));
+const data = yield* Docker.Volume("postgres-data", { name: "pgdata" }).pipe(adopt(true));
 ```
 
 Alchemy never deletes an adopted volume to apply a changed `driver`, `driverOpts` or `labels`; the plan fails and you migrate the data yourself. Docker removes volumes by name, so a volume swapped in between the check and the removal can still be deleted. For data you can't lose, use `RemovalPolicy.protect()`, which refuses both replacement and destroy.

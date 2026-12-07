@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/projects-and-tokens
      upstream: website/src/content/docs/hetzner/projects-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Projects, tokens and SSH keys
 
@@ -9,17 +9,17 @@
 Everything in Hetzner Cloud lives inside a **project**: Servers, volumes, networks, firewalls, IP addresses and the tokens that manage them. Nothing in one project can see another.
 
 <Tree
-nodes={[
-{ id: "prod", label: "my-app-prod", type: "project" },
-{ id: "s1", label: "web-1", type: "Server · fsn1", parent: "prod", tone: "accent" },
-{ id: "v1", label: "data", type: "Volume", parent: "prod" },
-{ id: "f1", label: "web", type: "Firewall", parent: "prod" },
-{ id: "dev", label: "my-app-dev", type: "project" },
-{ id: "s2", label: "web-sam", type: "Server · fsn1", parent: "dev" },
-{ id: "s3", label: "web-pr-42", type: "Server · fsn1", parent: "dev" },
-]}
-scopes={[{ on: "prod", label: "token: my-app-prod" }, { on: "dev", label: "token: my-app-dev" }]}
-caption="Each project holds its own servers, disks and firewalls, and each token reaches one project. Many stages share the development project."
+  nodes={[
+    { id: "prod", label: "my-app-prod", type: "project" },
+    { id: "s1", label: "web-1", type: "Server · fsn1", parent: "prod", tone: "accent" },
+    { id: "v1", label: "data", type: "Volume", parent: "prod" },
+    { id: "f1", label: "web", type: "Firewall", parent: "prod" },
+    { id: "dev", label: "my-app-dev", type: "project" },
+    { id: "s2", label: "web-sam", type: "Server · fsn1", parent: "dev" },
+    { id: "s3", label: "web-pr-42", type: "Server · fsn1", parent: "dev" },
+  ]}
+  scopes={[{ on: "prod", label: "token: my-app-prod" }, { on: "dev", label: "token: my-app-dev" }]}
+  caption="Each project holds its own servers, disks and firewalls, and each token reaches one project. Many stages share the development project."
 />
 
 ## A token reaches one project
@@ -49,11 +49,9 @@ Many [stages](/environments/stages) can share the development project, each with
 A Server is a whole machine, and you sign in to it over SSH. An **SSH key** registers your public key with the project, so Servers created with it accept your key, and never a password:
 
 ```typescript title="alchemy.run.ts"
-const key =
-  yield *
-  Hetzner.SshKey("deploy", {
-    publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI… you@laptop",
-  });
+const key = yield* Hetzner.SshKey("deploy", {
+  publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI… you@laptop",
+});
 ```
 
 See [Servers](/hetzner/compute/servers) for attaching keys to a Server.

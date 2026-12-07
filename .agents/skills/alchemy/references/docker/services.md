@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/services
      upstream: website/src/content/docs/docker/services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Services
 
@@ -9,19 +9,19 @@
 A Swarm **service** asks for a number of identical containers, its **replicas**, and the swarm keeps that many **tasks** running, replacing any that stop. Changing a service doesn't replace it. The swarm **rolls** its tasks over to the new version a few at a time, and rolls back if the new ones fail.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "w1", label: "web.1", type: "task" },
-{ id: "w2", label: "web.2", type: "task" },
-]}
-bars={[
-{ lane: "w1", start: 0, end: 3.6, label: "web:1.0.0", tone: "muted" },
-{ lane: "w1", start: 2.4, end: 10, label: "web:1.1.0", tone: "accent" },
-{ lane: "w2", start: 0, end: 7.2, label: "web:1.0.0", tone: "muted" },
-{ lane: "w2", start: 6, end: 10, label: "web:1.1.0", tone: "accent" },
-]}
-marks={[{ at: 2.4, label: "deploy" }]}
-caption="With order: start-first and parallelism 1, the swarm starts each new task before stopping its old one, one task at a time. The service never drops below two replicas."
+  end={10}
+  lanes={[
+    { id: "w1", label: "web.1", type: "task" },
+    { id: "w2", label: "web.2", type: "task" },
+  ]}
+  bars={[
+    { lane: "w1", start: 0, end: 3.6, label: "web:1.0.0", tone: "muted" },
+    { lane: "w1", start: 2.4, end: 10, label: "web:1.1.0", tone: "accent" },
+    { lane: "w2", start: 0, end: 7.2, label: "web:1.0.0", tone: "muted" },
+    { lane: "w2", start: 6, end: 10, label: "web:1.1.0", tone: "accent" },
+  ]}
+  marks={[{ at: 2.4, label: "deploy" }]}
+  caption="With order: start-first and parallelism 1, the swarm starts each new task before stopping its old one, one task at a time. The service never drops below two replicas."
 />
 
 ## Run a service
@@ -78,19 +78,13 @@ Image, replicas, environment, labels, networks, ports, mounts, secrets, configs,
 ## Keep tasks healthy
 
 ```typescript
-const web =
-  yield *
-  Docker.Service("web", {
-    context: swarm,
-    image: "ghcr.io/acme/web:1.0.0",
-    healthcheck: {
-      cmd: ["CMD", "wget", "-qO-", "http://localhost/health"],
-      interval: "10s",
-      retries: 3,
-    },
-    restartPolicy: { condition: "on-failure", delay: "5s", maxAttempts: 5 },
-    stopGracePeriod: "30s",
-  });
+const web = yield* Docker.Service("web", {
+  context: swarm,
+  image: "ghcr.io/acme/web:1.0.0",
+  healthcheck: { cmd: ["CMD", "wget", "-qO-", "http://localhost/health"], interval: "10s", retries: 3 },
+  restartPolicy: { condition: "on-failure", delay: "5s", maxAttempts: 5 },
+  stopGracePeriod: "30s",
+});
 ```
 
 An unhealthy task is replaced, and a rollout waits for new tasks to pass their check. `restartPolicy` decides when a stopped task is restarted, and `stopGracePeriod` how long a task has to exit before it's killed.
@@ -100,29 +94,23 @@ An unhealthy task is replaced, and a rollout waits for new tasks to pass their c
 An **overlay** network spans every node of the swarm:
 
 ```typescript
-const network =
-  yield *
-  Docker.Network("app-net", {
-    context: swarm,
-    driver: "overlay",
-  });
+const network = yield* Docker.Network("app-net", {
+  context: swarm,
+  driver: "overlay",
+});
 
-const db =
-  yield *
-  Docker.Service("db", {
-    context: swarm,
-    image: "postgres:18-alpine",
-    networks: [{ name: network.name, aliases: ["postgres"] }],
-  });
+const db = yield* Docker.Service("db", {
+  context: swarm,
+  image: "postgres:18-alpine",
+  networks: [{ name: network.name, aliases: ["postgres"] }],
+});
 
-const api =
-  yield *
-  Docker.Service("api", {
-    context: swarm,
-    image: "ghcr.io/acme/api:latest",
-    networks: [network.name],
-    environment: { DATABASE_HOST: "postgres" },
-  });
+const api = yield* Docker.Service("api", {
+  context: swarm,
+  image: "ghcr.io/acme/api:latest",
+  networks: [network.name],
+  environment: { DATABASE_HOST: "postgres" },
+});
 ```
 
 Services on it reach each other by service name or alias, on any node. The name resolves to a virtual IP that balances across the service's tasks; `endpointMode: "dnsrr"` returns the task addresses instead. `attachable: true` on the network lets plain containers join it as well.
@@ -139,14 +127,12 @@ docker config create app-config ./config.yaml
 Then mount them:
 
 ```typescript
-const app =
-  yield *
-  Docker.Service("app", {
-    context: swarm,
-    image: "ghcr.io/acme/app:latest",
-    secrets: [{ source: "db-password", target: "db_password", mode: 0o400 }],
-    configs: [{ source: "app-config", target: "/etc/app/config.yaml" }],
-  });
+const app = yield* Docker.Service("app", {
+  context: swarm,
+  image: "ghcr.io/acme/app:latest",
+  secrets: [{ source: "db-password", target: "db_password", mode: 0o400 }],
+  configs: [{ source: "app-config", target: "/etc/app/config.yaml" }],
+});
 ```
 
 The app reads `/run/secrets/db_password`. A plain `environment` value, `Redacted` or not, is stored in the service's definition, where `docker service inspect` shows it, so prefer a Swarm secret for passwords on a shared swarm.
@@ -154,18 +140,16 @@ The app reads `/run/secrets/db_password`. A plain `environment` value, `Redacted
 ## Place tasks on nodes
 
 ```typescript
-const app =
-  yield *
-  Docker.Service("app", {
-    context: swarm,
-    image: "ghcr.io/acme/app:latest",
-    replicas: 4,
-    placement: {
-      constraints: ["node.role==worker", "node.labels.zone==eu"],
-      preferences: ["spread=node.labels.zone"],
-      maxReplicasPerNode: 2,
-    },
-  });
+const app = yield* Docker.Service("app", {
+  context: swarm,
+  image: "ghcr.io/acme/app:latest",
+  replicas: 4,
+  placement: {
+    constraints: ["node.role==worker", "node.labels.zone==eu"],
+    preferences: ["spread=node.labels.zone"],
+    maxReplicasPerNode: 2,
+  },
+});
 ```
 
 `constraints` limit which nodes run the tasks, `preferences` spread them across a label's values, and `maxReplicasPerNode` caps how many share one node.

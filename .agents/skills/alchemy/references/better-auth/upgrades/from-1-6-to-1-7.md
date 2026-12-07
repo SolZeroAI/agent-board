@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/upgrades/from-1-6-to-1-7
      upstream: website/src/content/docs/better-auth/upgrades/from-1-6-to-1-7.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Upgrading from 1.6 to 1.7.5 or newer
 
@@ -22,13 +22,13 @@ Resolve duplicate provider/account ID pairs using your configured table names. N
 These integrations need manual preparation. Follow the corresponding
 [upstream instructions](https://better-auth.com/docs/guides/1-7-upgrade-guide):
 
-| Integration          | Before deploying                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Microsoft / Entra    | Pause sign-in and linking; map old subject IDs to verified object IDs or a trusted directory export.               |
-| Custom OAuth / SSO   | Map existing subjects to verified immutable provider IDs.                                                          |
-| Legacy OIDC / MCP    | Convert client registrations and legacy token tables. Schema migrations do not copy these records.                 |
-| SCIM                 | Stop old provisioning and follow the reprovisioning procedure. D1 cannot support the new transaction requirements. |
-| Device Authorization | Resolve duplicate device/user codes; use bounded strings on MySQL and SQL Server.                                  |
+| Integration | Before deploying |
+| --- | --- |
+| Microsoft / Entra | Pause sign-in and linking; map old subject IDs to verified object IDs or a trusted directory export. |
+| Custom OAuth / SSO | Map existing subjects to verified immutable provider IDs. |
+| Legacy OIDC / MCP | Convert client registrations and legacy token tables. Schema migrations do not copy these records. |
+| SCIM | Stop old provisioning and follow the reprovisioning procedure. D1 cannot support the new transaction requirements. |
+| Device Authorization | Resolve duplicate device/user codes; use bounded strings on MySQL and SQL Server. |
 
 :::caution[Deployment does not pause existing traffic]
 Alchemy delays the new host deployment, but old instances keep running; use a maintenance window for incompatible changes. An application rollback does not reverse database changes.
@@ -114,13 +114,9 @@ Update registered callback URLs:
 Token/profile operations select a **local account row**, rather than a provider:
 
 ```typescript
-{
-  accountId: "local-account-row-id";
-}
+{ accountId: "local-account-row-id" }
 // Or select the account from its cookie:
-{
-  useAccountCookie: true;
-}
+{ useAccountCookie: true }
 ```
 
 Move joins into the database options:
@@ -133,8 +129,8 @@ Move joins into the database options:
 Custom secondary storage needs atomic operations:
 
 ```typescript
-increment(key, ttl);
-getAndDelete(key);
+increment(key, ttl)
+getAndDelete(key)
 ```
 
 The TTL is required, in seconds; subsequent increments must preserve the original expiration. Custom rate-limit storage now uses an atomic consume operation instead of separate reads and writes.

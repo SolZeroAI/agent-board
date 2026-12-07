@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/containers
      upstream: website/src/content/docs/cloudflare/compute/containers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Containers
 
@@ -26,16 +26,16 @@ need request/response compute, a Worker is.
 A Container is a Docker image Cloudflare runs on its network, one instance per Durable Object. The Durable Object starts its container on demand, sends it requests, and stops it after a period of inactivity. Callers never reach the container directly. They call the Durable Object by name, which makes each container addressable the same way: one sandbox per user, one build runner per project.
 
 <Tree
-nodes={[
-{ id: "ns", label: "Sandbox", type: "Durable Object class" },
-{ id: "a", label: "user-42", type: "Durable Object", parent: "ns" },
-{ id: "ca", label: "container", type: "your image · running", parent: "a", tone: "accent" },
-{ id: "b", label: "user-7", type: "Durable Object", parent: "ns" },
-{ id: "cb", label: "container", type: "stopped while idle", parent: "b", tone: "muted" },
-{ id: "c", label: "user-9", type: "Durable Object", parent: "ns" },
-{ id: "cc", label: "container", type: "your image · running", parent: "c", tone: "accent" },
-]}
-caption="Each Durable Object owns one container. A Worker reaches one by name, like user-42, and that object starts its container when it's needed and lets it stop when idle."
+  nodes={[
+    { id: "ns", label: "Sandbox", type: "Durable Object class" },
+    { id: "a", label: "user-42", type: "Durable Object", parent: "ns" },
+    { id: "ca", label: "container", type: "your image · running", parent: "a", tone: "accent" },
+    { id: "b", label: "user-7", type: "Durable Object", parent: "ns" },
+    { id: "cb", label: "container", type: "stopped while idle", parent: "b", tone: "muted" },
+    { id: "c", label: "user-9", type: "Durable Object", parent: "ns" },
+    { id: "cc", label: "container", type: "your image · running", parent: "c", tone: "accent" },
+  ]}
+  caption="Each Durable Object owns one container. A Worker reaches one by name, like user-42, and that object starts its container when it's needed and lets it stop when idle."
 />
 
 A container's filesystem lasts only as long as it runs. Keep what must survive in the Durable Object's storage, or in R2.
@@ -50,9 +50,10 @@ configuration lives on `.make()`, not here:
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import type * as Effect from "effect/Effect";
 
-export class Sandbox extends Cloudflare.Container<Sandbox, { ping: () => Effect.Effect<string> }>()(
-  "Sandbox",
-) {}
+export class Sandbox extends Cloudflare.Container<
+  Sandbox,
+  { ping: () => Effect.Effect<string> }
+>()("Sandbox") {}
 ```
 
 Anything that binds `Sandbox` sees `ping()` as a typed RPC method
@@ -78,7 +79,9 @@ export default Sandbox.make(
   Effect.gen(function* () {
     return Sandbox.of({
       ping: () => Effect.succeed("pong"),
-      fetch: Effect.succeed(HttpServerResponse.text("Hello from the container!")),
+      fetch: Effect.succeed(
+        HttpServerResponse.text("Hello from the container!"),
+      ),
     });
   }),
 );
@@ -164,13 +167,15 @@ works:
 
 ```typescript
 // inside the DO's inner Effect
-const { fetch } = yield * sandbox.getTcpPort(3000);
+const { fetch } = yield* sandbox.getTcpPort(3000);
 
 return {
   hello: () =>
     Effect.gen(function* () {
       yield* sandbox.start({ enableInternet: true });
-      const response = yield* fetch(HttpClientRequest.get("http://container/"));
+      const response = yield* fetch(
+        HttpClientRequest.get("http://container/"),
+      );
       return yield* response.text;
     }),
 };
@@ -215,6 +220,12 @@ export class Echo extends Cloudflare.Container<Echo>()("Echo", {
 }) {}
 ```
 
+`context` builds `<context>/Dockerfile` unless you set `dockerfile`. A
+relative `dockerfile` path is resolved against `context`, like Docker
+Compose. A relative `context` is resolved against the working directory of
+the process that runs the stack, so build it from `import.meta.dirname` to
+keep it independent of where you run `alchemy`.
+
 Arbitrary images expose no RPC methods — the DO talks to them purely
 over their TCP port via `getTcpPort`. To build, tag, and push that
 image as part of the same Stack, see
@@ -244,6 +255,23 @@ image can be neither pulled nor found locally, the error names the
 image and the `docker login` or `docker build` command that fixes it.
 The tag is the image's identity, so give each build its own tag to
 redeploy it.
+
+## Run containers natively under `alchemy dev`
+
+`alchemy dev` builds and pulls `linux/amd64` images too, so local
+containers match what Cloudflare runs. On an arm64 host (Apple
+silicon, arm64 Linux CI) Docker then runs them under emulation. Set
+`ALCHEMY_LOCAL_CONTAINER_PLATFORM=host` to let Docker use its own
+architecture instead:
+
+```sh
+ALCHEMY_LOCAL_CONTAINER_PLATFORM=host alchemy dev
+```
+
+Your Dockerfile then has to build for the host's architecture (use
+`ARG TARGETARCH` for per-architecture downloads). An image published
+only for amd64 still runs, emulated. Deploys always build
+`linux/amd64`.
 
 ## Cached builds by default
 
@@ -469,7 +497,7 @@ Start it with outbound networking, or the container never reaches the
 database at all:
 
 ```typescript
-yield * api.start({ enableInternet: true });
+yield* api.start({ enableInternet: true });
 ```
 
 ## Connect an arbitrary image to a database
@@ -510,7 +538,7 @@ alchemy-specific; only the value's provenance is.
 
 A Worker fronting the same database still binds Hyperdrive — see
 [Hyperdrive](/cloudflare/data/hyperdrive). The two coexist: point
-Hyperdrive at the _direct_ origin (it pools for the Worker) and the
+Hyperdrive at the *direct* origin (it pools for the Worker) and the
 container at the pooled one.
 
 Under `alchemy dev` the same wiring targets your local emulators. A
@@ -563,7 +591,7 @@ token-scoped HTTP clients for
 `Cloudflare.R2.ReadWriteBucketHttp` and friends, which mint a scoped
 API token instead of using a native binding.
 
-A capability that _is_ a workerd binding cannot:
+A capability that *is* a workerd binding cannot:
 `Cloudflare.Hyperdrive.Connect`, `Cloudflare.D1.QueryDatabase`, and
 every `*Binding` layer resolve against the Workers runtime, which no
 container process has. Use the `*Http` layer where one exists, and
@@ -649,13 +677,13 @@ export class Node extends Cloudflare.Container<Node>()("Node", {
 
 export class Python extends Cloudflare.Container<Python>()("Python", {
   schedulingPolicy: "durable_object",
-  dockerfile: "./python/Dockerfile",
   context: "./python",
 }) {}
 ```
 
-One Container is one image: `image` copies a registry image, and
-`context`/`dockerfile` builds one. Alchemy publishes it to Cloudflare's
+One Container is one image: `image` copies a registry image,
+`context`/`dockerfile` builds one, and `main` bundles an Effect program into
+one. Alchemy publishes it to Cloudflare's
 registry and prepares it before the Worker is uploaded.
 
 Bind both in the Durable Object. Each handle's `start()` starts its own
@@ -695,6 +723,43 @@ Two Containers that declare different values fail the deploy with
 
 A Container can be bound by several Durable Object classes. Each class adds
 the image to its own application.
+
+## Effect programs in a Durable Object's images
+
+An Effect-native Container is Durable Object-managed unless it names a fleet
+policy. Alchemy bundles `main` into the Container's image:
+
+```typescript
+// src/Sandbox.runtime.ts
+export default Sandbox.make(
+  {
+    main: import.meta.url,
+    env: { WORKSPACE: "/workspace" },
+  },
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    return Sandbox.of({ read: (path) => Effect.orDie(fs.readFileString(path)) });
+  }),
+);
+```
+
+The handle has the program's RPC methods next to `start`,
+`snapshotContainer`, `destroy`, and `image`, so the Durable Object can
+snapshot the program's filesystem and call it with types:
+
+```typescript
+const sandbox = yield* Sandbox;
+yield* sandbox.start({ enableInternet: false });
+const text = yield* sandbox.read("/workspace/notes.md");
+```
+
+The application has no deployment environment, so `start()` hands the
+program its `env`, the env its capabilities bind, and the account id. An
+`env` you pass to `start()` overrides them by name.
+
+Bind several Effect-native Containers to choose a program per request. As
+with any images of one class, `destroy()` the running one before you start
+another.
 
 ## Several images on an async Worker
 
@@ -764,13 +829,15 @@ the same props shape (`instanceType`, `observability`, `runtime`,
 
 ## Rollouts
 
-When a deploy changes the image or configuration, running instances
-are replaced with the new version. By default the replacement is
+Rollouts belong to fleet applications, so an Effect-native Container names
+`schedulingPolicy: "default"` to use them. When a deploy changes the image or
+configuration, running instances are replaced with the new version. By default the replacement is
 immediate — every instance at once. Set `rollout` to replace them in
 steps instead, so the application stays available through the update:
 
 ```typescript
 export class Api extends Cloudflare.Container<Api>()("Api", {
+  schedulingPolicy: "default",
   main: import.meta.url,
   instances: 4,
   maxInstances: 4,

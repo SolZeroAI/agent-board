@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/guides/private-networking
      upstream: website/src/content/docs/neon/guides/private-networking.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Private networking
 
@@ -54,14 +54,12 @@ Inside your stack, register an endpoint that you created in AWS:
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const network =
-  yield *
-  Neon.OrganizationVPCEndpoint("PrivateNetwork", {
-    orgId: "org-example",
-    regionId: "aws-us-east-2",
-    vpcEndpointId: "vpce-0123456789abcdef0",
-    label: "Application network",
-  });
+const network = yield* Neon.OrganizationVPCEndpoint("PrivateNetwork", {
+  orgId: "org-example",
+  regionId: "aws-us-east-2",
+  vpcEndpointId: "vpce-0123456789abcdef0",
+  label: "Application network",
+});
 ```
 
 Repeat for each endpoint required by the region. Let Alchemy create the Neon
@@ -89,13 +87,11 @@ Neon must recognize the endpoint before private DNS is enabled.
 Use the project and organization registration in the same organization and region:
 
 ```typescript
-const access =
-  yield *
-  Neon.ProjectVPCEndpoint("PrivateAccess", {
-    project,
-    endpoint: network,
-    label: "Application access",
-  });
+const access = yield* Neon.ProjectVPCEndpoint("PrivateAccess", {
+  project,
+  endpoint: network,
+  label: "Application access",
+});
 ```
 
 Repeat the association for all applicable regional endpoints. This manages the

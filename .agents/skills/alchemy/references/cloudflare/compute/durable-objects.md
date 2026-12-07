@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/durable-objects
      upstream: website/src/content/docs/cloudflare/compute/durable-objects.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Durable Objects
 
@@ -15,19 +15,19 @@ A Durable Object is that place.
 A Durable Object is a class, and it has one **instance** per name. Every request for `"lobby"`, from any Worker in any city, reaches the same instance, wherever in the world it's running.
 
 <WorldMap
-places={[
-{ id: "tyo", label: "Worker", type: "Tokyo", lat: 35.7, lon: 139.7 },
-{ id: "sfo", label: "Worker", type: "San Francisco", lat: 37.8, lon: -122.4 },
-{ id: "sao", label: "Worker", type: "São Paulo", lat: -23.5, lon: -46.6, place: "below" },
-{ id: "lobby", label: "lobby", type: "the one instance", lat: 50.1, lon: 8.7, tone: "accent" },
-]}
-links={[
-{ from: "tyo", to: "lobby", bend: 0.18 },
-{ from: "sfo", to: "lobby", bend: 0.18 },
-{ from: "sao", to: "lobby", label: 'getByName("lobby")', bend: -0.2 },
-]}
-crop={{ west: -130, east: 160, north: 70, south: -40 }}
-caption="Every Worker that names the lobby reaches the same instance, in one city, wherever the Worker runs."
+  places={[
+    { id: "tyo", label: "Worker", type: "Tokyo", lat: 35.7, lon: 139.7 },
+    { id: "sfo", label: "Worker", type: "San Francisco", lat: 37.8, lon: -122.4 },
+    { id: "sao", label: "Worker", type: "São Paulo", lat: -23.5, lon: -46.6, place: "below" },
+    { id: "lobby", label: "lobby", type: "the one instance", lat: 50.1, lon: 8.7, tone: "accent" },
+  ]}
+  links={[
+    { from: "tyo", to: "lobby", bend: 0.18 },
+    { from: "sfo", to: "lobby", bend: 0.18 },
+    { from: "sao", to: "lobby", label: 'getByName("lobby")', bend: -0.2 },
+  ]}
+  crop={{ west: -130, east: 160, north: 70, south: -40 }}
+  caption="Every Worker that names the lobby reaches the same instance, in one city, wherever the Worker runs."
 />
 
 You never create an instance. Every name exists, and the first call to one starts it. Because there's only ever one lobby, it can count its visitors or order its messages without coordinating with anything else.
@@ -104,10 +104,10 @@ Cloudflare exposes for `storage`, `setAlarm`, `acceptWebSocket`,
 and friends. We'll use it more in the next part for WebSockets.
 
 :::note
-You resolve the _reference_ to `state` in the outer (Construction) Effect,
+You resolve the *reference* to `state` in the outer (Construction) Effect,
 but its methods — like `storage.get` — are
 [colored with `RuntimeContext`](/infrastructure-as-effects/layers#the-types-hold-the-boundary),
-so you can only _use_ them in the inner (runtime) Effect. That's why
+so you can only *use* them in the inner (runtime) Effect. That's why
 `state` is yielded above but `state.storage.get(...)` lives below.
 :::
 
@@ -363,16 +363,16 @@ response — all type-checked end-to-end.
 
 ## Schemaless RPC
 
-Everything you just built _is_ RPC — and you never declared a
+Everything you just built *is* RPC — and you never declared a
 schema. Any function returning an `Effect` (or a `Stream`) from the
 inner block becomes a typed method, and `getByName(name)` hands
 callers a stub that mirrors those signatures exactly:
 
 ```typescript
-const counters = yield * Counter;
+const counters = yield* Counter;
 
 const counter = counters.getByName("user-123");
-const value = yield * counter.increment(); // Effect<number>
+const value = yield* counter.increment(); // Effect<number>
 ```
 
 This schemaless, typed-stub pattern — the DO shape of
@@ -392,7 +392,7 @@ is when return values are `Schema.Class` instances whose identity
 must survive the boundary — the schemaless bridge serializes return
 values and strips class identity — see
 [`Cloudflare.RpcDurableObject`](/cloudflare/apis/effect-rpc#sugar-cloudflarerpcdurableobject).
-If you want schema-_validated_ procedures (payload validation,
+If you want schema-*validated* procedures (payload validation,
 tagged error schemas shared with external clients), reach for
 [Effect RPC](/cloudflare/apis/effect-rpc) on a Worker instead.
 
@@ -480,9 +480,9 @@ for the model across all runtimes.
 ## Create an object for scheduled work
 
 Use `Alchemy.makeCallback` when work must survive the request and run
-later. Durable Objects persist these jobs in SQLite and deliver them
-through native alarms; a timer or a forked fiber does not provide that
-persistence.
+later. With `Cloudflare.DurableObjectCallbacks`, a Durable Object persists
+these jobs in SQLite and delivers them through its native alarm; a timer or
+a forked fiber does not provide that persistence.
 
 For this example, create a `Document` object that will save its current
 body and schedule a revision snapshot:
@@ -524,18 +524,52 @@ return Effect.gen(function* () {
 +  const onSnapshot = yield* Alchemy.makeCallback(
 +    "snapshot",
 +    Effect.fn(function* (payload: { revision: string; body: string }) {
-+      yield* state.storage.put(`revisions:${payload.revision}`, payload.body);
++      yield* state.storage.put(`revisions:${payload.revision}`, payload.body).pipe(Effect.orDie);
 +    }),
 +  );
   return {};
-});
+-});
++}).pipe(Effect.provide(Cloudflare.DurableObjectCallbacks));
 ```
 
 `onSnapshot` is a typed scheduling handle, not an RPC method. Alchemy
-re-registers its handler whenever the instance is reconstructed. The
-public API is `Alchemy.makeCallback`; Cloudflare Durable Objects are its
-first supported host. Registration in a Worker, in the outer Construction
-Effect, or later inside an RPC method is unsupported.
+re-registers its handler whenever the instance is reconstructed.
+`Alchemy.makeCallback` is the same API on every runtime; the Layer you
+provide picks where jobs live, and `Cloudflare.DurableObjectCallbacks` keeps
+them in this object. Register in the inner Effect: registration in the outer
+Construction Effect, or later inside an RPC method, is rejected.
+
+A handler's error type must be `never`. Retry or handle typed errors inside
+it; `Effect.orDie` turns a storage failure into a defect, which is
+redelivered.
+
+:::caution[Migrating existing callbacks]
+Callbacks are no longer built into Durable Objects, and `makeCallback` no
+longer takes retry options. Provide `Cloudflare.DurableObjectCallbacks` to
+the inner Effect, handle typed errors inside the handler, and remove the
+third argument:
+
+```diff lang="typescript"
+return Effect.gen(function* () {
+  const onSnapshot = yield* Alchemy.makeCallback(
+    "snapshot",
+    Effect.fn(function* (payload: { revision: string; body: string }) {
+-      yield* state.storage.put(`revisions:${payload.revision}`, payload.body);
++      yield* state.storage.put(`revisions:${payload.revision}`, payload.body).pipe(Effect.orDie);
+    }),
+-    { retry: { delay: "10 seconds" } },
+  );
+  return {};
+-});
++}).pipe(Effect.provide(Cloudflare.DurableObjectCallbacks));
+```
+
+Pending jobs keep running after the upgrade: they stay in the same SQLite
+tables, under the same callback names. A handler that dies is redelivered
+from 2 seconds doubling, then hourly. `getStatus` now returns only
+`scheduledAt` and `progress`; `attempts`, `parked` and `retryAt` are gone.
+Domain models need no changes, since Domain provides the Layer itself.
+:::
 
 Payloads must be JSON values: objects, arrays, strings, finite numbers,
 booleans, or `null`. Values such as `Date`, `undefined`, and `BigInt` are
@@ -585,11 +619,10 @@ Use `at` instead of `after` for an absolute time:
 
 ```typescript
 // Inside a Document method; revision and body are method arguments.
-yield *
-  onSnapshot.schedule(revision, {
-    at: new Date("2026-12-01T09:00:00Z"),
-    payload: { revision, body },
-  });
+yield* onSnapshot.schedule(revision, {
+  at: new Date("2026-12-01T09:00:00Z"),
+  payload: { revision, body },
+});
 ```
 
 Pass exactly one of `at` or `after`. IDs are independent across callback
@@ -601,7 +634,7 @@ not interrupt an invocation that is already running.
 Cancel from existing application logic; no additional RPC method is needed:
 
 ```typescript
-yield * onSnapshot.cancel(revision);
+yield* onSnapshot.cancel(revision);
 ```
 
 Cancellation joins an active storage transaction, succeeds for absent IDs,
@@ -609,21 +642,27 @@ and does not interrupt a running handler. Failures use `Alchemy.CallbackError`.
 
 ## Retry failed callbacks
 
-Delivery is **at least once**, not exactly once. A failed or interrupted
-handler leaves its job pending. The default recovery delay is 30 seconds;
-set a finite, positive delay when registering the handler:
+Delivery is **at least once**, not exactly once. A typed failure is the
+handler's to retry, with `Effect.retry` and any `Schedule`:
 
 ```diff lang="typescript"
++import * as Schedule from "effect/Schedule";
+
 const onSnapshot = yield* Alchemy.makeCallback(
   "snapshot",
   Effect.fn(function* (payload: { revision: string; body: string }) {
-    yield* state.storage.put(`revisions:${payload.revision}`, payload.body);
+-    yield* state.storage.put(`revisions:${payload.revision}`, payload.body).pipe(Effect.orDie);
++    yield* state.storage.put(`revisions:${payload.revision}`, payload.body).pipe(
++      Effect.retry({ schedule: Schedule.exponential("1 second"), times: 3 }),
++      Effect.orDie,
++    );
   }),
-+  { retry: { delay: "10 seconds" } },
 );
 ```
 
-Alchemy persists a recovery wake before invoking the handler and
+A handler that dies, or an instance evicted mid-run, leaves its job
+pending. It is redelivered from 2 seconds doubling, then hourly, and never
+dropped. Alchemy persists a recovery wake before invoking the handler and
 acknowledges the job only after success. A crash between an external write
 and acknowledgement can repeat that write, so use idempotency keys for
 external operations. This example can repeat safely because it writes the
@@ -687,6 +726,28 @@ nothing, so it can stay. Only one class can take over a class: two
 classes renamed from the same one fail the deploy with
 `DurableObjectRenameConflict` before anything is uploaded.
 
+## Protect stored objects from accidental class deletion
+
+Removing a hosted Durable Object class deletes its namespace and every
+object stored in it, even though the Worker itself is only updated, not
+replaced. Protect the Worker to refuse that deletion. The deploy fails with
+`ProtectedDurableObjectClassDeletion` before anything is uploaded:
+
+```typescript
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as RemovalPolicy from "alchemy/RemovalPolicy";
+
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/worker.ts",
+  env: { Counter: Cloudflare.DurableObject("Counter") },
+}).pipe(RemovalPolicy.protect());
+```
+
+To remove the `Counter` class on purpose, drop `RemovalPolicy.protect()` in
+the same deploy. Renaming a class with `renamedFrom`, or moving it to another
+Worker with `transferredFrom`, keeps its namespace and is allowed while
+protected.
+
 ## Adopt a Worker deployed by Wrangler
 
 Alchemy deploys Durable Object classes with Cloudflare's declarative
@@ -696,13 +757,11 @@ map, the same flow Wrangler uses since 4.107. An
 keeps every namespace it already has, with its data and storage backend:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    name: "my-existing-worker",
-    main: "./src/worker.ts",
-    env: { Counter: Cloudflare.DurableObject("Counter") },
-  }).pipe(adopt(true));
+const worker = yield* Cloudflare.Worker("Api", {
+  name: "my-existing-worker",
+  main: "./src/worker.ts",
+  env: { Counter: Cloudflare.DurableObject("Counter") },
+}).pipe(adopt(true));
 ```
 
 A namespace whose class is no longer exported by your code stops the

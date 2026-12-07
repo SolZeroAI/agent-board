@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/local-development
      upstream: website/src/content/docs/cloudflare/local-development.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Local development
 
@@ -69,7 +69,7 @@ cloud resources. The site's `url` is the local dev server's
 address:
 
 ```typescript
-const site = yield * Cloudflare.Website.Vite("Web");
+const site = yield* Cloudflare.Website.Vite("Web");
 // dev:    site.url = http://localhost:5173 — Vite's own dev server, HMR included
 // deploy: site.url = the deployed site
 ```
@@ -83,9 +83,10 @@ A `Cloudflare.Container` runs as a real Docker container on your
 machine, driven by its Durable Object in the local workerd:
 
 ```typescript
-export class Sandbox extends Cloudflare.Container<Sandbox, { ping: () => Effect.Effect<string> }>()(
-  "Sandbox",
-) {}
+export class Sandbox extends Cloudflare.Container<
+  Sandbox,
+  { ping: () => Effect.Effect<string> }
+>()("Sandbox") {}
 
 export default Sandbox.make(
   { main: import.meta.url },
@@ -115,26 +116,28 @@ profile.
 These resources ship a local provider and run as simulators in
 dev:
 
-| Resource           | Local behavior                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Workers            | workerd, with hot reload and a `http://localhost:<port>` URL                                                              |
-| Durable Objects    | run inside the local workerd, including SQLite storage                                                                    |
-| KV Namespaces      | local simulator; Node-side capability clients hit the same store                                                          |
-| R2 Buckets         | local simulator; an S3-compatible endpoint serves [presigned URLs](/cloudflare/data/r2-presigned-urls)                    |
-| D1 Databases       | local simulator; `migrations` and `importFiles` apply on every reconcile                                                  |
-| Queues + consumers | local broker with batching, retry, and dead-letter semantics                                                              |
-| Hyperdrive         | connects directly to your database                                                                                        |
-| Workflows          | run locally with real step semantics                                                                                      |
-| Containers         | run as Docker containers on your machine                                                                                  |
-| Secrets Store      | local store seeded with the real (Redacted-sourced) values                                                                |
-| Websites           | the framework's own dev server (Vite, Astro, Next.js, Nuxt, SvelteKit, Waku, Octane, Foldkit, StaticSite) with native HMR |
+| Resource                 | Local behavior                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| Workers                  | workerd, with hot reload and a `http://localhost:<port>` URL                       |
+| Durable Objects          | run inside the local workerd, including SQLite storage                             |
+| KV Namespaces            | local simulator; Node-side capability clients hit the same store                   |
+| R2 Buckets               | local simulator; an S3-compatible endpoint serves [presigned URLs](/cloudflare/data/r2-presigned-urls) |
+| D1 Databases             | local simulator; `migrations` and `importFiles` apply on every reconcile           |
+| Queues + consumers       | local broker with batching, retry, and dead-letter semantics                       |
+| Hyperdrive               | connects directly to your database                                                 |
+| Workflows                | run locally with real step semantics                                               |
+| Containers               | run as Docker containers on your machine                                           |
+| Secrets Store            | local store seeded with the real (Redacted-sourced) values                         |
+| Websites                 | the framework's own dev server (Vite, Astro, Next.js, Nuxt, SvelteKit, Waku, Octane, Foldkit, StaticSite) with native HMR |
 
 Worker-only bindings are simulated too:
 
 - **Email, both directions** — a `send_email` binding persists
   messages as `.eml` files under `.alchemy/local/email`, and a
   `POST` to `/cdn-cgi/handler/email` drives your `email()` handler
-  with accept, reject, and reply semantics.
+  (or `Cloudflare.email().subscribe(...)`) with accept, reject, and
+  reply semantics. A local Worker's subscription creates no Email
+  Routing on the zone.
 - **Browser Rendering** — `env.BROWSER` drives a locally-launched
   headless Chrome over CDP; `@cloudflare/puppeteer` works
   unchanged.
@@ -160,12 +163,10 @@ local emulation:
 
 ```typescript
 // Effect-native Worker
-const browser = yield * Cloudflare.Browser("BROWSER").pipe(Alchemy.remote());
+const browser = yield* Cloudflare.Browser("BROWSER").pipe(Alchemy.remote());
 
 // async Worker env
-env: {
-  IMAGES: Cloudflare.Images.Images("IMAGES").pipe(Alchemy.remote());
-}
+env: { IMAGES: Cloudflare.Images.Images("IMAGES").pipe(Alchemy.remote()) }
 ```
 
 Local and live compose into hybrid topologies. Pin a queue live

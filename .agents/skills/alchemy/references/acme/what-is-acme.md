@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/what-is-acme
      upstream: website/src/content/docs/acme/what-is-acme.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is ACME?
 
@@ -11,22 +11,22 @@ A TLS certificate proves to a browser that a server really is `example.com`. **A
 Take one certificate: a wildcard for `*.example.com`, validated through a Cloudflare zone and installed on a Fly app. An account asks the authority for a certificate. The authority sets a challenge, which is answered with a DNS record. Once it sees the record, the authority signs the certificate, which goes to whatever serves the domain.
 
 <Boundaries
-nodes={[
-{ id: "acct", label: "Account", type: "your key pair", col: 0, row: 0 },
-{ id: "solver", label: "DNS solver", type: "Cloudflare API", col: 0, row: 1 },
-{ id: "ca", label: "Let's Encrypt", type: "certificate authority", col: 1, row: 0, tone: "accent" },
-{ id: "txt", label: "_acme-challenge", type: "TXT record", col: 1, row: 1 },
-]}
-zones={[
-{ id: "you", label: "your deploy", nodes: ["acct", "solver"] },
-{ id: "zone", label: "example.com", nodes: ["txt"] },
-]}
-links={[
-{ from: "acct", to: "ca", label: "order" },
-{ from: "solver", to: "txt", label: "publish" },
-{ from: "ca", to: "txt", label: "checks" },
-]}
-caption="The authority signs only after it finds the TXT record in your zone, which only the domain's owner could publish."
+  nodes={[
+    { id: "acct", label: "Account", type: "your key pair", col: 0, row: 0 },
+    { id: "solver", label: "DNS solver", type: "Cloudflare API", col: 0, row: 1 },
+    { id: "ca", label: "Let's Encrypt", type: "certificate authority", col: 1, row: 0, tone: "accent" },
+    { id: "txt", label: "_acme-challenge", type: "TXT record", col: 1, row: 1 },
+  ]}
+  zones={[
+    { id: "you", label: "your deploy", nodes: ["acct", "solver"] },
+    { id: "zone", label: "example.com", nodes: ["txt"] },
+  ]}
+  links={[
+    { from: "acct", to: "ca", label: "order" },
+    { from: "solver", to: "txt", label: "publish" },
+    { from: "ca", to: "txt", label: "checks" },
+  ]}
+  caption="The authority signs only after it finds the TXT record in your zone, which only the domain's owner could publish."
 />
 
 ## Certificate authorities
@@ -40,13 +40,11 @@ See [Certificate authorities](/acme/certificate-authorities).
 You talk to a CA as an **account**: a key pair registered with it. Every order is signed with the account's key. Some CAs, like ZeroSSL, also ask for **external account binding**, credentials that tie the ACME account to an account on their website.
 
 ```typescript title="alchemy.run.ts"
-const account =
-  yield *
-  ACME.Account("Issuer", {
-    ca: ACME.LetsEncryptStaging,
-    contact: ["mailto:ops@example.com"],
-    termsOfServiceAgreed: true,
-  });
+const account = yield* ACME.Account("Issuer", {
+  ca: ACME.LetsEncryptStaging,
+  contact: ["mailto:ops@example.com"],
+  termsOfServiceAgreed: true,
+});
 ```
 
 ## Orders and challenges
@@ -62,13 +60,11 @@ See [DNS validation](/acme/dns-validation).
 A **certificate** is a chain: your certificate, signed by the CA, and the intermediates linking it to a root browsers trust. It's paired with a **private key**, which never leaves your hands. Whatever terminates TLS, a load balancer, a CDN or your own server, needs both.
 
 ```typescript title="alchemy.run.ts"
-const cert =
-  yield *
-  ACME.Certificate("Wildcard", {
-    account,
-    identifiers: ["example.com", "*.example.com"],
-    solver: Cloudflare.ACME.ZoneSolver({ zoneId: Config.String("CLOUDFLARE_ZONE_ID") }),
-  });
+const cert = yield* ACME.Certificate("Wildcard", {
+  account,
+  identifiers: ["example.com", "*.example.com"],
+  solver: Cloudflare.ACME.ZoneSolver({ zoneId: Config.String("CLOUDFLARE_ZONE_ID") }),
+});
 ```
 
 See [Using certificates](/acme/using-certificates).

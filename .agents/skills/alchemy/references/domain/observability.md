@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/domain/observability
      upstream: website/src/content/docs/domain/observability.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Observability
 
@@ -44,7 +44,7 @@ A [query](/domain/query) is a `Domain.query <Name>` span in the Worker, with `do
 
 ## Trace the browser
 
-foldkit traces every Command it runs, and every Api call carries the caller's trace on, so the browser can start the trace: a click, the commands it sends, and everything they cause on the server. Give the app a tracer that exports to its own origin:
+Effect UI runs every Command in a span, and every Api call carries the caller's trace on, so the browser can start the trace: a click, the commands it sends, and everything they cause on the server. Give the app a tracer that exports to its own origin:
 
 ```typescript title="packages/web/src/entry.ts"
 const Tracing = OtlpTracer.layer({
@@ -66,7 +66,7 @@ const telemetry = Telemetry.relay({
 Mount it under the Api's path, so the app's Worker forwards it like any other call:
 
 ```typescript title="packages/server/src/BankWorker.ts"
-if (path.startsWith("/api/telemetry/")) return yield * telemetry;
+if (path.startsWith("/api/telemetry/")) return yield* telemetry;
 ```
 
 `route` decides where each batch goes: the Worker's own destinations, a separate dataset for browser traces, or anywhere else. Cloudflare Workers Observability only records a Worker's own spans, so send browser spans to an OTLP destination such as Axiom.
@@ -80,6 +80,12 @@ A decide span records how the command ended in `domain.outcome`: `accepted`, or 
 Some work starts later, or has many causes. A saga can run for days, a projection batch handles events from many commits, and a scheduled command fires long after it was scheduled. Each starts its own trace and links to the span that caused it.
 
 Every span carries `domain.correlation_id`, the id of the first command in the flow. One query on it finds a whole business flow, across every trace it took.
+
+A projection batch can serve several flows at once. Its span lists every one in `domain.correlation_ids`, and each of its links carries the `domain.correlation_id`, `domain.stream` and `domain.seq` of the event it stands for. On Tempo, this query finds every trace of a flow:
+
+```
+{ span.domain.correlation_id = "c-1" || span.domain.correlation_ids = "c-1" || link.domain.correlation_id = "c-1" }
+```
 
 ## Record what matters to you
 
@@ -113,5 +119,5 @@ The model counts and times its work as metrics: `domain.commands` and `domain.co
 Views apply every event they fold, so they're the busiest spans. Turn them off on the Layer that hosts the model:
 
 ```typescript
-Bank.layer(BankHandlers, { telemetry: { views: false } });
+Bank.layer(BankHandlers, { telemetry: { views: false } })
 ```

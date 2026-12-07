@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/tutorial/part-3
      upstream: website/src/content/docs/better-auth/tutorial/part-3.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 3: Build sign-in
 
@@ -35,15 +35,7 @@ The client uses the current origin and the default `/api/auth` path. It contains
     <form id="auth-form">
       <label>Name <input name="name" autocomplete="name" /></label>
       <label>Email <input name="email" type="email" autocomplete="email" required /></label>
-      <label
-        >Password
-        <input
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          minlength="8"
-          required
-      /></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required /></label>
       <button type="submit">Sign in</button>
       <button id="sign-up" type="button">Create account</button>
     </form>
@@ -65,9 +57,7 @@ import { authClient } from "./client.ts";
 
 const form = document.querySelector<HTMLFormElement>("#auth-form")!;
 const status = document.querySelector<HTMLParagraphElement>("#status")!;
-const show = (message: string) => {
-  status.textContent = message;
-};
+const show = (message: string) => { status.textContent = message; };
 
 const credentials = () => {
   const fields = new FormData(form);
@@ -90,7 +80,7 @@ const signUp = async () => {
   const input = credentials();
   if (!input.name.trim()) return show("Enter a name to create an account.");
   const { data, error } = await authClient.signUp.email(input);
-  show(error ? (error.message ?? "Sign-up failed") : `Created ${data.user.email}`);
+  show(error ? error.message ?? "Sign-up failed" : `Created ${data.user.email}`);
 };
 
 document.querySelector("#sign-up")!.addEventListener("click", () => {
@@ -107,7 +97,7 @@ The server creates the user and sets the session cookie. Later, the [email/passw
 const signIn = async () => {
   const { email, password } = credentials();
   const { data, error } = await authClient.signIn.email({ email, password });
-  show(error ? (error.message ?? "Sign-in failed") : `Signed in as ${data.user.email}`);
+  show(error ? error.message ?? "Sign-in failed" : `Signed in as ${data.user.email}`);
 };
 
 form.addEventListener("submit", (event) => {
@@ -124,13 +114,8 @@ A failed sign-in stays on the form and displays the error.
 // Append to src/ui.ts
 const readSession = async () => {
   const { data, error } = await authClient.getSession();
-  show(
-    error
-      ? (error.message ?? "Session lookup failed")
-      : data
-        ? `Signed in as ${data.user.email}`
-        : "Signed out",
-  );
+  show(error ? error.message ?? "Session lookup failed"
+    : data ? `Signed in as ${data.user.email}` : "Signed out");
 };
 
 document.querySelector("#session")!.addEventListener("click", () => {
@@ -146,7 +131,7 @@ The browser sends its session cookie automatically. The server remains authorita
 // Append to src/ui.ts
 const signOut = async () => {
   const { error } = await authClient.signOut();
-  show(error ? (error.message ?? "Sign-out failed") : "Signed out");
+  show(error ? error.message ?? "Sign-out failed" : "Signed out");
 };
 
 document.querySelector("#sign-out")!.addEventListener("click", () => {

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/astro
      upstream: website/src/content/docs/aws/frontend/astro.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Astro
 
@@ -28,7 +28,7 @@ used at build time, so a dev dependency is enough:
 
 Your `astro.config.*` file loads natively — integrations, Vite
 plugins, and any other non-serializable options work exactly as they
-do outside Alchemy. Alchemy merges a programmatic config _over_ it:
+do outside Alchemy. Alchemy merges a programmatic config *over* it:
 Alchemy's Node adapter is injected for you (don't declare an
 `adapter` in your config — that fails the build with an actionable
 error), and options passed via the `astro` prop override the file's —
@@ -150,7 +150,7 @@ export default defineConfig({
 A config file can't consume Alchemy `Output`s or vary by stage. For
 those values the `astro` prop is a deploy-time override bag — a
 serializable subset (`site`, `base`, `output`, `srcDir`, `publicDir`,
-`outDir`, `trailingSlash`) merged _over_ the config file, so a value
+`outDir`, `trailingSlash`) merged *over* the config file, so a value
 set here wins:
 
 ```typescript
@@ -162,7 +162,10 @@ Effect.gen(function* () {
 
   const site = yield* AWS.Website.Astro("Website", {
     astro: {
-      site: stage === "prod" ? "https://blog.example.com" : `https://${stage}.example.com`,
+      site:
+        stage === "prod"
+          ? "https://blog.example.com"
+          : `https://${stage}.example.com`,
     },
   });
 });
@@ -212,11 +215,9 @@ infrastructure even during dev.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.Astro("Web", {
-    domain: { name: "app.example.com" },
-  });
+const site = yield* AWS.Website.Astro("Web", {
+  domain: { name: "app.example.com" },
+});
 ```
 
 The hosted zone is inferred from the hostname. Pass `hostedZoneId` to

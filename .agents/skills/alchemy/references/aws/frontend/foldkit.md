@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/foldkit
      upstream: website/src/content/docs/aws/frontend/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Foldkit
 
@@ -243,7 +243,7 @@ variables. Values serialized into Foldkit Flags also reach the browser.
 
 Vite configuration — the Foldkit plugin included — lives in your
 project's own `vite.config.*`. The `vite` bag is for deploy-time
-overrides merged _over_ that file, for values decided by the
+overrides merged *over* that file, for values decided by the
 deployment (config files can't consume alchemy `Output`s):
 
 ```typescript

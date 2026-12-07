@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/compute/choosing-a-runtime
      upstream: website/src/content/docs/digitalocean/compute/choosing-a-runtime.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Choosing a runtime
 
@@ -9,23 +9,23 @@
 DigitalOcean gives you several places to run code. They differ in what starts your program, how long it lives, and how much of the machine underneath is yours to look after. App Platform and Functions run the same kind of Alchemy program and take the same bindings. Kubernetes and Droplets run what you put on them.
 
 <Responsibility
-platform="DigitalOcean"
-columns={[
-{ label: "Function", type: "per request" },
-{ label: "App service", type: "on requests" },
-{ label: "App job", type: "on a schedule" },
-{ label: "Kubernetes", type: "DOKS" },
-{ label: "Droplet", type: "a VM" },
-]}
-rows={[
-{ label: "your program", you: [true, true, true, true, true] },
-{ label: "image", you: [false, true, true, true, true] },
-{ label: "scaling", you: [false, true, true, true, true] },
-{ label: "orchestration", you: [false, false, false, true, true] },
-{ label: "OS & patching", you: [false, false, false, false, true] },
-{ label: "hardware", you: [false, false, false, false, false] },
-]}
-caption="From left to right, DigitalOcean manages less and you decide more. Only a Droplet leaves the operating system to you."
+  platform="DigitalOcean"
+  columns={[
+    { label: "Function", type: "per request" },
+    { label: "App service", type: "on requests" },
+    { label: "App job", type: "on a schedule" },
+    { label: "Kubernetes", type: "DOKS" },
+    { label: "Droplet", type: "a VM" },
+  ]}
+  rows={[
+    { label: "your program", you: [true, true, true, true, true] },
+    { label: "image", you: [false, true, true, true, true] },
+    { label: "scaling", you: [false, true, true, true, true] },
+    { label: "orchestration", you: [false, false, false, true, true] },
+    { label: "OS & patching", you: [false, false, false, false, true] },
+    { label: "hardware", you: [false, false, false, false, false] },
+  ]}
+  caption="From left to right, DigitalOcean manages less and you decide more. Only a Droplet leaves the operating system to you."
 />
 
 ## The same program on App Platform and Functions
@@ -62,17 +62,17 @@ An [App](/digitalocean/compute/app-platform) runs your program as a container be
 It's an easy place to start, and it fits APIs, websites and anything that holds state in memory between requests.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "i1", label: "instance 1" },
-{ id: "i2", label: "instance 2" },
-]}
-bars={[
-{ lane: "i1", start: 0, end: 10, label: "running · many requests at once" },
-{ lane: "i2", start: 0, end: 10, label: "running" },
-]}
-marks={[{ at: 8.5, label: "no traffic" }]}
-caption="An App keeps its instances running. Each serves many requests at once, and idle instances are still billed."
+  end={10}
+  lanes={[
+    { id: "i1", label: "instance 1" },
+    { id: "i2", label: "instance 2" },
+  ]}
+  bars={[
+    { lane: "i1", start: 0, end: 10, label: "running · many requests at once" },
+    { lane: "i2", start: 0, end: 10, label: "running" },
+  ]}
+  marks={[{ at: 8.5, label: "no traffic" }]}
+  caption="An App keeps its instances running. Each serves many requests at once, and idle instances are still billed."
 />
 
 ## App Platform jobs: run on a schedule
@@ -80,14 +80,14 @@ caption="An App keeps its instances running. Each serves many requests at once, 
 A [scheduled job](/digitalocean/compute/app-platform#run-a-scheduled-job) runs the App's own image on a cron schedule, does its work and exits. It shares the App's code and bindings, so a nightly report is a few lines next to the handler.
 
 <Timeline
-end={10}
-lanes={[{ id: "job", label: "nightly job" }]}
-bars={[
-{ lane: "job", start: 1, end: 3, label: "runs, then exits" },
-{ lane: "job", start: 6, end: 8, label: "next night" },
-]}
-marks={[{ at: 1, label: "03:00" }, { at: 6, label: "03:00" }]}
-caption="A job runs to completion at each scheduled time. Between runs nothing runs."
+  end={10}
+  lanes={[{ id: "job", label: "nightly job" }]}
+  bars={[
+    { lane: "job", start: 1, end: 3, label: "runs, then exits" },
+    { lane: "job", start: 6, end: 8, label: "next night" },
+  ]}
+  marks={[{ at: 1, label: "03:00" }, { at: 6, label: "03:00" }]}
+  caption="A job runs to completion at each scheduled time. Between runs nothing runs."
 />
 
 ## Functions: run per request
@@ -97,17 +97,17 @@ A [Function](/digitalocean/compute/functions) runs only while a request is in fl
 It fits spiky or rare traffic: webhooks, small APIs, scheduled tasks with a trigger.
 
 <Timeline
-end={10}
-lanes={[{ id: "f", label: "function" }]}
-bars={[
-{ lane: "f", start: 0.2, end: 0.9, tone: "warn" },
-{ lane: "f", start: 0.9, end: 2.6, label: "request" },
-{ lane: "f", start: 2.8, end: 4.5, label: "request" },
-{ lane: "f", start: 7.2, end: 7.9, tone: "warn" },
-{ lane: "f", start: 7.9, end: 9.6, label: "request" },
-]}
-marks={[{ at: 5.9, label: "idle: nothing billed" }]}
-caption="A Function runs per request. A warm one answers at once; after a while idle, the next request starts it cold."
+  end={10}
+  lanes={[{ id: "f", label: "function" }]}
+  bars={[
+    { lane: "f", start: 0.2, end: 0.9, tone: "warn" },
+    { lane: "f", start: 0.9, end: 2.6, label: "request" },
+    { lane: "f", start: 2.8, end: 4.5, label: "request" },
+    { lane: "f", start: 7.2, end: 7.9, tone: "warn" },
+    { lane: "f", start: 7.9, end: 9.6, label: "request" },
+  ]}
+  marks={[{ at: 5.9, label: "idle: nothing billed" }]}
+  caption="A Function runs per request. A warm one answers at once; after a while idle, the next request starts it cold."
 />
 
 ## Kubernetes: run anything on a cluster
@@ -117,15 +117,15 @@ caption="A Function runs per request. A warm one answers at once; after a while 
 A cluster takes about ten minutes to create and its nodes cost money while they exist. Choose it when you want Kubernetes itself: Helm charts, operators, or workloads you already run on it.
 
 <Tree
-nodes={[
-{ id: "c", label: "K8s", type: "DOKS cluster" },
-{ id: "n1", label: "node 1", type: "s-2vcpu-4gb", parent: "c", dashed: true },
-{ id: "p1", label: "api", type: "Pod", parent: "n1", tone: "accent" },
-{ id: "p2", label: "worker", type: "Pod", parent: "n1" },
-{ id: "n2", label: "node 2", type: "s-2vcpu-4gb", parent: "c", dashed: true },
-{ id: "p3", label: "api", type: "Pod", parent: "n2", tone: "accent" },
-]}
-caption="Kubernetes places your Pods on the node pool's Droplets. DigitalOcean runs the control plane and patches the nodes."
+  nodes={[
+    { id: "c", label: "K8s", type: "DOKS cluster" },
+    { id: "n1", label: "node 1", type: "s-2vcpu-4gb", parent: "c", dashed: true },
+    { id: "p1", label: "api", type: "Pod", parent: "n1", tone: "accent" },
+    { id: "p2", label: "worker", type: "Pod", parent: "n1" },
+    { id: "n2", label: "node 2", type: "s-2vcpu-4gb", parent: "c", dashed: true },
+    { id: "p3", label: "api", type: "Pod", parent: "n2", tone: "accent" },
+  ]}
+  caption="Kubernetes places your Pods on the node pool's Droplets. DigitalOcean runs the control plane and patches the nodes."
 />
 
 ## Droplets: a virtual machine
@@ -135,13 +135,13 @@ A [Droplet](/digitalocean/compute/droplets) is a VM: you choose its size and ima
 Choose it for software that needs a whole machine: a game server, a database you run yourself, a long-running process with local disk.
 
 <Tree
-nodes={[
-{
-id: "d", label: "Host", type: "Droplet", icon: "server",
-specs: [["size", "s-1vcpu-1gb"], ["image", "ubuntu-24-04-x64"], ["region", "nyc3"]],
-},
-]}
-caption="A Droplet is one machine with the size, image and region you chose. You run and patch what's on it."
+  nodes={[
+    {
+      id: "d", label: "Host", type: "Droplet", icon: "server",
+      specs: [["size", "s-1vcpu-1gb"], ["image", "ubuntu-24-04-x64"], ["region", "nyc3"]],
+    },
+  ]}
+  caption="A Droplet is one machine with the size, image and region you chose. You run and patch what's on it."
 />
 
 ## Mix runtimes in one app

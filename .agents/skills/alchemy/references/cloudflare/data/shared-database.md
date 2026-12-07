@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/shared-database
      upstream: website/src/content/docs/cloudflare/data/shared-database.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Shared database across stages
 
@@ -10,20 +10,20 @@
 of a stack — per-developer, `pr-42`, `prod`. Most resources should
 be isolated. But some — a Neon Postgres project, a shared S3
 bucket, a global rate limiter — are too expensive or too stateful
-to re-provision per stage. PR-preview stages should _point at_ the
+to re-provision per stage. PR-preview stages should *point at* the
 shared instance instead.
 
 <Tree
-nodes={[
-{ id: "stack", label: "my-app", type: "stack" },
-{ id: "staging", label: "staging", type: "stage", parent: "stack" },
-{ id: "db", label: "app-db", type: "Neon project · created here", parent: "staging", tone: "accent" },
-{ id: "w1", label: "Api", type: "Worker", parent: "staging" },
-{ id: "pr", label: "pr-42", type: "stage", parent: "stack" },
-{ id: "ref", label: "app-db", type: 'ref("app-db", { stage: "staging" })', parent: "pr", tone: "muted" },
-{ id: "w2", label: "Api", type: "Worker", parent: "pr" },
-]}
-caption="The staging stage owns the database. pr-42 deploys its own Worker but only references staging's database, so destroying the PR stage leaves it alone."
+  nodes={[
+    { id: "stack", label: "my-app", type: "stack" },
+    { id: "staging", label: "staging", type: "stage", parent: "stack" },
+    { id: "db", label: "app-db", type: "Neon project · created here", parent: "staging", tone: "accent" },
+    { id: "w1", label: "Api", type: "Worker", parent: "staging" },
+    { id: "pr", label: "pr-42", type: "stage", parent: "stack" },
+    { id: "ref", label: "app-db", type: 'ref("app-db", { stage: "staging" })', parent: "pr", tone: "muted" },
+    { id: "w2", label: "Api", type: "Worker", parent: "pr" },
+  ]}
+  caption="The staging stage owns the database. pr-42 deploys its own Worker but only references staging's database, so destroying the PR stage leaves it alone."
 />
 
 `Resource.ref(id, { stage })` reads a deployed resource's
@@ -138,12 +138,10 @@ Once `project` exists (real or referenced), the rest of the file
 is identical. The branch creates per-stage:
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("app-branch", {
-    project,
-    migrations: schema,
-  });
+const branch = yield* Neon.Branch("app-branch", {
+  project,
+  migrations: schema,
+});
 ```
 
 Each PR stage gets its own ephemeral Neon **branch** off the
@@ -212,22 +210,18 @@ role, Hyperdrive, Worker):
 
 ```typescript
 const database = stage.startsWith("pr-")
-  ? yield *
-    Planetscale.PostgresDatabase.ref("app-db", {
+  ? yield* Planetscale.PostgresDatabase.ref("app-db", {
       stage: `staging-${stage}`,
     })
-  : yield *
-    Planetscale.PostgresDatabase("app-db", {
+  : yield* Planetscale.PostgresDatabase("app-db", {
       region: { slug: "us-east" },
       clusterSize: "PS_10",
     });
 
-const branch =
-  yield *
-  Planetscale.PostgresBranch("app-branch", {
-    database,
-    migrations: schema,
-  });
+const branch = yield* Planetscale.PostgresBranch("app-branch", {
+  database,
+  migrations: schema,
+});
 ```
 
 One twist worth stealing: instead of pointing every PR at a single
@@ -247,15 +241,13 @@ and
 ## Cross-stack too
 
 `Resource.ref` also takes a `stack` option for pulling a resource
-out of a _different_ stack:
+out of a *different* stack:
 
 ```typescript
-const project =
-  yield *
-  Neon.Project.ref("app-db", {
-    stack: "shared-infra",
-    stage: "prod",
-  });
+const project = yield* Neon.Project.ref("app-db", {
+  stack: "shared-infra",
+  stage: "prod",
+});
 ```
 
 The lookup is `{ stack, stage, id }` — change any of them and
@@ -265,12 +257,12 @@ multi-stack section of [Monorepos](/project-structure/monorepo).
 
 ## When to use which
 
-| Goal                                                     | Use                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------ |
-| Reference a single resource, same stack, different stage | `Resource.ref(id, { stage })`                                |
-| Reference a single resource, different stack             | `Resource.ref(id, { stack, stage })`                         |
-| Reference an entire stack's outputs                      | `Backend.stage[name]` ([guide](/project-structure/monorepo)) |
-| Reference an arbitrary deployed Output                   | [`Output.ref`](/infrastructure-as-code/outputs#ref)          |
+| Goal                                        | Use                                            |
+| ------------------------------------------- | ---------------------------------------------- |
+| Reference a single resource, same stack, different stage | `Resource.ref(id, { stage })`            |
+| Reference a single resource, different stack | `Resource.ref(id, { stack, stage })`           |
+| Reference an entire stack's outputs         | `Backend.stage[name]` ([guide](/project-structure/monorepo))             |
+| Reference an arbitrary deployed Output      | [`Output.ref`](/infrastructure-as-code/outputs#ref)          |
 
 All four resolve through the same state store — they just differ
 in what shape they return.

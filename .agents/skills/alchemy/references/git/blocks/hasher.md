@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/hasher
      upstream: website/src/content/docs/git/blocks/hasher.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Hasher
 
@@ -11,7 +11,7 @@ inflated, hashed, and checked against the objects the repository
 already has. `Git.Hasher` is where that work runs:
 
 ```typescript
-Layer.provide(Git.HasherInline);
+Layer.provide(Git.HasherInline)
 ```
 
 The Worker receiving the push never holds it whole:
@@ -58,7 +58,7 @@ kilobyte pushes that make up almost all of a repository's life.
 ```typescript
 import * as GitHasher from "@alchemy.run/git/Hasher";
 
-Layer.provide(GitHasher.HasherWorkerLoader());
+Layer.provide(GitHasher.HasherWorkerLoader())
 ```
 
 Four Workers, loaded on demand from a module bundled into your Worker,
@@ -68,7 +68,7 @@ allows four loaded Workers per request, so a push wider than that is
 hashed in waves.
 
 ```typescript
-GitHasher.HasherWorkerLoader({ concurrency: 2 });
+GitHasher.HasherWorkerLoader({ concurrency: 2 })
 ```
 
 ## On Lambda
@@ -98,12 +98,12 @@ One client, the same edge. A 40 MiB delta-heavy pack of 15.6k
 objects, a 44 MiB pack of whole blobs, and GitHub on a fresh
 repository for scale:
 
-| Layer                | Parallelism          | Memory per hasher | Leaves Cloudflare | Extra cost          | 40 MiB deltas | 44 MiB blobs |
-| -------------------- | -------------------- | ----------------- | ----------------- | ------------------- | ------------- | ------------ |
-| `HasherInline`       | none                 | the Worker's      | no                | none                | 9.9–13.5 s    | 8.8 s        |
-| `HasherWorkerLoader` | 4 isolates           | 128 MB            | no                | none                | 5.9–7.2 s     | 4.8–6.4 s    |
-| `HasherLambda`       | one Lambda per chunk | 3 GB              | yes               | Lambda time, egress | 6.8–7.9 s     | 6.3–6.7 s    |
-| GitHub               |                      |                   |                   |                     | 3.3 s         | 4.6 s        |
+| Layer | Parallelism | Memory per hasher | Leaves Cloudflare | Extra cost | 40 MiB deltas | 44 MiB blobs |
+| --- | --- | --- | --- | --- | --- | --- |
+| `HasherInline` | none | the Worker's | no | none | 9.9–13.5 s | 8.8 s |
+| `HasherWorkerLoader` | 4 isolates | 128 MB | no | none | 5.9–7.2 s | 4.8–6.4 s |
+| `HasherLambda` | one Lambda per chunk | 3 GB | yes | Lambda time, egress | 6.8–7.9 s | 6.3–6.7 s |
+| GitHub | | | | | 3.3 s | 4.6 s |
 
 Incremental pushes take 0.2–0.4 s on every Layer, against 1.2 s on
 GitHub. The choice only matters for pushes of tens of megabytes.

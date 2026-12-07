@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/ai/vectorize
      upstream: website/src/content/docs/cloudflare/ai/vectorize.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vector search with Vectorize
 
@@ -13,16 +13,16 @@ a metadata property filterable, and a `Vectorize.SearchIndex`
 binding that gives a Worker a typed client to insert and query.
 
 <Records
-title="Docs · Vectorize index · 768 dimensions · cosine"
-columns={["id", "values", "metadata"]}
-rows={[
-["doc-1#0", "[0.12, -0.08, 0.31, …]", '{ title: "Billing" }'],
-["doc-1#1", "[0.09, -0.11, 0.27, …]", '{ title: "Billing" }'],
-["doc-2#0", "[-0.44, 0.20, 0.03, …]", '{ title: "Deploys" }'],
-["doc-3#0", "[0.10, -0.05, 0.29, …]", '{ title: "Refunds" }'],
-]}
-query={{ label: "query(embed(question), topK: 2)", rows: [3, 0] }}
-caption="Each vector is the embedding of a piece of text. A query returns the vectors closest to the question's embedding, with their ids and metadata."
+  title="Docs · Vectorize index · 768 dimensions · cosine"
+  columns={["id", "values", "metadata"]}
+  rows={[
+    ["doc-1#0", "[0.12, -0.08, 0.31, …]", '{ title: "Billing" }'],
+    ["doc-1#1", "[0.09, -0.11, 0.27, …]", '{ title: "Billing" }'],
+    ["doc-2#0", "[-0.44, 0.20, 0.03, …]", '{ title: "Deploys" }'],
+    ["doc-3#0", "[0.10, -0.05, 0.29, …]", '{ title: "Refunds" }'],
+  ]}
+  query={{ label: "query(embed(question), topK: 2)", rows: [3, 0] }}
+  caption="Each vector is the embedding of a piece of text. A query returns the vectors closest to the question's embedding, with their ids and metadata."
 />
 
 ## Create an index
@@ -58,14 +58,13 @@ To filter query results by a metadata property, that property needs
 a metadata index. Create it after resolving the parent index:
 
 ```typescript
-const index = yield * Embeddings;
+const index = yield* Embeddings;
 
-yield *
-  Cloudflare.Vectorize.MetadataIndex("KindMeta", {
-    indexName: index.indexName,
-    propertyName: "kind",
-    indexType: "string",
-  });
+yield* Cloudflare.Vectorize.MetadataIndex("KindMeta", {
+  indexName: index.indexName,
+  propertyName: "kind",
+  indexType: "string",
+});
 ```
 
 `indexType` is `string`, `number`, or `boolean`, matching the values
@@ -116,12 +115,10 @@ access to the underlying runtime binding.
 (`insert` instead fails on duplicate ids):
 
 ```typescript
-const mutation =
-  yield *
-  vec.upsert([
-    { id: "doc-1", values: embedding, metadata: { kind: "article" } },
-    { id: "doc-2", values: other, metadata: { kind: "note" } },
-  ]);
+const mutation = yield* vec.upsert([
+  { id: "doc-1", values: embedding, metadata: { kind: "article" } },
+  { id: "doc-2", values: other, metadata: { kind: "note" } },
+]);
 // mutation.mutationId identifies the async write
 ```
 
@@ -141,12 +138,10 @@ follow-up read depends on the write being visible.
 `query` finds the vectors closest to the one you pass:
 
 ```typescript
-const results =
-  yield *
-  vec.query(queryEmbedding, {
-    topK: 5,
-    returnMetadata: "all",
-  });
+const results = yield* vec.query(queryEmbedding, {
+  topK: 5,
+  returnMetadata: "all",
+});
 // results.matches: [{ id, score, metadata }, ...] best match first
 ```
 
@@ -159,13 +154,11 @@ Pass a `filter` to restrict matches to vectors whose metadata
 satisfies it — this is what the metadata index enables:
 
 ```typescript
-const articles =
-  yield *
-  vec.query(queryEmbedding, {
-    topK: 5,
-    returnMetadata: "all",
-    filter: { kind: { $eq: "article" } },
-  });
+const articles = yield* vec.query(queryEmbedding, {
+  topK: 5,
+  returnMetadata: "all",
+  filter: { kind: { $eq: "article" } },
+});
 ```
 
 Only vectors with `kind === "article"` are considered. A property

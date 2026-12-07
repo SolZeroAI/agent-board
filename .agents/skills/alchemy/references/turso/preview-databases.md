@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/preview-databases
      upstream: website/src/content/docs/turso/preview-databases.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Preview databases
 
@@ -9,18 +9,18 @@
 Give every pull request a copy of your staging database. Each preview gets real data to test with, and is deleted when you're done.
 
 <BranchGraph
-end={10}
-branches={[
-{ id: "staging", label: "staging", type: "database", tone: "accent" },
-{ id: "pr12", label: "pr-12", type: "copy", from: { branch: "staging", at: 2.5 }, until: 6.5 },
-{ id: "pr15", label: "pr-15", type: "copy", from: { branch: "staging", at: 5 } },
-]}
-points={[
-{ branch: "pr12", at: 4.4, label: "PR's migrations" },
-{ branch: "pr12", at: 6.5, label: "PR closed", below: true },
-{ branch: "pr15", at: 7.6, label: "PR's migrations" },
-]}
-caption="Each preview copies staging's database as it is when the PR deploys, runs the PR's own migrations on the copy, and is deleted with the PR. Staging never changes."
+  end={10}
+  branches={[
+    { id: "staging", label: "staging", type: "database", tone: "accent" },
+    { id: "pr12", label: "pr-12", type: "copy", from: { branch: "staging", at: 2.5 }, until: 6.5 },
+    { id: "pr15", label: "pr-15", type: "copy", from: { branch: "staging", at: 5 } },
+  ]}
+  points={[
+    { branch: "pr12", at: 4.4, label: "PR's migrations" },
+    { branch: "pr12", at: 6.5, label: "PR closed", below: true },
+    { branch: "pr15", at: 7.6, label: "PR's migrations" },
+  ]}
+  caption="Each preview copies staging's database as it is when the PR deploys, runs the PR's own migrations on the copy, and is deleted with the PR. Staging never changes."
 />
 
 ## Read the stage
@@ -28,7 +28,7 @@ caption="Each preview copies staging's database as it is when the PR deploys, ru
 ```typescript
 import * as Alchemy from "alchemy";
 
-const { stage } = yield * Alchemy.Stack;
+const { stage } = yield* Alchemy.Stack;
 const preview = stage.startsWith("pr-");
 ```
 
@@ -36,8 +36,8 @@ const preview = stage.startsWith("pr-");
 
 ```typescript
 const group = preview
-  ? yield * Turso.Group.ref("Group", { stage: "staging" })
-  : yield * Turso.Group("Group", { location: "aws-us-east-1" });
+  ? yield* Turso.Group.ref("Group", { stage: "staging" })
+  : yield* Turso.Group("Group", { location: "aws-us-east-1" });
 ```
 
 `Turso.Group.ref` uses the group from the `staging` stage. Previews never create or delete it.
@@ -45,15 +45,13 @@ const group = preview
 ## Copy staging's database
 
 ```typescript
-const source = preview ? yield * Turso.Database.ref("Db", { stage: "staging" }) : undefined;
+const source = preview ? yield* Turso.Database.ref("Db", { stage: "staging" }) : undefined;
 
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    seed: source ? { type: "database", name: source.name } : undefined,
-    migrations: "./migrations",
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  seed: source ? { type: "database", name: source.name } : undefined,
+  migrations: "./migrations",
+});
 ```
 
 Each preview gets its own copy of staging's database, then runs any new migrations from the pull request.

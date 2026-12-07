@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/planetscale/data/mysql
      upstream: website/src/content/docs/planetscale/data/mysql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # MySQL
 
@@ -51,12 +51,10 @@ A `MySQLBranch` is a fork of the database's schema (branched from
 `parentBranch`, default `"main"`):
 
 ```typescript
-const branch =
-  yield *
-  Planetscale.MySQLBranch("app-branch", {
-    database,
-    isProduction: false,
-  });
+const branch = yield* Planetscale.MySQLBranch("app-branch", {
+  database,
+  isProduction: false,
+});
 ```
 
 Non-production branches run on the `PS_DEV` size. `parentBranch`
@@ -67,14 +65,12 @@ Production branches take a `clusterSize` and can enable safe
 migrations:
 
 ```typescript
-const prod =
-  yield *
-  Planetscale.MySQLBranch("prod-branch", {
-    database,
-    isProduction: true,
-    clusterSize: "PS_10",
-    safeMigrations: true,
-  });
+const prod = yield* Planetscale.MySQLBranch("prod-branch", {
+  database,
+  isProduction: true,
+  clusterSize: "PS_10",
+  safeMigrations: true,
+});
 ```
 
 Changing `clusterSize` on a deployed production branch resizes it in
@@ -86,13 +82,11 @@ A `MySQLPassword` mints credentials scoped to one branch and one
 role:
 
 ```typescript
-const password =
-  yield *
-  Planetscale.MySQLPassword("app-password", {
-    database,
-    branch,
-    role: "readwriter",
-  });
+const password = yield* Planetscale.MySQLPassword("app-password", {
+  database,
+  branch,
+  role: "readwriter",
+});
 ```
 
 `role` is `"reader"`, `"writer"`, `"admin"`, or `"readwriter"`.
@@ -100,14 +94,12 @@ Optional `ttl` (seconds) expires the password automatically, and
 `cidrs` restricts which IP ranges may use it:
 
 ```typescript
-const admin =
-  yield *
-  Planetscale.MySQLPassword("admin-password", {
-    database,
-    role: "admin", // branch defaults to "main"
-    ttl: 86400,
-    cidrs: ["203.0.113.0/24"],
-  });
+const admin = yield* Planetscale.MySQLPassword("admin-password", {
+  database,
+  role: "admin", // branch defaults to "main"
+  ttl: 86400,
+  cidrs: ["203.0.113.0/24"],
+});
 ```
 
 The attributes give you `host`, `username`, and `password` — the
@@ -124,11 +116,9 @@ the branch is one resource:
 ```typescript
 import * as Cloudflare from "@alchemy.run/cloudflare";
 
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
-    origin: password.origin,
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
+  origin: password.origin,
+});
 ```
 
 At runtime, query through
@@ -145,13 +135,11 @@ Point `migrations` at a directory of `.sql` files — on either the
 database (applied to the default branch) or a branch:
 
 ```typescript
-const branch =
-  yield *
-  Planetscale.MySQLBranch("app-branch", {
-    database,
-    isProduction: false,
-    migrations: "./migrations",
-  });
+const branch = yield* Planetscale.MySQLBranch("app-branch", {
+  database,
+  isProduction: false,
+  migrations: "./migrations",
+});
 ```
 
 Files are sorted by numeric prefix (`0001_init.sql`, `0002_...`) and
@@ -168,15 +156,13 @@ with `MySQLDatabase.ref` and only create their own branch, password,
 and compute:
 
 ```typescript
-const { stage } = yield * Alchemy.Stack;
+const { stage } = yield* Alchemy.Stack;
 
 const database = stage.startsWith("pr-")
-  ? yield *
-    Planetscale.MySQLDatabase.ref("app-db", {
+  ? yield* Planetscale.MySQLDatabase.ref("app-db", {
       stage: `staging-${stage}`,
     })
-  : yield *
-    Planetscale.MySQLDatabase("app-db", {
+  : yield* Planetscale.MySQLDatabase("app-db", {
       region: { slug: "us-east" },
       clusterSize: "PS_10",
     });

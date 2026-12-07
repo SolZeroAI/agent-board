@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/workloads/images
      upstream: website/src/content/docs/kubernetes/workloads/images.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Container images
 
@@ -47,14 +47,12 @@ nothing.
 ## Run a registry image
 
 ```typescript
-const cache =
-  yield *
-  Kubernetes.Deployment("Cache", {
-    cluster,
-    image: "valkey/valkey:8.1",
-    port: 6379,
-    serviceType: "ClusterIP",
-  });
+const cache = yield* Kubernetes.Deployment("Cache", {
+  cluster,
+  image: "valkey/valkey:8.1",
+  port: 6379,
+  serviceType: "ClusterIP",
+});
 ```
 
 Alchemy decides whether to update from the reference string.
@@ -67,13 +65,11 @@ image.
 Point `context` at a directory with a Dockerfile:
 
 ```typescript
-const legacy =
-  yield *
-  Kubernetes.Deployment("Legacy", {
-    cluster,
-    context: "./legacy",
-    port: 8080,
-  });
+const legacy = yield* Kubernetes.Deployment("Legacy", {
+  cluster,
+  context: "./legacy",
+  port: 8080,
+});
 ```
 
 `dockerfile` defaults to `${context}/Dockerfile`. To use another one,
@@ -88,14 +84,12 @@ fresh CI runner has none and rebuilds every step. Keep the layers in
 the cluster's registry with `build.cache`:
 
 ```typescript
-const legacy =
-  yield *
-  Kubernetes.Deployment("Legacy", {
-    cluster,
-    context: "./legacy",
-    port: 8080,
-    build: { cache: true },
-  });
+const legacy = yield* Kubernetes.Deployment("Legacy", {
+  cluster,
+  context: "./legacy",
+  port: 8080,
+  build: { cache: true },
+});
 ```
 
 Builds then import and export every stage's layers at the image
@@ -165,30 +159,26 @@ an image-pull Secret with a [Manifest](/kubernetes/objects/manifests)
 and reference it from the pod template:
 
 ```typescript
-const pullSecret =
-  yield *
-  Kubernetes.Manifest("GhcrPullSecret", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "Secret",
-      type: "kubernetes.io/dockerconfigjson",
-      metadata: { name: "ghcr", namespace: "apps" },
-      data: { ".dockerconfigjson": dockerConfigJsonBase64 },
-    },
-  });
+const pullSecret = yield* Kubernetes.Manifest("GhcrPullSecret", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "Secret",
+    type: "kubernetes.io/dockerconfigjson",
+    metadata: { name: "ghcr", namespace: "apps" },
+    data: { ".dockerconfigjson": dockerConfigJsonBase64 },
+  },
+});
 
-const api =
-  yield *
-  Kubernetes.Deployment("Api", {
-    cluster,
-    namespace: "apps",
-    image: "ghcr.io/acme/api:v1.4.0",
-    port: 8080,
-    podTemplate: {
-      spec: { imagePullSecrets: [{ name: pullSecret.name }] },
-    },
-  });
+const api = yield* Kubernetes.Deployment("Api", {
+  cluster,
+  namespace: "apps",
+  image: "ghcr.io/acme/api:v1.4.0",
+  port: 8080,
+  podTemplate: {
+    spec: { imagePullSecrets: [{ name: pullSecret.name }] },
+  },
+});
 ```
 
 ## Build images with Docker.Image
@@ -202,26 +192,22 @@ publish `acme/api:v1.4.0` for other systems too. Build it with
 import * as Docker from "@alchemy.run/docker";
 import * as Config from "effect/Config";
 
-const image =
-  yield *
-  Docker.Image("ApiImage", {
-    name: "acme/api",
-    tag: "v1.4.0",
-    build: { context: "./api", platform: "linux/amd64" },
-    registry: {
-      server: "ghcr.io",
-      username: "acme-bot",
-      password: Config.Redacted("GHCR_TOKEN"),
-    },
-  });
+const image = yield* Docker.Image("ApiImage", {
+  name: "acme/api",
+  tag: "v1.4.0",
+  build: { context: "./api", platform: "linux/amd64" },
+  registry: {
+    server: "ghcr.io",
+    username: "acme-bot",
+    password: Config.Redacted("GHCR_TOKEN"),
+  },
+});
 
-const api =
-  yield *
-  Kubernetes.Deployment("Api", {
-    cluster,
-    image: image.imageRef,
-    port: 8080,
-  });
+const api = yield* Kubernetes.Deployment("Api", {
+  cluster,
+  image: image.imageRef,
+  port: 8080,
+});
 ```
 
 Add `Docker.providers()` to the Stack's providers.

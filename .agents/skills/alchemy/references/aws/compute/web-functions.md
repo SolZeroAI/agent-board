@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/web-functions
      upstream: website/src/content/docs/aws/compute/web-functions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Lambda Web Functions
 
@@ -13,22 +13,22 @@ A Lambda Web Function runs an HTTP server on Lambda. Where a [Lambda Function](/
 Your server runs in **environments**, each a copy of your code with 2 GB of memory and 2 vCPUs. Lambda starts more as traffic grows and stops them as it falls. Because each one serves many requests, a spike starts few environments, and requests share warm connection pools.
 
 <Timeline
-end={10}
-lanes={[{ id: "e1", label: "environment 1", type: "up to 128 at once" }]}
-bars={[
-{ lane: "e1", start: 0, end: 0.7, tone: "warn" },
-{ lane: "e1", start: 0.7, end: 2.6, label: "request" },
-{ lane: "e1", start: 1.4, end: 3.3, label: "request" },
-{ lane: "e1", start: 1.5, end: 3.4, label: "request" },
-{ lane: "e1", start: 1.6, end: 3.5, label: "request" },
-{ lane: "e1", start: 2.8, end: 4.6, label: "request" },
-{ lane: "e1", start: 3.6, end: 5.4, label: "request" },
-{ lane: "e1", start: 5, end: 6.8, label: "request" },
-{ lane: "e1", start: 7.4, end: 9.2, label: "request" },
-]}
-marks={[{ at: 1.4, label: "traffic spikes" }]}
-legend={[{ tone: "accent", label: "request" }, { tone: "warn", label: "cold start" }]}
-caption="The same spike that started two more environments on the Lambda page fits in the one environment that's already warm. Its requests run side by side and share its connections."
+  end={10}
+  lanes={[{ id: "e1", label: "environment 1", type: "up to 128 at once" }]}
+  bars={[
+    { lane: "e1", start: 0, end: 0.7, tone: "warn" },
+    { lane: "e1", start: 0.7, end: 2.6, label: "request" },
+    { lane: "e1", start: 1.4, end: 3.3, label: "request" },
+    { lane: "e1", start: 1.5, end: 3.4, label: "request" },
+    { lane: "e1", start: 1.6, end: 3.5, label: "request" },
+    { lane: "e1", start: 2.8, end: 4.6, label: "request" },
+    { lane: "e1", start: 3.6, end: 5.4, label: "request" },
+    { lane: "e1", start: 5, end: 6.8, label: "request" },
+    { lane: "e1", start: 7.4, end: 9.2, label: "request" },
+  ]}
+  marks={[{ at: 1.4, label: "traffic spikes" }]}
+  legend={[{ tone: "accent", label: "request" }, { tone: "warn", label: "cold start" }]}
+  caption="The same spike that started two more environments on the Lambda page fits in the one environment that's already warm. Its requests run side by side and share its connections."
 />
 
 Requests arrive through an **endpoint**: an HTTPS URL with its own auth, rate limit and cap on environments. Every Web Function has one, and you can add more. Each deploy publishes a new **revision**, and the endpoint moves its traffic to it, all at once or a share at a time.
@@ -214,13 +214,11 @@ the directory as it is. Lambda starts `main`, so it must listen on
 `AWS_LAMBDA_HTTP_ENDPOINT` too:
 
 ```typescript
-const site =
-  yield *
-  AWS.Lambda.WebFunction("Site", {
-    main: "./.output/server/index.mjs",
-    bundle: false,
-    authType: "ApplicationManaged",
-  });
+const site = yield* AWS.Lambda.WebFunction("Site", {
+  main: "./.output/server/index.mjs",
+  bundle: false,
+  authType: "ApplicationManaged",
+});
 ```
 
 ## Tune concurrency and traffic
@@ -229,16 +227,14 @@ Set how many requests one environment serves, the per-request timeout,
 and caps on environments and requests per second:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.WebFunction("Api", {
-    main: "./src/server.ts",
-    authType: "ApplicationManaged",
-    maxConcurrencyPerEnvironment: 128,
-    timeout: Duration.minutes(5),
-    maxEnvironments: 10,
-    rateLimit: 500,
-  });
+const api = yield* AWS.Lambda.WebFunction("Api", {
+  main: "./src/server.ts",
+  authType: "ApplicationManaged",
+  maxConcurrencyPerEnvironment: 128,
+  timeout: Duration.minutes(5),
+  maxEnvironments: 10,
+  rateLimit: 500,
+});
 ```
 
 `maxConcurrencyPerEnvironment` is a cap per environment, not a total: at
@@ -257,13 +253,11 @@ Set `canary` to send a share of traffic to each new deploy while the
 previous revision keeps the rest:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.WebFunction("Api", {
-    main: "./src/server.ts",
-    authType: "ApplicationManaged",
-    canary: { weight: 10 },
-  });
+const api = yield* AWS.Lambda.WebFunction("Api", {
+  main: "./src/server.ts",
+  authType: "ApplicationManaged",
+  canary: { weight: 10 },
+});
 ```
 
 The next deploy that changes code or configuration sends 10% of requests
@@ -288,13 +282,11 @@ List extra Regions to get one global domain that routes each request to
 the nearest Region:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.WebFunction("Api", {
-    main: "./src/server.ts",
-    authType: "ApplicationManaged",
-    regions: ["us-east-1", "eu-west-1"],
-  });
+const api = yield* AWS.Lambda.WebFunction("Api", {
+  main: "./src/server.ts",
+  authType: "ApplicationManaged",
+  regions: ["us-east-1", "eu-west-1"],
+});
 ```
 
 Changing `regions` gives the endpoint a new URL.
@@ -306,23 +298,20 @@ callers allowed to call `lambda:InvokeWebFunctionEndpoint`, such as a
 CloudFront distribution:
 
 ```typescript
-const internal =
-  yield *
-  AWS.Lambda.WebFunction("Internal", {
-    main: "./src/server.ts",
-    authType: "IamAuth",
-  });
+const internal = yield* AWS.Lambda.WebFunction("Internal", {
+  main: "./src/server.ts",
+  authType: "IamAuth",
+});
 ```
 
 To let a specific caller in, such as a role in another account, grant it
 access to the endpoint:
 
 ```typescript
-yield *
-  AWS.Lambda.WebFunctionPermission("PartnerInvoke", {
-    endpoint: internal,
-    principal: "arn:aws:iam::444455556666:role/partner-caller",
-  });
+yield* AWS.Lambda.WebFunctionPermission("PartnerInvoke", {
+  endpoint: internal,
+  principal: "arn:aws:iam::444455556666:role/partner-caller",
+});
 ```
 
 ## Put CloudFront in front
@@ -331,19 +320,15 @@ Serve the function through CloudFront for a custom domain, caching, or
 AWS WAF. Set `webFunction` on the origin and keep `authType: "IamAuth"`:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.WebFunction("Api", {
-    main: "./src/server.ts",
-    authType: "IamAuth",
-  });
+const api = yield* AWS.Lambda.WebFunction("Api", {
+  main: "./src/server.ts",
+  authType: "IamAuth",
+});
 
-const cdn =
-  yield *
-  AWS.CloudFront.Distribution("Cdn", {
-    origins: [{ id: "api", webFunction: api }],
-    defaultCacheBehavior: { targetOriginId: "api" },
-  });
+const cdn = yield* AWS.CloudFront.Distribution("Cdn", {
+  origins: [{ id: "api", webFunction: api }],
+  defaultCacheBehavior: { targetOriginId: "api" },
+});
 ```
 
 CloudFront signs every request to the function, and only this
@@ -360,16 +345,14 @@ Set `vpc` to send the server's outbound traffic through your VPC, for
 example to reach a database in private subnets:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.WebFunction("Api", {
-    main: "./src/server.ts",
-    authType: "ApplicationManaged",
-    vpc: {
-      subnetIds: network.privateSubnetIds,
-      securityGroupIds: [appSg.groupId],
-    },
-  });
+const api = yield* AWS.Lambda.WebFunction("Api", {
+  main: "./src/server.ts",
+  authType: "ApplicationManaged",
+  vpc: {
+    subnetIds: network.privateSubnetIds,
+    securityGroupIds: [appSg.groupId],
+  },
+});
 ```
 
 Use at least two subnets in different Availability Zones, and allow the
@@ -385,22 +368,18 @@ Add one with `WebFunctionEndpoint`, for example a public endpoint for
 webhooks next to a private one:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.WebFunction("Api", {
-    main: "./src/server.ts",
-    authType: "IamAuth",
-    maxEnvironments: 50,
-  });
+const api = yield* AWS.Lambda.WebFunction("Api", {
+  main: "./src/server.ts",
+  authType: "IamAuth",
+  maxEnvironments: 50,
+});
 
-const webhooks =
-  yield *
-  AWS.Lambda.WebFunctionEndpoint("Webhooks", {
-    function: api,
-    authType: "ApplicationManaged",
-    rateLimit: 100,
-    maxEnvironments: 2,
-  });
+const webhooks = yield* AWS.Lambda.WebFunctionEndpoint("Webhooks", {
+  function: api,
+  authType: "ApplicationManaged",
+  rateLimit: 100,
+  maxEnvironments: 2,
+});
 ```
 
 `api.url` is the function's own endpoint and `webhooks.url` is the new

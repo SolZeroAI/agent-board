@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/volumes
      upstream: website/src/content/docs/railway/data/volumes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Volumes
 
@@ -21,13 +21,11 @@ Pass a Project and a mount path. Alchemy generates a unique name.
 The volume is disconnected until you attach a Service.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const data =
-  yield *
-  Railway.Volume("Data", {
-    project: site,
-    mountPath: "/data",
-  });
+const site = yield* Railway.Project("Site");
+const data = yield* Railway.Volume("Data", {
+  project: site,
+  mountPath: "/data",
+});
 ```
 
 :::caution[Changing `project` replaces the Volume]
@@ -70,20 +68,16 @@ its own disk. A second volume on the same Service is
 Pass `service` to attach when the Volume is created:
 
 ```typescript
-const api =
-  yield *
-  Railway.Service("Api", {
-    project: site,
-    image: "hashicorp/http-echo",
-    port: 5678,
-  });
-const data =
-  yield *
-  Railway.Volume("Data", {
-    project: site,
-    mountPath: "/data",
-    service: api,
-  });
+const api = yield* Railway.Service("Api", {
+  project: site,
+  image: "hashicorp/http-echo",
+  port: 5678,
+});
+const data = yield* Railway.Volume("Data", {
+  project: site,
+  mountPath: "/data",
+  service: api,
+});
 ```
 
 Updating `service` attaches or moves the volume in place. The
@@ -96,14 +90,12 @@ Defaults to the Project's primary environment. Pass a
 to target another one.
 
 ```typescript
-const staging = yield * Railway.Environment("Staging", { project: site });
-const data =
-  yield *
-  Railway.Volume("StagingData", {
-    project: site,
-    environment: staging,
-    mountPath: "/data",
-  });
+const staging = yield* Railway.Environment("Staging", { project: site });
+const data = yield* Railway.Volume("StagingData", {
+  project: site,
+  environment: staging,
+  mountPath: "/data",
+});
 ```
 
 :::caution[Changing `environment` replaces the Volume]
@@ -117,13 +109,11 @@ Omit `region` to use Railway's default. Changing it replaces the
 Volume. See [Regions](/railway/compute/regions).
 
 ```typescript
-const data =
-  yield *
-  Railway.Volume("Data", {
-    project: site,
-    mountPath: "/data",
-    region: "us-west2",
-  });
+const data = yield* Railway.Volume("Data", {
+  project: site,
+  mountPath: "/data",
+  region: "us-west2",
+});
 ```
 
 ## Backups
@@ -135,13 +125,11 @@ expiration. `schedules` (`DAILY` / `WEEKLY` / `MONTHLY`) is
 volume-instance state.
 
 ```typescript
-const snap =
-  yield *
-  Railway.VolumeBackup("Nightly", {
-    volume: data,
-    lock: true,
-    schedules: ["DAILY", "WEEKLY"],
-  });
+const snap = yield* Railway.VolumeBackup("Nightly", {
+  volume: data,
+  lock: true,
+  schedules: ["DAILY", "WEEKLY"],
+});
 ```
 
 Restore is destructive to the volume instance. Call

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/objects/manifests
      upstream: website/src/content/docs/kubernetes/objects/manifests.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Manifests
 
@@ -15,17 +15,15 @@ Namespaces, ConfigMaps, Secrets, StatefulSets, DaemonSets, Ingresses,
 RBAC, NetworkPolicies, and custom resources.
 
 ```typescript
-const config =
-  yield *
-  Kubernetes.Manifest("AppConfig", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "ConfigMap",
-      metadata: { name: "app-config", namespace: "apps" },
-      data: { LOG_LEVEL: "info" },
-    },
-  });
+const config = yield* Kubernetes.Manifest("AppConfig", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "ConfigMap",
+    metadata: { name: "app-config", namespace: "apps" },
+    data: { LOG_LEVEL: "info" },
+  },
+});
 ```
 
 The object is applied with server-side apply, re-applied whenever
@@ -55,24 +53,20 @@ unless one references another. To create an ordering, reference the
 another Manifest:
 
 ```typescript
-const ns =
-  yield *
-  Kubernetes.Manifest("Namespace", {
-    cluster,
-    manifest: { apiVersion: "v1", kind: "Namespace", metadata: { name: "apps" } },
-  });
+const ns = yield* Kubernetes.Manifest("Namespace", {
+  cluster,
+  manifest: { apiVersion: "v1", kind: "Namespace", metadata: { name: "apps" } },
+});
 
-const quota =
-  yield *
-  Kubernetes.Manifest("Quota", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "ResourceQuota",
-      metadata: { name: "apps-quota", namespace: ns.name },
-      spec: { hard: { pods: "50", "requests.cpu": "20" } },
-    },
-  });
+const quota = yield* Kubernetes.Manifest("Quota", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "ResourceQuota",
+    metadata: { name: "apps-quota", namespace: ns.name },
+    spec: { hard: { pods: "50", "requests.cpu": "20" } },
+  },
+});
 ```
 
 `ns.name` resolves to `"apps"`. It also tells Alchemy to create the
@@ -86,43 +80,41 @@ probes, volume mounts, sidecars, or Secret references. In that case,
 write the workload as a Manifest:
 
 ```typescript
-const redis =
-  yield *
-  Kubernetes.Manifest("Redis", {
-    cluster,
-    manifest: {
-      apiVersion: "apps/v1",
-      kind: "StatefulSet",
-      metadata: { name: "redis", namespace: ns.name },
-      spec: {
-        serviceName: "redis",
-        replicas: 1,
-        selector: { matchLabels: { app: "redis" } },
-        template: {
-          metadata: { labels: { app: "redis" } },
+const redis = yield* Kubernetes.Manifest("Redis", {
+  cluster,
+  manifest: {
+    apiVersion: "apps/v1",
+    kind: "StatefulSet",
+    metadata: { name: "redis", namespace: ns.name },
+    spec: {
+      serviceName: "redis",
+      replicas: 1,
+      selector: { matchLabels: { app: "redis" } },
+      template: {
+        metadata: { labels: { app: "redis" } },
+        spec: {
+          containers: [
+            {
+              name: "redis",
+              image: "redis:7.4",
+              ports: [{ containerPort: 6379 }],
+              volumeMounts: [{ name: "data", mountPath: "/data" }],
+            },
+          ],
+        },
+      },
+      volumeClaimTemplates: [
+        {
+          metadata: { name: "data" },
           spec: {
-            containers: [
-              {
-                name: "redis",
-                image: "redis:7.4",
-                ports: [{ containerPort: 6379 }],
-                volumeMounts: [{ name: "data", mountPath: "/data" }],
-              },
-            ],
+            accessModes: ["ReadWriteOnce"],
+            resources: { requests: { storage: "1Gi" } },
           },
         },
-        volumeClaimTemplates: [
-          {
-            metadata: { name: "data" },
-            spec: {
-              accessModes: ["ReadWriteOnce"],
-              resources: { requests: { storage: "1Gi" } },
-            },
-          },
-        ],
-      },
+      ],
     },
-  });
+  },
+});
 ```
 
 A Manifest applies exactly one object. The StatefulSet's headless
@@ -138,52 +130,48 @@ reference one of its attributes from the custom resource. An
 annotation is a convenient place for it:
 
 ```typescript
-const crd =
-  yield *
-  Kubernetes.Manifest("WidgetCrd", {
-    cluster,
-    manifest: {
-      apiVersion: "apiextensions.k8s.io/v1",
-      kind: "CustomResourceDefinition",
-      metadata: { name: "widgets.acme.io" },
-      spec: {
-        group: "acme.io",
-        scope: "Namespaced",
-        names: { plural: "widgets", singular: "widget", kind: "Widget" },
-        versions: [
-          {
-            name: "v1",
-            served: true,
-            storage: true,
-            schema: {
-              openAPIV3Schema: {
-                type: "object",
-                properties: {
-                  spec: { type: "object", properties: { size: { type: "integer" } } },
-                },
+const crd = yield* Kubernetes.Manifest("WidgetCrd", {
+  cluster,
+  manifest: {
+    apiVersion: "apiextensions.k8s.io/v1",
+    kind: "CustomResourceDefinition",
+    metadata: { name: "widgets.acme.io" },
+    spec: {
+      group: "acme.io",
+      scope: "Namespaced",
+      names: { plural: "widgets", singular: "widget", kind: "Widget" },
+      versions: [
+        {
+          name: "v1",
+          served: true,
+          storage: true,
+          schema: {
+            openAPIV3Schema: {
+              type: "object",
+              properties: {
+                spec: { type: "object", properties: { size: { type: "integer" } } },
               },
             },
           },
-        ],
-      },
+        },
+      ],
     },
-  });
+  },
+});
 
-const widget =
-  yield *
-  Kubernetes.Manifest("Widget", {
-    cluster,
-    manifest: {
-      apiVersion: "acme.io/v1",
-      kind: "Widget",
-      metadata: {
-        name: "w",
-        namespace: "default",
-        annotations: { "acme.io/crd": crd.name },
-      },
-      spec: { size: 3 },
+const widget = yield* Kubernetes.Manifest("Widget", {
+  cluster,
+  manifest: {
+    apiVersion: "acme.io/v1",
+    kind: "Widget",
+    metadata: {
+      name: "w",
+      namespace: "default",
+      annotations: { "acme.io/crd": crd.name },
     },
-  });
+    spec: { size: 3 },
+  },
+});
 ```
 
 The reference also orders destroy, so the Widget is deleted before

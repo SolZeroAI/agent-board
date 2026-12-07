@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/groups
      upstream: website/src/content/docs/turso/groups.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Groups
 
@@ -9,22 +9,22 @@
 Every Turso database belongs to a group. The group decides where its databases run.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization" },
-{ id: "g1", label: "Tenants", type: "group · aws-us-east-1", parent: "org" },
-{ id: "d1", label: "tenant-acme", type: "database", parent: "g1", tone: "accent" },
-{ id: "d2", label: "tenant-globex", type: "database", parent: "g1", tone: "accent" },
-{ id: "d3", label: "tenant-initech", type: "database", parent: "g1", tone: "accent" },
-{ id: "g2", label: "Analytics", type: "group · aws-eu-west-1", parent: "org", side: true },
-{ id: "d4", label: "events", type: "database", parent: "g2" },
-]}
-caption="A group sets the location, and every database in it runs there. Moving a database to another location means another group."
+  nodes={[
+    { id: "org", label: "acme", type: "organization" },
+    { id: "g1", label: "Tenants", type: "group · aws-us-east-1", parent: "org" },
+    { id: "d1", label: "tenant-acme", type: "database", parent: "g1", tone: "accent" },
+    { id: "d2", label: "tenant-globex", type: "database", parent: "g1", tone: "accent" },
+    { id: "d3", label: "tenant-initech", type: "database", parent: "g1", tone: "accent" },
+    { id: "g2", label: "Analytics", type: "group · aws-eu-west-1", parent: "org", side: true },
+    { id: "d4", label: "events", type: "database", parent: "g2" },
+  ]}
+  caption="A group sets the location, and every database in it runs there. Moving a database to another location means another group."
 />
 
 ## Create a group
 
 ```typescript
-const group = yield * Turso.Group("Group", { location: "aws-us-east-1" });
+const group = yield* Turso.Group("Group", { location: "aws-us-east-1" });
 ```
 
 `location` defaults to `aws-us-east-1`. Run `turso db locations` to see the others.
@@ -34,12 +34,10 @@ Changing `location` creates a new group. The old group and its databases are del
 ## Name it
 
 ```typescript
-const group =
-  yield *
-  Turso.Group("Group", {
-    name: "production",
-    location: "aws-eu-west-1",
-  });
+const group = yield* Turso.Group("Group", {
+  name: "production",
+  location: "aws-eu-west-1",
+});
 ```
 
 Without `name`, Alchemy picks one for each stage. Names must be unique in your organization.
@@ -47,7 +45,7 @@ Without `name`, Alchemy picks one for each stage. Names must be unique in your o
 ## Enable extensions
 
 ```typescript
-const group = yield * Turso.Group("Group", { extensions: "all" });
+const group = yield* Turso.Group("Group", { extensions: "all" });
 ```
 
 Pass `"all"` or a list of extension names. Changing `extensions` creates a new group.
@@ -55,7 +53,7 @@ Pass `"all"` or a list of extension names. Changing `extensions` creates a new g
 ## Protect it from deletion
 
 ```typescript
-const group = yield * Turso.Group("Group", { deleteProtection: true });
+const group = yield* Turso.Group("Group", { deleteProtection: true });
 ```
 
 While this is on, you can't destroy the group. Set it to `false` and deploy first.

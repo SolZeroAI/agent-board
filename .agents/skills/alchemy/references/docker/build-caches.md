@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/build-caches
      upstream: website/src/content/docs/docker/build-caches.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Build caches
 
@@ -9,24 +9,24 @@
 A build reuses the layers it finds in its **builder's cache**, and the builder lives on one machine. Your laptop keeps its layers between builds. A CI runner starts empty every time, so without help it reruns every step of the Dockerfile on every deploy. A **remote cache** stores the layers somewhere every builder can read them, such as the registry next to the image.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "laptop", label: "your laptop", type: "second build" },
-{ id: "fresh", label: "fresh CI runner", type: "no cache" },
-{ id: "cached", label: "fresh CI runner", type: "cache: true" },
-]}
-bars={[
-{ lane: "laptop", start: 0, end: 1.4, label: "reused", tone: "muted" },
-{ lane: "laptop", start: 1.4, end: 2.6, label: "COPY src", tone: "accent" },
-{ lane: "fresh", start: 0, end: 1.6, label: "FROM" },
-{ lane: "fresh", start: 1.6, end: 8.2, label: "RUN bun install" },
-{ lane: "fresh", start: 8.2, end: 9.4, label: "COPY src", tone: "accent" },
-{ lane: "cached", start: 0, end: 2.6, label: "pull :buildcache", tone: "muted" },
-{ lane: "cached", start: 2.6, end: 3.8, label: "COPY src", tone: "accent" },
-{ lane: "cached", start: 3.8, end: 6.2, label: "push :buildcache", tone: "muted" },
-]}
-ticks={[{ at: 0, label: "build starts" }]}
-caption="The same change to src, built three ways. A fresh runner reruns the install. With cache: true it pulls the unchanged layers from the registry, builds the one step that changed, and saves the layers for the next run."
+  end={10}
+  lanes={[
+    { id: "laptop", label: "your laptop", type: "second build" },
+    { id: "fresh", label: "fresh CI runner", type: "no cache" },
+    { id: "cached", label: "fresh CI runner", type: "cache: true" },
+  ]}
+  bars={[
+    { lane: "laptop", start: 0, end: 1.4, label: "reused", tone: "muted" },
+    { lane: "laptop", start: 1.4, end: 2.6, label: "COPY src", tone: "accent" },
+    { lane: "fresh", start: 0, end: 1.6, label: "FROM" },
+    { lane: "fresh", start: 1.6, end: 8.2, label: "RUN bun install" },
+    { lane: "fresh", start: 8.2, end: 9.4, label: "COPY src", tone: "accent" },
+    { lane: "cached", start: 0, end: 2.6, label: "pull :buildcache", tone: "muted" },
+    { lane: "cached", start: 2.6, end: 3.8, label: "COPY src", tone: "accent" },
+    { lane: "cached", start: 3.8, end: 6.2, label: "push :buildcache", tone: "muted" },
+  ]}
+  ticks={[{ at: 0, label: "build starts" }]}
+  caption="The same change to src, built three ways. A fresh runner reruns the install. With cache: true it pulls the unchanged layers from the registry, builds the one step that changed, and saves the layers for the next run."
 />
 
 ## Cache layers next to the image
@@ -65,18 +65,16 @@ export default Alchemy.Stack(
 For any other [BuildKit cache backend](https://docs.docker.com/build/cache/backends/), pass its `--cache-from` and `--cache-to` values. In GitHub Actions:
 
 ```typescript
-const image =
-  yield *
-  Docker.Image("api", {
-    name: "acme/api",
-    build: {
-      context: "./api",
-      cache: {
-        from: ["type=gha,scope=api"],
-        to: ["type=gha,scope=api,mode=max"],
-      },
+const image = yield* Docker.Image("api", {
+  name: "acme/api",
+  build: {
+    context: "./api",
+    cache: {
+      from: ["type=gha,scope=api"],
+      to: ["type=gha,scope=api,mode=max"],
     },
-  });
+  },
+});
 ```
 
 Backends like `gha` and `s3` take their credentials from the environment. These values appear on the `docker` command line, so never put a secret in them.

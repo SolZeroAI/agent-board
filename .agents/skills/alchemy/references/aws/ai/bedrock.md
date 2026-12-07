@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/ai/bedrock
      upstream: website/src/content/docs/aws/ai/bedrock.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Bedrock & Effect AI
 
@@ -38,9 +38,10 @@ export default class Api extends AWS.Lambda.Function<Api>()(
   "Api",
   { main: import.meta.url, functionUrl: true },
   Effect.gen(function* () {
-    const model = yield* AWS.Bedrock.LanguageModel("us.amazon.nova-micro-v1:0", {
-      parameters: { maxTokens: 1024, temperature: 0.7 },
-    });
+    const model = yield* AWS.Bedrock.LanguageModel(
+      "us.amazon.nova-micro-v1:0",
+      { parameters: { maxTokens: 1024, temperature: 0.7 } },
+    );
 
     return {
       fetch: Effect.gen(function* () {
@@ -81,14 +82,13 @@ const parts = LanguageModel.streamText({
   prompt: "Write a haiku about infrastructure.",
 }).pipe(Stream.provide(model));
 
-yield *
-  parts.pipe(
-    Stream.runForEach((part) =>
-      part.type === "text-delta"
-        ? Effect.sync(() => process.stdout.write(part.delta))
-        : Effect.void,
-    ),
-  );
+yield* parts.pipe(
+  Stream.runForEach((part) =>
+    part.type === "text-delta"
+      ? Effect.sync(() => process.stdout.write(part.delta))
+      : Effect.void,
+  ),
+);
 ```
 
 The terminal `finish` part carries the mapped stop reason
@@ -113,36 +113,32 @@ const GetWeather = Tool.make("get_weather", {
 });
 const WeatherToolkit = Toolkit.make(GetWeather);
 
-const response =
-  yield *
-  LanguageModel.generateText({
-    prompt: "What's the weather in Seattle?",
-    toolkit: WeatherToolkit,
-  }).pipe(
-    Effect.provide(
-      WeatherToolkit.toLayer({
-        get_weather: ({ city }) => Effect.succeed({ temperatureF: 72 }),
-      }),
-    ),
-    Effect.provide(model),
-  );
+const response = yield* LanguageModel.generateText({
+  prompt: "What's the weather in Seattle?",
+  toolkit: WeatherToolkit,
+}).pipe(
+  Effect.provide(
+    WeatherToolkit.toLayer({
+      get_weather: ({ city }) => Effect.succeed({ temperatureF: 72 }),
+    }),
+  ),
+  Effect.provide(model),
+);
 
 response.toolResults; // typed results, executed by your handlers
 ```
 
 ## Configure parameters at runtime
 
-Binding is the IAM boundary — _which models_ the Function may call
+Binding is the IAM boundary — *which models* the Function may call
 is fixed at deploy time. Everything else is a runtime decision. The
 `parameters` passed to the binding are only defaults; scope per-call
 overrides onto any call with `AWS.Bedrock.withModelParameters`:
 
 ```typescript
-const response =
-  yield *
-  LanguageModel.generateText({ prompt }).pipe(
-    AWS.Bedrock.withModelParameters({ temperature: 0, maxTokens: 64 }),
-  );
+const response = yield* LanguageModel.generateText({ prompt }).pipe(
+  AWS.Bedrock.withModelParameters({ temperature: 0, maxTokens: 64 }),
+);
 ```
 
 It works on streams the same way:
@@ -171,22 +167,18 @@ the first is the default, and `modelId` picks per call:
 
 ```typescript
 // Construction: IAM for both models, Nova Micro is the default
-const model =
-  yield *
-  AWS.Bedrock.LanguageModel([
-    "us.amazon.nova-micro-v1:0",
-    "us.anthropic.claude-sonnet-4-20250514-v1:0",
-  ]);
+const model = yield* AWS.Bedrock.LanguageModel([
+  "us.amazon.nova-micro-v1:0",
+  "us.anthropic.claude-sonnet-4-20250514-v1:0",
+]);
 
 // runtime: route this request to Claude, tuned for this call
-const response =
-  yield *
-  LanguageModel.generateText({ prompt }).pipe(
-    AWS.Bedrock.withModelParameters({
-      modelId: "us.anthropic.claude-sonnet-4-20250514-v1:0",
-      maxTokens: 2048,
-    }),
-  );
+const response = yield* LanguageModel.generateText({ prompt }).pipe(
+  AWS.Bedrock.withModelParameters({
+    modelId: "us.anthropic.claude-sonnet-4-20250514-v1:0",
+    maxTokens: 2048,
+  }),
+);
 ```
 
 Separate `LanguageModel(...)` calls also work — each is its own

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/security/access
      upstream: website/src/content/docs/cloudflare/security/access.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Protect a Worker with Access
 
@@ -17,24 +17,24 @@ application** (`access: App`) when several Workers sit behind one
 policy set. Each has its own section below.
 
 <Boundaries
-nodes={[
-{ id: "stranger", label: "anyone else", type: "not in the policy", col: 0, row: 0 },
-{ id: "ana", label: "ana@example.com", type: "signed in", col: 0, row: 1 },
-{ id: "admin", label: "Admin", type: "Worker · reads ctx.access", col: 1, row: 1, tone: "accent" },
-]}
-zones={[{ id: "access", label: "Access", type: "allow emailDomain example.com", nodes: ["admin"], tone: "warn" }]}
-links={[
-{ from: "ana", to: "admin", label: "identity" },
-{ from: "stranger", to: "access", kind: "blocked", label: "login wall" },
-]}
-caption="Access stands in front of the Worker on every hostname it serves. Only callers its policies allow get through, and the Worker reads who they are from ctx.access."
+  nodes={[
+    { id: "stranger", label: "anyone else", type: "not in the policy", col: 0, row: 0 },
+    { id: "ana", label: "ana@example.com", type: "signed in", col: 0, row: 1 },
+    { id: "admin", label: "Admin", type: "Worker · reads ctx.access", col: 1, row: 1, tone: "accent" },
+  ]}
+  zones={[{ id: "access", label: "Access", type: "allow emailDomain example.com", nodes: ["admin"], tone: "warn" }]}
+  links={[
+    { from: "ana", to: "admin", label: "identity" },
+    { from: "stranger", to: "access", kind: "blocked", label: "login wall" },
+  ]}
+  caption="Access stands in front of the Worker on every hostname it serves. Only callers its policies allow get through, and the Worker reads who they are from ctx.access."
 />
 
 ## Dedicated application (per-Worker policies)
 
 The simplest form declares the policies right on the Worker. Alchemy
 creates a dedicated Access application for it (Cloudflare attaches
-policies to _applications_, so per-Worker policies mean a per-Worker
+policies to *applications*, so per-Worker policies mean a per-Worker
 application — created, updated, and deleted with the Worker, and
 namespaced under it as `Api/Access`):
 
@@ -48,7 +48,9 @@ export default Cloudflare.Worker(
   {
     main: import.meta.url,
     access: {
-      policies: [{ decision: "allow", include: [{ emailDomain: "example.com" }] }],
+      policies: [
+        { decision: "allow", include: [{ emailDomain: "example.com" }] },
+      ],
     },
   },
   Effect.gen(function* () {
@@ -108,7 +110,9 @@ export default Cloudflare.Worker(
   {
     main: import.meta.url,
     access: {
-      policies: [{ decision: "allow", include: [{ emailDomain: "example.com" }] }],
+      policies: [
+        { decision: "allow", include: [{ emailDomain: "example.com" }] },
+      ],
     },
     dev: {
       access: {
@@ -138,14 +142,14 @@ policies: [
   {
     decision: "allow",
     include: [
-      { emailDomain: "example.com" }, // { emailDomain: { domain: "example.com" } }
-      { email: "sam@partner.com" }, // { email: { email: "sam@partner.com" } }
+      { emailDomain: "example.com" },   // { emailDomain: { domain: "example.com" } }
+      { email: "sam@partner.com" },     // { email: { email: "sam@partner.com" } }
     ],
     exclude: [{ email: "intern@example.com" }],
-    require: [{ geo: "US" }], // { geo: { countryCode: "US" } }
+    require: [{ geo: "US" }],           // { geo: { countryCode: "US" } }
     sessionDuration: "12h",
   },
-];
+]
 ```
 
 `include` rules combine with OR, `require` with AND, `exclude` with
@@ -166,7 +170,9 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 
 export const TeamOnly = Cloudflare.Access.Application("TeamOnly", {
   type: "self_hosted",
-  policies: [{ decision: "allow", include: [{ emailDomain: "example.com" }] }],
+  policies: [
+    { decision: "allow", include: [{ emailDomain: "example.com" }] },
+  ],
 });
 ```
 
@@ -202,12 +208,16 @@ so an individual Worker can still be opened up (or locked down
 tighter) with its own application:
 
 ```typescript
-yield *
-  Cloudflare.Access.Application("ProtectAllWorkers", {
-    type: "self_hosted",
-    destinations: [Cloudflare.Access.AllWorkers, Cloudflare.Access.AllWorkerPreviews],
-    policies: [{ decision: "allow", include: [{ emailDomain: "example.com" }] }],
-  });
+yield* Cloudflare.Access.Application("ProtectAllWorkers", {
+  type: "self_hosted",
+  destinations: [
+    Cloudflare.Access.AllWorkers,
+    Cloudflare.Access.AllWorkerPreviews,
+  ],
+  policies: [
+    { decision: "allow", include: [{ emailDomain: "example.com" }] },
+  ],
+});
 ```
 
 ## Websites too
@@ -216,13 +226,13 @@ yield *
 `Cloudflare.Website.*` framework accepts it unchanged:
 
 ```typescript
-const app =
-  yield *
-  Cloudflare.Website.Astro("Docs", {
-    access: {
-      policies: [{ decision: "allow", include: [{ emailDomain: "example.com" }] }],
-    },
-  });
+const app = yield* Cloudflare.Website.Astro("Docs", {
+  access: {
+    policies: [
+      { decision: "allow", include: [{ emailDomain: "example.com" }] },
+    ],
+  },
+});
 ```
 
 ## See also

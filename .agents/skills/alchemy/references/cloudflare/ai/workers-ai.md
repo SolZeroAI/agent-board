@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/ai/workers-ai
      upstream: website/src/content/docs/cloudflare/ai/workers-ai.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Run Workers AI models
 
@@ -58,7 +58,9 @@ export default class AiWorker extends Cloudflare.Worker<AiWorker>()(
         }
 
         if (url.pathname === "/models") {
-          const models = yield* ai.models({ search: "llama-3.3" }).pipe(Effect.orDie);
+          const models = yield* ai
+            .models({ search: "llama-3.3" })
+            .pipe(Effect.orDie);
           return yield* HttpServerResponse.json({
             names: models.map((m) => m.name),
           });
@@ -126,7 +128,10 @@ the stream:
 import * as Stream from "effect/Stream";
 import * as Sse from "effect/encoding/Sse";
 
-const stream = LanguageModel.streamText({ prompt }).pipe(Stream.provide(languageModel), Sse.encode);
+const stream = LanguageModel.streamText({ prompt }).pipe(
+  Stream.provide(languageModel),
+  Sse.encode,
+);
 
 return HttpServerResponse.stream(stream, {
   headers: { "content-type": "text/event-stream" },
@@ -146,7 +151,7 @@ response. The adapter carries it on the `finish` part, and
 `Cloudflare.AI.finishNeurons` reads it back as `number | undefined`:
 
 ```typescript
-const response = yield * LanguageModel.generateText({ prompt });
+const response = yield* LanguageModel.generateText({ prompt });
 const finish = response.content.find((part) => part.type === "finish");
 const neurons = finish ? Cloudflare.AI.finishNeurons(finish) : undefined;
 ```

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/drizzle/migrations
      upstream: website/src/content/docs/sql/drizzle/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -39,11 +39,9 @@ drizzle/
 Point the database resource at the checked-in directory:
 
 ```typescript
-const db =
-  yield *
-  Cloudflare.D1.Database("app-db", {
-    migrations: "./drizzle",
-  });
+const db = yield* Cloudflare.D1.Database("app-db", {
+  migrations: "./drizzle",
+});
 ```
 
 ```sh
@@ -164,17 +162,15 @@ After SQL edits, restart `alchemy dev` or redeploy. SQL directories are not watc
 
 ```typescript
 // Default: __alchemy_migrations
-const migrations = yield * Cloudflare.SqlMigrations("./drizzle");
+const migrations = yield* Cloudflare.SqlMigrations("./drizzle");
 ```
 
 ```typescript
 // Custom table
-const migrations =
-  yield *
-  Cloudflare.SqlMigrations({
-    dir: "./drizzle",
-    table: "app_migrations",
-  });
+const migrations = yield* Cloudflare.SqlMigrations({
+  dir: "./drizzle",
+  table: "app_migrations",
+});
 ```
 
 ### Apply migrations before activation
@@ -192,7 +188,7 @@ Keep applied files unchanged. Migration failures are initialization defects; the
 Without Drizzle, use the same engine in the inner Effect:
 
 ```typescript
-yield * migrations.apply().pipe(Effect.orDie);
+yield* migrations.apply().pipe(Effect.orDie);
 ```
 
 See the [raw SQL example](/sql/effect-sql/migrations#durable-object-migrations) for the complete object.
@@ -243,11 +239,11 @@ Removing `Drizzle.Schema` or destroying the stack leaves the checked-in migratio
 
 ## Dialects
 
-| `dialect`              | Database guide                                              |
-| ---------------------- | ----------------------------------------------------------- |
+| `dialect` | Database guide |
+| --- | --- |
 | `"postgres"` (default) | [Neon, PlanetScale, Fly, Hyperdrive](/sql/drizzle/postgres) |
-| `"mysql"`              | [PlanetScale MySQL](/sql/drizzle/mysql)                     |
-| `"sqlite"`             | [D1](/sql/drizzle/d1), Durable Objects                      |
+| `"mysql"` | [PlanetScale MySQL](/sql/drizzle/mysql) |
+| `"sqlite"` | [D1](/sql/drizzle/d1), Durable Objects |
 
 ## Where next
 

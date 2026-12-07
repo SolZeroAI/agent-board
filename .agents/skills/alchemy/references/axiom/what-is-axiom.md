@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom/what-is-axiom
      upstream: website/src/content/docs/axiom/what-is-axiom.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Axiom?
 
@@ -11,30 +11,30 @@ Axiom stores the events your systems emit, logs, traces and metrics, and lets yo
 Take one setup: a Worker sending its traces and logs to Axiom, with a monitor that pages you on panics. The Worker sends telemetry with an ingest token. Axiom stores it in datasets. A monitor queries a dataset every minute and notifies Slack when it matches.
 
 <Tree
-nodes={[
-{ id: "worker", label: "Worker", type: "ingest token", icon: "square-function" },
-{
-id: "org", label: "acme", type: "organization", icon: "brand:axiom", colGap: 3,
-areas: ["traces dash", "logs monitor", "logs slack"],
-phoneAreas: ["slack slack", "dash monitor", "traces logs"],
-},
-{ id: "traces", label: "app-traces", type: "dataset", parent: "org", tone: "accent", icon: "database" },
-{ id: "logs", label: "app-logs", type: "dataset", parent: "org", tone: "accent", icon: "database" },
-{ id: "dash", label: "app", type: "dashboard", parent: "org", icon: "layout-dashboard" },
-{ id: "monitor", label: "panics", type: "monitor", parent: "org", icon: "bell" },
-{ id: "slack", label: "ops-slack", type: "notifier", parent: "org", icon: "send" },
-]}
-areas={["worker org"]}
-phoneAreas={["org", "worker"]}
-colGap={3}
-links={[
-{ from: "worker", to: "traces", label: "sends" },
-{ from: "worker", to: "logs", label: "sends" },
-{ from: "dash", to: "traces", label: "APL" },
-{ from: "monitor", to: "logs", label: "APL" },
-{ from: "monitor", to: "slack", label: "alerts" },
-]}
-caption="Everything lives in an organization. A Worker with an ingest token sends its traces and logs to datasets. Dashboards and monitors query them with APL, and a monitor alerts you through a notifier."
+  nodes={[
+    { id: "worker", label: "Worker", type: "ingest token", icon: "square-function" },
+    {
+      id: "org", label: "acme", type: "organization", icon: "brand:axiom", colGap: 3,
+      areas: ["traces dash", "logs monitor", "logs slack"],
+      phoneAreas: ["slack slack", "dash monitor", "traces logs"],
+    },
+    { id: "traces", label: "app-traces", type: "dataset", parent: "org", tone: "accent", icon: "database" },
+    { id: "logs", label: "app-logs", type: "dataset", parent: "org", tone: "accent", icon: "database" },
+    { id: "dash", label: "app", type: "dashboard", parent: "org", icon: "layout-dashboard" },
+    { id: "monitor", label: "panics", type: "monitor", parent: "org", icon: "bell" },
+    { id: "slack", label: "ops-slack", type: "notifier", parent: "org", icon: "send" },
+  ]}
+  areas={["worker org"]}
+  phoneAreas={["org", "worker"]}
+  colGap={3}
+  links={[
+    { from: "worker", to: "traces", label: "sends" },
+    { from: "worker", to: "logs", label: "sends" },
+    { from: "dash", to: "traces", label: "APL" },
+    { from: "monitor", to: "logs", label: "APL" },
+    { from: "monitor", to: "slack", label: "alerts" },
+  ]}
+  caption="Everything lives in an organization. A Worker with an ingest token sends its traces and logs to datasets. Dashboards and monitors query them with APL, and a monitor alerts you through a notifier."
 />
 
 ## Organizations and tokens
@@ -48,7 +48,7 @@ Connect it once, in [Setup](/axiom/setup).
 A **dataset** is a collection of events, the unit you send to and query from. An OpenTelemetry dataset has a **kind**, one per signal: traces, logs or metrics. It exposes the endpoint to send that signal to.
 
 ```typescript title="alchemy.run.ts"
-const traces = yield * Axiom.Dataset("traces", { name: "app-traces", kind: "otel:traces:v1" });
+const traces = yield* Axiom.Dataset("traces", { name: "app-traces", kind: "otel:traces:v1" });
 ```
 
 Renaming a dataset or changing its kind replaces it, and its events go with it.
@@ -62,12 +62,10 @@ Your app sends events over **OTLP**, OpenTelemetry's protocol, to a dataset's en
 Give your runtime a token that can only ingest, and only into its own datasets:
 
 ```typescript title="alchemy.run.ts"
-const ingest =
-  yield *
-  Axiom.ApiToken("ingest", {
-    name: "prod-ingest",
-    datasetCapabilities: { "app-traces": { ingest: ["create"] } },
-  });
+const ingest = yield* Axiom.ApiToken("ingest", {
+  name: "prod-ingest",
+  datasetCapabilities: { "app-traces": { ingest: ["create"] } },
+});
 ```
 
 See [Observability](/testing/observability) for exporting from Effect.

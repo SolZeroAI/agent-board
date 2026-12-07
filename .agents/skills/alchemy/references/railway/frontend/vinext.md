@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/frontend/vinext
      upstream: website/src/content/docs/railway/frontend/vinext.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vinext
 
@@ -100,9 +100,9 @@ The default data cache is process-local. For shared, persistent ISR and
 binds `REDIS_URL`. Resources declared separately retain their own lifecycle in dev.
 
 ```typescript
-const project = yield * Railway.Project("Project");
-const redis = yield * Railway.Redis("Cache", { project });
-const site = yield * Railway.Website.Vinext("Web", { project, redis });
+const project = yield* Railway.Project("Project");
+const redis = yield* Railway.Redis("Cache", { project });
+const site = yield* Railway.Website.Vinext("Web", { project, redis });
 ```
 
 ## Local development
@@ -116,11 +116,9 @@ Apply `.pipe(Alchemy.remote())` to the Website for a live deployment during dev.
 ## Custom domains
 
 ```typescript
-const site =
-  yield *
-  Railway.Website.Vinext("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Railway.Website.Vinext("Web", {
+  domain: "app.example.com",
+});
 ```
 
 See [Website domains](/railway/frontend/websites) for platform-specific DNS and

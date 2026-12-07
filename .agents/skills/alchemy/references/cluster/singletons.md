@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/singletons
      upstream: website/src/content/docs/cluster/singletons.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Singletons
 
@@ -9,18 +9,18 @@
 A singleton is one fiber that runs on exactly one runner. When that runner stops, another runner starts it. Use it for work that must not run twice at once: a poller, a leader's loop, a queue consumer.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "r1", label: "Runner 1" },
-{ id: "r2", label: "Runner 2" },
-]}
-bars={[
-{ lane: "r1", start: 0, end: 5, label: "Sweeper", tone: "accent" },
-{ lane: "r1", start: 5, end: 7, label: "stopped", tone: "warn" },
-{ lane: "r2", start: 6.5, end: 10, label: "Sweeper", tone: "accent" },
-]}
-marks={[{ at: 5, label: "Runner 1 stops" }]}
-caption="The Sweeper runs on Runner 1 until it stops. Once its shard lock lapses, Runner 2 takes the shard and starts the fiber. It never runs on both."
+  end={10}
+  lanes={[
+    { id: "r1", label: "Runner 1" },
+    { id: "r2", label: "Runner 2" },
+  ]}
+  bars={[
+    { lane: "r1", start: 0, end: 5, label: "Sweeper", tone: "accent" },
+    { lane: "r1", start: 5, end: 7, label: "stopped", tone: "warn" },
+    { lane: "r2", start: 6.5, end: 10, label: "Sweeper", tone: "accent" },
+  ]}
+  marks={[{ at: 5, label: "Runner 1 stops" }]}
+  caption="The Sweeper runs on Runner 1 until it stops. Once its shard lock lapses, Runner 2 takes the shard and starts the fiber. It never runs on both."
 />
 
 ## Declare and implement it

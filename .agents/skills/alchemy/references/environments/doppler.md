@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/doppler
      upstream: website/src/content/docs/environments/doppler.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Doppler
 
@@ -68,7 +68,7 @@ Doppler token on every run:
 jobs:
   deploy:
     permissions:
-      id-token: write # lets the job request an OIDC token
+      id-token: write   # lets the job request an OIDC token
       contents: read
     steps:
       - run: bun alchemy deploy --stage prod --yes

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/data/managed-databases
      upstream: website/src/content/docs/digitalocean/data/managed-databases.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Managed Databases
 
@@ -9,26 +9,26 @@
 A **database cluster** is a database server DigitalOcean runs for you: PostgreSQL, MySQL, Valkey, MongoDB, Kafka or OpenSearch, with daily backups and automatic failover to standby nodes. A cluster holds **databases** and **users**, accepts connections only from its **trusted sources** once you list any, and can have read-only **replicas**, in its region or another.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 8,
-areas: ["api db", ". replica"],
-phoneAreas: ["api", "db", "replica"],
-},
-{ id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
-{
-id: "db", label: "Db", type: "PostgreSQL cluster · nyc3", parent: "team", icon: "brand:postgresql",
-areas: ["app pool"],
-},
-{ id: "app", label: "App", type: "database", parent: "db", icon: "database" },
-{ id: "pool", label: "AppPool", type: "connection pool · 10", parent: "db", icon: "layers" },
-{ id: "replica", label: "Read", type: "replica · ams3", parent: "team", icon: "brand:postgresql" },
-]}
-links={[
-{ from: "api", to: "db", label: "connects" },
-{ from: "db", to: "replica", label: "replicates" },
-]}
-caption="The App connects to the cluster, which lists the App as a trusted source. A replica in another region keeps a read-only copy."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 8,
+      areas: ["api db", ". replica"],
+      phoneAreas: ["api", "db", "replica"],
+    },
+    { id: "api", label: "Api", type: "App · your app", parent: "team", tone: "accent", icon: "server" },
+    {
+      id: "db", label: "Db", type: "PostgreSQL cluster · nyc3", parent: "team", icon: "brand:postgresql",
+      areas: ["app pool"],
+    },
+    { id: "app", label: "App", type: "database", parent: "db", icon: "database" },
+    { id: "pool", label: "AppPool", type: "connection pool · 10", parent: "db", icon: "layers" },
+    { id: "replica", label: "Read", type: "replica · ams3", parent: "team", icon: "brand:postgresql" },
+  ]}
+  links={[
+    { from: "api", to: "db", label: "connects" },
+    { from: "db", to: "replica", label: "replicates" },
+  ]}
+  caption="The App connects to the cluster, which lists the App as a trusted source. A replica in another region keeps a read-only copy."
 />
 
 ## Create a cluster
@@ -50,12 +50,11 @@ export const Db = DigitalOcean.Databases.Cluster("Db", {
 For PostgreSQL and MySQL, a `Database` applies SQL migrations every deploy:
 
 ```typescript
-const db = yield * Db;
-yield *
-  DigitalOcean.Databases.Database("App", {
-    clusterId: db.clusterId,
-    migrations: "./migrations",
-  });
+const db = yield* Db;
+yield* DigitalOcean.Databases.Database("App", {
+  clusterId: db.clusterId,
+  migrations: "./migrations",
+});
 ```
 
 `migrations` is a directory of `.sql` files applied in name order, or a drizzle-kit or Prisma migrations directory. Each applied file is recorded in an `__alchemy_migrations` table, so the next deploy runs only new ones, and editing an applied file fails the deploy instead of silently diverging.
@@ -68,18 +67,11 @@ yield *
 import * as DigitalOcean from "@alchemy.run/digitalocean";
 import * as Effect from "effect/Effect";
 
-export const Db = DigitalOcean.Databases.Cluster("Db", {
-  engine: "pg",
-  size: "db-s-1vcpu-1gb",
-  region: "nyc3",
-});
+export const Db = DigitalOcean.Databases.Cluster("Db", { engine: "pg", size: "db-s-1vcpu-1gb", region: "nyc3" });
 
 export const AppDb = Effect.gen(function* () {
   const db = yield* Db;
-  return yield* DigitalOcean.Databases.Database("App", {
-    clusterId: db.clusterId,
-    migrations: "./migrations",
-  });
+  return yield* DigitalOcean.Databases.Database("App", { clusterId: db.clusterId, migrations: "./migrations" });
 });
 ```
 
@@ -126,19 +118,16 @@ DigitalOcean signs each cluster's TLS certificate with its own CA, so a driver t
 ## Add users and pools
 
 ```typescript
-const user =
-  yield *
-  DigitalOcean.Databases.User("Reporter", {
-    clusterId: db.clusterId,
-    readonly: true,
-  });
-yield *
-  DigitalOcean.Databases.ConnectionPool("AppPool", {
-    clusterId: db.clusterId,
-    database: "App",
-    size: 10,
-    mode: "transaction",
-  });
+const user = yield* DigitalOcean.Databases.User("Reporter", {
+  clusterId: db.clusterId,
+  readonly: true,
+});
+yield* DigitalOcean.Databases.ConnectionPool("AppPool", {
+  clusterId: db.clusterId,
+  database: "App",
+  size: 10,
+  mode: "transaction",
+});
 ```
 
 A connection pool runs PgBouncer in front of PostgreSQL, so many short-lived connections share a few real ones.
@@ -146,14 +135,13 @@ A connection pool runs PgBouncer in front of PostgreSQL, so many short-lived con
 ## Limit who can connect
 
 ```typescript
-yield *
-  DigitalOcean.Databases.Firewall("Trusted", {
-    clusterId: db.clusterId,
-    rules: [
-      { type: "app", value: api.appId },
-      { type: "ip_addr", value: "203.0.113.4" },
-    ],
-  });
+yield* DigitalOcean.Databases.Firewall("Trusted", {
+  clusterId: db.clusterId,
+  rules: [
+    { type: "app", value: api.appId },
+    { type: "ip_addr", value: "203.0.113.4" },
+  ],
+});
 ```
 
 Once a cluster has trusted sources, it refuses everything else. Rules name an App, a Droplet, a tag, a Kubernetes cluster or an address.
@@ -161,12 +149,11 @@ Once a cluster has trusted sources, it refuses everything else. Rules name an Ap
 ## Add a replica
 
 ```typescript
-yield *
-  DigitalOcean.Databases.Replica("Read", {
-    clusterId: db.clusterId,
-    size: "db-s-1vcpu-1gb",
-    region: "ams3",
-  });
+yield* DigitalOcean.Databases.Replica("Read", {
+  clusterId: db.clusterId,
+  size: "db-s-1vcpu-1gb",
+  region: "ams3",
+});
 ```
 
 ## Limits

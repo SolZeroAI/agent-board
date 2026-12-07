@@ -1,10 +1,14 @@
 <!-- source: https://alchemy.run/domain/foldkit
      upstream: website/src/content/docs/domain/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Integrate with Foldkit
 
 > Derive Foldkit Commands from an Api, ask its queries, follow View snapshots, and seed the Model from Flags.
+
+:::note
+[Effect UI](/domain/effect-ui) continues the work of Foldkit 0.x and is the recommended [frontend](/domain/frontends) for new apps. This adapter stays supported.
+:::
 
 [Foldkit](https://foldkit.dev) changes its Model through Messages. Commands perform side effects. Subscriptions follow live data. The optional `@alchemy.run/domain/Foldkit` adapter connects these parts to a Domain Api.
 
@@ -19,7 +23,7 @@ import { CustomerApi } from "@bank/domain/CustomerApi.api";
 export const Bank = DomainFoldkit.make(CustomerApi);
 ```
 
-`Bank` has one Command per Api command, one Command per Api query (see [Ask a query](#ask-a-query)), and a read namespace for each View, Aggregate, and Stream. Each read namespace has `watch` and `events`. View namespaces also have `SnapshotFlags` and `decodeSnapshotFlags`. The name `Message` is reserved: `make` does not compile for an Api with an entry named `Message`. Each Command takes `{ target, input, commandId }`. Its result is `Bank.Message.Succeeded<Name>` or `Bank.Message.Failed<Name>`.
+`Bank` has one Command per Api command, one Command per Api query (see [Ask a query](#ask-a-query)), and a read namespace for each View, Aggregate, and Stream. Each read namespace has `watch` and `events`. View namespaces also have `SnapshotFlags` and `decodeSnapshotFlags`. The name `Message` is reserved: `make` does not compile for an Api with an entry named `Message`. Each Command takes `{ input, commandId }`. Its result is `Bank.Message.Succeeded<Name>` or `Bank.Message.Failed<Name>`.
 
 A success carries `reply` and `receipt: { stream, version }`. Pass the receipt to a read's `atLeast` option when that read must include the write.
 
@@ -36,7 +40,7 @@ export const Flags = Schema.Struct({
 export const Model = Schema.Struct({
   accountId: AccountId,
   commandIds: DomainFoldkit.CommandIds,
-  summary: Schema.Option(AccountSummary.definition.state ?? Schema.Never),
+  summary: Schema.Option((AccountSummary.definition.state ?? Schema.Never)),
   summaryCursor: Schema.Option(Schema.Number),
 });
 export type Model = typeof Model.Type;
@@ -57,33 +61,29 @@ export const Message = defineMessageUnion({
 });
 export type Message = typeof Message.Type;
 
-const deposit = (
-  model: Model,
-): Update.Return<Model, Message, typeof CustomerApi.Client.Identifier> => {
+const deposit = (model: Model): Update.Return<Model, Message, typeof CustomerApi.Client.Identifier> => {
   const allocation = DomainFoldkit.next(model.commandIds);
   return {
     model: modifyFields(model, { commandIds: () => allocation.commandIds }),
-    commands: [
-      Command.mapMessage(
-        Bank.DepositMoney({
-          target: model.accountId,
-          input: { amount: 1_000 },
-          commandId: allocation.commandId,
-        }),
-        (result) => Message.ReceivedBankResult({ result }),
-      ),
-    ],
+    commands: [Command.mapMessage(
+      Bank.DepositMoney({
+        input: { accountId: model.accountId, amount: 1_000 },
+        commandId: allocation.commandId,
+      }),
+      (result) => Message.ReceivedBankResult({ result }),
+    )],
   };
 };
 ```
 
 Handle `ReceivedBankResult` through `Bank.Message.match`. The matcher preserves each command's reply and Rejection fields. Use a named branch for every result.
 
-| Failure                  | Meaning                                  | App action                       |
-| ------------------------ | ---------------------------------------- | -------------------------------- |
-| `Rejected { rejection }` | The aggregate refused the command.       | Show the reason.                 |
-| `Denied { error }`       | Middleware refused the command.          | Request authentication or MFA.   |
-| `Unknown`                | The reply did not establish the outcome. | Retry with the same `commandId`. |
+| Failure | Meaning | App action |
+| --- | --- | --- |
+| `Rejected { rejection }` | The aggregate refused the command. | Show the reason. |
+| `Denied { error }` | Middleware refused the command. | Request authentication or MFA. |
+| `Reused` | The `commandId` was sent before with another input. Nothing was applied. | Send the command again with a new `commandId`. |
+| `Unknown` | The reply did not establish the outcome. | Retry with the same `commandId`. |
 
 A Command defect produces `Unknown`. Read defects call `onDefect` with their Cause. Typed read failures call `onFailure`. Interruption ends the operation without a Message.
 
@@ -97,24 +97,20 @@ import { Subscription } from "foldkit";
 
 const SummaryMessage = defineMessageUnion({
   ReceivedSummary: {
-    state: Schema.Option(AccountSummary.definition.state ?? Schema.Never),
+    state: Schema.Option((AccountSummary.definition.state ?? Schema.Never)),
     cursor: Schema.Number,
   },
   FailedWatchSummary: { reason: Schema.String },
 });
 
 const subscriptions = Subscription.make<
-  Model,
-  typeof SummaryMessage.Type,
-  typeof CustomerApi.Client.Identifier
+  Model, typeof SummaryMessage.Type, typeof CustomerApi.Client.Identifier
 >()(() => ({
   summary: Bank.AccountSummary.watch({
     key: (model: Model) => model.accountId,
     toMessage: (snapshot): typeof SummaryMessage.Type => SummaryMessage.ReceivedSummary(snapshot),
-    onFailure: (error): typeof SummaryMessage.Type =>
-      SummaryMessage.FailedWatchSummary({ reason: error._tag }),
-    onDefect: (): typeof SummaryMessage.Type =>
-      SummaryMessage.FailedWatchSummary({ reason: "Read defect" }),
+    onFailure: (error): typeof SummaryMessage.Type => SummaryMessage.FailedWatchSummary({ reason: error._tag }),
+    onDefect: (): typeof SummaryMessage.Type => SummaryMessage.FailedWatchSummary({ reason: "Read defect" }),
   }),
 }));
 
@@ -130,6 +126,12 @@ The adapter converts absent state to `Option.none()`. Store the state and cursor
 Use `isEnabled: (model) => model.online` to stop the stream while offline. A return to online restarts it with a fresh snapshot.
 
 Use `watch` for state. A View can change its state without an output event, so `events` cannot replace the state watch.
+
+`toMessage` also receives the key the snapshot is of, as its second argument. A Model that keeps several keys files each snapshot under its own:
+
+```typescript
+toMessage: (snapshot, accountId) => Message.ReceivedSummary({ accountId, snapshot }),
+```
 
 ## Ask a query
 
@@ -193,7 +195,9 @@ import * as Layer from "effect/Layer";
 import * as Socket from "effect/socket/Socket";
 
 const Headers = Layer.succeed(DomainFoldkit.CommandHeaders, {
-  get: (command) => Effect.succeed(command === "WithdrawMoney" ? { "x-mfa-code": "000000" } : {}),
+  get: (command) => Effect.succeed(
+    command === "WithdrawMoney" ? { "x-mfa-code": "000000" } : {},
+  ),
 });
 const Connection = CustomerApi.layerClient.pipe(
   Layer.provide(Domain.protocolWebSocket(`${location.origin}/api`)),

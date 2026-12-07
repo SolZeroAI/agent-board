@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/calling
      upstream: website/src/content/docs/cluster/calling.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Calling an entity
 
@@ -43,19 +43,19 @@ While deploying, `yield* Room` binds three values into the caller's environment:
 Inside the cluster, one entity calling another (or a workflow calling an entity) goes straight from runner to runner, through Effect Cluster itself.
 
 <Boundaries
-nodes={[
-{ id: "api", label: "Api", type: "Lambda Function", col: 1, row: 0 },
-{ id: "gateway", label: "gateway", type: "HTTP · token", col: 1, row: 1, tone: "accent" },
-{ id: "lobby", label: "lobby", type: "Room · Runner 1", col: 1, row: 2 },
-{ id: "invite", label: "Invite", type: "workflow · Runner 2", col: 0, row: 2 },
-]}
-zones={[{ id: "pool", label: "Default", type: "pool", nodes: ["gateway", "lobby", "invite"], labelAt: "left" }]}
-links={[
-{ from: "api", to: "gateway", label: "Join" },
-{ from: "gateway", to: "lobby" },
-{ from: "invite", to: "lobby", label: "Join" },
-]}
-caption="The Api reaches the pool only through its gateway. An Invite run, inside the pool, calls the lobby straight from its runner."
+  nodes={[
+    { id: "api", label: "Api", type: "Lambda Function", col: 1, row: 0 },
+    { id: "gateway", label: "gateway", type: "HTTP · token", col: 1, row: 1, tone: "accent" },
+    { id: "lobby", label: "lobby", type: "Room · Runner 1", col: 1, row: 2 },
+    { id: "invite", label: "Invite", type: "workflow · Runner 2", col: 0, row: 2 },
+  ]}
+  zones={[{ id: "pool", label: "Default", type: "pool", nodes: ["gateway", "lobby", "invite"], labelAt: "left" }]}
+  links={[
+    { from: "api", to: "gateway", label: "Join" },
+    { from: "gateway", to: "lobby" },
+    { from: "invite", to: "lobby", label: "Join" },
+  ]}
+  caption="The Api reaches the pool only through its gateway. An Invite run, inside the pool, calls the lobby straight from its runner."
 />
 
 ## The gateway token
@@ -63,6 +63,12 @@ caption="The Api reaches the pool only through its gateway. An Invite run, insid
 Each pool's gateway checks a token on every request, except `/health`, which load balancers use. The Stack creates one random token per pool and keeps it in its state, and every runtime that yields one of the pool's classes is given it, so a caller never handles it.
 
 The token stays the same across deploys. Anyone holding it can call every class on that pool, so treat it like any other secret. On Docker, and on Kubernetes unless you set `serviceType`, the gateway is only reachable on the cluster's own network.
+
+The token travels in every request's `Authorization` header, so serve a gateway that crosses the internet over HTTPS. On AWS, give the pool a [domain or CloudFront](/cluster/aws#choose-the-gateway).
+
+## Long calls
+
+A call holds its HTTP request open until the entity answers, and a stream until its last value. While a call is open and silent, the gateway writes a keep-alive line every 15 seconds, so proxies that cut quiet connections, like CloudFront, keep it open. The client skips those lines.
 
 ## Typed errors and streams
 
@@ -83,9 +89,9 @@ export default class Api extends Docker.Service<Api>()(
     return {
       fetch: Effect.gen(function* () {
         const lobby = yield* rooms.getByName("lobby");
-        const joined = yield* lobby
-          .Join({ name: "sam" })
-          .pipe(Effect.catchTag("RoomFull", () => Effect.succeed(-1)));
+        const joined = yield* lobby.Join({ name: "sam" }).pipe(
+          Effect.catchTag("RoomFull", () => Effect.succeed(-1)),
+        );
         const history = yield* Stream.runCollect(lobby.History());
         return yield* HttpServerResponse.json({ joined, history: [...history] });
       }).pipe(Effect.orDie),

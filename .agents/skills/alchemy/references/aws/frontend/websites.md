@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/frontend/websites
      upstream: website/src/content/docs/aws/frontend/websites.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Websites
 
@@ -29,7 +29,7 @@ Diagram (nodes and edges as authored):
 Each framework has a Website resource that builds your project and creates all three. Your framework's own config file loads as it is, with nothing AWS-specific in it:
 
 ```typescript title="alchemy.run.ts"
-const site = yield * AWS.Website.Astro("Website", { domain: "app.example.com" });
+const site = yield* AWS.Website.Astro("Website", { domain: "app.example.com" });
 ```
 
 Every Website resource takes the same props: a `domain`, with its certificate and DNS records (see [Custom domains](/aws/networking/custom-domains)), the server's `timeout`, `env` and scaling, and how assets are uploaded and cached. A build is skipped when no input file has changed. Under `alchemy dev`, each one runs the framework's own dev server instead of deploying.
@@ -43,11 +43,9 @@ domain. CloudFront forwards to it, and each request reaches the nearest
 Region:
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.Nuxt("Website", {
-    regions: ["us-east-1", "eu-west-1"],
-  });
+const site = yield* AWS.Website.Nuxt("Website", {
+  regions: ["us-east-1", "eu-west-1"],
+});
 ```
 
 The site's URL doesn't change when you add or remove Regions. `Nextjs`
@@ -64,12 +62,10 @@ response. Web Functions run in a subset of Regions. Elsewhere, set
 streaming Function URL:
 
 ```typescript
-const site =
-  yield *
-  AWS.Website.Nuxt("Website", {
-    server: "function",
-    memorySize: 2048,
-  });
+const site = yield* AWS.Website.Nuxt("Website", {
+  server: "function",
+  memorySize: 2048,
+});
 ```
 
 `memorySize`, `architecture`, and `runtime` apply only to
@@ -78,21 +74,22 @@ Node.js 24.
 
 ## What's supported
 
-| Framework                           | Resource        | Guide                                          |
-| ----------------------------------- | --------------- | ---------------------------------------------- |
-| React / Vite SPA                    | `Vite`          | [React SPA](/aws/frontend/vite-spa)            |
-| Vue                                 | `Vite`          | [Vue](/aws/frontend/vue)                       |
-| Foldkit                             | `Foldkit`       | [Foldkit](/aws/frontend/foldkit)               |
-| TanStack Start (React & Solid)      | `TanStackStart` | [TanStack Start](/aws/frontend/tanstack-start) |
-| React Router                        | `ReactRouter`   | [React Router](/aws/frontend/react-router)     |
-| Astro                               | `Astro`         | [Astro](/aws/frontend/astro)                   |
-| Next.js                             | `Nextjs`        | [Next.js](/aws/frontend/nextjs)                |
-| vinext                              | `Vinext`        | [vinext](/aws/frontend/vinext)                 |
-| Nuxt                                | `Nuxt`          | [Nuxt](/aws/frontend/nuxt)                     |
-| SvelteKit                           | `SvelteKit`     | [SvelteKit](/aws/frontend/sveltekit)           |
-| Waku                                | `Waku`          | [Waku](/aws/frontend/waku)                     |
-| OctaneJS (fullstack)                | `Octane`        | [Octane](/aws/frontend/octane)                 |
-| Zola, Hugo, or any static generator | `StaticSite`    | [Static sites](/aws/frontend/static-site)      |
+| Framework | Resource | Guide |
+| --- | --- | --- |
+| React / Vite SPA | `Vite` | [React SPA](/aws/frontend/vite-spa) |
+| Vue | `Vite` | [Vue](/aws/frontend/vue) |
+| Foldkit | `Foldkit` | [Foldkit](/aws/frontend/foldkit) |
+| Effect UI | `EffectUI` | [Effect UI](/aws/frontend/effect-ui) |
+| TanStack Start (React & Solid) | `TanStackStart` | [TanStack Start](/aws/frontend/tanstack-start) |
+| React Router | `ReactRouter` | [React Router](/aws/frontend/react-router) |
+| Astro | `Astro` | [Astro](/aws/frontend/astro) |
+| Next.js | `Nextjs` | [Next.js](/aws/frontend/nextjs) |
+| vinext | `Vinext` | [vinext](/aws/frontend/vinext) |
+| Nuxt | `Nuxt` | [Nuxt](/aws/frontend/nuxt) |
+| SvelteKit | `SvelteKit` | [SvelteKit](/aws/frontend/sveltekit) |
+| Waku | `Waku` | [Waku](/aws/frontend/waku) |
+| OctaneJS (fullstack) | `Octane` | [Octane](/aws/frontend/octane) |
+| Zola, Hugo, or any static generator | `StaticSite` | [Static sites](/aws/frontend/static-site) |
 
 Every row is backed by a checked-in example or a live deploy test in
 the Alchemy repository. The last row is deliberately open-ended:
@@ -129,6 +126,7 @@ minutes to create, and each custom domain can only attach to one.
   [React SPA](/aws/frontend/vite-spa),
   [Vue](/aws/frontend/vue),
   [Foldkit](/aws/frontend/foldkit),
+  [Effect UI](/aws/frontend/effect-ui),
   [TanStack Start](/aws/frontend/tanstack-start),
   [React Router](/aws/frontend/react-router),
   [Astro](/aws/frontend/astro),

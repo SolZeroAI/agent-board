@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/compute/gke
      upstream: website/src/content/docs/gcp/compute/gke.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # GKE
 
@@ -28,18 +28,18 @@ An Autopilot cluster sizes its nodes from your pods, so there are no
 node pools to manage:
 
 <Tree
-nodes={[
-{ id: "cluster", label: "GKE cluster", type: "Autopilot · us-central1" },
-{ id: "api", label: "API server", type: "the objects you apply", parent: "cluster", wide: true, dashed: true },
-{ id: "deploy", label: "api", type: "Deployment · 2 replicas", parent: "api", tone: "accent" },
-{ id: "svc", label: "api", type: "Service · LoadBalancer", parent: "api", tone: "accent" },
-{ id: "ksa", label: "api", type: "Kubernetes service account", parent: "api" },
-{ id: "n1", label: "node 1", type: "sized by Autopilot", parent: "cluster", dashed: true },
-{ id: "n2", label: "node 2", type: "sized by Autopilot", parent: "cluster", dashed: true },
-{ id: "p1", label: "api-5d8f", type: "Pod", parent: "n1", tone: "accent" },
-{ id: "p2", label: "api-q7w2", type: "Pod", parent: "n2", tone: "accent" },
-]}
-caption="You apply objects to the API server. The Deployment keeps two Pods running on nodes Autopilot sizes for them, and the Pods run as the Deployment's Kubernetes service account, which bindings grant roles to."
+  nodes={[
+    { id: "cluster", label: "GKE cluster", type: "Autopilot · us-central1" },
+    { id: "api", label: "API server", type: "the objects you apply", parent: "cluster", wide: true, dashed: true },
+    { id: "deploy", label: "api", type: "Deployment · 2 replicas", parent: "api", tone: "accent" },
+    { id: "svc", label: "api", type: "Service · LoadBalancer", parent: "api", tone: "accent" },
+    { id: "ksa", label: "api", type: "Kubernetes service account", parent: "api" },
+    { id: "n1", label: "node 1", type: "sized by Autopilot", parent: "cluster", dashed: true },
+    { id: "n2", label: "node 2", type: "sized by Autopilot", parent: "cluster", dashed: true },
+    { id: "p1", label: "api-5d8f", type: "Pod", parent: "n1", tone: "accent" },
+    { id: "p2", label: "api-q7w2", type: "Pod", parent: "n2", tone: "accent" },
+  ]}
+  caption="You apply objects to the API server. The Deployment keeps two Pods running on nodes Autopilot sizes for them, and the Pods run as the Deployment's Kubernetes service account, which bindings grant roles to."
 />
 
 ```typescript
@@ -155,14 +155,12 @@ Add `schedule: "0 3 * * *"` to the props to make it a CronJob.
 ## Deploy an existing image
 
 ```typescript
-const web =
-  yield *
-  Kubernetes.Deployment("Web", {
-    cluster,
-    image: "nginx:1.27",
-    port: 80,
-    serviceType: "LoadBalancer",
-  });
+const web = yield* Kubernetes.Deployment("Web", {
+  cluster,
+  image: "nginx:1.27",
+  port: 80,
+  serviceType: "LoadBalancer",
+});
 ```
 
 ## Example

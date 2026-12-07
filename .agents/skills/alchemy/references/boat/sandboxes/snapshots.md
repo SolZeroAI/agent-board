@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/sandboxes/snapshots
      upstream: website/src/content/docs/boat/sandboxes/snapshots.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Snapshots & forks
 
@@ -13,18 +13,18 @@ A **snapshot** is a sandbox's disk saved under a name: installed packages, a clo
 The setup runs once, at deploy. Every sandbox after it starts with the work already done, and changes only its own copy:
 
 <BranchGraph
-end={6}
-branches={[
-{ id: "setup", label: "setup sandbox", type: "deleted once saved", until: 2.4 },
-{ id: "a", label: "task-1", type: "from Golden", from: { branch: "setup", at: 2 }, tone: "accent" },
-{ id: "b", label: "task-2", type: "from Golden", from: { branch: "setup", at: 2 }, tone: "accent" },
-]}
-points={[
-{ branch: "setup", at: 1, label: "run" },
-{ branch: "setup", at: 2, label: "Golden" },
-{ branch: "a", at: 4, label: "agent edits" },
-]}
-caption="Alchemy runs the snapshot's commands in a sandbox of its own, saves it as Golden and deletes it. Every task sandbox starts from Golden, with the setup already done, and changes only its own copy."
+  end={6}
+  branches={[
+    { id: "setup", label: "setup sandbox", type: "deleted once saved", until: 2.4 },
+    { id: "a", label: "task-1", type: "from Golden", from: { branch: "setup", at: 2 }, tone: "accent" },
+    { id: "b", label: "task-2", type: "from Golden", from: { branch: "setup", at: 2 }, tone: "accent" },
+  ]}
+  points={[
+    { branch: "setup", at: 1, label: "run" },
+    { branch: "setup", at: 2, label: "Golden" },
+    { branch: "a", at: 4, label: "agent edits" },
+  ]}
+  caption="Alchemy runs the snapshot's commands in a sandbox of its own, saves it as Golden and deletes it. Every task sandbox starts from Golden, with the setup already done, and changes only its own copy."
 />
 
 ## Build a snapshot from commands
@@ -48,10 +48,7 @@ Build one snapshot on another with `from`:
 
 ```typescript
 export const Tools = Boat.Snapshot("Tools", { run: ["npm i -g pnpm"] });
-export const Golden = Boat.Snapshot("Golden", {
-  from: Tools,
-  run: ["pnpm dlx playwright install"],
-});
+export const Golden = Boat.Snapshot("Golden", { from: Tools, run: ["pnpm dlx playwright install"] });
 ```
 
 ## Start sandboxes from a snapshot
@@ -67,8 +64,8 @@ When the snapshot is rebuilt, the sandbox is replaced, so it starts from the new
 So do the sandboxes a binding creates, when you bind the snapshot:
 
 ```typescript
-const sandboxes = yield * Boat.CreateSandbox(Golden);
-const sandbox = yield * sandboxes.create({ autoStop: "10 minutes" });
+const sandboxes = yield* Boat.CreateSandbox(Golden);
+const sandbox = yield* sandboxes.create({ autoStop: "10 minutes" });
 ```
 
 A sandbox from a snapshot takes its machine size unless you pass `type`.
@@ -78,9 +75,9 @@ A sandbox from a snapshot takes its machine size unless you pass `type`.
 `fork` starts a copy of a sandbox your code created, from its last snapshot:
 
 ```typescript
-yield * sandbox.stop(); // stopping takes a snapshot
-const copy = yield * sandbox.fork({ autoStop: "10 minutes" });
-yield * sandbox.resume();
+yield* sandbox.stop(); // stopping takes a snapshot
+const copy = yield* sandbox.fork({ autoStop: "10 minutes" });
+yield* sandbox.resume();
 ```
 
 Before a sandbox has a snapshot, `fork` fails with `ForkNeedsSnapshot`. Boat never copies labels onto a fork; Alchemy adds the host's `alchemy.*` labels again.
@@ -90,7 +87,7 @@ Before a sandbox has a snapshot, `fork` fails with `ForkNeedsSnapshot`. Boat nev
 A handle saves its sandbox under a name of your own, and waits until it's ready:
 
 ```typescript
-const saved = yield * sandbox.snapshot("after-install");
+const saved = yield* sandbox.snapshot("after-install");
 ```
 
 Snapshots your code saves aren't deleted with the Stack.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/teams-projects-and-tokens
      upstream: website/src/content/docs/digitalocean/teams-projects-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Teams, projects and tokens
 
@@ -11,31 +11,31 @@ Everything you create on DigitalOcean belongs to a **team**: its Apps, Droplets,
 A team is the boundary for access. A **personal access token** is created for one team and reaches everything in it, so the token decides where a deploy goes. The runtimes you deploy get narrower keys: each binding gives its runtime a key that reaches one resource.
 
 <Tree
-nodes={[
-{
-id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 5,
-areas: ["api uploads", "api fns", "api agent"],
-phoneAreas: ["uploads fns agent", "api api api"],
-},
-{
-id: "api", label: "Api", type: "App · service", parent: "team", tone: "accent", icon: "server",
-areas: ["spaceskey", "fnkey", "agentkey"],
-phoneAreas: ["spaceskey fnkey agentkey"],
-},
-{ id: "spaceskey", label: "Uploads", type: "Spaces key · read", parent: "api", icon: "key-round" },
-{ id: "fnkey", label: "fns", type: "Functions key", parent: "api", icon: "key-round" },
-{ id: "agentkey", label: "Support", type: "agent key", parent: "api", icon: "key-round" },
-{ id: "uploads", label: "Uploads", type: "Spaces bucket", parent: "team", icon: "archive" },
-{ id: "fns", label: "fns", type: "Functions namespace", parent: "team", icon: "square-function" },
-{ id: "agent", label: "Support", type: "GenAI agent", parent: "team", icon: "bot" },
-]}
-links={[
-{ from: "spaceskey", to: "uploads", label: "reads" },
-{ from: "fnkey", to: "fns", label: "invokes" },
-{ from: "agentkey", to: "agent", label: "calls" },
-]}
-scopes={[{ on: "team", label: "token: acme" }]}
-caption="The team token reaches everything in the team. The Api holds only the keys its bindings created, as secrets, and each key reaches one resource."
+  nodes={[
+    {
+      id: "team", label: "acme", type: "team", icon: "brand:digitalocean", colGap: 5,
+      areas: ["api uploads", "api fns", "api agent"],
+      phoneAreas: ["uploads fns agent", "api api api"],
+    },
+    {
+      id: "api", label: "Api", type: "App · service", parent: "team", tone: "accent", icon: "server",
+      areas: ["spaceskey", "fnkey", "agentkey"],
+      phoneAreas: ["spaceskey fnkey agentkey"],
+    },
+    { id: "spaceskey", label: "Uploads", type: "Spaces key · read", parent: "api", icon: "key-round" },
+    { id: "fnkey", label: "fns", type: "Functions key", parent: "api", icon: "key-round" },
+    { id: "agentkey", label: "Support", type: "agent key", parent: "api", icon: "key-round" },
+    { id: "uploads", label: "Uploads", type: "Spaces bucket", parent: "team", icon: "archive" },
+    { id: "fns", label: "fns", type: "Functions namespace", parent: "team", icon: "square-function" },
+    { id: "agent", label: "Support", type: "GenAI agent", parent: "team", icon: "bot" },
+  ]}
+  links={[
+    { from: "spaceskey", to: "uploads", label: "reads" },
+    { from: "fnkey", to: "fns", label: "invokes" },
+    { from: "agentkey", to: "agent", label: "calls" },
+  ]}
+  scopes={[{ on: "team", label: "token: acme" }]}
+  caption="The team token reaches everything in the team. The Api holds only the keys its bindings created, as secrets, and each key reaches one resource."
 />
 
 ## Projects group, teams isolate

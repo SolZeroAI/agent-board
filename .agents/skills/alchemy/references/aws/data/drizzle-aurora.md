@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/data/drizzle-aurora
      upstream: website/src/content/docs/aws/data/drizzle-aurora.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Drizzle + Aurora PostgreSQL
 
@@ -26,22 +26,20 @@ Aurora is billable until destroyed. This example is disposable: destroy deletes 
 ## Provision a private database
 
 ```typescript
-const aurora =
-  yield *
-  AWS.RDS.Aurora("Database", {
-    databaseName: "app",
-    engine: "aurora-postgresql",
-    engineVersion: "17.5",
-    subnetIds,
-    securityGroupIds: [dbSecurityGroup.groupId],
-    secret: { username: "dbadmin" },
-    dataApi: true,
-    cluster: {
-      enableIAMDatabaseAuthentication: true,
-      serverlessV2ScalingConfiguration: { MinCapacity: 0.5, MaxCapacity: 1 },
-    },
-    instance: { dbInstanceClass: "db.serverless", publiclyAccessible: false },
-  });
+const aurora = yield* AWS.RDS.Aurora("Database", {
+  databaseName: "app",
+  engine: "aurora-postgresql",
+  engineVersion: "17.5",
+  subnetIds,
+  securityGroupIds: [dbSecurityGroup.groupId],
+  secret: { username: "dbadmin" },
+  dataApi: true,
+  cluster: {
+    enableIAMDatabaseAuthentication: true,
+    serverlessV2ScalingConfiguration: { MinCapacity: 0.5, MaxCapacity: 1 },
+  },
+  instance: { dbInstanceClass: "db.serverless", publiclyAccessible: false },
+});
 ```
 
 [Network setup](https://github.com/alchemy-run/alchemy/blob/main/examples/aws-aurora-drizzle/src/database.ts) allows port 5432 only from the Lambda's security group. [Aurora options](/aws/data/rds).
@@ -51,7 +49,7 @@ const aurora =
 ```typescript
 import { bootstrap } from "./bootstrap.ts";
 
-const schemaVersion = yield * bootstrap;
+const schemaVersion = yield* bootstrap;
 ```
 
 The [deployment Action](https://github.com/alchemy-run/alchemy/blob/main/examples/aws-aurora-drizzle/src/bootstrap.ts) creates `todos` and the restricted `app_iam` login through the Data API. This is initial setup only, not a versioned migration runner; to apply versioned migrations on deploy, pass them to Aurora's `migrations` prop (see [Apply the committed SQL](#apply-the-committed-sql)). The application role gets table CRUD but cannot create objects in `public`.
@@ -59,15 +57,13 @@ The [deployment Action](https://github.com/alchemy-run/alchemy/blob/main/example
 ## Bind the application identity
 
 ```typescript
-const connect =
-  yield *
-  AWS.RDS.Connect(aurora.cluster, {
-    auth: "iam",
-    username: "app_iam",
-    database: "app",
-    subnetIds,
-    securityGroupIds: [lambdaSecurityGroup.groupId],
-  });
+const connect = yield* AWS.RDS.Connect(aurora.cluster, {
+  auth: "iam",
+  username: "app_iam",
+  database: "app",
+  subnetIds,
+  securityGroupIds: [lambdaSecurityGroup.groupId],
+});
 ```
 
 Provide `AWS.RDS.ConnectHttp` on the Lambda Effect. The binding attaches Lambda to the VPC and grants `rds-db:connect` for `app_iam`; runtime authentication signs an IAM token rather than reading the administrator secret. [Complete handler](https://github.com/alchemy-run/alchemy/blob/main/examples/aws-aurora-drizzle/src/Api.ts).
@@ -77,9 +73,7 @@ Provide `AWS.RDS.ConnectHttp` on the Lambda Effect. The binding attaches Lambda 
 Set the Lambda environment:
 
 ```typescript
-env: {
-  NODE_EXTRA_CA_CERTS: "/var/runtime/ca-cert.pem";
-}
+env: { NODE_EXTRA_CA_CERTS: "/var/runtime/ca-cert.pem" }
 ```
 
 The RDS binding currently emits `sslmode=no-verify`. Override it to require certificate and hostname verification:
@@ -89,17 +83,15 @@ import * as Drizzle from "@alchemy.run/drizzle/Postgres";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 
-const db =
-  yield *
-  Drizzle.Postgres(
-    connect.pipe(
-      Effect.map((connection) => {
-        const url = new URL(Redacted.value(connection.url));
-        url.searchParams.set("sslmode", "verify-full");
-        return Redacted.make(url.toString());
-      }),
-    ),
-  );
+const db = yield* Drizzle.Postgres(
+  connect.pipe(
+    Effect.map((connection) => {
+      const url = new URL(Redacted.value(connection.url));
+      url.searchParams.set("sslmode", "verify-full");
+      return Redacted.make(url.toString());
+    }),
+  ),
+);
 ```
 
 The CA path is specific to [managed Lambda Node.js runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html#nodejs-certificate-loading). The connection stays lazy: the first query resolves the redacted URL and opens a pool scoped to that invocation, which closes when its scope ends.
@@ -116,7 +108,7 @@ pnpm add alchemy @alchemy.run/aws @alchemy.run/drizzle effect @effect/sql-pg \
 ## Query with Drizzle
 
 ```typescript
-const rows = yield * db.select().from(todos);
+const rows = yield* db.select().from(todos);
 ```
 
 [Schema and queries](/sql/drizzle/postgres) · [Connection lifecycle](/sql/effect-sql/lifecycle)
@@ -179,13 +171,11 @@ Review the staged SQL, snapshots, destructive operations, and rename decisions b
 Pass the committed directory to Aurora. `alchemy deploy` applies pending migrations over the Data API once the writer is available, so the deploying machine needs no network route to the private cluster:
 
 ```typescript
-const aurora =
-  yield *
-  AWS.RDS.Aurora("Database", {
-    // ...
-    dataApi: true,
-    migrations: "./migrations",
-  });
+const aurora = yield* AWS.RDS.Aurora("Database", {
+  // ...
+  dataApi: true,
+  migrations: "./migrations",
+});
 ```
 
 Each migration and its row in `__alchemy_migrations` commit in one transaction, authenticated with the cluster's master secret. The Data API runs one statement per call, so keep drizzle-kit's default `--> statement-breakpoint` separators. A database previously migrated by drizzle-kit is adopted on first deploy. Editing or deleting an applied migration fails the deploy; add a new migration instead.
@@ -193,20 +183,16 @@ Each migration and its row in `__alchemy_migrations` commit in one transaction, 
 To keep the Data API off, deploy an `AWS.RDS.MigrationRunner` into the cluster's private subnets and pass it as `migrationsTransport`. Alchemy then invokes that Lambda, and it connects to the writer from inside the VPC:
 
 ```typescript
-const runner =
-  yield *
-  AWS.RDS.MigrationRunner("MigrationRunner", {
-    subnetIds: network.privateSubnetIds,
-    securityGroupIds: [runnerSecurityGroup.groupId],
-  });
-const aurora =
-  yield *
-  AWS.RDS.Aurora("Database", {
-    // ...
-    dataApi: false,
-    migrations: "./migrations",
-    migrationsTransport: runner,
-  });
+const runner = yield* AWS.RDS.MigrationRunner("MigrationRunner", {
+  subnetIds: network.privateSubnetIds,
+  securityGroupIds: [runnerSecurityGroup.groupId],
+});
+const aurora = yield* AWS.RDS.Aurora("Database", {
+  // ...
+  dataApi: false,
+  migrations: "./migrations",
+  migrationsTransport: runner,
+});
 ```
 
 ## Run the integration test

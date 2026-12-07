@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/frontend/sveltekit
      upstream: website/src/content/docs/railway/frontend/sveltekit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SvelteKit
 
@@ -162,11 +162,9 @@ no Railway resources are created (`service` and `project` are
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Railway.Website.SvelteKit("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Railway.Website.SvelteKit("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Alchemy attaches a [`Railway.CustomDomain`](/railway/networking)

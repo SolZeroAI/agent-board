@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/tutorial/part-6
      upstream: website/src/content/docs/cloudflare/tutorial/part-6.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 6: Observability
 
@@ -152,7 +152,7 @@ export default Cloudflare.Worker(
 );
 ```
 
-Building the layer at deploy time _binds_ each dataset's OTLP
+Building the layer at deploy time *binds* each dataset's OTLP
 endpoint and the ingest token onto the Worker — the token travels as
 a secret binding, and because the values are resource Outputs, the
 datasets and token deploy before the Worker, automatically.
@@ -164,7 +164,7 @@ Deploy, then hit the Worker to produce telemetry:
 <PackageManagers script={`{run} alchemy deploy
 
 curl -X PUT https://myapp-worker-dev-you-abc123.workers.dev/hello.txt \\
--d 'Hello, observability!'
+  -d 'Hello, observability!'
 curl https://myapp-worker-dev-you-abc123.workers.dev/hello.txt`} />
 
 Nothing in the handler code changed: the runtime builds the OTLP
@@ -182,8 +182,8 @@ name. The `myapp-logs` dataset has a log record for every
 
 ## Add a custom span
 
-The root span shows _that_ a request happened. To see _where the
-time went_, wrap the R2 read in its own span:
+The root span shows *that* a request happened. To see *where the
+time went*, wrap the R2 read in its own span:
 
 ```diff lang="typescript"
 // src/worker.ts
@@ -224,7 +224,7 @@ Telemetry is just a Layer, so turning it off is removing
 Layer, Effect's no-op tracer makes every span free. Because the
 Axiom layer is sugar over the generic `Alchemy.Telemetry.layerOtlp`
 binding layer, any OTLP backend slots into the same position — and
-exporters _compose_, so shipping to Axiom and a second backend at
+exporters *compose*, so shipping to Axiom and a second backend at
 once is just another entry in the merge:
 
 ```typescript
@@ -239,7 +239,7 @@ Effect.provide(
       headers: { "x-api-key": apiKey },
     }),
   ),
-);
+)
 ```
 
 Spans are serialized once and fanned out, so both backends see the

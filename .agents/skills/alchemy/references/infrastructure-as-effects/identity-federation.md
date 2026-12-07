@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/identity-federation
      upstream: website/src/content/docs/infrastructure-as-effects/identity-federation.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Identity Federation
 
@@ -54,20 +54,20 @@ the role. At runtime the service trades a fresh token for the role's
 credentials:
 
 <Sequence
-actors={[
-{ id: "api", label: "Api", type: "Cloud Run service" },
-{ id: "meta", label: "Metadata server", type: "Google" },
-{ id: "sts", label: "AWS STS" },
-{ id: "jobs", label: "Jobs", type: "SQS queue", tone: "accent" },
-]}
-steps={[
-{ from: "api", to: "meta", label: "ID token" },
-{ from: "meta", to: "api", label: "signed token", dashed: true },
-{ from: "api", to: "sts", label: "AssumeRoleWithWebIdentity" },
-{ from: "sts", to: "api", label: "role credentials · 1 hour", dashed: true },
-{ from: "api", to: "jobs", label: "SendMessage" },
-]}
-caption="The service proves who it is with a token its platform signed, and leaves with short-lived AWS credentials. No key exists anywhere."
+  actors={[
+    { id: "api", label: "Api", type: "Cloud Run service" },
+    { id: "meta", label: "Metadata server", type: "Google" },
+    { id: "sts", label: "AWS STS" },
+    { id: "jobs", label: "Jobs", type: "SQS queue", tone: "accent" },
+  ]}
+  steps={[
+    { from: "api", to: "meta", label: "ID token" },
+    { from: "meta", to: "api", label: "signed token", dashed: true },
+    { from: "api", to: "sts", label: "AssumeRoleWithWebIdentity" },
+    { from: "sts", to: "api", label: "role credentials · 1 hour", dashed: true },
+    { from: "api", to: "jobs", label: "SendMessage" },
+  ]}
+  caption="The service proves who it is with a token its platform signed, and leaves with short-lived AWS credentials. No key exists anywhere."
 />
 
 The credentials last an hour. Shortly before they expire the binding

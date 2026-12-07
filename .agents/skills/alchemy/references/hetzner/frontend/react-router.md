@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/react-router
      upstream: website/src/content/docs/hetzner/frontend/react-router.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # React Router
 
@@ -233,7 +233,9 @@ resources are created. Wrap the site in `Alchemy.remote()` to deploy
 the live Server and Service even during dev:
 
 ```typescript
-export const Website = Hetzner.Website.ReactRouter("Website").pipe(Alchemy.remote());
+export const Website = Hetzner.Website.ReactRouter("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## React Server Components
@@ -247,13 +249,11 @@ rather than deploying something broken.
 ## Custom domain
 
 ```typescript
-const zone = yield * Hetzner.Zone("dns", { name: "example.com" });
-const site =
-  yield *
-  Hetzner.Website.ReactRouter("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const zone = yield* Hetzner.Zone("dns", { name: "example.com" });
+const site = yield* Hetzner.Website.ReactRouter("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 `domain` requires an existing [`Hetzner.Zone`](/hetzner/networking/dns)

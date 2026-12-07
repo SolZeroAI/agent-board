@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/what-is-gcp
      upstream: website/src/content/docs/gcp/what-is-gcp.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is GCP?
 
@@ -11,27 +11,27 @@ Google Cloud (GCP) is a cloud platform with services like Cloud Run, Firestore, 
 Take one small app: a Cloud Run service that stores links in Firestore and publishes an event to Pub/Sub for a worker. Your profile deploys into a project. Service accounts and topics belong to the whole project, while the service, the database and the worker live in one region. The service runs as its own service account, which holds a role on each resource it uses.
 
 <Tree
-nodes={[
-{ id: "org", label: "example.com", type: "organization", icon: "brand:gcp" },
-{
-id: "project", label: "my-app-prod", type: "project", parent: "org", dashed: true, icon: "folder", colGap: 2,
-areas: ["sa region topic"],
-phoneAreas: ["sa sa", "region region", "topic topic"],
-},
-{ id: "sa", label: "alch-api-…", type: "service account", parent: "project", icon: "id-card" },
-{ id: "region", label: "us-central1", type: "region", parent: "project", dashed: true, icon: "map-pin", areas: ["api", "db", "worker"] },
-{ id: "api", label: "Api", type: "Cloud Run service", parent: "region", tone: "accent", icon: "server" },
-{ id: "db", label: "Links", type: "Firestore database", parent: "region", icon: "database" },
-{ id: "worker", label: "Worker", type: "Cloud Run worker pool", parent: "region", icon: "cog" },
-{ id: "topic", label: "Events", type: "Pub/Sub topic", parent: "project", icon: "radio-tower" },
-]}
-links={[
-{ from: "api", to: "sa", label: "runs as" },
-{ from: "api", to: "db", label: "writes" },
-{ from: "api", to: "topic", label: "publishes" },
-{ from: "worker", to: "topic", label: "pulls" },
-]}
-caption="The project sits in your organization. Service accounts and Pub/Sub topics belong to the project and work in every region. The service, the database and the worker live in one region. Api runs as its service account, which holds a role on Links and Events; Worker pulls the messages Api publishes."
+  nodes={[
+    { id: "org", label: "example.com", type: "organization", icon: "brand:gcp" },
+    {
+      id: "project", label: "my-app-prod", type: "project", parent: "org", dashed: true, icon: "folder", colGap: 2,
+      areas: ["sa region topic"],
+      phoneAreas: ["sa sa", "region region", "topic topic"],
+    },
+    { id: "sa", label: "alch-api-…", type: "service account", parent: "project", icon: "id-card" },
+    { id: "region", label: "us-central1", type: "region", parent: "project", dashed: true, icon: "map-pin", areas: ["api", "db", "worker"] },
+    { id: "api", label: "Api", type: "Cloud Run service", parent: "region", tone: "accent", icon: "server" },
+    { id: "db", label: "Links", type: "Firestore database", parent: "region", icon: "database" },
+    { id: "worker", label: "Worker", type: "Cloud Run worker pool", parent: "region", icon: "cog" },
+    { id: "topic", label: "Events", type: "Pub/Sub topic", parent: "project", icon: "radio-tower" },
+  ]}
+  links={[
+    { from: "api", to: "sa", label: "runs as" },
+    { from: "api", to: "db", label: "writes" },
+    { from: "api", to: "topic", label: "publishes" },
+    { from: "worker", to: "topic", label: "pulls" },
+  ]}
+  caption="The project sits in your organization. Service accounts and Pub/Sub topics belong to the project and work in every region. The service, the database and the worker live in one region. Api runs as its service account, which holds a role on Links and Events; Worker pulls the messages Api publishes."
 />
 
 ## Projects: where resources live
@@ -118,8 +118,8 @@ See [Choosing a runtime](/gcp/compute/choosing-a-runtime).
 A runtime that uses a resource needs a client in its code, and a role for its service account on that resource. A **binding** gives you both from one line:
 
 ```typescript title="src/api.ts"
-const events = yield * GCP.PubSub.WriteTopic(Events);
-yield * events.publish({ data: "link.created" });
+const events = yield* GCP.PubSub.WriteTopic(Events);
+yield* events.publish({ data: "link.created" });
 ```
 
 Each runtime gets its own service account. The binding grants that account `roles/pubsub.publisher` on this one topic, and removing the binding revokes it. So each runtime holds exactly the roles its code uses, on exactly the resources it uses.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/compute/functions
      upstream: website/src/content/docs/digitalocean/compute/functions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Functions
 
@@ -9,18 +9,18 @@
 **DigitalOcean Functions** run code only when it's called, and bill per run. Functions live in a **namespace**, which has its own API host and its own access keys. A function can answer HTTP directly as a web function, run on a schedule with a **trigger**, or be invoked by name from another runtime.
 
 <Tree
-nodes={[
-{
-id: "ns", label: "fns", type: "namespace · nyc1", icon: "folder", dashed: true, colGap: 4,
-areas: ["api resize", "nightly ."],
-phoneAreas: ["api", "resize", "nightly"],
-},
-{ id: "api", label: "Hello", type: "web function", parent: "ns", tone: "accent", icon: "square-function" },
-{ id: "resize", label: "Resize", type: "function", parent: "ns", icon: "square-function" },
-{ id: "nightly", label: "Nightly", type: "trigger · 0 3 * * *", parent: "ns", icon: "clock" },
-]}
-links={[{ from: "nightly", to: "resize", label: "invokes" }]}
-caption="A namespace holds functions and triggers. A web function has a public URL; the others are invoked by name, by a trigger or by another runtime."
+  nodes={[
+    {
+      id: "ns", label: "fns", type: "namespace · nyc1", icon: "folder", dashed: true, colGap: 4,
+      areas: ["api resize", "nightly ."],
+      phoneAreas: ["api", "resize", "nightly"],
+    },
+    { id: "api", label: "Hello", type: "web function", parent: "ns", tone: "accent", icon: "square-function" },
+    { id: "resize", label: "Resize", type: "function", parent: "ns", icon: "square-function" },
+    { id: "nightly", label: "Nightly", type: "trigger · 0 3 * * *", parent: "ns", icon: "clock" },
+  ]}
+  links={[{ from: "nightly", to: "resize", label: "invokes" }]}
+  caption="A namespace holds functions and triggers. A web function has a public URL; the others are invoked by name, by a trigger or by another runtime."
 />
 
 ## Create a namespace
@@ -75,14 +75,12 @@ export default {
 ```
 
 ```typescript
-const webhook =
-  yield *
-  DigitalOcean.Functions.Function("Webhook", {
-    main: "./src/webhook.ts",
-    namespace: Fns,
-    isExternal: true,
-    env: { GREETING: "hello" },
-  });
+const webhook = yield* DigitalOcean.Functions.Function("Webhook", {
+  main: "./src/webhook.ts",
+  namespace: Fns,
+  isExternal: true,
+  env: { GREETING: "hello" },
+});
 ```
 
 `env` values reach the function as default parameters that callers can't override.
@@ -121,14 +119,13 @@ export const Add = Effect.gen(function* () {
 A trigger invokes a function on a cron schedule, with a body as its arguments:
 
 ```typescript
-const add = yield * Add;
-yield *
-  DigitalOcean.Functions.Trigger("Nightly", {
-    namespaceId: add.namespaceId,
-    function: add.name,
-    cron: "0 3 * * *",
-    body: { a: 1, b: 2 },
-  });
+const add = yield* Add;
+yield* DigitalOcean.Functions.Trigger("Nightly", {
+  namespaceId: add.namespaceId,
+  function: add.name,
+  cron: "0 3 * * *",
+  body: { a: 1, b: 2 },
+});
 ```
 
 ## Invoke a function from another runtime

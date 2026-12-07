@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/eks
      upstream: website/src/content/docs/aws/compute/eks.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # EKS
 
@@ -15,19 +15,19 @@ Choose EKS when you want Kubernetes itself: Helm charts, operators, raw manifest
 A **cluster** is one Kubernetes installation: an API server and the **nodes** that run containers. A **Pod** is one or more containers scheduled together onto a node. A **Deployment** keeps a number of identical Pods running and replaces any that fail, and a **Service** gives them one stable address, public if it's a `LoadBalancer`. A **Job** runs a Pod until it finishes, and a **CronJob** runs one on a schedule.
 
 <Tree
-nodes={[
-{ id: "cluster", label: "EKS cluster", type: "Auto Mode" },
-{ id: "api", label: "API server", type: "the objects you apply", parent: "cluster", wide: true, dashed: true },
-{ id: "deploy", label: "web", type: "Deployment · 2 replicas", parent: "api", tone: "accent" },
-{ id: "svc", label: "web", type: "Service · LoadBalancer", parent: "api", tone: "accent" },
-{ id: "job", label: "migrate", type: "Job", parent: "api" },
-{ id: "n1", label: "node 1", type: "added by Auto Mode", parent: "cluster", dashed: true },
-{ id: "n2", label: "node 2", type: "added by Auto Mode", parent: "cluster", dashed: true },
-{ id: "p1", label: "web-7f9c", type: "Pod · app=web", parent: "n1", tone: "accent" },
-{ id: "p2", label: "web-k2p4", type: "Pod · app=web", parent: "n2", tone: "accent" },
-{ id: "p3", label: "migrate-x8", type: "Pod · completed", parent: "n2", tone: "muted" },
-]}
-caption="You apply objects to the API server, and Kubernetes makes them real. The Deployment keeps two web Pods running, the Service sends traffic to every Pod labelled app=web, and the Job's Pod ran once and finished. Auto Mode adds nodes as the Pods need room."
+  nodes={[
+    { id: "cluster", label: "EKS cluster", type: "Auto Mode" },
+    { id: "api", label: "API server", type: "the objects you apply", parent: "cluster", wide: true, dashed: true },
+    { id: "deploy", label: "web", type: "Deployment · 2 replicas", parent: "api", tone: "accent" },
+    { id: "svc", label: "web", type: "Service · LoadBalancer", parent: "api", tone: "accent" },
+    { id: "job", label: "migrate", type: "Job", parent: "api" },
+    { id: "n1", label: "node 1", type: "added by Auto Mode", parent: "cluster", dashed: true },
+    { id: "n2", label: "node 2", type: "added by Auto Mode", parent: "cluster", dashed: true },
+    { id: "p1", label: "web-7f9c", type: "Pod · app=web", parent: "n1", tone: "accent" },
+    { id: "p2", label: "web-k2p4", type: "Pod · app=web", parent: "n2", tone: "accent" },
+    { id: "p3", label: "migrate-x8", type: "Pod · completed", parent: "n2", tone: "muted" },
+  ]}
+  caption="You apply objects to the API server, and Kubernetes makes them real. The Deployment keeps two web Pods running, the Service sends traffic to every Pod labelled app=web, and the Job's Pod ran once and finished. Auto Mode adds nodes as the Pods need room."
 />
 
 Every one of these is an object, described by a **manifest** and applied to the cluster.
@@ -64,24 +64,20 @@ node IAM roles with the standard Auto Mode managed policies:
 // alchemy.run.ts
 import * as AWS from "@alchemy.run/aws";
 
-const network =
-  yield *
-  AWS.EC2.Network("Network", {
-    cidrBlock: "10.42.0.0/16",
-    availabilityZones: 2,
-    nat: "single",
-  });
+const network = yield* AWS.EC2.Network("Network", {
+  cidrBlock: "10.42.0.0/16",
+  availabilityZones: 2,
+  nat: "single",
+});
 
-const cluster =
-  yield *
-  AWS.EKS.Cluster("Cluster", {
-    compute: "auto",
-    resourcesVpcConfig: {
-      subnetIds: network.privateSubnetIds,
-      endpointPublicAccess: true,
-      endpointPrivateAccess: true,
-    },
-  });
+const cluster = yield* AWS.EKS.Cluster("Cluster", {
+  compute: "auto",
+  resourcesVpcConfig: {
+    subnetIds: network.privateSubnetIds,
+    endpointPublicAccess: true,
+    endpointPrivateAccess: true,
+  },
+});
 ```
 
 The cluster lands in the network's private subnets, built on a
@@ -98,25 +94,22 @@ the `aws-auth` ConfigMap, and
 the default compatible version when you don't pin one):
 
 ```typescript
-const admin =
-  yield *
-  AWS.EKS.AccessEntry("ClusterAdmin", {
-    clusterName: cluster.clusterName,
-    principalArn: "arn:aws:iam::123456789012:role/YourAdminRole",
-    accessPolicies: [
-      {
-        policyArn: "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
-        accessScope: { type: "cluster" },
-      },
-    ],
-  });
+const admin = yield* AWS.EKS.AccessEntry("ClusterAdmin", {
+  clusterName: cluster.clusterName,
+  principalArn: "arn:aws:iam::123456789012:role/YourAdminRole",
+  accessPolicies: [
+    {
+      policyArn:
+        "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
+      accessScope: { type: "cluster" },
+    },
+  ],
+});
 
-const metricsServer =
-  yield *
-  AWS.EKS.Addon("MetricsServer", {
-    clusterName: cluster.clusterName,
-    addonName: "metrics-server",
-  });
+const metricsServer = yield* AWS.EKS.Addon("MetricsServer", {
+  clusterName: cluster.clusterName,
+  addonName: "metrics-server",
+});
 ```
 
 The deploying principal is bootstrapped as cluster admin
@@ -138,18 +131,16 @@ program). The simplest form runs a remote image with no Effect
 runtime in the container:
 
 ```typescript
-const echo =
-  yield *
-  Kubernetes.Deployment("EchoServer", {
-    cluster,
-    image: "registry.k8s.io/echoserver:1.10",
-    namespace: "default",
-    replicas: 2,
-    port: 8080,
-    serviceType: "LoadBalancer",
-  });
+const echo = yield* Kubernetes.Deployment("EchoServer", {
+  cluster,
+  image: "registry.k8s.io/echoserver:1.10",
+  namespace: "default",
+  replicas: 2,
+  port: 8080,
+  serviceType: "LoadBalancer",
+});
 
-echo.url; // LoadBalancer hostname (an NLB on Auto Mode)
+echo.url;            // LoadBalancer hostname (an NLB on Auto Mode)
 echo.deploymentName; // K8s-native attrs: deploymentName, serviceName, ...
 ```
 
@@ -169,21 +160,19 @@ attaches environment variables to the Pod spec and IAM policy
 statements to a generated **Pod Identity role**:
 
 ```typescript
-const api =
-  yield *
-  Kubernetes.Deployment(
-    "Api",
-    { cluster, main: import.meta.url, port: 3000, replicas: 2 },
-    Effect.gen(function* () {
-      const putItem = yield* AWS.DynamoDB.PutItem(table);
-      return {
-        fetch: Effect.gen(function* () {
-          yield* putItem({ Item: { id: { S: "1" } } });
-          return HttpServerResponse.text("ok");
-        }),
-      };
-    }).pipe(Effect.provide(AWS.DynamoDB.PutItemHttp)),
-  );
+const api = yield* Kubernetes.Deployment(
+  "Api",
+  { cluster, main: import.meta.url, port: 3000, replicas: 2 },
+  Effect.gen(function* () {
+    const putItem = yield* AWS.DynamoDB.PutItem(table);
+    return {
+      fetch: Effect.gen(function* () {
+        yield* putItem({ Item: { id: { S: "1" } } });
+        return HttpServerResponse.text("ok");
+      }),
+    };
+  }).pipe(Effect.provide(AWS.DynamoDB.PutItemHttp)),
+);
 ```
 
 Every Kubernetes workload on EKS gets Pod Identity as standard:
@@ -205,26 +194,22 @@ same bindings and Pod Identity; an Effect impl returns `{ run }`
 instead of `{ fetch }`, executing to completion inside the Pod:
 
 ```typescript
-const migrate =
-  yield *
-  Kubernetes.Job("DbMigrate", {
-    cluster,
-    image: "ghcr.io/acme/migrator:v3",
-    backoffLimit: 2,
-  });
+const migrate = yield* Kubernetes.Job("DbMigrate", {
+  cluster,
+  image: "ghcr.io/acme/migrator:v3",
+  backoffLimit: 2,
+});
 ```
 
 Set `schedule` (standard 5-field cron) and a Kubernetes `CronJob` is
 synthesized instead of a plain `Job`:
 
 ```typescript
-const nightly =
-  yield *
-  Kubernetes.Job("NightlyBackfill", {
-    cluster,
-    main: import.meta.url,
-    schedule: "0 3 * * *",
-  });
+const nightly = yield* Kubernetes.Job("NightlyBackfill", {
+  cluster,
+  main: import.meta.url,
+  schedule: "0 3 * * *",
+});
 ```
 
 ## Everything else is a Manifest
@@ -235,16 +220,14 @@ The manifest is a literal object, exactly as you would write it in
 YAML:
 
 ```typescript
-const namespace =
-  yield *
-  Kubernetes.Manifest("DemoNamespace", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "Namespace",
-      metadata: { name: "demo" },
-    },
-  });
+const namespace = yield* Kubernetes.Manifest("DemoNamespace", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "Namespace",
+    metadata: { name: "demo" },
+  },
+});
 ```
 
 There is no kubeconfig step: Alchemy authenticates to the cluster's
@@ -264,19 +247,17 @@ like Docker for image builds) and applies the rendered objects
 through the same server-side-apply path as `Manifest`:
 
 ```typescript
-const ingress =
-  yield *
-  Kubernetes.HelmChart("IngressNginx", {
-    cluster,
-    chart: "ingress-nginx",
-    repo: "https://kubernetes.github.io/ingress-nginx",
-    version: "4.11.2",
-    namespace: "ingress-nginx",
-    createNamespace: true,
-    values: {
-      controller: { replicaCount: 2 },
-    },
-  });
+const ingress = yield* Kubernetes.HelmChart("IngressNginx", {
+  cluster,
+  chart: "ingress-nginx",
+  repo: "https://kubernetes.github.io/ingress-nginx",
+  version: "4.11.2",
+  namespace: "ingress-nginx",
+  createNamespace: true,
+  values: {
+    controller: { replicaCount: 2 },
+  },
+});
 ```
 
 `chart` also accepts `oci://` references and local chart directories,
@@ -323,15 +304,13 @@ AWS-managed or customer-managed policies with
 `identity.managedPolicyArns`:
 
 ```typescript
-const exporter =
-  yield *
-  Kubernetes.Job("Export", {
-    cluster,
-    main: import.meta.url,
-    identity: {
-      managedPolicyArns: ["arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"],
-    },
-  });
+const exporter = yield* Kubernetes.Job("Export", {
+  cluster,
+  main: import.meta.url,
+  identity: {
+    managedPolicyArns: ["arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"],
+  },
+});
 ```
 
 ### Load balancers
@@ -346,16 +325,14 @@ internet. Your own `serviceAnnotations` take precedence. Set the
 scheme to `internal` to keep a service private:
 
 ```typescript
-const internal =
-  yield *
-  Kubernetes.Deployment("Internal", {
-    cluster,
-    image: "ghcr.io/acme/internal:v1",
-    port: 8080,
-    serviceAnnotations: {
-      "service.beta.kubernetes.io/aws-load-balancer-scheme": "internal",
-    },
-  });
+const internal = yield* Kubernetes.Deployment("Internal", {
+  cluster,
+  image: "ghcr.io/acme/internal:v1",
+  port: 8080,
+  serviceAnnotations: {
+    "service.beta.kubernetes.io/aws-load-balancer-scheme": "internal",
+  },
+});
 ```
 
 ### Cleanup
@@ -371,14 +348,12 @@ its workloads together leaves nothing behind in AWS.
 Pods on the same node share its kernel. To run code you don't trust, give each pod its own [Nitro Sandbox](/aws/compute/nitro-sandboxes): a lightweight VM that the Nitro hypervisor isolates from the node and from every other pod on it. Set `runtimeClassName` on a Deployment or a Job:
 
 ```typescript title="alchemy.run.ts"
-const agent =
-  yield *
-  Kubernetes.Deployment("Agent", {
-    cluster,
-    image: "ghcr.io/acme/agent:1",
-    port: 8080,
-    runtimeClassName: "isolated-sandbox",
-  });
+const agent = yield* Kubernetes.Deployment("Agent", {
+  cluster,
+  image: "ghcr.io/acme/agent:1",
+  port: 8080,
+  runtimeClassName: "isolated-sandbox",
+});
 ```
 
 On Auto Mode, that's all it takes. Auto Mode provides the `isolated-sandbox` and `confidential-sandbox` RuntimeClasses, launches a node type that supports sandboxes, and starts each pod in its own. Sandboxes need Kubernetes 1.36 or later, so set `version` on an older cluster. Containers in one pod share its sandbox.
@@ -388,15 +363,14 @@ On Auto Mode, that's all it takes. Auto Mode provides the `isolated-sandbox` and
 For code that must not reach the network at all, add the `network-isolated` annotation through `podTemplate`. The sandbox then boots with no network device:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  Kubernetes.Job("RunGeneratedCode", {
-    cluster,
-    image: "ghcr.io/acme/runner:1",
-    runtimeClassName: "isolated-sandbox",
-    podTemplate: {
-      metadata: { annotations: { "sandbox.amazonaws.com/network-isolated": "true" } },
-    },
-  });
+yield* Kubernetes.Job("RunGeneratedCode", {
+  cluster,
+  image: "ghcr.io/acme/runner:1",
+  runtimeClassName: "isolated-sandbox",
+  podTemplate: {
+    metadata: { annotations: { "sandbox.amazonaws.com/network-isolated": "true" } },
+  },
+});
 ```
 
 A network-isolated pod can't serve traffic or pass HTTP probes, so it suits Jobs better than Deployments.
@@ -432,26 +406,24 @@ ordinary Kubernetes nodes.
 attaches the fleet to the EKS control plane:
 
 ```typescript
-const hyperpod =
-  yield *
-  AWS.SageMaker.Cluster("HyperPod", {
-    orchestrator: { Eks: { ClusterArn: cluster.clusterArn } },
-    vpcConfig: {
-      SecurityGroupIds: [clusterSecurityGroupId],
-      Subnets: network.privateSubnetIds,
-    },
-    instanceGroups: {
-      workers: {
-        InstanceType: "ml.g5.xlarge",
-        InstanceCount: 4,
-        ExecutionRole: role.roleArn,
-        LifeCycleConfig: {
-          SourceS3Uri: script.sourceS3Uri,
-          OnCreate: script.onCreate,
-        },
+const hyperpod = yield* AWS.SageMaker.Cluster("HyperPod", {
+  orchestrator: { Eks: { ClusterArn: cluster.clusterArn } },
+  vpcConfig: {
+    SecurityGroupIds: [clusterSecurityGroupId],
+    Subnets: network.privateSubnetIds,
+  },
+  instanceGroups: {
+    workers: {
+      InstanceType: "ml.g5.xlarge",
+      InstanceCount: 4,
+      ExecutionRole: role.roleArn,
+      LifeCycleConfig: {
+        SourceS3Uri: script.sourceS3Uri,
+        OnCreate: script.onCreate,
       },
     },
-  });
+  },
+});
 ```
 
 `Kubernetes.Deployment` and `Kubernetes.Job` then opt onto those
@@ -464,20 +436,18 @@ fleet through the resource graph, and a team's `ComputeQuota`
 materializes the governed namespace and Kueue queue:
 
 ```typescript
-const train =
-  yield *
-  Kubernetes.Job("Train", {
-    cluster,
-    main: import.meta.url,
-    namespace: researchQuota.namespace, // hyperpod-ns-research
-    labels: {
-      [AWS.SageMaker.KUEUE_QUEUE_NAME_LABEL]: researchQuota.queueName,
-      [AWS.SageMaker.KUEUE_PRIORITY_CLASS_LABEL]: "training-priority",
-    },
-    podTemplate: {
-      spec: { nodeSelector: hyperpod.instanceGroups.workers.nodeSelector },
-    },
-  });
+const train = yield* Kubernetes.Job("Train", {
+  cluster,
+  main: import.meta.url,
+  namespace: researchQuota.namespace, // hyperpod-ns-research
+  labels: {
+    [AWS.SageMaker.KUEUE_QUEUE_NAME_LABEL]: researchQuota.queueName,
+    [AWS.SageMaker.KUEUE_PRIORITY_CLASS_LABEL]: "training-priority",
+  },
+  podTemplate: {
+    spec: { nodeSelector: hyperpod.instanceGroups.workers.nodeSelector },
+  },
+});
 ```
 
 See [HyperPod](/aws/compute/hyperpod) for the fleet's

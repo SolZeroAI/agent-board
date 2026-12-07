@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/email/send-and-receive
      upstream: website/src/content/docs/cloudflare/email/send-and-receive.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Send & receive email
 
@@ -9,7 +9,7 @@
 Cloudflare Email Routing turns a zone you own into a mail endpoint:
 inbound mail to any address on the domain is matched by rules and
 forwarded, dropped, or handed to a Worker — and once routing is
-enabled, Workers can also _send_ mail from that domain through a
+enabled, Workers can also *send* mail from that domain through a
 `send_email` binding. For the
 full Email surface — sending subdomains, Email Security — see
 [Email](/cloudflare/email).
@@ -39,14 +39,12 @@ export default Alchemy.Stack(
 
 `Email.Routing` flips Email Routing on for a zone. It's the
 prerequisite for both directions — receiving mail
-through rules _and_ sending mail from a Worker:
+through rules *and* sending mail from a Worker:
 
 ```typescript
-const routing =
-  yield *
-  Cloudflare.Email.Routing("Routing", {
-    zone: "example.com",
-  });
+const routing = yield* Cloudflare.Email.Routing("Routing", {
+  zone: "example.com",
+});
 // routing.zoneId, routing.enabled, routing.status
 ```
 
@@ -60,11 +58,9 @@ Rules can only forward to addresses Cloudflare has verified.
 `Email.Address` registers a destination address on the account:
 
 ```typescript
-const inbox =
-  yield *
-  Cloudflare.Email.Address("Inbox", {
-    email: "you@personal.example",
-  });
+const inbox = yield* Cloudflare.Email.Address("Inbox", {
+  email: "you@personal.example",
+});
 // inbox.verified, inbox.verifiedAt
 ```
 
@@ -80,14 +76,12 @@ Destination addresses are account-scoped (not per-zone), and changing
 `forward` to verified destinations, `drop`, or `worker`:
 
 ```typescript
-const rule =
-  yield *
-  Cloudflare.Email.Rule("InboxRule", {
-    zone: "example.com",
-    name: "Forward inbox to destination",
-    matchers: [{ type: "literal", field: "to", value: "inbox@example.com" }],
-    actions: [{ type: "forward", value: ["you@personal.example"] }],
-  });
+const rule = yield* Cloudflare.Email.Rule("InboxRule", {
+  zone: "example.com",
+  name: "Forward inbox to destination",
+  matchers: [{ type: "literal", field: "to", value: "inbox@example.com" }],
+  actions: [{ type: "forward", value: ["you@personal.example"] }],
+});
 ```
 
 The `literal` matcher is an exact match on the `to:` address. Mail
@@ -103,22 +97,20 @@ the desired configuration, and on destroy restores whatever the rule
 looked like before alchemy managed it:
 
 ```typescript
-yield *
-  Cloudflare.Email.CatchAll("CatchAll", {
-    zone: routing.zoneId,
-    actions: [{ type: "forward", value: ["you@personal.example"] }],
-  });
+yield* Cloudflare.Email.CatchAll("CatchAll", {
+  zone: routing.zoneId,
+  actions: [{ type: "forward", value: ["you@personal.example"] }],
+});
 ```
 
 To silently discard unmatched mail instead, use a `drop` action:
 
 ```typescript
-yield *
-  Cloudflare.Email.CatchAll("DropTheRest", {
-    zone: routing.zoneId,
-    name: "drop unmatched",
-    actions: [{ type: "drop" }],
-  });
+yield* Cloudflare.Email.CatchAll("DropTheRest", {
+  zone: routing.zoneId,
+  name: "drop unmatched",
+  actions: [{ type: "drop" }],
+});
 ```
 
 ## Hand mail to a Worker
@@ -129,11 +121,10 @@ deployed Worker). Matched messages are delivered to that Worker's
 `email` handler instead of a mailbox:
 
 ```typescript
-yield *
-  Cloudflare.Email.CatchAll("CatchAllWorker", {
-    zone: routing.zoneId,
-    actions: [{ type: "worker", value: ["my-email-worker"] }],
-  });
+yield* Cloudflare.Email.CatchAll("CatchAllWorker", {
+  zone: routing.zoneId,
+  actions: [{ type: "worker", value: ["my-email-worker"] }],
+});
 ```
 
 ## Declare a send_email binding
@@ -213,7 +204,9 @@ export default Cloudflare.Worker(
         return yield* HttpServerResponse.json({ ok: true });
       }).pipe(
         Effect.catchTag("SendEmailError", (error) =>
-          Effect.succeed(HttpServerResponse.text(error.message, { status: 502 })),
+          Effect.succeed(
+            HttpServerResponse.text(error.message, { status: 502 }),
+          ),
         ),
       ),
     };
@@ -227,6 +220,51 @@ in the error channel until you handle it — here with
 `Effect.catchTag`. The client also exposes `sendRaw` for a pre-built
 `EmailMessage` from `cloudflare:email`, and `raw` for direct access
 to the underlying runtime binding.
+
+### From an async Worker
+
+An [async Worker](/cloudflare/compute/workers#async-workers) or a
+[Vite website](/cloudflare/frontend/vite) takes a `SendEmail` descriptor in
+its `env` prop, and the handler calls Cloudflare's `send_email` binding
+directly:
+
+```typescript
+// alchemy.run.ts
+import * as Cloudflare from "@alchemy.run/cloudflare";
+
+export const Notifier = Cloudflare.Worker("Notifier", {
+  main: "./src/worker.ts",
+  env: {
+    Email: Cloudflare.Email.SendEmail("Email", {
+      allowedSenderAddresses: ["bot@example.com"],
+      destinationAddress: "you@personal.example",
+    }),
+  },
+});
+
+export type NotifierEnv = Cloudflare.InferEnv<typeof Notifier>;
+```
+
+```typescript
+// src/worker.ts
+import type { NotifierEnv } from "../alchemy.run.ts";
+
+export default {
+  async fetch(request: Request, env: NotifierEnv) {
+    await env.Email.send({
+      from: "bot@example.com",
+      to: "you@personal.example",
+      subject: "Hello from a Worker",
+      text: "Sent via the send_email binding.",
+    });
+    return Response.json({ ok: true });
+  },
+};
+```
+
+Declare the binding here, in Alchemy. Alchemy builds Vite apps with its
+own Cloudflare plugin, so a `bindings.sendEmail(...)` in the
+`@cloudflare/vite-plugin` config never reaches the deployed Worker.
 
 ## Add the Worker to the Stack
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/dns-validation
      upstream: website/src/content/docs/acme/dns-validation.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # DNS validation
 
@@ -16,15 +16,13 @@ challenge endpoint.
 Inside the stack from [Getting started](/acme/getting-started):
 
 ```typescript
-const certificate =
-  yield *
-  ACME.Certificate("Site", {
-    account,
-    identifiers: ["example.com"],
-    solver: Cloudflare.ACME.ZoneSolver({
-      zoneId: Config.String("CLOUDFLARE_ZONE_ID"),
-    }),
-  });
+const certificate = yield* ACME.Certificate("Site", {
+  account,
+  identifiers: ["example.com"],
+  solver: Cloudflare.ACME.ZoneSolver({
+    zoneId: Config.String("CLOUDFLARE_ZONE_ID"),
+  }),
+});
 ```
 
 `ZoneSolver` returns serializable data containing the solver type and zone ID.
@@ -121,7 +119,7 @@ default fallback resolvers; private DNS needs a solver-specific visibility check
 Inside a Worker's initialization Effect:
 
 ```typescript
-const dns = yield * Cloudflare.DNS.WriteDns(Zone);
+const dns = yield* Cloudflare.DNS.WriteDns(Zone);
 const solver = Cloudflare.ACME.zoneSolver(dns);
 ```
 
@@ -133,13 +131,11 @@ deployer's entire credential set to the application.
 ## Account for runtime propagation
 
 ```typescript
-const issued =
-  yield *
-  issuer.issue({
-    identifiers: ["api.example.com"],
-    solver,
-    propagation: { delay: "60 seconds" },
-  });
+const issued = yield* issuer.issue({
+  identifiers: ["api.example.com"],
+  solver,
+  propagation: { delay: "60 seconds" },
+});
 ```
 
 The Cloudflare runtime solver uses a fixed delay (60 seconds by default), rather
@@ -157,8 +153,12 @@ import type * as ACME from "@alchemy.run/acme";
 import type * as Effect from "effect/Effect";
 
 export const makeSolver = <R>(dns: {
-  ensureTxt: (record: ACME.DnsChallengeRecord) => Effect.Effect<void, ACME.DnsSolverError, R>;
-  removeTxt: (record: ACME.DnsChallengeRecord) => Effect.Effect<void, ACME.DnsSolverError, R>;
+  ensureTxt: (
+    record: ACME.DnsChallengeRecord,
+  ) => Effect.Effect<void, ACME.DnsSolverError, R>;
+  removeTxt: (
+    record: ACME.DnsChallengeRecord,
+  ) => Effect.Effect<void, ACME.DnsSolverError, R>;
 }): ACME.DnsSolver<R> => ({
   present: (record) => dns.ensureTxt(record),
   cleanup: (record) => dns.removeTxt(record),

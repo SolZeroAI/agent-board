@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/security/secrets-kms
      upstream: website/src/content/docs/gcp/security/secrets-kms.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secret Manager & KMS
 
@@ -19,6 +19,21 @@ Values that aren't secret go on the service as environment variables:
 ```
 
 The service reads `process.env.LOG_LEVEL`.
+
+A `Redacted` value in `env` stays out of the revision, where anyone who
+can view the service would read it. The deploy keeps it in a Secret
+Manager secret of the service's own, pinned to the version holding it,
+and the container reads it through `secretKeyRef`:
+
+```typescript
+{ main: import.meta.url, env: { API_KEY: Redacted.make(apiKey) } }
+```
+
+Changing the value adds a version and rolls out a new revision. Once no
+serving revision reads the old version, the deploy destroys it, and
+destroying the service deletes the secret. Worker pools, jobs, sidecar
+containers, websites and Cloud Functions keep their `Redacted` values
+the same way.
 
 ## Values from a secrets manager
 
@@ -110,15 +125,15 @@ can refuse requests instead of letting everyone in. Reading per
 request means a new version takes effect without a redeploy.
 
 <Records
-title="ApiKey · Secret Manager secret"
-columns={["version", "state", "added"]}
-rows={[
-["1", "disabled", "2026-09-02"],
-["2", "enabled", "2026-10-14"],
-["3", "enabled", "2026-11-04"],
-]}
-query={{ label: "access() → latest", rows: [2] }}
-caption="A secret holds versions. Adding version 3 changes what access() returns on the next request, with no redeploy."
+  title="ApiKey · Secret Manager secret"
+  columns={["version", "state", "added"]}
+  rows={[
+    ["1", "disabled", "2026-09-02"],
+    ["2", "enabled", "2026-10-14"],
+    ["3", "enabled", "2026-11-04"],
+  ]}
+  query={{ label: "access() → latest", rows: [2] }}
+  caption="A secret holds versions. Adding version 3 changes what access() returns on the next request, with no redeploy."
 />
 
 `ReadSecret` grants `roles/secretmanager.secretAccessor` on this secret
@@ -130,9 +145,9 @@ only.
 value from a job:
 
 ```typescript
-const secret = yield * GCP.SecretManager.WriteSecret(ApiKey);
+const secret = yield* GCP.SecretManager.WriteSecret(ApiKey);
 // inside run:
-yield * secret.addVersion(crypto.randomUUID());
+yield* secret.addVersion(crypto.randomUUID());
 ```
 
 `ReadWriteSecret` does both.
@@ -157,12 +172,12 @@ export const DataKey = Effect.gen(function* () {
 Bind `Encrypt` and `Decrypt`. The key material never leaves KMS:
 
 ```typescript
-const encrypt = yield * GCP.KMS.Encrypt(yield * DataKey);
-const decrypt = yield * GCP.KMS.Decrypt(yield * DataKey);
+const encrypt = yield* GCP.KMS.Encrypt(yield* DataKey);
+const decrypt = yield* GCP.KMS.Decrypt(yield* DataKey);
 
 // inside fetch:
-const { ciphertext } = yield * encrypt({ body: { plaintext: btoa("hello") } });
-const { plaintext } = yield * decrypt({ body: { ciphertext } });
+const { ciphertext } = yield* encrypt({ body: { plaintext: btoa("hello") } });
+const { plaintext } = yield* decrypt({ body: { ciphertext } });
 ```
 
 Provide `GCP.KMS.EncryptHttp` and `GCP.KMS.DecryptHttp`. Each grants

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/digitalocean/security/secrets
      upstream: website/src/content/docs/digitalocean/security/secrets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets
 
@@ -9,18 +9,18 @@
 A runtime gets a secret value one of two ways. Read it with `Config.Redacted` during construction: the value comes from your `.env` or a secrets manager when you deploy, and reaches the runtime as an encrypted secret. Or keep it in a **DigitalOcean Secret**, a set of key-value pairs stored on the team, and read it with `ReadSecret`.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "deploy", label: "alchemy deploy", type: "your machine" },
-{ id: "app", label: "Api", type: "App instances" },
-]}
-bars={[
-{ lane: "deploy", start: 0, end: 2.6, label: "reads .env" },
-{ lane: "deploy", start: 2.6, end: 5.2, label: "stores SECRET", tone: "default" },
-{ lane: "app", start: 5.5, end: 10, label: "Config.Redacted reads it" },
-]}
-marks={[{ at: 5.5, label: "instances start" }]}
-caption="The value is read where you deploy and stored encrypted with the App. A new value takes a deploy."
+  end={10}
+  lanes={[
+    { id: "deploy", label: "alchemy deploy", type: "your machine" },
+    { id: "app", label: "Api", type: "App instances" },
+  ]}
+  bars={[
+    { lane: "deploy", start: 0, end: 2.6, label: "reads .env" },
+    { lane: "deploy", start: 2.6, end: 5.2, label: "stores SECRET", tone: "default" },
+    { lane: "app", start: 5.5, end: 10, label: "Config.Redacted reads it" },
+  ]}
+  marks={[{ at: 5.5, label: "instances start" }]}
+  caption="The value is read where you deploy and stored encrypted with the App. A new value takes a deploy."
 />
 
 ## Read a value with Config
@@ -38,7 +38,9 @@ export default class Api extends DigitalOcean.App<Api>()(
   Effect.gen(function* () {
     const stripeKey = yield* Config.Redacted("STRIPE_KEY");
     return {
-      fetch: Effect.sync(() => HttpServerResponse.text(Redacted.value(stripeKey).slice(0, 7))),
+      fetch: Effect.sync(() =>
+        HttpServerResponse.text(Redacted.value(stripeKey).slice(0, 7)),
+      ),
     };
   }),
 ) {}
@@ -92,8 +94,8 @@ export const Stripe = DigitalOcean.Security.Secret("Stripe", {
 ## Read it from a runtime
 
 ```typescript
-const stripe = yield * DigitalOcean.Security.ReadSecret(Stripe);
-const key = yield * stripe.get("STRIPE_KEY");
+const stripe = yield* DigitalOcean.Security.ReadSecret(Stripe);
+const key = yield* stripe.get("STRIPE_KEY");
 ```
 
 Provide `DigitalOcean.Security.ReadSecretHttp`. The values reach the runtime as secrets when it deploys, so it holds no DigitalOcean token; changing them redeploys the runtimes bound to the Secret.

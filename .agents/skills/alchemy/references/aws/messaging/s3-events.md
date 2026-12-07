@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/messaging/s3-events
      upstream: website/src/content/docs/aws/messaging/s3-events.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # S3 events
 
@@ -13,21 +13,21 @@ A Bucket can tell you when something happens to its objects. Each time an object
 Notifications are pushed. S3 invokes the Function directly, with a batch of notifications, shortly after each change.
 
 <Sequence
-actors={[
-{ id: "client", label: "uploader", type: "your app" },
-{ id: "bucket", label: "Uploads", type: "S3 Bucket", tone: "accent" },
-{ id: "fn", label: "Thumbnails", type: "Lambda Function" },
-]}
-steps={[
-{ from: "client", to: "bucket", label: "PutObject photo.jpg" },
-{ from: "bucket", to: "client", label: "200 OK, stored", dashed: true },
-{ from: "bucket", to: "fn", label: "s3:ObjectCreated", dashed: true },
-{ from: "fn", to: "bucket", label: "GetObject photo.jpg" },
-{ from: "fn", to: "bucket", label: "PutObject thumbs/photo.jpg" },
-{ divider: "occasionally" },
-{ from: "bucket", to: "fn", label: "the same notification again", dashed: true, tone: "warn" },
-]}
-caption="S3 answers the upload first and invokes the Function shortly after. A notification can arrive twice, so writing the thumbnail again must be safe."
+  actors={[
+    { id: "client", label: "uploader", type: "your app" },
+    { id: "bucket", label: "Uploads", type: "S3 Bucket", tone: "accent" },
+    { id: "fn", label: "Thumbnails", type: "Lambda Function" },
+  ]}
+  steps={[
+    { from: "client", to: "bucket", label: "PutObject photo.jpg" },
+    { from: "bucket", to: "client", label: "200 OK, stored", dashed: true },
+    { from: "bucket", to: "fn", label: "s3:ObjectCreated", dashed: true },
+    { from: "fn", to: "bucket", label: "GetObject photo.jpg" },
+    { from: "fn", to: "bucket", label: "PutObject thumbs/photo.jpg" },
+    { divider: "occasionally" },
+    { from: "bucket", to: "fn", label: "the same notification again", dashed: true, tone: "warn" },
+  ]}
+  caption="S3 answers the upload first and invokes the Function shortly after. A notification can arrive twice, so writing the thumbnail again must be safe."
 />
 
 S3 delivers each notification at least once, and occasionally more than once, so processing the same key twice should be safe. Write the thumbnail under a key derived from the original's, and a second run just replaces it.
@@ -57,10 +57,9 @@ Deploy adds the notification to the Bucket and the Lambda permission that lets S
 Without a filter, the Function receives every kind of notification: created, removed, restored, replicated. Name the ones you want:
 
 ```typescript title="src/thumbnails.ts"
-yield *
-  AWS.S3.consumeBucketEvents(uploads, { events: ["s3:ObjectCreated:*"] }, (stream) =>
-    stream.pipe(Stream.runForEach((event) => Console.log(event.key))),
-  );
+yield* AWS.S3.consumeBucketEvents(uploads, { events: ["s3:ObjectCreated:*"] }, (stream) =>
+  stream.pipe(Stream.runForEach((event) => Console.log(event.key))),
+);
 ```
 
 The event names are checked against S3's own list, so a typo fails to compile.
@@ -70,22 +69,21 @@ The event names are checked against S3's own list, so a typo fails to compile.
 To read each new object, bind `S3.GetObject` to the same Bucket and run an Effect per notification:
 
 ```typescript title="src/thumbnails.ts"
-const getObject = yield * AWS.S3.GetObject(uploads);
+const getObject = yield* AWS.S3.GetObject(uploads);
 
-yield *
-  AWS.S3.consumeBucketEvents(uploads, { events: ["s3:ObjectCreated:*"] }, (stream) =>
-    stream.pipe(
-      Stream.mapEffect(
-        (event) =>
-          getObject({ Key: event.key }).pipe(
-            Effect.flatMap((object) => makeThumbnail(event.key, object.Body!)),
-            Effect.orDie,
-          ),
-        { concurrency: 4 },
-      ),
-      Stream.runDrain,
+yield* AWS.S3.consumeBucketEvents(uploads, { events: ["s3:ObjectCreated:*"] }, (stream) =>
+  stream.pipe(
+    Stream.mapEffect(
+      (event) =>
+        getObject({ Key: event.key }).pipe(
+          Effect.flatMap((object) => makeThumbnail(event.key, object.Body!)),
+          Effect.orDie,
+        ),
+      { concurrency: 4 },
     ),
-  );
+    Stream.runDrain,
+  ),
+);
 ```
 
 Provide `AWS.S3.GetObjectHttp` next to the event source. Here four objects are processed at a time. Leave out `concurrency` to take them one by one.
@@ -102,5 +100,5 @@ Write outputs to a second Bucket, or keep inputs and outputs under separate pref
 stream.pipe(
   Stream.filter((event) => !event.key.startsWith("thumbnails/")),
   Stream.runForEach((event) => Console.log(event.key)),
-);
+)
 ```

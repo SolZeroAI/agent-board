@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/networking/tunnel
      upstream: website/src/content/docs/cloudflare/networking/tunnel.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Expose private origins with Tunnel
 
@@ -13,23 +13,23 @@ alchemy the tunnel, its routing rules, and the DNS record that
 publishes it are all ordinary resources in one stack.
 
 <Boundaries
-nodes={[
-{ id: "visitor", label: "visitor", type: "anywhere", col: 0, row: 0 },
-{ id: "edge", label: "app.example.com", type: "proxied CNAME", col: 1, row: 0 },
-{ id: "cfd", label: "cloudflared", type: "dialed out", col: 1, row: 1, tone: "accent" },
-{ id: "api", label: "api", type: "localhost:8080", col: 2, row: 1 },
-]}
-zones={[
-{ id: "cf", label: "Cloudflare", type: "edge", nodes: ["edge"] },
-{ id: "net", label: "your network", type: "no inbound ports", nodes: ["cfd", "api"], tone: "warn", labelAt: "right" },
-]}
-links={[
-{ from: "visitor", to: "edge", label: "GET" },
-{ from: "edge", to: "cfd", kind: "tunnel", label: "tunnel" },
-{ from: "cfd", to: "api", label: "ingress" },
-{ from: "visitor", to: "net", kind: "blocked", label: "refused" },
-]}
-caption="cloudflared opens the tunnel from inside your network, so the only way in is through Cloudflare. A visitor's request rides the tunnel down, and an ingress rule sends it to the service."
+  nodes={[
+    { id: "visitor", label: "visitor", type: "anywhere", col: 0, row: 0 },
+    { id: "edge", label: "app.example.com", type: "proxied CNAME", col: 1, row: 0 },
+    { id: "cfd", label: "cloudflared", type: "dialed out", col: 1, row: 1, tone: "accent" },
+    { id: "api", label: "api", type: "localhost:8080", col: 2, row: 1 },
+  ]}
+  zones={[
+    { id: "cf", label: "Cloudflare", type: "edge", nodes: ["edge"] },
+    { id: "net", label: "your network", type: "no inbound ports", nodes: ["cfd", "api"], tone: "warn", labelAt: "right" },
+  ]}
+  links={[
+    { from: "visitor", to: "edge", label: "GET" },
+    { from: "edge", to: "cfd", kind: "tunnel", label: "tunnel" },
+    { from: "cfd", to: "api", label: "ingress" },
+    { from: "visitor", to: "net", kind: "blocked", label: "refused" },
+  ]}
+  caption="cloudflared opens the tunnel from inside your network, so the only way in is through Cloudflare. A visitor's request rides the tunnel down, and an ingress rule sends it to the service."
 />
 
 ## Create a tunnel
@@ -37,7 +37,7 @@ caption="cloudflared opens the tunnel from inside your network, so the only way 
 ```typescript
 import * as Cloudflare from "@alchemy.run/cloudflare";
 
-const tunnel = yield * Cloudflare.Tunnel.Tunnel("MyTunnel");
+const tunnel = yield* Cloudflare.Tunnel.Tunnel("MyTunnel");
 // Run the connector on your origin:
 //   cloudflared tunnel run --token <Redacted.value(tunnel.token)>
 ```
@@ -56,14 +56,13 @@ list of ingress rules that `cloudflared` matches top-down, first
 match wins. The `Configuration` resource owns that document:
 
 ```typescript
-yield *
-  Cloudflare.Tunnel.Configuration("Ingress", {
-    tunnelId: tunnel.tunnelId,
-    ingress: [
-      { hostname: "ui.internal", service: "http://ui.app.svc.cluster.local:80" },
-      { hostname: "api.internal", service: "http://api.app.svc.cluster.local:8080" },
-    ],
-  });
+yield* Cloudflare.Tunnel.Configuration("Ingress", {
+  tunnelId: tunnel.tunnelId,
+  ingress: [
+    { hostname: "ui.internal", service: "http://ui.app.svc.cluster.local:80" },
+    { hostname: "api.internal", service: "http://api.app.svc.cluster.local:8080" },
+  ],
+});
 ```
 
 `service` is the upstream each hostname forwards to — a private IP,
@@ -88,14 +87,13 @@ Publishing a hostname through the tunnel is a proxied CNAME to
 `<tunnelId>.cfargotunnel.com`:
 
 ```typescript
-yield *
-  Cloudflare.DNS.Record("AppCname", {
-    zoneId: zone.zoneId,
-    name: "app.example.com",
-    type: "CNAME",
-    content: `${tunnel.tunnelId}.cfargotunnel.com`,
-    proxied: true,
-  });
+yield* Cloudflare.DNS.Record("AppCname", {
+  zoneId: zone.zoneId,
+  name: "app.example.com",
+  type: "CNAME",
+  content: `${tunnel.tunnelId}.cfargotunnel.com`,
+  proxied: true,
+});
 ```
 
 `proxied: true` is what makes it work — traffic must enter
@@ -110,12 +108,11 @@ public DNS at all — route the hostname through the tunnel with a
 `HostnameRoute`:
 
 ```typescript
-yield *
-  Cloudflare.Tunnel.HostnameRoute("AppRoute", {
-    hostname: "app.internal.example.com",
-    tunnelId: tunnel.tunnelId,
-    comment: "internal wiki behind the datacenter tunnel",
-  });
+yield* Cloudflare.Tunnel.HostnameRoute("AppRoute", {
+  hostname: "app.internal.example.com",
+  tunnelId: tunnel.tunnelId,
+  comment: "internal wiki behind the datacenter tunnel",
+});
 ```
 
 Hostname, tunnel, and comment are all mutable in place — updates
@@ -126,18 +123,15 @@ To route entire private CIDR ranges — including overlapping ones —
 create a `VirtualNetwork` and target it from a `Route`:
 
 ```typescript
-const vnet =
-  yield *
-  Cloudflare.Tunnel.VirtualNetwork("Staging", {
-    comment: "staging private network",
-  });
+const vnet = yield* Cloudflare.Tunnel.VirtualNetwork("Staging", {
+  comment: "staging private network",
+});
 
-yield *
-  Cloudflare.Tunnel.Route("StagingNet", {
-    tunnelId: tunnel.tunnelId,
-    network: "10.4.0.0/16",
-    virtualNetworkId: vnet.virtualNetworkId,
-  });
+yield* Cloudflare.Tunnel.Route("StagingNet", {
+  tunnelId: tunnel.tunnelId,
+  network: "10.4.0.0/16",
+  virtualNetworkId: vnet.virtualNetworkId,
+});
 ```
 
 Each virtual network is an isolated routing namespace, so two

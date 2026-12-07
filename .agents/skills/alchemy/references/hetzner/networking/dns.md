@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/networking/dns
      upstream: website/src/content/docs/hetzner/networking/dns.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # DNS
 
@@ -40,15 +40,13 @@ pointing your domain at a Load Balancer is a reference, not a
 copy-pasted IP:
 
 ```typescript
-const www =
-  yield *
-  Hetzner.RecordSet("www", {
-    zone: Dns,
-    name: "www",
-    type: "A",
-    ttl: 300,
-    records: [{ value: lb.ipv4.as<string>() }],
-  });
+const www = yield* Hetzner.RecordSet("www", {
+  zone: Dns,
+  name: "www",
+  type: "A",
+  ttl: 300,
+  records: [{ value: lb.ipv4.as<string>() }],
+});
 ```
 
 `name` is relative to the zone (`@` for the apex). Changing `zone`,
@@ -62,11 +60,11 @@ For DNS that isn't part of the declared stack — health-dependent
 records, dynamic entries, lookups — bind a typed client to a zone.
 Three bindings, each with a matching layer:
 
-| Binding                      | Layer                      | Client                                                                                                                                                   |
-| ---------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Hetzner.ReadDns(zone)`      | `Hetzner.ReadDnsHttp`      | `getRecordSet`, `listRecordSets`                                                                                                                         |
-| `Hetzner.WriteDns(zone)`     | `Hetzner.WriteDnsHttp`     | `createRecordSet`, `setRecordSetRecords`, `addRecordSetRecords`, `removeRecordSetRecords`, `updateRecordSet`, `deleteRecordSet`, `changeRecordSetTtl`, … |
-| `Hetzner.ReadWriteDns(zone)` | `Hetzner.ReadWriteDnsHttp` | both                                                                                                                                                     |
+| Binding | Layer | Client |
+| --- | --- | --- |
+| `Hetzner.ReadDns(zone)` | `Hetzner.ReadDnsHttp` | `getRecordSet`, `listRecordSets` |
+| `Hetzner.WriteDns(zone)` | `Hetzner.WriteDnsHttp` | `createRecordSet`, `setRecordSetRecords`, `addRecordSetRecords`, `removeRecordSetRecords`, `updateRecordSet`, `deleteRecordSet`, `changeRecordSetTtl`, … |
+| `Hetzner.ReadWriteDns(zone)` | `Hetzner.ReadWriteDnsHttp` | both |
 
 The zone is fixed when you bind — pass the Zone declaration
 directly, and calls never pass a zone id:
@@ -108,20 +106,17 @@ token — a read-only token fails mutations with a typed `Forbidden`.
 ## Put it together: a domain on your Load Balancer
 
 ```typescript
-const cert =
-  yield *
-  Hetzner.Certificate("cert", {
-    type: "managed",
-    domainNames: ["example.com", "www.example.com"],
-  });
+const cert = yield* Hetzner.Certificate("cert", {
+  type: "managed",
+  domainNames: ["example.com", "www.example.com"],
+});
 
-yield *
-  Hetzner.RecordSet("apex", {
-    zone: Dns,
-    name: "@",
-    type: "A",
-    records: [{ value: lb.ipv4.as<string>() }],
-  });
+yield* Hetzner.RecordSet("apex", {
+  zone: Dns,
+  name: "@",
+  type: "A",
+  records: [{ value: lb.ipv4.as<string>() }],
+});
 ```
 
 The managed [Certificate](/hetzner/networking#tls-termination) is
@@ -135,14 +130,13 @@ its custom-domain records in a Hetzner zone — an AWS website's certificate
 validation and alias records, a Fly site's ACME challenge, and so on:
 
 ```typescript
-yield *
-  AWS.Website.StaticSite("Site", {
-    path: "./dist",
-    domain: {
-      name: "www.example.com",
-      dns: Hetzner.DNS.Adapter({ zone: "example.com" }),
-    },
-  });
+yield* AWS.Website.StaticSite("Site", {
+  path: "./dist",
+  domain: {
+    name: "www.example.com",
+    dns: Hetzner.DNS.Adapter({ zone: "example.com" }),
+  },
+});
 ```
 
 The adapter declares `Hetzner.DNS.RecordList` resources, which add their

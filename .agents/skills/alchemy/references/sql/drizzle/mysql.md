@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/drizzle/mysql
      upstream: website/src/content/docs/sql/drizzle/mysql.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # MySQL
 
@@ -67,12 +67,10 @@ Pass an Effect that resolves a redacted URL, such as `Config.Redacted("DATABASE_
 ## Configure the driver
 
 ```typescript
-const db =
-  yield *
-  Drizzle.MySQL(connectionString, {
-    relations,
-    client: { poolConfig: { ssl: { rejectUnauthorized: true } } },
-  });
+const db = yield* Drizzle.MySQL(connectionString, {
+  relations,
+  client: { poolConfig: { ssl: { rejectUnauthorized: true } } },
+});
 ```
 
 Pass pool options through `config.client`, including TLS settings for direct connections. Explicit options override the driver's detected defaults.
@@ -90,23 +88,27 @@ ids via `$returningId()`, and upserts use `onDuplicateKeyUpdate`:
 ```typescript
 import { eq } from "drizzle-orm";
 
-const [{ id }] = yield * db.insert(Users).values({ name, email }).$returningId();
+const [{ id }] = yield* db
+  .insert(Users)
+  .values({ name, email })
+  .$returningId();
 
-yield * db.insert(Users).values({ id, name, email }).onDuplicateKeyUpdate({ set: { name } });
+yield* db
+  .insert(Users)
+  .values({ id, name, email })
+  .onDuplicateKeyUpdate({ set: { name } });
 
-yield * db.delete(Users).where(eq(Users.id, id));
+yield* db.delete(Users).where(eq(Users.id, id));
 ```
 
 Because `relations` was passed to `Drizzle.MySQL`, the typed
 `db.query.*` API is available:
 
 ```typescript
-const user =
-  yield *
-  db.query.Users.findFirst({
-    where: { id },
-    with: { posts: true },
-  });
+const user = yield* db.query.Users.findFirst({
+  where: { id },
+  with: { posts: true },
+});
 ```
 
 ## Generate and review migrations

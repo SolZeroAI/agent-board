@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/cache
      upstream: website/src/content/docs/cloudflare/compute/cache.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Workers Cache
 
@@ -14,25 +14,25 @@ standard response headers: `Cache-Control` (including
 `Vary` for content negotiation.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "req", label: "GET /posts", type: "requests" },
-{ id: "worker", label: "Api", type: "Worker" },
-]}
-bars={[
-{ lane: "req", start: 0.2, end: 0.6, tone: "warn" },
-{ lane: "req", start: 1.4, end: 1.7 },
-{ lane: "req", start: 2.6, end: 2.9 },
-{ lane: "req", start: 3.8, end: 4.1 },
-{ lane: "req", start: 5.2, end: 5.5 },
-{ lane: "req", start: 7.4, end: 7.8, tone: "warn" },
-{ lane: "req", start: 8.6, end: 8.9 },
-{ lane: "worker", start: 0.2, end: 1.1, label: "runs" },
-{ lane: "worker", start: 7.4, end: 8.3, label: "runs" },
-]}
-marks={[{ at: 0.2, label: "miss" }, { at: 7.4, label: "5 minutes later: miss" }]}
-legend={[{ tone: "warn", label: "miss: the Worker answers" }, { tone: "accent", label: "hit: served from the cache" }]}
-caption="With Cache-Control: max-age=300, the first request runs the Worker and the response is stored. Every request for the next five minutes is a hit, and the Worker doesn't run at all."
+  end={10}
+  lanes={[
+    { id: "req", label: "GET /posts", type: "requests" },
+    { id: "worker", label: "Api", type: "Worker" },
+  ]}
+  bars={[
+    { lane: "req", start: 0.2, end: 0.6, tone: "warn" },
+    { lane: "req", start: 1.4, end: 1.7 },
+    { lane: "req", start: 2.6, end: 2.9 },
+    { lane: "req", start: 3.8, end: 4.1 },
+    { lane: "req", start: 5.2, end: 5.5 },
+    { lane: "req", start: 7.4, end: 7.8, tone: "warn" },
+    { lane: "req", start: 8.6, end: 8.9 },
+    { lane: "worker", start: 0.2, end: 1.1, label: "runs" },
+    { lane: "worker", start: 7.4, end: 8.3, label: "runs" },
+  ]}
+  marks={[{ at: 0.2, label: "miss" }, { at: 7.4, label: "5 minutes later: miss" }]}
+  legend={[{ tone: "warn", label: "miss: the Worker answers" }, { tone: "accent", label: "hit: served from the cache" }]}
+  caption="With Cache-Control: max-age=300, the first request runs the Worker and the response is stored. Every request for the next five minutes is a hit, and the Worker doesn't run at all."
 />
 
 ## Enable the cache on a Worker
@@ -86,19 +86,17 @@ handler. Purge cached responses by the `Cache-Tag` values they were
 served with, by path prefix, or wholesale:
 
 ```typescript
-yield * purge({ tags: ["products"] });
+yield* purge({ tags: ["products"] });
 ```
 
 Failures surface as a typed `CachePurgeError`:
 
 ```typescript
-const result =
-  yield *
-  purge({ tags: ["products"] }).pipe(
-    Effect.catchTag("CachePurgeError", (error) =>
-      Effect.succeed({ success: false, errors: [error.message] }),
-    ),
-  );
+const result = yield* purge({ tags: ["products"] }).pipe(
+  Effect.catchTag("CachePurgeError", (error) =>
+    Effect.succeed({ success: false, errors: [error.message] }),
+  ),
+);
 ```
 
 ## Share the cache across deploys
@@ -108,7 +106,7 @@ deploy starts cold. Opt into sharing cached responses across versions
 when your responses don't depend on the code that produced them:
 
 ```typescript
-const { purge } = yield * Cloudflare.cache({ crossVersionCache: true });
+const { purge } = yield* Cloudflare.cache({ crossVersionCache: true });
 ```
 
 `enabled: false` keeps the binding's purge client available while

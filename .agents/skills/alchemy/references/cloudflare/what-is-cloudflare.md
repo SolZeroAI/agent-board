@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/what-is-cloudflare
      upstream: website/src/content/docs/cloudflare/what-is-cloudflare.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Cloudflare?
 
@@ -11,29 +11,29 @@ Cloudflare runs one network in more than 340 cities, and it runs your code on ev
 Take one small app: a Worker that stores uploads in R2, counts visits in a Durable Object, and queues jobs for a consumer. Everything lives in your account. A zone holds your domain, which routes requests to a Worker in every city. The Worker reaches a Bucket, Durable Objects and a Queue through bindings, and each Durable Object lives in one city.
 
 <Tree
-nodes={[
-{
-id: "account", label: "acme", type: "account", icon: "brand:cloudflare", colGap: 2.75,
-areas: ["zone api uploads", "zone api rooms", "zone api jobs", "zone api consumer"],
-},
-{ id: "zone", label: "example.com", type: "zone", parent: "account", dashed: true, icon: "globe" },
-{ id: "domain", label: "app.example.com", type: "custom domain", parent: "zone", icon: "link" },
-{ id: "api", label: "Api", type: "Worker · every city", parent: "account", tone: "accent", icon: "square-function" },
-{ id: "uploads", label: "Uploads", type: "R2 Bucket", parent: "account", icon: "archive" },
-{ id: "rooms", label: "Rooms", type: "Durable Object namespace", parent: "account", dashed: true, icon: "boxes" },
-{ id: "roomA", label: "room-a", type: "one city", parent: "rooms", icon: "box" },
-{ id: "roomB", label: "room-b", type: "one city", parent: "rooms", icon: "box" },
-{ id: "jobs", label: "Jobs", type: "Queue", parent: "account", icon: "inbox" },
-{ id: "consumer", label: "Consumer", type: "Worker", parent: "account", icon: "square-function" },
-]}
-links={[
-{ from: "domain", to: "api", label: "routes" },
-{ from: "api", to: "uploads", label: "binds" },
-{ from: "api", to: "rooms", label: "binds" },
-{ from: "api", to: "jobs", label: "binds" },
-{ from: "jobs", to: "consumer", label: "delivers", dashed: true },
-]}
-caption="There are no regions to pick. The zone holds your domains, and Workers and storage belong to the account and run across the whole network. Each Durable Object lives in one city. Api binds the bucket, the namespace and the queue, and the queue delivers to Consumer."
+  nodes={[
+    {
+      id: "account", label: "acme", type: "account", icon: "brand:cloudflare", colGap: 2.75,
+      areas: ["zone api uploads", "zone api rooms", "zone api jobs", "zone api consumer"],
+    },
+    { id: "zone", label: "example.com", type: "zone", parent: "account", dashed: true, icon: "globe" },
+    { id: "domain", label: "app.example.com", type: "custom domain", parent: "zone", icon: "link" },
+    { id: "api", label: "Api", type: "Worker · every city", parent: "account", tone: "accent", icon: "square-function" },
+    { id: "uploads", label: "Uploads", type: "R2 Bucket", parent: "account", icon: "archive" },
+    { id: "rooms", label: "Rooms", type: "Durable Object namespace", parent: "account", dashed: true, icon: "boxes" },
+    { id: "roomA", label: "room-a", type: "one city", parent: "rooms", icon: "box" },
+    { id: "roomB", label: "room-b", type: "one city", parent: "rooms", icon: "box" },
+    { id: "jobs", label: "Jobs", type: "Queue", parent: "account", icon: "inbox" },
+    { id: "consumer", label: "Consumer", type: "Worker", parent: "account", icon: "square-function" },
+  ]}
+  links={[
+    { from: "domain", to: "api", label: "routes" },
+    { from: "api", to: "uploads", label: "binds" },
+    { from: "api", to: "rooms", label: "binds" },
+    { from: "api", to: "jobs", label: "binds" },
+    { from: "jobs", to: "consumer", label: "delivers", dashed: true },
+  ]}
+  caption="There are no regions to pick. The zone holds your domains, and Workers and storage belong to the account and run across the whole network. Each Durable Object lives in one city. Api binds the bucket, the namespace and the queue, and the queue delivers to Consumer."
 />
 
 ## Accounts: where everything lives
@@ -55,7 +55,7 @@ A **zone** is a domain on Cloudflare: `example.com` and every name under it. Clo
 You add a zone to an account, then point your registrar at the name servers Cloudflare gives you:
 
 ```typescript title="alchemy.run.ts"
-const zone = yield * Cloudflare.Zone.Zone("Site", { name: "example.com" });
+const zone = yield* Cloudflare.Zone.Zone("Site", { name: "example.com" });
 ```
 
 Most zones already exist when you start, and Alchemy adopts them only when you ask. See [Domains & DNS](/cloudflare/networking/domains).
@@ -93,7 +93,7 @@ A Worker can't open a connection to your Bucket or your database. Instead, Cloud
 In Alchemy, you bind a resource in the Worker's Construction phase and get a typed client. The access level is in the name:
 
 ```typescript title="src/worker.ts"
-const uploads = yield * Cloudflare.R2.ReadWriteBucket(Uploads);
+const uploads = yield* Cloudflare.R2.ReadWriteBucket(Uploads);
 ```
 
 Deploying the Worker adds the binding to it. Remove the line, and the next deploy removes the binding. So the Worker's access is always exactly what its code uses.
@@ -121,8 +121,8 @@ A Worker has no memory between requests, and two requests for the same thing may
 A **Durable Object** is that place. It's a class with one instance per name. Every request for `"lobby"`, from any Worker anywhere, reaches the same instance, which handles them one at a time and keeps its own SQLite storage:
 
 ```typescript title="src/worker.ts"
-const counters = yield * Counter;
-const visits = yield * counters.getByName("lobby").increment();
+const counters = yield* Counter;
+const visits = yield* counters.getByName("lobby").increment();
 ```
 
 An instance sleeps when idle and wakes on the next call with its storage intact. It can also set an **alarm** to wake itself later, and hold WebSockets open while asleep.
@@ -134,7 +134,7 @@ See [Durable Objects](/cloudflare/compute/durable-objects).
 A **Queue** carries messages from producers to a consumer Worker. A producer sends and returns at once. Cloudflare delivers the messages in batches, retries a batch that fails, and moves messages that keep failing to a dead-letter queue.
 
 ```typescript title="src/worker.ts"
-const jobs = yield * Cloudflare.Queues.WriteQueue(Jobs);
+const jobs = yield* Cloudflare.Queues.WriteQueue(Jobs);
 ```
 
 See [Queues](/cloudflare/messaging/queues).

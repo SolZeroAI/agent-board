@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/github/repository
      upstream: website/src/content/docs/github/repository.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Repositories
 
@@ -56,13 +56,12 @@ repository and converges its settings in place, so you can bring an
 existing repo under management just by declaring it:
 
 ```typescript
-yield *
-  GitHub.Repository("api", {
-    owner: "my-org",
-    name: "api", // already exists — settings below are applied to it
-    hasWiki: false,
-    deleteBranchOnMerge: true,
-  });
+yield* GitHub.Repository("api", {
+  owner: "my-org",
+  name: "api", // already exists — settings below are applied to it
+  hasWiki: false,
+  deleteBranchOnMerge: true,
+});
 ```
 
 ## Settings alchemy manages
@@ -71,16 +70,14 @@ Every deploy converges the declared settings against the live
 repository:
 
 ```typescript
-const repo =
-  yield *
-  GitHub.Repository("internal-tools", {
-    owner: "my-org",
-    name: "internal-tools",
-    visibility: "private",
-    hasWiki: false,
-    hasProjects: false,
-    deleteBranchOnMerge: true,
-  });
+const repo = yield* GitHub.Repository("internal-tools", {
+  owner: "my-org",
+  name: "internal-tools",
+  visibility: "private",
+  hasWiki: false,
+  hasProjects: false,
+  deleteBranchOnMerge: true,
+});
 ```
 
 - **`description`, `homepage`** — the repository page blurb and link.
@@ -91,10 +88,43 @@ const repo =
 - **Merge policy** — `allowSquashMerge`, `allowMergeCommit`,
   `allowRebaseMerge` (default `true`), `allowAutoMerge` and
   `deleteBranchOnMerge` (default `false`).
+- **Squash commit text** — `squashMergeCommitTitle` and
+  `squashMergeCommitMessage` (see [below](#squash-merge-commit-text)).
 - **`isTemplate`** — mark the repository as a template.
 - **`defaultBranch`** — only applied once the branch actually exists;
   on an empty repository it's dropped for that deploy and applied on
   a later one.
+
+## Squash merge commit text
+
+`squashMergeCommitTitle` and `squashMergeCommitMessage` set the default
+text of a squash merge commit. This squash-only repository puts the pull
+request's title on the default branch with an empty body, so a
+conventional-commit PR title becomes the commit:
+
+```typescript
+yield* GitHub.Repository("app", {
+  owner: "my-org",
+  name: "app",
+  allowMergeCommit: false,
+  allowRebaseMerge: false,
+  allowSquashMerge: true,
+  squashMergeCommitTitle: "PR_TITLE",
+  squashMergeCommitMessage: "BLANK",
+});
+```
+
+GitHub requires `squashMergeCommitTitle` whenever
+`squashMergeCommitMessage` is set, and accepts only these pairs:
+
+| `squashMergeCommitTitle` | `squashMergeCommitMessage` |
+| --- | --- |
+| `PR_TITLE` | `PR_BODY`, `COMMIT_MESSAGES`, or `BLANK` |
+| `COMMIT_OR_PR_TITLE` | `COMMIT_MESSAGES` |
+
+GitHub rejects any other pair, and the deploy fails with
+`UnprocessableEntity`. GitHub's default for
+a new repository is `COMMIT_OR_PR_TITLE` with `COMMIT_MESSAGES`.
 
 ## Topics
 
@@ -102,12 +132,11 @@ The `topics` list fully replaces whatever is on the repository —
 removing the prop on a later deploy clears them:
 
 ```typescript
-yield *
-  GitHub.Repository("sdk", {
-    owner: "my-org",
-    name: "sdk",
-    topics: ["typescript", "effect", "sdk"],
-  });
+yield* GitHub.Repository("sdk", {
+  owner: "my-org",
+  name: "sdk",
+  topics: ["typescript", "effect", "sdk"],
+});
 ```
 
 ## Seed the first commit
@@ -118,14 +147,13 @@ and a license. They are only honored on creation; changing them on a
 later deploy has no effect on an existing repository:
 
 ```typescript
-yield *
-  GitHub.Repository("service", {
-    owner: "my-org",
-    name: "service",
-    autoInit: true,
-    gitignoreTemplate: "Node",
-    licenseTemplate: "mit",
-  });
+yield* GitHub.Repository("service", {
+  owner: "my-org",
+  name: "service",
+  autoInit: true,
+  gitignoreTemplate: "Node",
+  licenseTemplate: "mit",
+});
 ```
 
 ## Rename, don't replace
@@ -137,12 +165,10 @@ preserved, and the numeric `repoId` stays the same:
 ```typescript
 // First deploy creates "api"; this later deploy (same logical ID)
 // renames it to "gateway".
-const repo =
-  yield *
-  GitHub.Repository("api", {
-    owner: "my-org",
-    name: "gateway",
-  });
+const repo = yield* GitHub.Repository("api", {
+  owner: "my-org",
+  name: "gateway",
+});
 ```
 
 Only changing `owner` triggers a replacement — a repository can't be
@@ -154,12 +180,11 @@ moved between owners by an update.
 `false` on a later deploy to un-archive:
 
 ```typescript
-yield *
-  GitHub.Repository("legacy", {
-    owner: "my-org",
-    name: "legacy-service",
-    archived: true,
-  });
+yield* GitHub.Repository("legacy", {
+  owner: "my-org",
+  name: "legacy-service",
+  archived: true,
+});
 ```
 
 ## Deleting a repository
@@ -171,11 +196,10 @@ actual deletion with `destroy()`:
 ```typescript
 import { destroy } from "alchemy/RemovalPolicy";
 
-yield *
-  GitHub.Repository("ephemeral", {
-    owner: "my-org",
-    name: "ephemeral-preview",
-  }).pipe(destroy());
+yield* GitHub.Repository("ephemeral", {
+  owner: "my-org",
+  name: "ephemeral-preview",
+}).pipe(destroy());
 ```
 
 The token needs the `delete_repo` scope for this (plain `repo` scope

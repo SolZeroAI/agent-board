@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/octane
      upstream: website/src/content/docs/hetzner/frontend/octane.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Octane
 
@@ -177,18 +177,14 @@ on the Service — `url` becomes `http://{domain}:3000`. Passing
 `domain` without `zone` fails.
 
 ```typescript
-const zone =
-  yield *
-  Hetzner.Zone("Dns", {
-    name: "example.com",
-  });
+const zone = yield* Hetzner.Zone("Dns", {
+  name: "example.com",
+});
 
-const site =
-  yield *
-  Hetzner.Website.Octane("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const site = yield* Hetzner.Website.Octane("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 See [Zones & records](/hetzner/networking/dns).

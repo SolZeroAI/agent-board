@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/frontend/vinext
      upstream: website/src/content/docs/cloudflare/frontend/vinext.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vinext
 
@@ -115,11 +115,9 @@ behavior. Apply `.pipe(Alchemy.remote())` to deploy the Website during developme
 ## Custom domains
 
 ```typescript
-const site =
-  yield *
-  Cloudflare.Website.Vinext("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Cloudflare.Website.Vinext("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Use a zone managed by your Cloudflare account; see

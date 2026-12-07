@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/apis/effect-rpc
      upstream: website/src/content/docs/apis/effect-rpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect RPC
 
@@ -48,13 +48,15 @@ export class Task extends Schema.Class<Task>("Task")({
   completed: Schema.Boolean,
 }) {}
 
-export class TaskNotFound extends Schema.TaggedClass<TaskNotFound>()("TaskNotFound", {
-  id: Schema.String,
-}) {}
+export class TaskNotFound extends Schema.TaggedClass<TaskNotFound>()(
+  "TaskNotFound",
+  { id: Schema.String },
+) {}
 
-export class CreateTaskFailed extends Schema.TaggedClass<CreateTaskFailed>()("CreateTaskFailed", {
-  message: Schema.String,
-}) {}
+export class CreateTaskFailed extends Schema.TaggedClass<CreateTaskFailed>()(
+  "CreateTaskFailed",
+  { message: Schema.String },
+) {}
 ```
 
 RPC errors are schema-backed tagged classes — the client receives
@@ -103,7 +105,9 @@ export const TaskRpcsLive = TaskRpcs.toLayer({
   // stubs — the per-cloud guides back these with real storage Bindings
   getTask: ({ id }) => Effect.fail(new TaskNotFound({ id })),
   createTask: ({ title }) =>
-    Effect.succeed(new Task({ id: crypto.randomUUID(), title, completed: false })),
+    Effect.succeed(
+      new Task({ id: crypto.randomUUID(), title, completed: false }),
+    ),
 });
 ```
 

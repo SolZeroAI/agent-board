@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/browser-rendering
      upstream: website/src/content/docs/cloudflare/compute/browser-rendering.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Browser rendering
 
@@ -33,7 +33,9 @@ export default Cloudflare.Worker(
 
     return {
       fetch: Effect.gen(function* () {
-        const markdown = yield* browser.markdown({ url: "https://example.com" }).pipe(Effect.orDie);
+        const markdown = yield* browser
+          .markdown({ url: "https://example.com" })
+          .pipe(Effect.orDie);
         return yield* HttpServerResponse.json({
           markdown: markdown.result,
         });
@@ -54,12 +56,10 @@ The other JSON quick actions follow the same shape. Pass a URL plus
 action-specific options and get the parsed result back:
 
 ```typescript
-const scrape =
-  yield *
-  browser.scrape({
-    url: "https://example.com",
-    elements: [{ selector: "h1" }],
-  });
+const scrape = yield* browser.scrape({
+  url: "https://example.com",
+  elements: [{ selector: "h1" }],
+});
 
 const heading = scrape.result[0]?.results[0]?.text;
 // "Example Domain"
@@ -77,8 +77,9 @@ extracts structured data from the page with an AI `prompt`.
 ```typescript
 import * as Stream from "effect/Stream";
 
-const chunks =
-  yield * browser.screenshot({ url: "https://example.com" }).pipe(Stream.runCollect, Effect.orDie);
+const chunks = yield* browser
+  .screenshot({ url: "https://example.com" })
+  .pipe(Stream.runCollect, Effect.orDie);
 ```
 
 `Stream.runCollect` drains the response into memory; for large PDFs

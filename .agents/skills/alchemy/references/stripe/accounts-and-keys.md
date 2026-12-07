@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/stripe/accounts-and-keys
      upstream: website/src/content/docs/stripe/accounts-and-keys.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Accounts and API keys
 
@@ -9,17 +9,17 @@
 A Stripe **account** holds your catalog, customers and payments. Every account has a **test mode**: a full copy with its own data and its own keys, where test cards succeed and no money moves. Which mode you're in is decided by the key you use.
 
 <Tree
-nodes={[
-{ id: "acct", label: "Acme", type: "Stripe account" },
-{ id: "test", label: "test mode", type: "test cards · no money moves", parent: "acct", dashed: true },
-{ id: "t1", label: "products, prices", type: "test data", parent: "test" },
-{ id: "t2", label: "webhooks", type: "test endpoints", parent: "test" },
-{ id: "live", label: "live mode", type: "real customers", parent: "acct" },
-{ id: "l1", label: "products, prices", type: "live data", parent: "live", tone: "accent" },
-{ id: "l2", label: "webhooks", type: "live endpoints", parent: "live", tone: "accent" },
-]}
-scopes={[{ on: "test", label: "sk_test_…" }, { on: "live", label: "sk_live_…" }]}
-caption="One account, two copies. The key you deploy with picks which one, and nothing created in test mode reaches live mode."
+  nodes={[
+    { id: "acct", label: "Acme", type: "Stripe account" },
+    { id: "test", label: "test mode", type: "test cards · no money moves", parent: "acct", dashed: true },
+    { id: "t1", label: "products, prices", type: "test data", parent: "test" },
+    { id: "t2", label: "webhooks", type: "test endpoints", parent: "test" },
+    { id: "live", label: "live mode", type: "real customers", parent: "acct" },
+    { id: "l1", label: "products, prices", type: "live data", parent: "live", tone: "accent" },
+    { id: "l2", label: "webhooks", type: "live endpoints", parent: "live", tone: "accent" },
+  ]}
+  scopes={[{ on: "test", label: "sk_test_…" }, { on: "live", label: "sk_live_…" }]}
+  caption="One account, two copies. The key you deploy with picks which one, and nothing created in test mode reaches live mode."
 />
 
 ## Deploy with a key in your profile
@@ -51,12 +51,10 @@ A secret key can do anything in the account. A **restricted key** can do only wh
 Each Stripe binding your runtime uses declares the permission it needs, and Alchemy records them on a `RestrictedApiKey` for that runtime. Stripe has no API to create restricted keys yet, so the key a runtime gets is your secret key, with its permissions on record. To give it a narrower key, create one in the dashboard and pass it in:
 
 ```typescript title="alchemy.run.ts"
-const key =
-  yield *
-  Stripe.RestrictedApiKey("ApiKey", {
-    value: Config.String("STRIPE_RESTRICTED_KEY"),
-    permissions: ["customers_read"],
-  });
+const key = yield* Stripe.RestrictedApiKey("ApiKey", {
+  value: Config.String("STRIPE_RESTRICTED_KEY"),
+  permissions: ["customers_read"],
+});
 ```
 
 ## In CI

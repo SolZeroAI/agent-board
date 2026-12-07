@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/networking/vpc
      upstream: website/src/content/docs/gcp/networking/vpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # VPC & private networking
 
@@ -17,16 +17,16 @@ give the service an interface on your VPC.
 A VPC **network** on Google Cloud is global: one network reaches every region. Its **subnets** are regional, each with its own address range, and **firewall rules** on the network decide which traffic between them is allowed. A Cloud Run service joins the network through an interface in one subnet.
 
 <Tree
-nodes={[
-{ id: "net", label: "Vpc", type: "VPC network · global" },
-{ id: "us", label: "Private", type: "subnet · us-central1 · 10.0.0.0/24", parent: "net", dashed: true },
-{ id: "eu", label: "Europe", type: "subnet · europe-west1 · 10.1.0.0/24", parent: "net", dashed: true },
-{ id: "nic", label: "Api's interface", type: "Direct VPC egress · 10.0.0.12", parent: "us", tone: "accent" },
-{ id: "redis", label: "Cache", type: "Memorystore · 10.0.0.3", parent: "us" },
-{ id: "vm", label: "worker-vm", type: "Compute Engine · 10.1.0.5", parent: "eu" },
-]}
-scopes={[{ on: "net", label: "firewall: allow 10.0.0.0/8" }]}
-caption="One network, a subnet in each region. The Api reaches the cache in its own subnet, and the VM in Europe over the same network, as the firewall allows."
+  nodes={[
+    { id: "net", label: "Vpc", type: "VPC network · global" },
+    { id: "us", label: "Private", type: "subnet · us-central1 · 10.0.0.0/24", parent: "net", dashed: true },
+    { id: "eu", label: "Europe", type: "subnet · europe-west1 · 10.1.0.0/24", parent: "net", dashed: true },
+    { id: "nic", label: "Api's interface", type: "Direct VPC egress · 10.0.0.12", parent: "us", tone: "accent" },
+    { id: "redis", label: "Cache", type: "Memorystore · 10.0.0.3", parent: "us" },
+    { id: "vm", label: "worker-vm", type: "Compute Engine · 10.1.0.5", parent: "eu" },
+  ]}
+  scopes={[{ on: "net", label: "firewall: allow 10.0.0.0/8" }]}
+  caption="One network, a subnet in each region. The Api reaches the cache in its own subnet, and the VM in Europe over the same network, as the firewall allows."
 />
 
 ## Direct VPC egress
@@ -98,12 +98,11 @@ networkInterfaces: [
 Allow traffic between your own ranges with a firewall rule:
 
 ```typescript
-yield *
-  GCP.Compute.Firewall("AllowInternal", {
-    network: network.networkName,
-    sourceRanges: ["10.0.0.0/8"],
-    allowed: [{ protocol: "tcp" }],
-  });
+yield* GCP.Compute.Firewall("AllowInternal", {
+  network: network.networkName,
+  sourceRanges: ["10.0.0.0/8"],
+  allowed: [{ protocol: "tcp" }],
+});
 ```
 
 ## Where next

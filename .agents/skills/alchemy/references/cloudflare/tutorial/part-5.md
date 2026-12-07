@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/tutorial/part-5
      upstream: website/src/content/docs/cloudflare/tutorial/part-5.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 5: CI/CD
 
@@ -104,7 +104,10 @@ import * as Redacted from "effect/Redacted";
 export default Alchemy.Stack(
   "github",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), GitHub.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      GitHub.providers(),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -407,7 +410,10 @@ import * as Redacted from "effect/Redacted";
 export default Alchemy.Stack(
   "github",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), GitHub.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      GitHub.providers(),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {

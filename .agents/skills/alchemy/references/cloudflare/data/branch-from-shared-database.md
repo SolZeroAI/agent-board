@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/branch-from-shared-database
      upstream: website/src/content/docs/cloudflare/data/branch-from-shared-database.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Branch from a shared database
 
@@ -131,12 +131,10 @@ a fresh branch per stage, off whichever project the conditional
 returned:
 
 ```typescript
-const branch =
-  yield *
-  Neon.Branch("app-branch", {
-    project,
-    migrations: schema,
-  });
+const branch = yield* Neon.Branch("app-branch", {
+  project,
+  migrations: schema,
+});
 ```
 
 Branches are copy-on-write and free, so each PR stage gets a fully
@@ -215,7 +213,7 @@ The PR stage has its own isolated branch, its own Hyperdrive, its
 own Worker — and it shares the project with `staging`.
 
 :::tip
-If you `alchemy deploy --stage pr-147` _before_ `staging` exists,
+If you `alchemy deploy --stage pr-147` *before* `staging` exists,
 plan fails with `InvalidReferenceError` because there's nothing
 under `{ stack, stage: "staging", id: "app-db" }` to read. Deploy
 `staging` first.

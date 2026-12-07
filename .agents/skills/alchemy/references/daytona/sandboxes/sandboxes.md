@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/sandboxes/sandboxes
      upstream: website/src/content/docs/daytona/sandboxes/sandboxes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sandboxes
 
@@ -11,20 +11,20 @@ A **sandbox** is an isolated Linux machine: its own filesystem, processes and ne
 ## A sandbox stops when idle and starts where it left off
 
 <StateMachine
-states={[
-{ id: "started", label: "started", type: "billed while it runs", col: 0, row: 0, start: true, tone: "accent" },
-{ id: "stopped", label: "stopped", type: "disk kept", col: 1, row: 0 },
-{ id: "archived", label: "archived", type: "slower to start", col: 2, row: 0 },
-{ id: "deleted", label: "deleted", col: 2, row: 1, end: true, tone: "danger" },
-]}
-transitions={[
-{ from: "started", to: "stopped", label: "autoStopInterval" },
-{ from: "stopped", to: "started", label: "start", bend: -0.6 },
-{ from: "stopped", to: "archived", label: "autoArchiveInterval" },
-{ from: "archived", to: "started", label: "start", bend: 0.3 },
-{ from: "stopped", to: "deleted", label: "autoDeleteInterval" },
-]}
-caption="autoStopInterval (15 minutes by default) stops an idle sandbox, autoArchiveInterval (7 days) archives a stopped one, and autoDeleteInterval, when you set it, deletes a stopped one. Starting a stopped or archived sandbox brings its files back."
+  states={[
+    { id: "started", label: "started", type: "billed while it runs", col: 0, row: 0, start: true, tone: "accent" },
+    { id: "stopped", label: "stopped", type: "disk kept", col: 1, row: 0 },
+    { id: "archived", label: "archived", type: "slower to start", col: 2, row: 0 },
+    { id: "deleted", label: "deleted", col: 2, row: 1, end: true, tone: "danger" },
+  ]}
+  transitions={[
+    { from: "started", to: "stopped", label: "autoStopInterval" },
+    { from: "stopped", to: "started", label: "start", bend: -0.6 },
+    { from: "stopped", to: "archived", label: "autoArchiveInterval" },
+    { from: "archived", to: "started", label: "start", bend: 0.3 },
+    { from: "stopped", to: "deleted", label: "autoDeleteInterval" },
+  ]}
+  caption="autoStopInterval (15 minutes by default) stops an idle sandbox, autoArchiveInterval (7 days) archives a stopped one, and autoDeleteInterval, when you set it, deletes a stopped one. Starting a stopped or archived sandbox brings its files back."
 />
 
 Set `autoStopInterval: 0` to keep a sandbox running, and `ttl` to delete it a fixed time after it was created, whatever its state. VM sandboxes (`linux-vm`, `windows`) can also pause, keeping their memory, with `autoPauseInterval`.
@@ -61,8 +61,8 @@ The Worker's key can create and delete sandboxes, nothing else. `create` takes D
 ## Pick the snapshot per call
 
 ```typescript
-const sandboxes = yield * Daytona.CreateSandbox();
-const python = yield * sandboxes.create({ snapshot: "daytonaio/sandbox:0.11.0" });
+const sandboxes = yield* Daytona.CreateSandbox();
+const python = yield* sandboxes.create({ snapshot: "daytonaio/sandbox:0.11.0" });
 ```
 
 Without a base, `create` uses the `snapshot` you pass, or Daytona's default.
@@ -70,8 +70,8 @@ Without a base, `create` uses the `snapshot` you pass, or Daytona's default.
 ## Find a sandbox by name or label
 
 ```typescript
-const mine = yield * sandboxes.get(`dev-${user}`);
-const lints = yield * sandboxes.list({ labels: { task: "lint" } });
+const mine = yield* sandboxes.get(`dev-${user}`);
+const lints = yield* sandboxes.list({ labels: { task: "lint" } });
 ```
 
 `get` returns `undefined` when there is no such sandbox. With a base, `list` only returns sandboxes created from it.
@@ -81,8 +81,8 @@ const lints = yield * sandboxes.list({ labels: { task: "lint" } });
 Objects created at run time are tagged with the stack, stage and binding, and are not deleted when the stack is destroyed. On a sandbox the tags are Daytona labels, `alchemy.stack`, `alchemy.stage` and `alchemy.id` (Daytona doesn't allow `::` in a label key), next to your own labels. List them by those labels to clean them up:
 
 ```typescript
-const leftover = yield * sandboxes.list({ labels: { "alchemy.stage": "pr-42" } });
-yield * Effect.forEach(leftover, (s) => sandboxes.delete(s.id));
+const leftover = yield* sandboxes.list({ labels: { "alchemy.stage": "pr-42" } });
+yield* Effect.forEach(leftover, (s) => sandboxes.delete(s.id));
 ```
 
 `daytona sandbox list` in the CLI shows the same labels.
@@ -106,9 +106,9 @@ Deploy starts it again if Daytona stopped or archived it. Set `state: "stopped"`
 ## Drive the dev box from a Worker
 
 ```typescript
-const devBox = yield * Daytona.ConnectSandbox(DevBox);
-yield * devBox.startSandbox();
-const test = yield * devBox.exec("git pull && pnpm test", { cwd: "/home/daytona/repo" });
+const devBox = yield* Daytona.ConnectSandbox(DevBox);
+yield* devBox.startSandbox();
+const test = yield* devBox.exec("git pull && pnpm test", { cwd: "/home/daytona/repo" });
 ```
 
 `ConnectSandbox` returns the same handle as `CreateSandbox`, for the sandbox you declared.
@@ -118,12 +118,7 @@ const test = yield * devBox.exec("git pull && pnpm test", { cwd: "/home/daytona/
 A sandbox gets its CPU, memory, disk and GPUs from its snapshot. Declare a second snapshot for a bigger sandbox:
 
 ```typescript title="src/Images.ts"
-export const Big = Daytona.Snapshot("Big", {
-  image: "node:22-bookworm-slim",
-  cpu: 4,
-  memory: 8,
-  disk: 10,
-});
+export const Big = Daytona.Snapshot("Big", { image: "node:22-bookworm-slim", cpu: 4, memory: 8, disk: 10 });
 ```
 
 ## Most settings change in place
@@ -135,8 +130,8 @@ To run a program you write in a declared sandbox, see [Programs in a sandbox](/d
 ## Fork a sandbox
 
 ```typescript
-const fork = yield * devBox.forkSandbox({ name: `pr-${number}` });
-const forks = yield * devBox.getSandboxForks();
+const fork = yield* devBox.forkSandbox({ name: `pr-${number}` });
+const forks = yield* devBox.getSandboxForks();
 ```
 
 A fork copies the sandbox's disk into a new sandbox.

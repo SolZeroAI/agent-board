@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/logs
      upstream: website/src/content/docs/cli/logs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # logs
 
@@ -22,16 +22,16 @@ Resources must be deployed and their provider must implement log fetching; if no
 
 ## Flags
 
-| Option                 | Description                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `--stage <name>`       | Stage to fetch logs from (defaults to `$ALCHEMY_STAGE` or `live_$USER`)                        |
-| `--resource, -r <ids>` | Comma-separated logical resource IDs to include, such as `Worker,Api`                          |
-| `--limit <n>`          | Number of log entries to fetch (default: 100)                                                  |
-| `--since <time>`       | Fetch logs since this time — a duration (`30m`, `1h`, `2d`; units `s`/`m`/`h`/`d`) or ISO date |
-| `--tail`, `-t`         | Continue streaming new log entries                                                             |
-| `--profile <name>`     | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                              |
-| `--env-file <path>`    | Load environment variables from a file                                                         |
-| `--config <path>`      | Stack file to read logs for (defaults to `alchemy.run.ts`)                                     |
+| Option              | Description                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `--stage <name>`    | Stage to fetch logs from (defaults to `$ALCHEMY_STAGE` or `live_$USER`)                        |
+| `--resource, -r <ids>`  | Comma-separated logical resource IDs to include, such as `Worker,Api`                          |
+| `--limit <n>`       | Number of log entries to fetch (default: 100)                                                  |
+| `--since <time>`    | Fetch logs since this time — a duration (`30m`, `1h`, `2d`; units `s`/`m`/`h`/`d`) or ISO date |
+| `--tail`, `-t`    | Continue streaming new log entries                                                             |
+| `--profile <name>`  | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                        |
+| `--env-file <path>` | Load environment variables from a file                                                         |
+| `--config <path>`   | Stack file to read logs for (defaults to `alchemy.run.ts`)                                     |
 
 ## Examples
 

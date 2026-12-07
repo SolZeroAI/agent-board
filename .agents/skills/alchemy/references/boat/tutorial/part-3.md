@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/tutorial/part-3
      upstream: website/src/content/docs/boat/tutorial/part-3.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 3: A Copy per User
 
@@ -46,7 +46,7 @@ Each user edits their own copy of the repository. `Golden` never changes, so the
 The sandbox stops after ten idle minutes and Boat saves its disk. `resume` on their next request brings it back with their files, for up to 14 days.
 
 <PackageManagers
-script={`{run} alchemy deploy
+  script={`{run} alchemy deploy
 curl -X PUT "$URL/users/ana/files/notes.md" -d 'hello'
 curl "$URL/users/ana/files/notes.md"`}
 />

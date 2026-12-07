@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/stripe/what-is-stripe
      upstream: website/src/content/docs/stripe/what-is-stripe.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Stripe?
 
@@ -11,26 +11,26 @@ Stripe takes payments for you. It holds what you sell, the **products** and thei
 Take one small SaaS: a Pro plan at $20 a month, sold through Stripe Checkout, with a webhook that records who's subscribed. Live mode and each sandbox in your account hold their own catalog, keys and webhooks. Your Worker starts a Checkout session for the Pro price with a restricted key, and Stripe sends the subscription back to its webhook endpoint as an event.
 
 <Tree
-nodes={[
-{ id: "account", label: "acme", type: "account", icon: "brand:stripe", areas: ["sandbox", "live"] },
-{ id: "sandbox", label: "dev", type: "sandbox", parent: "account", dashed: true, icon: "flask-conical", areas: ["sbProduct sbPrice"], phoneAreas: ["sbProduct sbPrice"], colGap: 3 },
-{ id: "sbProduct", label: "Pro", type: "product", parent: "sandbox", icon: "tag" },
-{ id: "sbPrice", label: "$20/mo", type: "price", parent: "sandbox", icon: "receipt" },
-{ id: "live", label: "Live mode", type: "real money", parent: "account", dashed: true, icon: "radio", areas: ["product price", "key hook"], phoneAreas: ["product price", "key hook"], colGap: 3 },
-{ id: "product", label: "Pro", type: "product", parent: "live", icon: "tag" },
-{ id: "price", label: "$20/mo", type: "price", parent: "live", icon: "receipt" },
-{ id: "key", label: "worker", type: "restricted key", parent: "live", icon: "key-round" },
-{ id: "hook", label: "/stripe/events", type: "webhook endpoint", parent: "live", icon: "webhook" },
-{ id: "worker", label: "your Worker", type: "outside Stripe", icon: "square-function" },
-]}
-areas={["account", "worker"]}
-links={[
-{ from: "sbProduct", to: "sbPrice", label: "price" },
-{ from: "product", to: "price", label: "price" },
-{ from: "worker", to: "key", label: "uses" },
-{ from: "hook", to: "worker", label: "events", dashed: true },
-]}
-caption="An account's live mode and each sandbox hold their own products, prices, keys and webhooks. Your app calls Stripe with a restricted key, and Stripe sends events to its webhook endpoint."
+  nodes={[
+    { id: "account", label: "acme", type: "account", icon: "brand:stripe", areas: ["sandbox", "live"] },
+    { id: "sandbox", label: "dev", type: "sandbox", parent: "account", dashed: true, icon: "flask-conical", areas: ["sbProduct sbPrice"], phoneAreas: ["sbProduct sbPrice"], colGap: 3 },
+    { id: "sbProduct", label: "Pro", type: "product", parent: "sandbox", icon: "tag" },
+    { id: "sbPrice", label: "$20/mo", type: "price", parent: "sandbox", icon: "receipt" },
+    { id: "live", label: "Live mode", type: "real money", parent: "account", dashed: true, icon: "radio", areas: ["product price", "key hook"], phoneAreas: ["product price", "key hook"], colGap: 3 },
+    { id: "product", label: "Pro", type: "product", parent: "live", icon: "tag" },
+    { id: "price", label: "$20/mo", type: "price", parent: "live", icon: "receipt" },
+    { id: "key", label: "worker", type: "restricted key", parent: "live", icon: "key-round" },
+    { id: "hook", label: "/stripe/events", type: "webhook endpoint", parent: "live", icon: "webhook" },
+    { id: "worker", label: "your Worker", type: "outside Stripe", icon: "square-function" },
+  ]}
+  areas={["account", "worker"]}
+  links={[
+    { from: "sbProduct", to: "sbPrice", label: "price" },
+    { from: "product", to: "price", label: "price" },
+    { from: "worker", to: "key", label: "uses" },
+    { from: "hook", to: "worker", label: "events", dashed: true },
+  ]}
+  caption="An account's live mode and each sandbox hold their own products, prices, keys and webhooks. Your app calls Stripe with a restricted key, and Stripe sends events to its webhook endpoint."
 />
 
 ## Accounts and test mode
@@ -48,18 +48,18 @@ Alchemy deploys with the key in your profile. See [Setup](/stripe/setup).
 A **product** is something you sell: "Pro". A **price** is how you charge for it: $20 a month, or $200 a year. One product has many prices, and a price can't change once customers use it: you create a new one and stop offering the old.
 
 ```typescript title="src/api.ts"
-const product = yield * Stripe.Product("Pro", { name: "Pro" });
-const price =
-  yield *
-  Stripe.Price("ProMonthly", {
-    product,
-    currency: "usd",
-    unitAmount: 2000,
-    recurring: { interval: "month" },
-  });
+const product = yield* Stripe.Product("Pro", { name: "Pro" });
+const price = yield* Stripe.Price("ProMonthly", {
+  product,
+  currency: "usd",
+  unitAmount: 2000,
+  recurring: { interval: "month" },
+});
 ```
 
 Declared like this, your catalog is reviewed in pull requests and is the same in every stage.
+
+A price can also be tiered per seat, sold in packs, chosen by the customer, or carry an amount in several currencies. See [Price your product](/stripe/guides/pricing).
 
 ## Customers
 
@@ -77,17 +77,18 @@ A **subscription** charges a customer on a schedule until it's cancelled. Stripe
 
 Stripe tells your app what happened by sending **events** to a **webhook endpoint**: a subscription created, an invoice paid, a payment failed. Each request is signed, so your app can tell it came from Stripe. Treat events as the source of truth for what a customer has paid for.
 
+An **event destination** is the newer kind of endpoint. It can deliver to a URL, or straight to Amazon EventBridge or Azure Event Grid, and it's the only way to receive **thin events**: small notifications that carry an event's id, which your app fetches in full.
+
 In Alchemy, one call creates the endpoint and hands your handler each event, typed:
 
 ```typescript title="src/api.ts"
-yield *
-  Stripe.consumeEvents(
-    "Events",
-    { events: [Stripe.CustomerSubscriptionCreated] },
-    Effect.fn(function* (event) {
-      yield* Effect.log(`${event.object.customer} subscribed`);
-    }),
-  );
+yield* Stripe.consumeEvents(
+  "Events",
+  { events: [Stripe.CustomerSubscriptionCreated] },
+  Effect.fn(function* (event) {
+    yield* Effect.log(`${event.object.customer} subscribed`);
+  }),
+);
 ```
 
 See [React to Stripe events](/stripe/guides/webhooks).
@@ -102,6 +103,6 @@ See [Onboard merchants with Connect](/stripe/guides/connect).
 
 Each of these concepts is something your Stack or your Worker declares.
 
-Your profile's key picks the account and mode, and `Stripe.providers()` deploys into it. Products, prices, coupons, webhook endpoints and the Billing Portal's configuration are resources, created and updated on deploy, and archived where Stripe won't delete them. Each call your Worker makes, like `Stripe.CreateCheckoutSession()`, is a binding: it adds exactly that permission to a restricted key the Worker holds, so the Worker never sees your secret key.
+Your profile's key picks the account and mode, and `Stripe.providers()` deploys into it. Products, prices, coupons, webhook endpoints and the Billing Portal's configuration are resources, created and updated on deploy, and archived where Stripe won't delete them. Account settings like tax and the payout schedule are resources too: destroy puts back what they were before. Each call your Worker makes, like `Stripe.CreateCheckoutSession()`, is a binding: it adds exactly that permission to a restricted key the Worker holds, so the Worker never sees your secret key.
 
 Next, build one: [Sell a subscription](/stripe/guides/subscriptions) walks through a complete app.

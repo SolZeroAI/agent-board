@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/provider
      upstream: website/src/content/docs/infrastructure-as-code/provider.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Providers
 
@@ -198,7 +198,7 @@ read: Effect.fn(function* ({ id, olds, output }) {
   The engine silently adopts: it persists the attributes as the
   initial `created` state and lets ordinary `diff` decide whether
   the next deploy is a noop or update.
-- **`Unowned(attributes)`** — the resource exists but we _don't_
+- **`Unowned(attributes)`** — the resource exists but we *don't*
   own it. By default the engine fails with `OwnedBySomeoneElse`
   so you don't accidentally clobber a production resource.
   Re-running with `--adopt` (or scoping the effect with

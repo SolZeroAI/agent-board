@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/what-is-daytona
      upstream: website/src/content/docs/daytona/what-is-daytona.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Daytona?
 
@@ -11,23 +11,23 @@ Everything in Daytona belongs to an organization, and you reach it only through 
 Take one small app: a Worker gives each user a sandbox, booted from the `Base` snapshot, with that user's volume as their home.
 
 <Tree
-nodes={[
-{
-id: "org", label: "acme", type: "organization", icon: "brand:daytona", colGap: 3,
-areas: ["base region home"],
-},
-{ id: "base", label: "Base", type: "snapshot", parent: "org", icon: "camera" },
-{ id: "region", label: "us", type: "region", parent: "org", dashed: true, icon: "map-pin", areas: ["sam", "ana"], phoneAreas: ["sam ana"] },
-{ id: "sam", label: "user-sam", type: "sandbox", parent: "region", tone: "accent", icon: "box" },
-{ id: "ana", label: "user-ana", type: "sandbox", parent: "region", icon: "box" },
-{ id: "home", label: "home-sam", type: "volume", parent: "org", icon: "hard-drive" },
-]}
-links={[
-{ from: "base", to: "sam", label: "from" },
-{ from: "base", to: "ana", label: "from" },
-{ from: "sam", to: "home", label: "mounts" },
-]}
-caption="The organization holds its snapshots and volumes, and runs its sandboxes in a region. Each sandbox starts from a snapshot and can mount a volume. A Worker outside Daytona creates and drives the sandboxes through Daytona's API with its own key."
+  nodes={[
+    {
+      id: "org", label: "acme", type: "organization", icon: "brand:daytona", colGap: 3,
+      areas: ["base region home"],
+    },
+    { id: "base", label: "Base", type: "snapshot", parent: "org", icon: "camera" },
+    { id: "region", label: "us", type: "region", parent: "org", dashed: true, icon: "map-pin", areas: ["sam", "ana"], phoneAreas: ["sam ana"] },
+    { id: "sam", label: "user-sam", type: "sandbox", parent: "region", tone: "accent", icon: "box" },
+    { id: "ana", label: "user-ana", type: "sandbox", parent: "region", icon: "box" },
+    { id: "home", label: "home-sam", type: "volume", parent: "org", icon: "hard-drive" },
+  ]}
+  links={[
+    { from: "base", to: "sam", label: "from" },
+    { from: "base", to: "ana", label: "from" },
+    { from: "sam", to: "home", label: "mounts" },
+  ]}
+  caption="The organization holds its snapshots and volumes, and runs its sandboxes in a region. Each sandbox starts from a snapshot and can mount a volume. A Worker outside Daytona creates and drives the sandboxes through Daytona's API with its own key."
 />
 
 ## Organizations: the boundary around everything
@@ -47,7 +47,7 @@ Every call to Daytona carries an **API key**. A key belongs to one organization 
 Each binding creates a key of its own for its Worker or Lambda, with only the permissions its calls need:
 
 ```typescript
-const sandboxes = yield * Daytona.CreateSandbox(Base);
+const sandboxes = yield* Daytona.CreateSandbox(Base);
 ```
 
 See [Organizations and API keys](/daytona/organizations-and-keys).
@@ -67,12 +67,7 @@ See [Regions and runners](/daytona/sandboxes/runners).
 A **snapshot** is the image a sandbox boots from, plus its size: CPU, memory, disk and GPUs. Daytona builds it from an image, a Dockerfile, or another snapshot with commands run in it.
 
 ```typescript title="src/Images.ts"
-export const Base = Daytona.Snapshot("Base", {
-  image: "node:22-bookworm-slim",
-  cpu: 1,
-  memory: 1,
-  disk: 3,
-});
+export const Base = Daytona.Snapshot("Base", { image: "node:22-bookworm-slim", cpu: 1, memory: 1, disk: 3 });
 ```
 
 See [Snapshots](/daytona/sandboxes/snapshots).
@@ -82,20 +77,20 @@ See [Snapshots](/daytona/sandboxes/snapshots).
 A **sandbox** moves through four states, and its disk survives all but the last:
 
 <StateMachine
-states={[
-{ id: "started", label: "started", type: "billed while it runs", col: 0, row: 0, start: true, tone: "accent" },
-{ id: "stopped", label: "stopped", type: "disk kept", col: 1, row: 0 },
-{ id: "archived", label: "archived", type: "slower to start", col: 2, row: 0 },
-{ id: "deleted", label: "deleted", col: 2, row: 1, end: true, tone: "danger" },
-]}
-transitions={[
-{ from: "started", to: "stopped", label: "idle 15 min" },
-{ from: "stopped", to: "started", label: "start", bend: -0.6 },
-{ from: "stopped", to: "archived", label: "stopped 7 days" },
-{ from: "archived", to: "started", label: "start", bend: 0.3 },
-{ from: "stopped", to: "deleted", label: "autoDeleteInterval" },
-]}
-caption="A sandbox stops after 15 idle minutes and keeps its disk. After 7 days stopped it is archived, and it can be deleted after a stop if you set autoDeleteInterval. A stopped or archived sandbox starts again with its files."
+  states={[
+    { id: "started", label: "started", type: "billed while it runs", col: 0, row: 0, start: true, tone: "accent" },
+    { id: "stopped", label: "stopped", type: "disk kept", col: 1, row: 0 },
+    { id: "archived", label: "archived", type: "slower to start", col: 2, row: 0 },
+    { id: "deleted", label: "deleted", col: 2, row: 1, end: true, tone: "danger" },
+  ]}
+  transitions={[
+    { from: "started", to: "stopped", label: "idle 15 min" },
+    { from: "stopped", to: "started", label: "start", bend: -0.6 },
+    { from: "stopped", to: "archived", label: "stopped 7 days" },
+    { from: "archived", to: "started", label: "start", bend: 0.3 },
+    { from: "stopped", to: "deleted", label: "autoDeleteInterval" },
+  ]}
+  caption="A sandbox stops after 15 idle minutes and keeps its disk. After 7 days stopped it is archived, and it can be deleted after a stop if you set autoDeleteInterval. A stopped or archived sandbox starts again with its files."
 />
 
 Create sandboxes per request or per user from a Worker, or declare a long-lived one in your Stack. See [Sandboxes](/daytona/sandboxes/sandboxes).
@@ -105,7 +100,7 @@ Create sandboxes per request or per user from a Worker, or declare a long-lived 
 The **toolbox** is the API inside every sandbox. Alchemy hands you a sandbox as a handle with all of it:
 
 ```typescript
-const result = yield * sandbox.exec("npm test", { cwd: "/home/daytona/repo" });
+const result = yield* sandbox.exec("npm test", { cwd: "/home/daytona/repo" });
 ```
 
 See [Toolbox](/daytona/sandboxes/toolbox).
@@ -115,8 +110,8 @@ See [Toolbox](/daytona/sandboxes/toolbox).
 A **preview URL** reaches a port inside a sandbox from outside, through Daytona's proxy. It needs the sandbox's preview token unless the sandbox is `public`. A port's `fetch` sends the token for you:
 
 ```typescript
-const port = yield * sandbox.getTcpPort(3000);
-const res = yield * port.fetch(HttpClientRequest.get("/health"));
+const port = yield* sandbox.getTcpPort(3000);
+const res = yield* port.fetch(HttpClientRequest.get("/health"));
 ```
 
 See [Network and previews](/daytona/networking/network).
@@ -136,10 +131,7 @@ See [Volumes](/daytona/sandboxes/volumes).
 Daytona controls what a sandbox can reach, outside the sandbox. Your organization's tier sets the default: below Tier 3, sandboxes reach only an allowlist of essential services, such as package registries, GitHub and AI APIs. On top of that, a sandbox can allow only some domains or ranges, or no network at all:
 
 ```typescript
-export const DevBox = Daytona.Sandbox("DevBox", {
-  snapshot: Base,
-  domainAllowList: ["github.com"],
-});
+export const DevBox = Daytona.Sandbox("DevBox", { snapshot: Base, domainAllowList: ["github.com"] });
 ```
 
 See [Network and previews](/daytona/networking/network).

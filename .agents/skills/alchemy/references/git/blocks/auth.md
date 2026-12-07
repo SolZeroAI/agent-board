@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/auth
      upstream: website/src/content/docs/git/blocks/auth.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Authentication and authorization
 
@@ -12,12 +12,14 @@ runs over HTTP, so native Effect API middleware also applies to push and fetch.
 ## Provide the request's user
 
 ```typescript
-class Authentication extends HttpApiMiddleware.Service<Authentication, { provides: CurrentUser }>()(
-  "app/Authentication",
-  { error: Unauthorized },
-) {}
+class Authentication extends HttpApiMiddleware.Service<
+  Authentication,
+  { provides: CurrentUser }
+>()("app/Authentication", { error: Unauthorized }) {}
 
-class AppApi extends HttpApi.make("app").addHttpApi(Git.Api).middleware(Authentication) {}
+class AppApi extends HttpApi.make("app")
+  .addHttpApi(Git.Api)
+  .middleware(Authentication) {}
 ```
 
 Supply `Authentication` with an ordinary layer. Its implementation resolves a
@@ -36,10 +38,10 @@ Middleware can authorize repository access before reading a pack. Once the
 handler decodes ref commands, call application policy functions. After preparing
 a push, validate its staged objects. Only then commit.
 
-| Boundary                | Application decision                           |
-| ----------------------- | ---------------------------------------------- |
-| Before decoding         | May this caller read or write this repository? |
-| After decoding commands | May these refs be created, moved, or deleted?  |
+| Boundary | Application decision |
+| --- | --- |
+| Before decoding | May this caller read or write this repository? |
+| After decoding commands | May these refs be created, moved, or deleted? |
 | After preparing objects | Are the incoming commits and files acceptable? |
 
 Policies can use typed errors and services. They are ordinary Effects, split into

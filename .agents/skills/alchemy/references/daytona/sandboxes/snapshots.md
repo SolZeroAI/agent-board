@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/sandboxes/snapshots
      upstream: website/src/content/docs/daytona/sandboxes/snapshots.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Snapshots
 
@@ -13,22 +13,22 @@ A **snapshot** is the image a sandbox boots from, with the size every sandbox fr
 Daytona makes a snapshot from an image, from a Dockerfile, or from another snapshot with commands run in it. That last one is how you get a **warm base**: a snapshot with a repository already cloned and its dependencies installed, so sandboxes start ready to work.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "build", label: "sandbox from Base" },
-{ id: "warm", label: "Warm" },
-{ id: "users", label: "sandboxes" },
-]}
-bars={[
-{ lane: "build", start: 0, end: 2, label: "git clone" },
-{ lane: "build", start: 2.1, end: 4.6, label: "pnpm install" },
-{ lane: "build", start: 4.7, end: 6.3, label: "capture", tone: "warn" },
-{ lane: "warm", start: 6.4, end: 10, label: "snapshot Warm" },
-{ lane: "users", start: 6.8, end: 9.2, label: "ready at boot" },
-{ lane: "users", start: 7.6, end: 10, label: "ready at boot" },
-]}
-marks={[{ at: 0, label: "deploy" }]}
-caption="Deploy starts a sandbox from Base, runs the commands, captures its disk as Warm and deletes the sandbox. Every sandbox created from Warm starts with the repository cloned and installed."
+  end={10}
+  lanes={[
+    { id: "build", label: "sandbox from Base" },
+    { id: "warm", label: "Warm" },
+    { id: "users", label: "sandboxes" },
+  ]}
+  bars={[
+    { lane: "build", start: 0, end: 2, label: "git clone" },
+    { lane: "build", start: 2.1, end: 4.6, label: "pnpm install" },
+    { lane: "build", start: 4.7, end: 6.3, label: "capture", tone: "warn" },
+    { lane: "warm", start: 6.4, end: 10, label: "snapshot Warm" },
+    { lane: "users", start: 6.8, end: 9.2, label: "ready at boot" },
+    { lane: "users", start: 7.6, end: 10, label: "ready at boot" },
+  ]}
+  marks={[{ at: 0, label: "deploy" }]}
+  caption="Deploy starts a sandbox from Base, runs the commands, captures its disk as Warm and deletes the sandbox. Every sandbox created from Warm starts with the repository cloned and installed."
 />
 
 ## Pull an image
@@ -130,18 +130,17 @@ Daytona keeps four started sandboxes of `Warm` ready and hands one out on each c
 
 ```typescript
 // construction
-const images = yield * Daytona.CreateSnapshot({ prefix: "repo-" });
-const warm = yield * Warm;
+const images = yield* Daytona.CreateSnapshot({ prefix: "repo-" });
+const warm = yield* Warm;
 // per request
 const name = `repo-${owner}-${repo}`;
 const base =
-  yield * images.get(name) ??
-  yield *
-    images.create({
-      name,
-      from: warm.name,
-      run: [`git clone https://github.com/${owner}/${repo} /home/daytona/repo`],
-    });
+  (yield* images.get(name)) ??
+  (yield* images.create({
+    name,
+    from: warm.name,
+    run: [`git clone https://github.com/${owner}/${repo} /home/daytona/repo`],
+  }));
 ```
 
 `CreateSnapshot` builds a base per repository the first time a user needs one. Snapshots have only a name, so `prefix` is how you find the ones it built; they are not deleted when the stack is destroyed.
@@ -149,7 +148,7 @@ const base =
 ## Snapshot a running sandbox
 
 ```typescript
-yield * sandbox.createSandboxSnapshot({ name: `checkpoint-${task}` });
+yield* sandbox.createSandboxSnapshot({ name: `checkpoint-${task}` });
 ```
 
 ## Unused snapshots are deactivated
@@ -157,5 +156,5 @@ yield * sandbox.createSandboxSnapshot({ name: `checkpoint-${task}` });
 Daytona deactivates a snapshot nobody used for two weeks. Deploy reactivates it; at runtime, activate it before you create from it:
 
 ```typescript
-yield * images.activate(name);
+yield* images.activate(name);
 ```

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/rivetkit
      upstream: website/src/content/docs/rivet/rivetkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # RivetKit Actors
 
@@ -71,7 +71,7 @@ Any pool on any cloud works. A pool given a RivetKit program and another Durable
 Callers use RivetKit's client, as [Rivet's docs](https://rivet.dev/docs/actors/) describe. The Durable Object's attributes give them what to connect with: the control plane's `endpoint`, the `namespace`, the `pool` and the admin `token`.
 
 ```typescript title="alchemy.run.ts"
-const counter = yield * Counter;
+const counter = yield* Counter;
 return { endpoint: counter.endpoint, namespace: counter.namespace, pool: counter.pool };
 ```
 

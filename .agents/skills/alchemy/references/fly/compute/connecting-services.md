@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/compute/connecting-services
      upstream: website/src/content/docs/fly/compute/connecting-services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connect Services
 
@@ -14,18 +14,18 @@ Fly's private network to `Users`'s `privateUrl`.
 Two things decide who can call a Service. The first is the **network**. Every App in the organization joins Fly's default private network unless told otherwise. Set `network: yield* Fly.stackNetwork` on each Service to put a stack's Services on a network of their own, unique to the stack and stage, which Apps on any other network can't resolve. The second is the **binding**. Fly signs every private request with the calling App's name, and a Service answers method calls only from the Apps that bind it.
 
 <Tree
-nodes={[
-{ id: "net", label: "my-app-prod", type: "stack network · private", areas: ["gw orders", "gw users"], phoneAreas: ["gw gw", "orders users"], colGap: 3 },
-{ id: "gw", label: "Gateway", type: "public · gateway.fly.dev", parent: "net", tone: "accent" },
-{ id: "orders", label: "Orders", type: "private · Flycast", parent: "net" },
-{ id: "users", label: "Users", type: "private · Flycast", parent: "net" },
-]}
-links={[
-{ from: "gw", to: "orders", label: "binds" },
-{ from: "gw", to: "users", label: "binds" },
-{ from: "orders", to: "users", label: "binds" },
-]}
-caption="All three Services sit on the stack's own network. Only the Gateway has a public address, and a Service can call another's methods only if it binds it."
+  nodes={[
+    { id: "net", label: "my-app-prod", type: "stack network · private", areas: ["gw orders", "gw users"], phoneAreas: ["gw gw", "orders users"], colGap: 3 },
+    { id: "gw", label: "Gateway", type: "public · gateway.fly.dev", parent: "net", tone: "accent" },
+    { id: "orders", label: "Orders", type: "private · Flycast", parent: "net" },
+    { id: "users", label: "Users", type: "private · Flycast", parent: "net" },
+  ]}
+  links={[
+    { from: "gw", to: "orders", label: "binds" },
+    { from: "gw", to: "users", label: "binds" },
+    { from: "orders", to: "users", label: "binds" },
+  ]}
+  caption="All three Services sit on the stack's own network. Only the Gateway has a public address, and a Service can call another's methods only if it binds it."
 />
 
 Take the
@@ -314,10 +314,10 @@ decide it.
 
 ## Public `url` and private `privateUrl`
 
-| Service   | `url`                           | `privateUrl`                        |
-| --------- | ------------------------------- | ----------------------------------- |
-| `Users`   | `undefined`                     | `http://{users-app}.flycast`        |
-| `Orders`  | `undefined`                     | `http://{orders-app}.flycast`       |
+| Service   | `url`                           | `privateUrl`                       |
+| --------- | ------------------------------- | ---------------------------------- |
+| `Users`   | `undefined`                     | `http://{users-app}.flycast`       |
+| `Orders`  | `undefined`                     | `http://{orders-app}.flycast`      |
 | `Gateway` | `https://{gateway-app}.fly.dev` | `http://{gateway-app}.flycast:7780` |
 
 `url` is the internet endpoint and is set only for a public Service.
@@ -375,9 +375,9 @@ handler. A relative URL resolves against the Service's `privateUrl`:
 ```typescript
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
-const users = yield * Fly.bindService(Users);
-const response = yield * users.fetch(HttpClientRequest.get("/hello"));
-const text = yield * response.text;
+const users = yield* Fly.bindService(Users);
+const response = yield* users.fetch(HttpClientRequest.get("/hello"));
+const text = yield* response.text;
 ```
 
 Use it for a Service that serves HTTP routes, such as a framework
@@ -414,8 +414,8 @@ services: [
 Then bind it from the caller:
 
 ```typescript
-const admin = yield * Fly.bindEndpoint(Users, { port: 9000 });
-const stats = yield * admin.client.get("/stats");
+const admin = yield* Fly.bindEndpoint(Users, { port: 9000 });
+const stats = yield* admin.client.get("/stats");
 ```
 
 `admin.client` is an `HttpClient` whose relative URLs go to
@@ -484,11 +484,11 @@ Service placed in a shared App with `app` cannot.
 
 ## Errors
 
-| Error                      | When                                                                                                  | Fix                                                                 |
-| -------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Fly.ServiceUnreachable`   | The caller and the bound Service are on different networks. Fails before the caller's App is created. | Give both the same `network`, usually `Fly.stackNetwork`.           |
-| `Fly.ServiceNotBindable`   | The bound Service publishes no ports (`services: []`), so it has no private address.                  | Publish a port, or stop binding it.                                 |
-| `Fly.EndpointNotPublished` | `Fly.bindEndpoint` names a port the Service does not publish.                                         | Add the port to the Service's `services`, or bind a published port. |
+| Error                       | When                                                                                      | Fix                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Fly.ServiceUnreachable`    | The caller and the bound Service are on different networks. Fails before the caller's App is created. | Give both the same `network`, usually `Fly.stackNetwork`.         |
+| `Fly.ServiceNotBindable`    | The bound Service publishes no ports (`services: []`), so it has no private address.      | Publish a port, or stop binding it.                                  |
+| `Fly.EndpointNotPublished`  | `Fly.bindEndpoint` names a port the Service does not publish.                             | Add the port to the Service's `services`, or bind a published port. |
 
 ## Where next
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/vinext
      upstream: website/src/content/docs/prisma/frontend/vinext.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vinext
 
@@ -113,11 +113,9 @@ Website to Compute during development.
 ## Custom domains
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Vinext("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.Vinext("Web", {
+  domain: "app.example.com",
+});
 ```
 
 Configure the returned DNS records

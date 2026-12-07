@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/databases/sqlite
      upstream: website/src/content/docs/better-auth/databases/sqlite.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SQLite
 
@@ -37,14 +37,12 @@ const program = Effect.gen(function* () {
   yield* Effect.gen(function* () {
     const connect = yield* database.migrate!.connect;
     const raw = yield* connect;
-    const migrations = yield* Effect.tryPromise(() =>
-      getMigrations({
-        basePath: "/api/auth",
-        emailAndPassword: { enabled: true },
-        database: raw,
-        secret: Redacted.value(secret),
-      }),
-    );
+    const migrations = yield* Effect.tryPromise(() => getMigrations({
+      basePath: "/api/auth",
+      emailAndPassword: { enabled: true },
+      database: raw,
+      secret: Redacted.value(secret),
+    }));
     yield* Effect.tryPromise(() => migrations.runMigrations());
   }).pipe(Effect.scoped);
 

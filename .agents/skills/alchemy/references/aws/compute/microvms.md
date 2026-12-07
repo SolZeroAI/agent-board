@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/microvms
      upstream: website/src/content/docs/aws/compute/microvms.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Lambda MicroVMs
 
@@ -45,7 +45,9 @@ export class Sandbox extends AWS.Lambda.MicrovmImage<
 >()("Sandbox") {}
 
 export default Sandbox.make(
-  BuildRole.pipe(Effect.map((buildRole) => ({ main: import.meta.filename, buildRole }))),
+  BuildRole.pipe(
+    Effect.map((buildRole) => ({ main: import.meta.filename, buildRole })),
+  ),
   Effect.gen(function* () {
     return {
       // typed RPC method — reached with `connectMicrovm`
@@ -103,7 +105,9 @@ export default class Api extends AWS.Lambda.Function<Api>()(
           // wait until the MicroVM is RUNNING before connecting
           yield* getMicrovm({ microvmIdentifier: vm.microvmId }).pipe(
             Effect.flatMap((m) =>
-              m.state === "RUNNING" ? Effect.void : Effect.fail(new Error(`microvm ${m.state}`)),
+              m.state === "RUNNING"
+                ? Effect.void
+                : Effect.fail(new Error(`microvm ${m.state}`)),
             ),
             Effect.retry({ schedule: Schedule.spaced("2 seconds"), times: 30 }),
           );
@@ -121,7 +125,9 @@ export default class Api extends AWS.Lambda.Function<Api>()(
         }).pipe(
           // terminate on success OR failure — never leak a running MicroVM
           Effect.ensuring(
-            terminateMicrovm({ microvmIdentifier: vm.microvmId }).pipe(Effect.ignore),
+            terminateMicrovm({ microvmIdentifier: vm.microvmId }).pipe(
+              Effect.ignore,
+            ),
           ),
           // the in-VM endpoint calls need an HttpClient for this scope
           Effect.provide(FetchHttpClient.layer),
@@ -157,13 +163,11 @@ hostname like `<id>.lambda-microvm.<region>.on.aws`). Authenticate with the
 same token via `microvmAuthHeaders`:
 
 ```typescript
-const client = yield * HttpClient.HttpClient;
-const res =
-  yield *
-  client.get(`https://${vm.endpoint}/echo?message=hi`, {
-    headers: AWS.Lambda.microvmAuthHeaders(authToken),
-  });
-const body = yield * res.json; // { message: "hi" }
+const client = yield* HttpClient.HttpClient;
+const res = yield* client.get(`https://${vm.endpoint}/echo?message=hi`, {
+  headers: AWS.Lambda.microvmAuthHeaders(authToken),
+});
+const body = yield* res.json; // { message: "hi" }
 ```
 
 Both surfaces coexist on one image: the RPC stub for typed calls from your own

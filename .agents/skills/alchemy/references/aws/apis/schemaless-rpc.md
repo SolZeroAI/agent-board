@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/apis/schemaless-rpc
      upstream: website/src/content/docs/aws/apis/schemaless-rpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Schemaless RPC
 
@@ -50,37 +50,34 @@ to `fetch` for everything else, so the same image answers both call surfaces.
 
 ```typescript
 // orchestrator.ts — the Lambda binds the instance operations to the image
-const runMicrovm = yield * AWS.Lambda.RunMicrovm(Sandbox);
-const getMicrovm = yield * AWS.Lambda.GetMicrovm(Sandbox);
-const createAuthToken = yield * AWS.Lambda.CreateAuthToken(Sandbox);
-const terminateMicrovm = yield * AWS.Lambda.TerminateMicrovm(Sandbox);
+const runMicrovm = yield* AWS.Lambda.RunMicrovm(Sandbox);
+const getMicrovm = yield* AWS.Lambda.GetMicrovm(Sandbox);
+const createAuthToken = yield* AWS.Lambda.CreateAuthToken(Sandbox);
+const terminateMicrovm = yield* AWS.Lambda.TerminateMicrovm(Sandbox);
 
 // ...inside a handler: run, wait for RUNNING, mint a token
-const vm =
-  yield *
-  runMicrovm({
-    idlePolicy: {
-      maxIdleDurationSeconds: 900,
-      suspendedDurationSeconds: 300,
-      autoResumeEnabled: true,
-    },
-  });
+const vm = yield* runMicrovm({
+  idlePolicy: {
+    maxIdleDurationSeconds: 900,
+    suspendedDurationSeconds: 300,
+    autoResumeEnabled: true,
+  },
+});
 
-yield *
-  getMicrovm({ microvmIdentifier: vm.microvmId }).pipe(
-    Effect.flatMap((m) =>
-      m.state === "RUNNING" ? Effect.void : Effect.fail(new Error(`microvm ${m.state}`)),
-    ),
-    Effect.retry({ schedule: Schedule.spaced("2 seconds"), times: 30 }),
-  );
+yield* getMicrovm({ microvmIdentifier: vm.microvmId }).pipe(
+  Effect.flatMap((m) =>
+    m.state === "RUNNING"
+      ? Effect.void
+      : Effect.fail(new Error(`microvm ${m.state}`)),
+  ),
+  Effect.retry({ schedule: Schedule.spaced("2 seconds"), times: 30 }),
+);
 
-const { authToken } =
-  yield *
-  createAuthToken({
-    microvmIdentifier: vm.microvmId,
-    expirationInMinutes: 5,
-    allowedPorts: [{ port: 8080 }],
-  });
+const { authToken } = yield* createAuthToken({
+  microvmIdentifier: vm.microvmId,
+  expirationInMinutes: 5,
+  allowedPorts: [{ port: 8080 }],
+});
 ```
 
 Unlike a service binding, a MicroVM has a lifecycle: the Lambda binds the
@@ -95,20 +92,16 @@ list, the raw `fetch` route via `microvmAuthHeaders` — is in
 ## Connect and call
 
 ```typescript
-const sandbox =
-  yield *
-  AWS.Lambda.connectMicrovm(Sandbox, {
-    endpoint: vm.endpoint,
-    authToken,
-  });
-const reply =
-  yield *
-  sandbox.hello(message).pipe(
-    Effect.retry({
-      schedule: Schedule.exponential("500 millis"),
-      times: 8,
-    }),
-  );
+const sandbox = yield* AWS.Lambda.connectMicrovm(Sandbox, {
+  endpoint: vm.endpoint,
+  authToken,
+});
+const reply = yield* sandbox.hello(message).pipe(
+  Effect.retry({
+    schedule: Schedule.exponential("500 millis"),
+    times: 8,
+  }),
+);
 // reply === `hello, ${message}!`
 ```
 

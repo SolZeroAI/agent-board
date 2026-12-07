@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/security/environments
      upstream: website/src/content/docs/boat/security/environments.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Environments & secrets
 
@@ -13,22 +13,22 @@ An **environment** is what a sandbox starts with: environment variables, secret 
 Every change to an environment makes a new **version**. A sandbox keeps the version it started on, so a change reaches new sandboxes, not running ones; the dashboard upgrades running ones.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "env", label: "MyEnv", type: "environment" },
-{ id: "t1", label: "task-1", type: "sandbox" },
-{ id: "t2", label: "task-2", type: "sandbox" },
-{ id: "t3", label: "task-3", type: "sandbox" },
-]}
-bars={[
-{ lane: "env", start: 0, end: 5, label: "version 1" },
-{ lane: "env", start: 5, end: 10, label: "version 2", tone: "accent" },
-{ lane: "t1", start: 1, end: 10, label: "on version 1" },
-{ lane: "t2", start: 3, end: 9, label: "on version 1" },
-{ lane: "t3", start: 6, end: 10, label: "on version 2", tone: "accent" },
-]}
-marks={[{ at: 5, label: "TOKEN rotated" }]}
-caption="Rotating TOKEN made version 2. task-3 started after it and has the new token; task-1 and task-2 keep version 1 for as long as they run."
+  end={10}
+  lanes={[
+    { id: "env", label: "MyEnv", type: "environment" },
+    { id: "t1", label: "task-1", type: "sandbox" },
+    { id: "t2", label: "task-2", type: "sandbox" },
+    { id: "t3", label: "task-3", type: "sandbox" },
+  ]}
+  bars={[
+    { lane: "env", start: 0, end: 5, label: "version 1" },
+    { lane: "env", start: 5, end: 10, label: "version 2", tone: "accent" },
+    { lane: "t1", start: 1, end: 10, label: "on version 1" },
+    { lane: "t2", start: 3, end: 9, label: "on version 1" },
+    { lane: "t3", start: 6, end: 10, label: "on version 2", tone: "accent" },
+  ]}
+  marks={[{ at: 5, label: "TOKEN rotated" }]}
+  caption="Rotating TOKEN made version 2. task-3 started after it and has the new token; task-1 and task-2 keep version 1 for as long as they run."
 />
 
 ## Declare an environment with variables and secret files
@@ -58,8 +58,8 @@ export const Box = Boat.Sandbox("Box", { environment: MyEnv });
 A sandbox your code creates names it:
 
 ```typescript
-const env = yield * MyEnv;
-const sandbox = yield * sandboxes.create({ environment: env.name, autoStop: "10 minutes" });
+const env = yield* MyEnv;
+const sandbox = yield* sandboxes.create({ environment: env.name, autoStop: "10 minutes" });
 ```
 
 ## Choose which credentials it passes

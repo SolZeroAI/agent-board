@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/security/turnstile
      upstream: website/src/content/docs/cloudflare/security/turnstile.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Turnstile CAPTCHA
 
@@ -13,17 +13,17 @@ in HTML and a `secret` your server uses to verify the tokens the
 widget produces.
 
 <Boundaries
-nodes={[
-{ id: "bot", label: "bot", type: "no valid token", col: 0, row: 0 },
-{ id: "browser", label: "browser", type: "widget token", col: 0, row: 1 },
-{ id: "signup", label: "POST /signup", type: "handled", col: 1, row: 1, tone: "accent" },
-]}
-zones={[{ id: "worker", label: "Signup", type: "Worker · siteverify with the secret", nodes: ["signup"], tone: "warn" }]}
-links={[
-{ from: "browser", to: "signup", label: "form + token" },
-{ from: "bot", to: "worker", kind: "blocked", label: "rejected" },
-]}
-caption="The sitekey in the page only renders the widget. The Worker holds the secret and checks each token with Cloudflare before it trusts the form."
+  nodes={[
+    { id: "bot", label: "bot", type: "no valid token", col: 0, row: 0 },
+    { id: "browser", label: "browser", type: "widget token", col: 0, row: 1 },
+    { id: "signup", label: "POST /signup", type: "handled", col: 1, row: 1, tone: "accent" },
+  ]}
+  zones={[{ id: "worker", label: "Signup", type: "Worker · siteverify with the secret", nodes: ["signup"], tone: "warn" }]}
+  links={[
+    { from: "browser", to: "signup", label: "form + token" },
+    { from: "bot", to: "worker", kind: "blocked", label: "rejected" },
+  ]}
+  caption="The sitekey in the page only renders the widget. The Worker holds the secret and checks each token with Cloudflare before it trusts the form."
 />
 
 ## Create a widget
@@ -75,7 +75,11 @@ the raw string.
 ## Embed the sitekey
 
 ```html
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async
+  defer
+></script>
 <div class="cf-turnstile" data-sitekey="<sitekey from the deploy output>"></div>
 ```
 
@@ -98,12 +102,10 @@ to do this — pass the secret in via the Worker's `env`.
 ## Updates and replacement
 
 ```typescript
-const widget =
-  yield *
-  Cloudflare.Turnstile.Widget("SignupForm", {
-    domains: ["example.com", "app.example.com"],
-    mode: "invisible",
-  });
+const widget = yield* Cloudflare.Turnstile.Widget("SignupForm", {
+  domains: ["example.com", "app.example.com"],
+  mode: "invisible",
+});
 ```
 
 Name, domains, mode, and the clearance settings all mutate in place —

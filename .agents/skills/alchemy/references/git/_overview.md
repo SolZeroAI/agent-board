@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git
      upstream: website/src/content/docs/git/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Git
 
@@ -23,8 +23,7 @@ import { Authentication } from "./api.ts";
 
 export const GitObjects = Cloudflare.R2.Bucket("GitObjects");
 
-const GitLive = Git.ApiLive.pipe(
-  // ordinary routes beside your application API
+const GitLive = Git.ApiLive.pipe( // ordinary routes beside your application API
   Layer.provide(Git.ApiHandlersLive), // shared Git handlers
   Layer.provide(Authentication.layer), // your middleware: who may call what
   Layer.provide(Git.ReposDurableObject), // refs, objects, pull requests
@@ -123,5 +122,5 @@ No issues, reviews, comments, checks, Actions, or GraphQL. `gh api`
 works. `gh pr create` and the rest of the porcelain do not. What it is:
 a git remote you own, with an API, that you can build on.
 
-Looking for the GitHub _provider_, which manages repos, Actions
+Looking for the GitHub *provider*, which manages repos, Actions
 secrets, and webhooks on github.com? That is [GitHub](/github).

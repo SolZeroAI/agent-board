@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/gradual-deployments
      upstream: website/src/content/docs/cloudflare/compute/gradual-deployments.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Gradual deployments
 
@@ -9,7 +9,7 @@
 Every deploy of a Worker uploads an immutable
 [version](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/),
 a snapshot of code, bindings, and compatibility settings. A
-_deployment_ routes traffic across up to two versions by percentage.
+*deployment* routes traffic across up to two versions by percentage.
 By default alchemy deploys each new version at 100%. The `version`
 prop unlocks the other shapes: gradual rollouts, canaries, and
 traffic-free version uploads. For branch and pull-request testing,
@@ -23,38 +23,37 @@ of cutting over:
 
 ```typescript
 // alchemy.run.ts
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    version: {
-      // 10% to the new version, 90% stays on the live one
-      traffic: 10,
-      // optional annotations, shown in the dashboard & `wrangler versions list`
-      message: "new search index",
-      tag: process.env.GITHUB_SHA,
-    },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  version: {
+    // 10% to the new version, 90% stays on the live one
+    traffic: 10,
+    // optional annotations, shown in the dashboard & `wrangler versions list`
+    message: "new search index",
+    tag: process.env.GITHUB_SHA,
+  },
+});
 ```
 
 Each request is routed independently by percentage. Raise the number
 and re-deploy to ramp; remove the prop (or set `100`) to promote.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "v1", label: "version 12", type: "live" },
-{ id: "v2", label: "version 13", type: "new search index" },
-]}
-bars={[
-{ lane: "v1", start: 0, end: 3, label: "100%" },
-{ lane: "v1", start: 3, end: 6, label: "90%" },
-{ lane: "v1", start: 6, end: 8, label: "50%" },
-{ lane: "v2", start: 3, end: 6, label: "10%", tone: "warn" },
-{ lane: "v2", start: 6, end: 8, label: "50%", tone: "warn" },
-{ lane: "v2", start: 8, end: 10, label: "100%" },
-]}
-marks={[{ at: 3, label: "traffic: 10" }, { at: 6, label: "traffic: 50" }, { at: 8, label: "promote" }]}
-caption="Each deploy moves the split. Until promotion, both versions serve live traffic, chosen per request."
+  end={10}
+  lanes={[
+    { id: "v1", label: "version 12", type: "live" },
+    { id: "v2", label: "version 13", type: "new search index" },
+  ]}
+  bars={[
+    { lane: "v1", start: 0, end: 3, label: "100%" },
+    { lane: "v1", start: 3, end: 6, label: "90%" },
+    { lane: "v1", start: 6, end: 8, label: "50%" },
+    { lane: "v2", start: 3, end: 6, label: "10%", tone: "warn" },
+    { lane: "v2", start: 6, end: 8, label: "50%", tone: "warn" },
+    { lane: "v2", start: 8, end: 10, label: "100%" },
+  ]}
+  marks={[{ at: 3, label: "traffic: 10" }, { at: 6, label: "traffic: 50" }, { at: 8, label: "promote" }]}
+  caption="Each deploy moves the split. Until promotion, both versions serve live traffic, chosen per request."
 />
 
 The first deploy of a script always goes to 100%, since there is nothing
@@ -64,21 +63,17 @@ to split with. `traffic: 0` uploads the version without deploying it
 ## Percentages replace, they never add
 
 A deployment is a complete routing table, and each versioned deploy
-splits its new version against the _stable_ side of the current one,
+splits its new version against the *stable* side of the current one,
 the majority holder:
 
 ```typescript
-version: {
-  traffic: 10;
-} // deploys: v2 10%, v1 90%
-version: {
-  traffic: 20;
-} // deploys: v3 20%, v1 80% — v2 drops out
+version: { traffic: 10 }  // deploys: v2 10%, v1 90%
+version: { traffic: 20 }  // deploys: v3 20%, v1 80% — v2 drops out
 ```
 
 The dropped version keeps existing as an upload, but it gets no
 traffic and a version override can no longer reach it. With unchanged
-code, v3 is identical to v2 and this _is_ the ramp from 10 to 20; with
+code, v3 is identical to v2 and this *is* the ramp from 10 to 20; with
 changed code, you have swapped canaries. Either way there is one
 stable version and at most one canary per script, until you promote.
 
@@ -89,13 +84,12 @@ re-run, not a code change:
 
 ```typescript
 // alchemy.run.ts
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    version: {
-      traffic: process.env.API_TRAFFIC ? Number(process.env.API_TRAFFIC) : 100,
-    },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  version: {
+    traffic: process.env.API_TRAFFIC ? Number(process.env.API_TRAFFIC) : 100,
+  },
+});
 ```
 
 ```yaml
@@ -132,16 +126,15 @@ compatibility settings included.
 ## Canary another stage's Worker
 
 Set `version.parent` to upload this Worker's code as a version of
-_another_ Worker's script instead of creating a script of its own:
+*another* Worker's script instead of creating a script of its own:
 
 ```typescript
-const parent = yield * Cloudflare.Worker.ref("Api", { stage: "prod" });
+const parent = yield* Cloudflare.Worker.ref("Api", { stage: "prod" });
 
-yield *
-  Cloudflare.Worker("ApiCanary", {
-    main: "./src/api.ts",
-    version: { parent, traffic: 10 },
-  });
+yield* Cloudflare.Worker("ApiCanary", {
+  main: "./src/api.ts",
+  version: { parent, traffic: 10 },
+});
 ```
 
 Destroying the canary restores 100% of traffic to the live version.
@@ -156,11 +149,10 @@ domain Preview URLs — use
 [Worker Previews](/cloudflare/compute/previews) (`preview.of`) instead.
 
 ```typescript
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    version: { traffic: 0, tag: process.env.GITHUB_SHA },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  version: { traffic: 0, tag: process.env.GITHUB_SHA },
+});
 ```
 
 `version.parent` with no `traffic` still uploads a Version URL of
@@ -182,14 +174,12 @@ The `Cloudflare-Workers-Version-Overrides` request header pins a
 request to a specific version in the current deployment:
 
 ```typescript
-const api =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    // 1% — the smallest deployment an override can reach. traffic: 0
-    // stays out of the deployment entirely (preview URL only).
-    version: { traffic: 1 },
-  });
+const api = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  // 1% — the smallest deployment an override can reach. traffic: 0
+  // stays out of the deployment entirely (preview URL only).
+  version: { traffic: 1 },
+});
 
 return { url: api.url.as<string>(), versionId: api.versionId };
 ```
@@ -199,7 +189,7 @@ curl -s https://api.example.com/health \
   -H 'Cloudflare-Workers-Version-Overrides: my-api="<versionId>"'
 ```
 
-The dictionary is keyed by the _physical script name_; an unknown
+The dictionary is keyed by the *physical script name*; an unknown
 version or malformed header falls back to the percentages. Overrides
 also apply to `fetch()`-based service binding calls. Forward the
 incoming request to keep cooperating Workers on matching versions. If
@@ -215,16 +205,15 @@ deterministically from the percentages. Declare the key source with
 `version.affinity`:
 
 ```typescript
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: "api.example.com",
-    version: {
-      traffic: 10,
-      // sticky by session cookie, falling back to sticky IP
-      affinity: { cookie: "session_id", ip: true },
-    },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: "api.example.com",
+  version: {
+    traffic: 10,
+    // sticky by session cookie, falling back to sticky IP
+    affinity: { cookie: "session_id", ip: true },
+  },
+});
 ```
 
 Alchemy provisions a transform rule on each zone the Worker serves on
@@ -265,28 +254,27 @@ manual `Ruleset` in the same phase, which is exactly what the sugar
 manages for you:
 
 ```typescript
-const zone = yield * Cloudflare.Zone.Zone("Zone", { name: "example.com" });
+const zone = yield* Cloudflare.Zone.Zone("Zone", { name: "example.com" });
 
-yield *
-  Cloudflare.Ruleset.Ruleset("VersionAffinity", {
-    zone,
-    phase: "http_request_late_transform",
-    rules: [
-      {
-        description: "Pin users to a Worker version by session cookie",
-        expression: `len(http.request.cookies["session_id"]) > 0`,
-        action: "rewrite",
-        actionParameters: {
-          headers: {
-            "Cloudflare-Workers-Version-Key": {
-              operation: "set",
-              expression: `http.request.cookies["session_id"][0]`,
-            },
+yield* Cloudflare.Ruleset.Ruleset("VersionAffinity", {
+  zone,
+  phase: "http_request_late_transform",
+  rules: [
+    {
+      description: "Pin users to a Worker version by session cookie",
+      expression: `len(http.request.cookies["session_id"]) > 0`,
+      action: "rewrite",
+      actionParameters: {
+        headers: {
+          "Cloudflare-Workers-Version-Key": {
+            operation: "set",
+            expression: `http.request.cookies["session_id"][0]`,
           },
         },
       },
-    ],
-  });
+    },
+  ],
+});
 ```
 
 ## Verify which version served a request
@@ -326,11 +314,11 @@ for the async-Worker variant.
 A version snapshots code, bindings, compatibility settings, and cache
 configuration. Script-level settings (routes, custom domains, crons,
 tags, observability, logpush, placement, limits, and the workers.dev
-subdomain) apply immediately to _all_ versions: they are rejected on
+subdomain) apply immediately to *all* versions: they are rejected on
 a version worker, and during a gradual rollout they keep their live
 values until the next full deploy.
 
-Anything the Worker _calls_, Durable Objects, Workflows, and service
+Anything the Worker *calls*, Durable Objects, Workflows, and service
 bindings, sits outside the version too, so both versions talk to it
 during the rollout. Ship those changes expand-and-contract:
 
@@ -363,11 +351,13 @@ Platform limits to plan around:
 ## Containers roll out by instance, not by request
 
 [Containers](/cloudflare/compute/containers) shift gradually by
-replacing running _instances_ with the new image in steps. There is
+replacing running *instances* with the new image in steps. There is
 no request-level split between two images:
 
 ```typescript
 export class Api extends Cloudflare.Container<Api>()("Api", {
+  // rollouts belong to fleet-scheduled applications
+  schedulingPolicy: "default",
   main: import.meta.url,
   instances: 4,
   maxInstances: 4,

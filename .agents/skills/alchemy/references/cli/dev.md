@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/dev
      upstream: website/src/content/docs/cli/dev.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # dev
 
@@ -22,13 +22,13 @@ A failed apply keeps dev alive so healthy resources keep serving — fix the err
 
 ## Flags
 
-| Option                | Description                                                        |
-| --------------------- | ------------------------------------------------------------------ |
-| `--stage <name>`      | Stage to use for dev (defaults to `$ALCHEMY_STAGE` or `dev_$USER`) |
-| `--force`             | Force updates for resources that would otherwise no-op             |
-| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)  |
-| `--env-file <path>`   | Load environment variables from a file                             |
-| `--config, -c <file>` | Stack file to run (defaults to `alchemy.run.ts`)                   |
+| Option              | Description                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `--stage <name>`    | Stage to use for dev (defaults to `$ALCHEMY_STAGE` or `dev_$USER`) |
+| `--force`           | Force updates for resources that would otherwise no-op             |
+| `--profile <name>`  | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`) |
+| `--env-file <path>` | Load environment variables from a file                             |
+| `--config, -c <file>`            | Stack file to run (defaults to `alchemy.run.ts`)                   |
 
 `alchemy deploy` defaults to `live_$USER`. Using a different default
 here means a bare `alchemy dev` will not replace a stage you deployed.
@@ -40,10 +40,10 @@ Tear the default local-dev stage down with
 
 ## Environment variables
 
-| Variable                   | Description                                                                                                |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `ALCHEMY_WORKERD_PATH`     | Path to the `workerd` binary every local Workers runtime runs, instead of the one from npm (e.g. on NixOS) |
-| `ALCHEMY_WORKERD_V8_FLAGS` | Extra V8 flags for every local Workers runtime, separated by whitespace (e.g. `--max-old-space-size=4096`) |
+| Variable                   | Description                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ALCHEMY_WORKERD_PATH`     | Path to the `workerd` binary every local Workers runtime runs, instead of the one from npm (e.g. on NixOS)        |
+| `ALCHEMY_WORKERD_V8_FLAGS` | Extra V8 flags for every local Workers runtime, separated by whitespace (e.g. `--max-old-space-size=4096`)        |
 
 A Worker's `dev.workerd` option sets the same things for that Worker alone, and wins over these.
 

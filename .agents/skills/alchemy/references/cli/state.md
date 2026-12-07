@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/state
      upstream: website/src/content/docs/cli/state.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # state
 
@@ -30,14 +30,14 @@ inspect explicitly through positional arguments.
 
 All subcommands share these options:
 
-| Option                | Description                                                                                                                                                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--backend <name>`    | `configured` (default) uses the stack's state layer; `local` reads `.alchemy/state`, including orphaned state after a failed bootstrap; a provider's store (`aws`, `cloudflare`) is reached from the profile alone, without a stack file |
-| `--name <name>`       | With a provider store, address one other than the default: a logical name on AWS and GCP (1-20 lowercase letters, digits and hyphens), the full Worker name on Cloudflare                                                                |
-| `--domain <host>`     | With `--backend cloudflare`, the hostname the store is served on when it has a [custom domain](/state-store/#serve-it-on-your-own-domain)                                                                                                |
-| `--profile <name>`    | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                                                                                                                                        |
-| `--env-file <path>`   | Load environment variables from a file                                                                                                                                                                                                   |
-| `--config, -c <file>` | Stack entrypoint to resolve the state layer from (defaults to `alchemy.run.ts`)                                                                                                                                                          |
+| Option              | Description                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--backend <name>`  | `configured` (default) uses the stack's state layer; `local` reads `.alchemy/state`, including orphaned state after a failed bootstrap; a provider's store (`aws`, `cloudflare`) is reached from the profile alone, without a stack file |
+| `--name <name>`     | With a provider store, address one other than the default: a logical name on AWS and GCP (1-20 lowercase letters, digits and hyphens), the full Worker name on Cloudflare |
+| `--domain <host>`   | With `--backend cloudflare`, the hostname the store is served on when it has a [custom domain](/state-store/#serve-it-on-your-own-domain) |
+| `--profile <name>`  | Auth profile to use (defaults to `$ALCHEMY_PROFILE` or `default`)                                                                        |
+| `--env-file <path>` | Load environment variables from a file                                                                                                         |
+| `--config, -c <file>` | Stack entrypoint to resolve the state layer from (defaults to `alchemy.run.ts`)                                                              |
 
 `--name`, `--domain` and any other store option come from the installed
 providers' state stores, and each backend takes only the flags it
@@ -136,9 +136,9 @@ With `--backend` it provisions a provider's default store, or the one
   access block and owner-enforced ownership, or converges an existing one
   to those settings.
 
-| Option    | Description                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------- |
-| `--force` | `cloudflare`: redeploy the Worker even when it exists, keeping its secrets (with `--backend`) |
+| Option    | Description                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `--force` | `cloudflare`: redeploy the Worker even when it exists, keeping its secrets (with `--backend`)                  |
 
 ```sh
 alchemy state bootstrap
@@ -175,11 +175,11 @@ Workers Observability API), which needs the `workers_observability:read`
 and `workers_observability_telemetry:write` OAuth scopes (re-run
 `alchemy profile edit --reconfigure Cloudflare` on older profiles).
 
-| Option           | Description                                                      |
-| ---------------- | ---------------------------------------------------------------- |
-| `--tail`, `-t`   | Stream logs as they happen instead of fetching past entries      |
-| `--limit <n>`    | Number of entries to fetch (default: 100). Ignored with `--tail` |
-| `--since <time>` | Fetch logs since a duration (`1h`, `30m`, `2d`) or ISO date      |
+| Option           | Description                                                              |
+| ---------------- | ------------------------------------------------------------------------ |
+| `--tail`, `-t`   | Stream logs as they happen instead of fetching past entries              |
+| `--limit <n>`    | Number of entries to fetch (default: 100). Ignored with `--tail`         |
+| `--since <time>` | Fetch logs since a duration (`1h`, `30m`, `2d`) or ISO date              |
 
 ```sh
 alchemy state logs --backend cloudflare --since 30m --limit 200

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/github/setup
      upstream: website/src/content/docs/github/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -71,12 +71,11 @@ Every GitHub resource also takes its own `baseUrl` prop, so a single
 stack can span github.com and an enterprise instance:
 
 ```typescript
-yield *
-  GitHub.Repository("mirror", {
-    owner: "my-org",
-    name: "mirror",
-    baseUrl: "github.example.com",
-  });
+yield* GitHub.Repository("mirror", {
+  owner: "my-org",
+  name: "mirror",
+  baseUrl: "github.example.com",
+});
 ```
 
 Resolution order is: resource `baseUrl` → `providers({ baseUrl })` →
@@ -98,14 +97,14 @@ Skip profiles entirely by building the credentials layer from a token
 you already have in hand — useful in tests:
 
 ```typescript
-Effect.provide(GitHub.fromToken(token));
+Effect.provide(GitHub.fromToken(token))
 ```
 
 `fromToken` accepts a plain string or a `Redacted` value, plus an
 optional `baseUrl` for GitHub Enterprise:
 
 ```typescript
-Effect.provide(GitHub.fromToken(token, { baseUrl: "github.example.com" }));
+Effect.provide(GitHub.fromToken(token, { baseUrl: "github.example.com" }))
 ```
 
 To read from the environment instead, `GitHub.fromEnv()` builds the
@@ -124,7 +123,7 @@ Effect.provide(
     privateKey: Redacted.make(pem),
     installationId: 7890,
   }),
-);
+)
 ```
 
 `privateKey` is the `.pem` file GitHub gave you. `repositories` and

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/repositories
      upstream: website/src/content/docs/git/repositories.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Repositories
 
@@ -13,13 +13,11 @@ One schema types the server, the client, and your tests:
 import { GitApi } from "@alchemy.run/git";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 
-const client = yield * HttpApiClient.make(GitApi, { baseUrl: host });
+const client = yield* HttpApiClient.make(GitApi, { baseUrl: host });
 
-const created =
-  yield *
-  client.repos.create({
-    payload: { owner: "acme", name: "web", public: true },
-  });
+const created = yield* client.repos.create({
+  payload: { owner: "acme", name: "web", public: true },
+});
 ```
 
 Everything below is also plain HTTP for `curl` and `fetch`, and the
@@ -28,17 +26,16 @@ Everything below is also plain HTTP for `curl` and `fetch`, and the
 ## Creating
 
 ```typescript
-yield *
-  client.repos.create({
-    payload: {
-      owner: "acme",
-      name: "web",
-      description: "the marketing site",
-      defaultBranch: "main", // default
-      public: true, // default false
-      readOnly: false,
-    },
-  });
+yield* client.repos.create({
+  payload: {
+    owner: "acme",
+    name: "web",
+    description: "the marketing site",
+    defaultBranch: "main", // default
+    public: true, // default false
+    readOnly: false,
+  },
+});
 ```
 
 The response carries the repository and its clone URL. A duplicate
@@ -70,11 +67,10 @@ migrated repository or park one you are retiring.
 ## Updating
 
 ```typescript
-yield *
-  client.repos.update({
-    params: { owner: "acme", repo: "web" },
-    payload: { description: "archived", readOnly: true },
-  });
+yield* client.repos.update({
+  params: { owner: "acme", repo: "web" },
+  payload: { description: "archived", readOnly: true },
+});
 ```
 
 `defaultBranch` must name a branch that exists. Pointing it at a
@@ -86,11 +82,10 @@ Fork copies a repository server-side, with no round trip through a
 client:
 
 ```typescript
-yield *
-  client.repos.fork({
-    params: { owner: "acme", repo: "web" },
-    payload: { targetOwner: "dana", targetName: "web" },
-  });
+yield* client.repos.fork({
+  params: { owner: "acme", repo: "web" },
+  payload: { targetOwner: "dana", targetName: "web" },
+});
 ```
 
 Import pulls from any public git URL. Both return at once with
@@ -99,7 +94,7 @@ Import pulls from any public git URL. Both return at once with
 ## Deleting
 
 ```typescript
-yield * client.repos.delete({ params: { owner: "acme", repo: "web" } });
+yield* client.repos.delete({ params: { owner: "acme", repo: "web" } });
 ```
 
 Delete answers `204` at once and purges in the background. The name is
@@ -110,7 +105,7 @@ draining repository behave as if it were gone.
 ## Listing
 
 ```typescript
-const page = yield * client.repos.list({ query: { owner: "acme" } });
+const page = yield* client.repos.list({ query: { owner: "acme" } });
 ```
 
 Paginated with an opaque cursor. Listings come from the

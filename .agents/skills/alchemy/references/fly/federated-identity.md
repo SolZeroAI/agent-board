@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/federated-identity
      upstream: website/src/content/docs/fly/federated-identity.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Federated identity
 
@@ -93,20 +93,20 @@ At runtime the Machine mints a token and trades it for the role's
 credentials:
 
 <Sequence
-actors={[
-{ id: "api", label: "Api", type: "Fly Machine" },
-{ id: "socket", label: "/.fly/api", type: "Fly" },
-{ id: "sts", label: "AWS STS" },
-{ id: "bucket", label: "Uploads", type: "S3 bucket", tone: "accent" },
-]}
-steps={[
-{ from: "api", to: "socket", label: "OIDC token for sts.amazonaws.com" },
-{ from: "socket", to: "api", label: "signed token · 10 min", dashed: true },
-{ from: "api", to: "sts", label: "AssumeRoleWithWebIdentity" },
-{ from: "sts", to: "api", label: "role credentials · 1 hour", dashed: true },
-{ from: "api", to: "bucket", label: "PutObject" },
-]}
-caption="The Machine asks Fly who it is, and AWS checks Fly's signature and the App in the subject. Shortly before the credentials expire, it mints a fresh token and assumes the role again."
+  actors={[
+    { id: "api", label: "Api", type: "Fly Machine" },
+    { id: "socket", label: "/.fly/api", type: "Fly" },
+    { id: "sts", label: "AWS STS" },
+    { id: "bucket", label: "Uploads", type: "S3 bucket", tone: "accent" },
+  ]}
+  steps={[
+    { from: "api", to: "socket", label: "OIDC token for sts.amazonaws.com" },
+    { from: "socket", to: "api", label: "signed token · 10 min", dashed: true },
+    { from: "api", to: "sts", label: "AssumeRoleWithWebIdentity" },
+    { from: "sts", to: "api", label: "role credentials · 1 hour", dashed: true },
+    { from: "api", to: "bucket", label: "PutObject" },
+  ]}
+  caption="The Machine asks Fly who it is, and AWS checks Fly's signature and the App in the subject. Shortly before the credentials expire, it mints a fresh token and assumes the role again."
 />
 
 ## One OIDC provider per organization

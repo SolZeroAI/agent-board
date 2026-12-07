@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/apis/schemaless-rpc
      upstream: website/src/content/docs/cloudflare/apis/schemaless-rpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Schemaless RPC
 
@@ -31,7 +31,7 @@ export default class BindingTargetWorker extends Cloudflare.Worker<BindingTarget
 ) {}
 ```
 
-Any non-`fetch` function member returning an Effect or a Stream becomes callable remotely, and the class instance type _is_ the interface: there is no schema to declare. The full member rules live at [Schemaless RPC](/apis/schemaless).
+Any non-`fetch` function member returning an Effect or a Stream becomes callable remotely, and the class instance type *is* the interface: there is no schema to declare. The full member rules live at [Schemaless RPC](/apis/schemaless).
 
 ## Worker → Worker
 
@@ -53,7 +53,8 @@ export default class BindingEffectCaller extends Cloudflare.Worker<BindingEffect
     return {
       fetch: Effect.gen(function* () {
         const request = yield* HttpServerRequest;
-        const name = new URL(request.url, "http://x").searchParams.get("name") ?? "world";
+        const name =
+          new URL(request.url, "http://x").searchParams.get("name") ?? "world";
         const greeting = yield* target.greet(name);
         return HttpServerResponse.text(String(greeting));
       }),
@@ -192,7 +193,9 @@ export class MyContainer extends Cloudflare.Container<
   MyContainer,
   {
     ping: () => Effect.Effect<string>;
-    readObject: (key: string) => Effect.Effect<string | null, never, RuntimeContext>;
+    readObject: (
+      key: string,
+    ) => Effect.Effect<string | null, never, RuntimeContext>;
   }
 >()("EffectfulContainer") {}
 
@@ -208,7 +211,9 @@ export default MyContainer.make(
       ping: () => Effect.succeed("pong"),
       readObject: (key: string) =>
         bucket.get(key).pipe(
-          Effect.flatMap((object) => (object ? object.text() : Effect.succeed(null))),
+          Effect.flatMap((object) =>
+            object ? object.text() : Effect.succeed(null),
+          ),
           Effect.orDie,
         ),
       fetch: Effect.gen(function* () {
@@ -251,20 +256,18 @@ Containers run inside Durable Objects, so the chain is Worker → DO → Contain
 
 ```typescript
 // Construction phase — register the loader binding:
-const loader = yield * Cloudflare.WorkerLoader("LOADER");
+const loader = yield* Cloudflare.WorkerLoader("LOADER");
 
 // inside the fetch handler — load a sandboxed Worker from inline source:
-const worker =
-  yield *
-  loader.load({
-    compatibilityDate: "2026-01-28",
-    mainModule: "worker.js",
-    modules: { "worker.js": source },
-  });
+const worker = yield* loader.load({
+  compatibilityDate: "2026-01-28",
+  mainModule: "worker.js",
+  modules: { "worker.js": source },
+});
 const api = worker.getEntrypoint<{
   greet: (name: string) => Effect.Effect<string>;
 }>("api");
-const greeting = yield * api.greet("world");
+const greeting = yield* api.greet("world");
 ```
 
 `getEntrypoint` wraps the loader entrypoint in the same stub proxy — a Worker loaded at runtime speaks schemaless RPC exactly like a statically bound one; here the caller supplies the Shape as a type argument, since there is no class to infer it from. See the [Worker Loader guide](/cloudflare/compute/worker-loader) and the [WorkerLoader API reference](/providers/cloudflare/workers/workerloader).

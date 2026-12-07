@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/security/credential-profiles
      upstream: website/src/content/docs/boat/security/credential-profiles.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Credential profiles
 
@@ -76,22 +76,22 @@ The name is `A-Z`, `0-9` and `_`, up to 64 characters. Provider names like `ANTH
 A sandbox normally holds the real keys, and anyone with a shell in it can copy them. With Boat's **AI credentials proxy** on, the sandbox gets a placeholder for each key and the proxy's URL for each base URL. Boat swaps the real key in as the request passes through.
 
 <Boundaries
-nodes={[
-{ id: "profile", label: "MyProfile", type: "has the real key", col: 1, row: 0 },
-{ id: "agent", label: "claude", type: "has a placeholder", col: 0, row: 1, tone: "accent" },
-{ id: "proxy", label: "AI proxy", type: "swaps the key in", col: 1, row: 1 },
-{ id: "provider", label: "Anthropic", type: "gets the real key", col: 2, row: 1 },
-]}
-zones={[
-{ id: "sandbox", label: "sandbox", type: "no real keys", nodes: ["agent"], tone: "warn" },
-{ id: "boat", label: "Boat", nodes: ["profile", "proxy"] },
-]}
-links={[
-{ from: "agent", to: "proxy", label: "placeholder" },
-{ from: "profile", to: "proxy", label: "key" },
-{ from: "proxy", to: "provider", label: "real key" },
-]}
-caption="With the proxy on, the sandbox holds a placeholder and the proxy's URL. The real key stays in the profile, and Boat adds it to each request on its way to the provider."
+  nodes={[
+    { id: "profile", label: "MyProfile", type: "has the real key", col: 1, row: 0 },
+    { id: "agent", label: "claude", type: "has a placeholder", col: 0, row: 1, tone: "accent" },
+    { id: "proxy", label: "AI proxy", type: "swaps the key in", col: 1, row: 1 },
+    { id: "provider", label: "Anthropic", type: "gets the real key", col: 2, row: 1 },
+  ]}
+  zones={[
+    { id: "sandbox", label: "sandbox", type: "no real keys", nodes: ["agent"], tone: "warn" },
+    { id: "boat", label: "Boat", nodes: ["profile", "proxy"] },
+  ]}
+  links={[
+    { from: "agent", to: "proxy", label: "placeholder" },
+    { from: "profile", to: "proxy", label: "key" },
+    { from: "proxy", to: "provider", label: "real key" },
+  ]}
+  caption="With the proxy on, the sandbox holds a placeholder and the proxy's URL. The real key stays in the profile, and Boat adds it to each request on its way to the provider."
 />
 
 A placeholder is worth nothing outside Boat, and a copied one stops working when the sandbox stops: every start gets new ones. The proxy sends each provider key only to its own provider, and only in the `Authorization` or `x-api-key` header.

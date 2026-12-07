@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/ecs
      upstream: website/src/content/docs/aws/compute/ecs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # ECS
 
@@ -43,17 +43,15 @@ In Alchemy, `AWS.ECS.Task` is a task definition together with everything that bu
 Declare a cluster, then a Service that runs an image. `loadBalancer: true` puts a public Application Load Balancer in front of it:
 
 ```typescript title="alchemy.run.ts"
-const cluster = yield * AWS.ECS.Cluster("AppCluster", {});
+const cluster = yield* AWS.ECS.Cluster("AppCluster", {});
 
-const web =
-  yield *
-  AWS.ECS.Service("Web", {
-    cluster,
-    image: "public.ecr.aws/nginx/nginx:1.27",
-    port: 80,
-    desiredCount: 2,
-    loadBalancer: true,
-  });
+const web = yield* AWS.ECS.Service("Web", {
+  cluster,
+  image: "public.ecr.aws/nginx/nginx:1.27",
+  port: 80,
+  desiredCount: 2,
+  loadBalancer: true,
+});
 
 return { url: web.url };
 ```
@@ -65,26 +63,16 @@ Deploy copies the image into a repository in your account, creates the task's ro
 Give the Service `main` and an Effect, and Alchemy builds an image from your program. The program returns a `fetch` handler, and binds what it uses exactly as a Lambda Function does:
 
 ```typescript title="alchemy.run.ts"
-const api =
-  yield *
-  AWS.ECS.Service(
-    "Api",
-    {
-      cluster,
-      main: import.meta.url,
-      port: 3000,
-      desiredCount: 2,
-      cpu: 256,
-      memory: 512,
-      loadBalancer: true,
-    },
-    Effect.gen(function* () {
-      const putItem = yield* AWS.DynamoDB.PutItem(Items);
-      return {
-        fetch: Effect.succeed(HttpServerResponse.json({ ok: true })),
-      };
-    }).pipe(Effect.provide(AWS.DynamoDB.PutItemHttp)),
-  );
+const api = yield* AWS.ECS.Service(
+  "Api",
+  { cluster, main: import.meta.url, port: 3000, desiredCount: 2, cpu: 256, memory: 512, loadBalancer: true },
+  Effect.gen(function* () {
+    const putItem = yield* AWS.DynamoDB.PutItem(Items);
+    return {
+      fetch: Effect.succeed(HttpServerResponse.json({ ok: true })),
+    };
+  }).pipe(Effect.provide(AWS.DynamoDB.PutItemHttp)),
+);
 ```
 
 Each binding adds its statement to the **task role**, the role the container runs as, and its environment variables to the container.
@@ -96,14 +84,12 @@ The image comes from one of three places: `image`, an image from any registry, c
 Builds from `context` or `main` reuse the local BuildKit cache of the machine they run on. A fresh CI runner has none and rebuilds every step. Keep the layers in the task's ECR repository with `build.cache`:
 
 ```typescript title="alchemy.run.ts"
-const api =
-  yield *
-  AWS.ECS.Service("Api", {
-    cluster,
-    context: "./api",
-    port: 8080,
-    build: { cache: true },
-  });
+const api = yield* AWS.ECS.Service("Api", {
+  cluster,
+  context: "./api",
+  port: 8080,
+  build: { cache: true },
+});
 ```
 
 Builds then import and export every stage's layers at the repository's `:buildcache` tag. The cache is off by default and never changes the image, so turning it on doesn't start a deployment. Other backends take BuildKit's cache backends, as in [Docker builds](/docker/build-caches).
@@ -113,32 +99,29 @@ Builds then import and export every stage's layers at the repository's `:buildca
 A Task on its own runs until its process exits. Give it a `run` Effect instead of `fetch`:
 
 ```typescript title="alchemy.run.ts"
-const reindex =
-  yield *
-  AWS.ECS.Task(
-    "Reindex",
-    { main: import.meta.url, cpu: 1024, memory: 2048 },
-    Effect.gen(function* () {
-      const scan = yield* AWS.DynamoDB.Scan(Items);
-      return {
-        run: Effect.gen(function* () {
-          const page = yield* scan({});
-          yield* Effect.log(`reindexing ${page.Count} items`);
-        }),
-      };
-    }).pipe(Effect.provide(AWS.DynamoDB.ScanHttp)),
-  );
+const reindex = yield* AWS.ECS.Task(
+  "Reindex",
+  { main: import.meta.url, cpu: 1024, memory: 2048 },
+  Effect.gen(function* () {
+    const scan = yield* AWS.DynamoDB.Scan(Items);
+    return {
+      run: Effect.gen(function* () {
+        const page = yield* scan({});
+        yield* Effect.log(`reindexing ${page.Count} items`);
+      }),
+    };
+  }).pipe(Effect.provide(AWS.DynamoDB.ScanHttp)),
+);
 ```
 
 Start it from another runtime by binding `ECS.RunTask`, which grants permission to run that task and pass its roles:
 
 ```typescript title="src/api.ts"
-const runTask = yield * AWS.ECS.RunTask(cluster, reindex);
-yield *
-  runTask({
-    launchType: "FARGATE",
-    networkConfiguration: { awsvpcConfiguration: { subnets: network.privateSubnetIds } },
-  });
+const runTask = yield* AWS.ECS.RunTask(cluster, reindex);
+yield* runTask({
+  launchType: "FARGATE",
+  networkConfiguration: { awsvpcConfiguration: { subnets: network.privateSubnetIds } },
+});
 ```
 
 ## Run a job on a schedule
@@ -146,13 +129,12 @@ yield *
 `ECS.every` runs a Task on a rate or a cron expression, with the role the schedule needs to start it:
 
 ```typescript title="alchemy.run.ts"
-yield *
-  AWS.ECS.every("NightlyReindex", "cron(0 3 * * ? *)", {
-    cluster,
-    task: reindex,
-    subnets: network.privateSubnetIds,
-    securityGroups: [jobs.groupId],
-  });
+yield* AWS.ECS.every("NightlyReindex", "cron(0 3 * * ? *)", {
+  cluster,
+  task: reindex,
+  subnets: network.privateSubnetIds,
+  securityGroups: [jobs.groupId],
+});
 ```
 
 See [EventBridge & Scheduler](/aws/messaging/eventbridge#schedule-containers).
@@ -164,9 +146,7 @@ A container is always running, so it can do more than answer requests. Register 
 ```typescript title="alchemy.run.ts"
 Effect.gen(function* () {
   const host = yield* ServerHost;
-  yield* host.run(
-    Effect.log("heartbeat").pipe(Effect.repeat(Schedule.spaced("30 seconds")), Effect.asVoid),
-  );
+  yield* host.run(Effect.log("heartbeat").pipe(Effect.repeat(Schedule.spaced("30 seconds")), Effect.asVoid));
   return { fetch: Effect.succeed(HttpServerResponse.text("ok")) };
 });
 ```
@@ -205,17 +185,15 @@ Tasks that share an instance share its kernel. To run code you don't trust, like
 Sandboxes don't run on Fargate. They run on **Managed Instances**, EC2 instances that ECS launches, patches and replaces for you. Give the cluster a capacity provider whose instances can run sandboxes:
 
 ```typescript title="alchemy.run.ts"
-const capacity =
-  yield *
-  AWS.ECS.CapacityProvider("Capacity", {
-    cluster: cluster.clusterName,
-    managedInstancesProvider: {
-      instanceLaunchTemplate: {
-        networkConfiguration: { subnets: network.privateSubnetIds },
-        nitroEnclavesEnabled: true,
-      },
+const capacity = yield* AWS.ECS.CapacityProvider("Capacity", {
+  cluster: cluster.clusterName,
+  managedInstancesProvider: {
+    instanceLaunchTemplate: {
+      networkConfiguration: { subnets: network.privateSubnetIds },
+      nitroEnclavesEnabled: true,
     },
-  });
+  },
+});
 ```
 
 The capacity provider creates the role ECS assumes to launch instances, the role and instance profile the instances run as, and their security group. Pass `infrastructureRoleArn` and `ec2InstanceProfileArn` to use your own. It picks instance types that support sandboxes unless you set `instanceRequirements`.
@@ -225,40 +203,35 @@ Deploy waits until the capacity provider is `ACTIVE`. ECS launches instances onl
 Then set the isolation mode on the task definition, and run it on that capacity:
 
 ```typescript title="alchemy.run.ts"
-const task =
-  yield *
-  AWS.ECS.TaskDefinition("MyTask", {
-    requiresCompatibilities: ["MANAGED_INSTANCES"],
-    networkMode: "awsvpc",
-    cpu: 1024,
-    memory: 2048,
-    trustedExecutionConfiguration: { isolationMode: "ISOLATED_SANDBOX" },
-    containerDefinitions: [{ name: "app", image: "ghcr.io/acme/app:1", essential: true }],
-  });
+const task = yield* AWS.ECS.TaskDefinition("MyTask", {
+  requiresCompatibilities: ["MANAGED_INSTANCES"],
+  networkMode: "awsvpc",
+  cpu: 1024,
+  memory: 2048,
+  trustedExecutionConfiguration: { isolationMode: "ISOLATED_SANDBOX" },
+  containerDefinitions: [{ name: "app", image: "ghcr.io/acme/app:1", essential: true }],
+});
 
-yield *
-  AWS.ECS.Service("MyService", {
-    cluster,
-    task,
-    desiredCount: 2,
-    capacityProviderStrategy: [{ capacityProvider: capacity.name, weight: 1 }],
-    vpcId: network.vpcId,
-    subnets: network.privateSubnetIds,
-  });
+yield* AWS.ECS.Service("MyService", {
+  cluster,
+  task,
+  desiredCount: 2,
+  capacityProviderStrategy: [{ capacityProvider: capacity.name, weight: 1 }],
+  vpcId: network.vpcId,
+  subnets: network.privateSubnetIds,
+});
 ```
 
 An `AWS.ECS.Task`, built from an image or from your own program, takes `isolation: "isolated"` instead, which sets both:
 
 ```typescript title="alchemy.run.ts"
-const job =
-  yield *
-  AWS.ECS.Task("MyJob", {
-    image: "python:3.12-slim",
-    command: ["python3", "-c", "print('hello from a sandbox')"],
-    cpu: 1024,
-    memory: 2048,
-    isolation: "isolated",
-  });
+const job = yield* AWS.ECS.Task("MyJob", {
+  image: "python:3.12-slim",
+  command: ["python3", "-c", "print('hello from a sandbox')"],
+  cpu: 1024,
+  memory: 2048,
+  isolation: "isolated",
+});
 ```
 
 To start one on demand with `AWS.ECS.RunTask` rather than keep a Service running, see [Run a task with ECS alone](/aws/compute/ecs-sandboxes#run-a-task-with-ecs-alone).

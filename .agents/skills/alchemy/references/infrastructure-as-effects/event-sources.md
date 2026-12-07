@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-effects/event-sources
      upstream: website/src/content/docs/infrastructure-as-effects/event-sources.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Event Sources
 
@@ -77,24 +77,23 @@ response. Name the messages that failed in `batchItemFailures`, and
 only those are retried:
 
 ```typescript
-yield *
-  AWS.SQS.consumeQueueMessages(
-    Orders,
-    Effect.fn(function* (event) {
-      const failed = yield* Effect.filter(
-        event.Records,
-        (record) =>
-          processOrder(record.body).pipe(
-            Effect.as(false),
-            Effect.catchCause(() => Effect.succeed(true)),
-          ),
-        { concurrency: "unbounded" },
-      );
-      return {
-        batchItemFailures: failed.map((record) => ({ itemIdentifier: record.messageId })),
-      };
-    }),
-  );
+yield* AWS.SQS.consumeQueueMessages(
+  Orders,
+  Effect.fn(function* (event) {
+    const failed = yield* Effect.filter(
+      event.Records,
+      (record) =>
+        processOrder(record.body).pipe(
+          Effect.as(false),
+          Effect.catchCause(() => Effect.succeed(true)),
+        ),
+      { concurrency: "unbounded" },
+    );
+    return {
+      batchItemFailures: failed.map((record) => ({ itemIdentifier: record.messageId })),
+    };
+  }),
+);
 ```
 
 Return nothing when every message succeeded. If the handler fails,
@@ -108,24 +107,23 @@ The batch is plain data, so any Effect works on it. Map table changes
 to JSON and run them straight into a queue:
 
 ```typescript
-const sink = yield * AWS.SQS.QueueSink(Outbound);
+const sink = yield* AWS.SQS.QueueSink(Outbound);
 
-yield *
-  AWS.DynamoDB.consumeTableChanges(
-    Jobs,
-    { streamViewType: "NEW_AND_OLD_IMAGES", startingPosition: "TRIM_HORIZON" },
-    Effect.fn(function* (event) {
-      yield* Stream.fromIterable(event.Records).pipe(
-        Stream.map((record) =>
-          JSON.stringify({
-            eventName: record.eventName,
-            keys: record.dynamodb.Keys,
-          }),
-        ),
-        Stream.run(sink),
-      );
-    }),
-  );
+yield* AWS.DynamoDB.consumeTableChanges(
+  Jobs,
+  { streamViewType: "NEW_AND_OLD_IMAGES", startingPosition: "TRIM_HORIZON" },
+  Effect.fn(function* (event) {
+    yield* Stream.fromIterable(event.Records).pipe(
+      Stream.map((record) =>
+        JSON.stringify({
+          eventName: record.eventName,
+          keys: record.dynamodb.Keys,
+        }),
+      ),
+      Stream.run(sink),
+    );
+  }),
+);
 ```
 
 That `sink` is a [Sink](/infrastructure-as-effects/sinks), the
@@ -152,7 +150,8 @@ export default Cloudflare.Worker(
     yield* Cloudflare.Queues.consumeQueueMessages<{ text: string }>(
       Orders,
       { batchSize: 10, maxRetries: 3, retryDelay: "1 second" },
-      (stream) => Stream.runForEach(stream, (msg) => Effect.log(msg.body.text)),
+      (stream) =>
+        Stream.runForEach(stream, (msg) => Effect.log(msg.body.text)),
     );
 
     return {
@@ -174,16 +173,15 @@ Set `batchSize` and `maximumBatchingWindow` on the call to shape each
 invocation's batch:
 
 ```typescript
-yield *
-  AWS.SQS.consumeQueueMessages(
-    Orders,
-    { batchSize: 10, maximumBatchingWindow: "5 seconds" },
-    Effect.fn(function* (event) {
-      for (const record of event.Records) {
-        yield* Effect.log(record.body);
-      }
-    }),
-  );
+yield* AWS.SQS.consumeQueueMessages(
+  Orders,
+  { batchSize: 10, maximumBatchingWindow: "5 seconds" },
+  Effect.fn(function* (event) {
+    for (const record of event.Records) {
+      yield* Effect.log(record.body);
+    }
+  }),
+);
 ```
 
 If your handler fails, the queue redelivers the batch. Stream sources
@@ -191,21 +189,20 @@ like Kinesis and DynamoDB add settings that bound a poison record's
 blast radius:
 
 ```typescript
-yield *
-  AWS.DynamoDB.consumeTableChanges(
-    Jobs,
-    {
-      streamViewType: "NEW_AND_OLD_IMAGES",
-      startingPosition: "TRIM_HORIZON",
-      bisectBatchOnFunctionError: true,
-      maximumRetryAttempts: 3,
-    },
-    Effect.fn(function* (event) {
-      for (const record of event.Records) {
-        yield* Effect.log(record.eventName);
-      }
-    }),
-  );
+yield* AWS.DynamoDB.consumeTableChanges(
+  Jobs,
+  {
+    streamViewType: "NEW_AND_OLD_IMAGES",
+    startingPosition: "TRIM_HORIZON",
+    bisectBatchOnFunctionError: true,
+    maximumRetryAttempts: 3,
+  },
+  Effect.fn(function* (event) {
+    for (const record of event.Records) {
+      yield* Effect.log(record.eventName);
+    }
+  }),
+);
 ```
 
 On Cloudflare, set the retry policy on the call. A batch is acked when
@@ -213,14 +210,13 @@ your handler succeeds, retried `maxRetries` times when it fails, then
 dead-lettered:
 
 ```typescript
-const deadLetters = yield * Cloudflare.Queues.Queue("OrdersDeadLetters");
+const deadLetters = yield* Cloudflare.Queues.Queue("OrdersDeadLetters");
 
-yield *
-  Cloudflare.Queues.consumeQueueMessages<{ text: string }>(
-    Orders,
-    { maxRetries: 3, retryDelay: "1 second", deadLetterQueue: deadLetters },
-    (stream) => Stream.runForEach(stream, (msg) => Effect.log(msg.body.text)),
-  );
+yield* Cloudflare.Queues.consumeQueueMessages<{ text: string }>(
+  Orders,
+  { maxRetries: 3, retryDelay: "1 second", deadLetterQueue: deadLetters },
+  (stream) => Stream.runForEach(stream, (msg) => Effect.log(msg.body.text)),
+);
 ```
 
 Nothing reads the dead-letter queue unless you consume it, so a failed
@@ -266,26 +262,26 @@ and the Layer you provide differ:
 
 ```typescript
 // AWS: handlers receive each batch and return Lambda's batch response
-yield * AWS.SQS.consumeQueueMessages(queue, fn);
-yield * AWS.Kinesis.consumeStreamRecords(stream, props, fn);
-yield * AWS.DynamoDB.consumeTableChanges(table, props, fn);
+yield* AWS.SQS.consumeQueueMessages(queue, fn);
+yield* AWS.Kinesis.consumeStreamRecords(stream, props, fn);
+yield* AWS.DynamoDB.consumeTableChanges(table, props, fn);
 
 // AWS: handlers receive a Stream of notifications
-yield * AWS.S3.consumeBucketEvents(bucket, fn);
-yield * AWS.SNS.consumeTopicNotifications(topic, fn);
-yield * AWS.EventBridge.consumeBusEvents(bus, pattern, fn);
+yield* AWS.S3.consumeBucketEvents(bucket, fn);
+yield* AWS.SNS.consumeTopicNotifications(topic, fn);
+yield* AWS.EventBridge.consumeBusEvents(bus, pattern, fn);
 
 // Cloudflare
-yield * Cloudflare.Queues.consumeQueueMessages(queue, fn);
-yield * Cloudflare.Workers.cron(expression, fn);
-yield * GitHub.consumeRepositoryEvents(props, fn);
+yield* Cloudflare.Queues.consumeQueueMessages(queue, fn);
+yield* Cloudflare.Workers.cron(expression, fn);
+yield* GitHub.consumeRepositoryEvents(props, fn);
 ```
 
 EventBridge can also route matching events to another resource instead
 of consuming them locally:
 
 ```typescript
-yield * AWS.EventBridge.events(bus, { source: ["my.app"] }).toQueue(queue);
+yield* AWS.EventBridge.events(bus, { source: ["my.app"] }).toQueue(queue);
 ```
 
 Each source has its own guide. On AWS: [SQS](/aws/messaging/sqs),

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/workers
      upstream: website/src/content/docs/cloudflare/compute/workers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Workers
 
@@ -13,19 +13,19 @@ A Worker is a program Cloudflare runs on every machine in its network. A request
 Workers run in **isolates**: lightweight sandboxes inside one V8 process, the JavaScript engine Chrome uses. Starting an isolate takes milliseconds, so a Worker can start for the first request in a city and still answer quickly. Many Workers, from many customers, share one process, each isolated from the others.
 
 <WorldMap
-places={[
-{ id: "tyo", label: "Worker", type: "isolate in Tokyo", lat: 35.7, lon: 139.7, tone: "accent" },
-{ id: "par", label: "Worker", type: "isolate in Paris", lat: 48.9, lon: 2.4, tone: "accent" },
-{ id: "sao", label: "Worker", type: "isolate in São Paulo", lat: -23.5, lon: -46.6, tone: "accent", place: "below" },
-{ id: "r2", label: "Uploads", type: "R2 Bucket", lat: 39, lon: -77.5, place: "below" },
-]}
-links={[
-{ from: "tyo", to: "r2", bend: 0.15 },
-{ from: "par", to: "r2", bend: -0.2 },
-{ from: "sao", to: "r2", label: "binding", bend: 0.2 },
-]}
-crop={{ west: -130, east: 160, north: 70, south: -40 }}
-caption="The same Worker runs in an isolate in the city nearest each request. Nothing stays in the isolate, so what must be shared lives in a resource it reaches through a binding."
+  places={[
+    { id: "tyo", label: "Worker", type: "isolate in Tokyo", lat: 35.7, lon: 139.7, tone: "accent" },
+    { id: "par", label: "Worker", type: "isolate in Paris", lat: 48.9, lon: 2.4, tone: "accent" },
+    { id: "sao", label: "Worker", type: "isolate in São Paulo", lat: -23.5, lon: -46.6, tone: "accent", place: "below" },
+    { id: "r2", label: "Uploads", type: "R2 Bucket", lat: 39, lon: -77.5, place: "below" },
+  ]}
+  links={[
+    { from: "tyo", to: "r2", bend: 0.15 },
+    { from: "par", to: "r2", bend: -0.2 },
+    { from: "sao", to: "r2", label: "binding", bend: 0.2 },
+  ]}
+  crop={{ west: -130, east: 160, north: 70, south: -40 }}
+  caption="The same Worker runs in an isolate in the city nearest each request. Nothing stays in the isolate, so what must be shared lives in a resource it reaches through a binding."
 />
 
 So a Worker keeps nothing between requests that it can count on. Two requests may run in two cities, in two isolates. Anything that must be remembered lives in a resource the Worker reaches through a binding: a [KV Namespace](/cloudflare/data/kv), an [R2 Bucket](/cloudflare/data/r2), a [D1 database](/cloudflare/data/d1), or a [Durable Object](/cloudflare/compute/durable-objects) when one place has to see every request.
@@ -309,16 +309,14 @@ and the asset layer applies `htmlHandling` and `notFoundHandling`
 itself. Static asset requests are free and never invoke a Worker:
 
 ```typescript
-const site =
-  yield *
-  Cloudflare.Worker("Site", {
-    assets: {
-      directory: "./public",
-      htmlHandling: "drop-trailing-slash",
-      notFoundHandling: "404-page",
-    },
-    domain: "static.example.com",
-  });
+const site = yield* Cloudflare.Worker("Site", {
+  assets: {
+    directory: "./public",
+    htmlHandling: "drop-trailing-slash",
+    notFoundHandling: "404-page",
+  },
+  domain: "static.example.com",
+});
 ```
 
 A `_headers` or `_redirects` file in the directory is applied
@@ -334,16 +332,14 @@ first, and `worker.url` is always `urls[0]`. Attach custom domains
 with `domain`:
 
 ```typescript
-const worker =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: {
-      name: "example.com",
-      aliases: ["www.example.com"],
-      redirects: ["old.example.com"], // 301 → https://example.com
-    },
-  });
+const worker = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: {
+    name: "example.com",
+    aliases: ["www.example.com"],
+    redirects: ["old.example.com"], // 301 → https://example.com
+  },
+});
 // worker.url  === "https://example.com"
 // worker.urls === ["https://example.com", "https://www.example.com",
 //                  "https://<name>.<account>.workers.dev"]
@@ -376,12 +372,10 @@ Under `alchemy dev`, `urls` is the dev server's actual surface, the
 wholesale wherever a list of origins is needed:
 
 ```typescript
-const api =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    env: { ALLOWED_ORIGINS: site.urls }, // CORS allow-list
-  });
+const api = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  env: { ALLOWED_ORIGINS: site.urls }, // CORS allow-list
+});
 ```
 
 For zone setup, DNS records, and route patterns, see
@@ -456,7 +450,9 @@ import type { WorkerEnv } from "../alchemy.run.ts";
 export default {
   async fetch(request: Request, env: WorkerEnv) {
     const obj = await env.Uploads.get("hello.txt");
-    return obj ? new Response(await obj.text()) : new Response("Not found", { status: 404 });
+    return obj
+      ? new Response(await obj.text())
+      : new Response("Not found", { status: 404 });
   },
 };
 ```
@@ -499,14 +495,12 @@ export default {
 Put the Worker itself on `env`:
 
 ```typescript
-const target = yield * Cloudflare.Worker("Target", { main: "./src/target.ts" });
+const target = yield* Cloudflare.Worker("Target", { main: "./src/target.ts" });
 
-const caller =
-  yield *
-  Cloudflare.Worker("Caller", {
-    main: "./src/caller.ts",
-    env: { TARGET: target },
-  });
+const caller = yield* Cloudflare.Worker("Caller", {
+  main: "./src/caller.ts",
+  env: { TARGET: target },
+});
 ```
 
 `env.TARGET` is a `Fetcher`, so `env.TARGET.fetch(request)` reaches the
@@ -520,12 +514,10 @@ type (`Api`, not `typeof Api`) to type the RPC methods:
 ```typescript
 import type { Api } from "./src/target.ts";
 
-const caller =
-  yield *
-  Cloudflare.Worker("Caller", {
-    main: "./src/caller.ts",
-    env: { API: Cloudflare.WorkerEntrypoint<Api>(target, "Api") },
-  });
+const caller = yield* Cloudflare.Worker("Caller", {
+  main: "./src/caller.ts",
+  env: { API: Cloudflare.WorkerEntrypoint<Api>(target, "Api") },
+});
 ```
 
 ```typescript
@@ -541,17 +533,46 @@ export default {
 arguments and returns promises. Without the type argument `env.API` is a
 plain `Fetcher` with only `fetch` and `connect`.
 
+### Two Workers that bind each other
+
+When each of two async Workers binds the other, neither declaration can
+yield the other: each would still be declaring when the other read it,
+and the plan fails with `DeclarationCycleError`. Declare one normally,
+and reach it from the other with `Worker.ref` and its logical id:
+
+```typescript
+import type { Dispatch } from "./src/dispatcher.ts";
+import type { Verify } from "./src/auth.ts";
+
+const auth = yield* Cloudflare.Worker("Auth", {
+  main: "./src/auth.ts",
+  env: {
+    DISPATCHER: Cloudflare.WorkerEntrypoint<Dispatch>(
+      yield* Cloudflare.Worker.ref("Dispatcher"),
+      "Dispatch",
+    ),
+  },
+});
+
+const dispatcher = yield* Cloudflare.Worker("Dispatcher", {
+  main: "./src/dispatcher.ts",
+  env: { AUTH: Cloudflare.WorkerEntrypoint<Verify>(auth, "Verify") },
+});
+```
+
+A ref to a Worker this stack declares binds to the declaration, so both
+deploy together in one deploy, from nothing (see
+[References](/infrastructure-as-code/references#reference-a-resource-declared-in-this-stack)).
+
 ### This Worker's default export
 
 `Cloudflare.WorkerEntrypoint()` with no arguments binds the Worker to itself:
 
 ```typescript
-const api =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/target.ts",
-    env: { SELF: Cloudflare.WorkerEntrypoint() },
-  });
+const api = yield* Cloudflare.Worker("Api", {
+  main: "./src/target.ts",
+  env: { SELF: Cloudflare.WorkerEntrypoint() },
+});
 ```
 
 `env.SELF.fetch(request)` re-enters the Worker's own `export default`.
@@ -564,12 +585,10 @@ Pass just the name:
 ```typescript
 import type { Api } from "./src/target.ts";
 
-const api =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/target.ts",
-    env: { API: Cloudflare.WorkerEntrypoint<Api>("Api") },
-  });
+const api = yield* Cloudflare.Worker("Api", {
+  main: "./src/target.ts",
+  env: { API: Cloudflare.WorkerEntrypoint<Api>("Api") },
+});
 ```
 
 When the entrypoint class extends `WorkerEntrypoint<WorkerEnv>`, declare
@@ -639,14 +658,12 @@ it in `tailConsumers`, or in `streamingTailConsumers` to receive
 events live while the producer is still running:
 
 ```typescript
-const tail = yield * Cloudflare.Worker("Tail", { main: "./src/tail.ts" });
+const tail = yield* Cloudflare.Worker("Tail", { main: "./src/tail.ts" });
 
-const api =
-  yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    tailConsumers: [tail],
-  });
+const api = yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  tailConsumers: [tail],
+});
 ```
 
 Put Cloudflare Access in front of the Worker with `access`.
@@ -731,11 +748,10 @@ Every deploy uploads an immutable version, and by default it takes
 traffic to roll a deploy out gradually:
 
 ```typescript
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    version: { traffic: 25 },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  version: { traffic: 25 },
+});
 ```
 
 Set `preview.of` to deploy this Worker as a

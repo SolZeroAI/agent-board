@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/blocks/registry
      upstream: website/src/content/docs/git/blocks/registry.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Registry
 
@@ -17,7 +17,7 @@ apart.
 ## Durable Object
 
 ```typescript
-Layer.provide(Git.RegistryDurableObject);
+Layer.provide(Git.RegistryDurableObject)
 ```
 
 One singleton Durable Object for the whole service. Uniqueness comes
@@ -57,12 +57,12 @@ the Durable Object applies.
 
 ## Choosing
 
-|                    | `RegistryDurableObject`                               | `RegistryD1`              |
-| ------------------ | ----------------------------------------------------- | ------------------------- |
-| Resolution reads   | one object, one region, cached a minute at the Worker | replicated                |
-| Listings           | denormalized columns in the object                    | SQL over the table        |
-| Creates per second | hundreds                                              | hundreds                  |
-| Extra resources    | none                                                  | a D1 database you declare |
+| | `RegistryDurableObject` | `RegistryD1` |
+| --- | --- | --- |
+| Resolution reads | one object, one region, cached a minute at the Worker | replicated |
+| Listings | denormalized columns in the object | SQL over the table |
+| Creates per second | hundreds | hundreds |
+| Extra resources | none | a D1 database you declare |
 
 Start with the Durable Object. Move to D1 when the registry's single
 region shows up in resolution latency for users far from it, or when

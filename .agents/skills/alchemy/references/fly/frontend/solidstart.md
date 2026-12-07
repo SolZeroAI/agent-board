@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/frontend/solidstart
      upstream: website/src/content/docs/fly/frontend/solidstart.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SolidStart
 
@@ -192,7 +192,9 @@ resources are created. Nitro plays no part in dev. Wrap the site in
 dev:
 
 ```typescript
-export const Website = Fly.Website.SolidStart("Website").pipe(Alchemy.remote());
+export const Website = Fly.Website.SolidStart("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 SolidStart's plugin resolves its app root and route directory from
@@ -210,11 +212,9 @@ Node (`npx alchemy dev`) for SolidStart projects.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Fly.Website.SolidStart("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Fly.Website.SolidStart("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `domain` requests ACME (`Fly.Certificate`) on the App. `url`

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/hyperdrive
      upstream: website/src/content/docs/cloudflare/data/hyperdrive.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Hyperdrive
 
@@ -13,14 +13,14 @@ A Worker can talk to Postgres or MySQL, but opening a database connection takes 
 The Worker connects to Hyperdrive in its own city, which is quick. Hyperdrive sends the query to its pool near the database, which already holds open connections, and the query runs at once.
 
 <WorldMap
-center={180}
-places={[
-{ id: "syd", label: "Worker → Hyperdrive", type: "both in Sydney", lat: -33.9, lon: 151.2, place: "below" },
-{ id: "iad", label: "pool → Postgres", type: "warm connections, Virginia", lat: 39, lon: -77.5, tone: "accent", place: "right" },
-]}
-links={[{ from: "syd", to: "iad", label: "Cloudflare's network", bend: 0.2 }]}
-crop={{ west: 100, east: 320, north: 65, south: -50 }}
-caption="The Worker connects to Hyperdrive in its own city. The query crosses the ocean once, to a pool that already holds connections next to the database."
+  center={180}
+  places={[
+    { id: "syd", label: "Worker → Hyperdrive", type: "both in Sydney", lat: -33.9, lon: 151.2, place: "below" },
+    { id: "iad", label: "pool → Postgres", type: "warm connections, Virginia", lat: 39, lon: -77.5, tone: "accent", place: "right" },
+  ]}
+  links={[{ from: "syd", to: "iad", label: "Cloudflare's network", bend: 0.2 }]}
+  crop={{ west: 100, east: 320, north: 65, south: -50 }}
+  caption="The Worker connects to Hyperdrive in its own city. The query crosses the ocean once, to a pool that already holds connections next to the database."
 />
 
 Hyperdrive can also cache the results of read queries, so repeated reads don't reach the database at all. To your code it's an ordinary connection string, so any Postgres or MySQL driver works.
@@ -354,7 +354,7 @@ PlanetScale's pooler.
 `MySQLPassword` has no pooled variant — when `dev` is omitted the
 binding falls back to `password.origin` automatically, so there is
 nothing to add. Set `dev` only when local dev should hit a
-_different_ database, e.g. a MySQL running on `localhost`.
+*different* database, e.g. a MySQL running on `localhost`.
 
 The pooled endpoint is also the right target when Hyperdrive isn't
 in the picture at all. A Hyperdrive connection string only exists
@@ -366,7 +366,7 @@ PlanetScale. For a container that means passing the pooled URI in as
 an environment variable — see
 [Connect to a SQL database](/cloudflare/compute/containers#connect-to-a-sql-database).
 Just don't do the reverse — `origin` deliberately
-points Hyperdrive at the _direct_ endpoint, because Hyperdrive
+points Hyperdrive at the *direct* endpoint, because Hyperdrive
 already pools, and stacking it on top of the provider's pooler
 means two poolers fighting over the same connections.
 
@@ -556,13 +556,11 @@ row parsers when running in workerd. Hyperdrive's MySQL proxy uses the text
 protocol, and Workers prohibit runtime JavaScript compilation.
 
 ```typescript
-const sql =
-  yield *
-  SQL.MySQL({
-    url: connection.connectionString,
-    disablePreparedStatements: true,
-    poolConfig: { disableEval: true },
-  });
+const sql = yield* SQL.MySQL({
+  url: connection.connectionString,
+  disablePreparedStatements: true,
+  poolConfig: { disableEval: true },
+});
 ```
 
 These are detected defaults, not required boilerplate. Explicit configuration

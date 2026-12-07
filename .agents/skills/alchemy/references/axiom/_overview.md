@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/axiom
      upstream: website/src/content/docs/axiom/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Axiom
 
@@ -17,44 +17,39 @@ You send it OpenTelemetry and query it with APL. Monitors alert you when somethi
 A Dataset holds one kind of telemetry, and exposes its OTLP endpoint:
 
 ```typescript
-const traces = yield * Axiom.Dataset("traces", { name: "app-traces", kind: "otel:traces:v1" });
-const logs = yield * Axiom.Dataset("logs", { name: "app-logs", kind: "otel:logs:v1" });
+const traces = yield* Axiom.Dataset("traces", { name: "app-traces", kind: "otel:traces:v1" });
+const logs = yield* Axiom.Dataset("logs", { name: "app-logs", kind: "otel:logs:v1" });
 ```
 
 An ApiToken gives your runtime ingest access to one dataset, and nothing else:
 
 ```typescript
-const ingest =
-  yield *
-  Axiom.ApiToken("ingest", {
-    name: "prod-ingest",
-    datasetCapabilities: {
-      "app-traces": { ingest: ["create"] },
-    },
-  });
+const ingest = yield* Axiom.ApiToken("ingest", {
+  name: "prod-ingest",
+  datasetCapabilities: {
+    "app-traces": { ingest: ["create"] },
+  },
+});
 ```
 
 A Monitor runs an APL query on a schedule and alerts through a Notifier:
 
 ```typescript
-const slack =
-  yield *
-  Axiom.Notifier("ops-slack", {
-    name: "ops-channel",
-    properties: {
-      slack: { slackUrl: yield * Config.String("SLACK_WEBHOOK_URL") },
-    },
-  });
+const slack = yield* Axiom.Notifier("ops-slack", {
+  name: "ops-channel",
+  properties: {
+    slack: { slackUrl: yield* Config.String("SLACK_WEBHOOK_URL") },
+  },
+});
 
-yield *
-  Axiom.Monitor("panics", {
-    name: "Service panic",
-    type: "MatchEvent",
-    aplQuery: `['app-logs'] | where message contains "panic:"`,
-    intervalMinutes: 1,
-    rangeMinutes: 1,
-    notifierIds: [slack.id],
-  });
+yield* Axiom.Monitor("panics", {
+  name: "Service panic",
+  type: "MatchEvent",
+  aplQuery: `['app-logs'] | where message contains "panic:"`,
+  intervalMinutes: 1,
+  rangeMinutes: 1,
+  notifierIds: [slack.id],
+});
 ```
 
 Point a Worker or Lambda's OpenTelemetry exporter at the dataset endpoints, and Effect's traces and logs flow into Axiom with no code changes. See [Observability](/testing/observability).

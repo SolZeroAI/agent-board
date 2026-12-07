@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/guides/http-api-middleware
      upstream: website/src/content/docs/better-auth/guides/http-api-middleware.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # HTTP API middleware
 
@@ -32,7 +32,10 @@ const makeAuth = BetterAuth({
   emailAndPassword: { enabled: true },
 });
 
-class Auth extends Context.Service<Auth, Effect.Success<typeof makeAuth>>()("app/Auth") {
+class Auth extends Context.Service<
+  Auth,
+  Effect.Success<typeof makeAuth>
+>()("app/Auth") {
   static readonly layer = Layer.effect(Auth, makeAuth);
 }
 
@@ -42,43 +45,41 @@ const User = Schema.Struct({
   email: Schema.String,
 });
 
-class CurrentUser extends Context.Service<CurrentUser, typeof User.Type>()("app/CurrentUser") {}
+class CurrentUser extends Context.Service<
+  CurrentUser,
+  typeof User.Type
+>()("app/CurrentUser") {}
 
 class Unauthorized extends Schema.TaggedError<Unauthorized>()(
-  "Unauthorized",
-  {},
-  { httpApiStatus: 401 },
+  "Unauthorized", {}, { httpApiStatus: 401 },
 ) {}
 
 class AuthenticationUnavailable extends Schema.TaggedError<AuthenticationUnavailable>()(
-  "AuthenticationUnavailable",
-  {},
-  { httpApiStatus: 503 },
+  "AuthenticationUnavailable", {}, { httpApiStatus: 503 },
 ) {}
 
-class Authentication extends HttpApiMiddleware.Service<Authentication, { provides: CurrentUser }>()(
-  "app/Authentication",
-  {
-    error: [Unauthorized, AuthenticationUnavailable],
-  },
-) {
+class Authentication extends HttpApiMiddleware.Service<
+  Authentication,
+  { provides: CurrentUser }
+>()("app/Authentication", {
+  error: [Unauthorized, AuthenticationUnavailable],
+}) {
   static readonly layer = Layer.effect(
     Authentication,
     Effect.gen(function* () {
       const auth = yield* Auth;
-      return (httpEffect) =>
-        Effect.gen(function* () {
-          const session = yield* auth.getSession().pipe(
-            Effect.mapError(() => new AuthenticationUnavailable()),
-            Effect.catchDefect(() => Effect.fail(new AuthenticationUnavailable())),
-          );
-          if (session === null) return yield* Effect.fail(new Unauthorized());
-          return yield* Effect.provideService(httpEffect, CurrentUser, {
-            id: session.user.id,
-            name: session.user.name,
-            email: session.user.email,
-          });
-        }).pipe(Effect.provide(RuntimeContext.phantom));
+      return (httpEffect) => Effect.gen(function* () {
+        const session = yield* auth.getSession().pipe(
+          Effect.mapError(() => new AuthenticationUnavailable()),
+          Effect.catchDefect(() => Effect.fail(new AuthenticationUnavailable())),
+        );
+        if (session === null) return yield* Effect.fail(new Unauthorized());
+        return yield* Effect.provideService(httpEffect, CurrentUser, {
+          id: session.user.id,
+          name: session.user.name,
+          email: session.user.email,
+        });
+      }).pipe(Effect.provide(RuntimeContext.phantom));
     }),
   );
 }
@@ -125,7 +126,9 @@ export default class AuthApi extends Cloudflare.Worker<AuthApi>()(
         return yield* fetch;
       }),
     };
-  }).pipe(Effect.provide(Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb))))),
+  }).pipe(
+    Effect.provide(Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb)))),
+  ),
 ) {}
 ```
 

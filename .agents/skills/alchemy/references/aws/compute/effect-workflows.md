@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/compute/effect-workflows
      upstream: website/src/content/docs/aws/compute/effect-workflows.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect workflows
 
@@ -182,7 +182,7 @@ Pass every function whose workflows the caller runs. Each run goes to the
 function that hosts its workflow:
 
 ```typescript
-Effect.provide(AWS.Lambda.DurableFunctionEngine(OrderWorkflows, BillingWorkflows));
+Effect.provide(AWS.Lambda.DurableFunctionEngine(OrderWorkflows, BillingWorkflows))
 ```
 
 ## Read a run
@@ -191,7 +191,7 @@ Store the run's `executionId`, and get the run back with `get`:
 
 ```typescript
 const run = placeOrder.get(executionId);
-const status = yield * run.status;
+const status = yield* run.status;
 ```
 
 `status` is `NotStarted`, `Running`, `Completed` with its result, `Failed`
@@ -204,7 +204,7 @@ for the run to finish, which suits tests and scripts more than requests.
 billed while it waits, and Lambda invokes the function again when it's due.
 
 ```typescript
-yield * DurableClock.sleep({ name: "cool-off", duration: "1 hour" });
+yield* DurableClock.sleep({ name: "cool-off", duration: "1 hour" });
 ```
 
 Sleeps of a minute or less run in memory by default. Pass
@@ -219,13 +219,13 @@ run waits on a Lambda callback until it arrives.
 ```typescript
 export const Approval = DurableDeferred.make("approval", { success: Schema.String });
 
-const approvedBy = yield * DurableDeferred.await(Approval);
+const approvedBy = yield* DurableDeferred.await(Approval);
 ```
 
 Send it with the run's `signal`:
 
 ```typescript
-yield * approve.get(executionId).signal(Approval, "agent-7");
+yield* approve.get(executionId).signal(Approval, "agent-7");
 ```
 
 The engine finds the run's callback in its execution history. A callback
@@ -238,10 +238,9 @@ few minutes while the run gets there.
 succeeded. Compensations run last step first.
 
 ```typescript
-yield *
-  Activity.make({ name: "reserve", execute: reserve(order) }).pipe(
-    Checkout.withCompensation(() => Activity.make({ name: "release", execute: release(order) })),
-  );
+yield* Activity.make({ name: "reserve", execute: reserve(order) }).pipe(
+  Checkout.withCompensation(() => Activity.make({ name: "release", execute: release(order) })),
+);
 ```
 
 `run.interrupt` wakes a run that's waiting on a signal, which then

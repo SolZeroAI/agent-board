@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/e2b
      upstream: website/src/content/docs/e2b/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # E2B
 
@@ -49,9 +49,8 @@ export default class Api extends Cloudflare.Worker<Api>()(
     return {
       fetch: Effect.gen(function* () {
         const request = yield* HttpServerRequest;
-        const sandbox = yield* Effect.acquireRelease(
-          sandboxes.create({ timeout: 120 }),
-          (sandbox) => Effect.ignore(sandbox.kill()),
+        const sandbox = yield* Effect.acquireRelease(sandboxes.create({ timeout: 120 }), (sandbox) =>
+          Effect.ignore(sandbox.kill()),
         );
         const result = yield* sandbox.exec(yield* request.text, { cwd: "/home/user/repo" });
         return yield* HttpServerResponse.json(result);

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/git/recipes/scaling
      upstream: website/src/content/docs/git/recipes/scaling.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Scaling
 
@@ -26,14 +26,14 @@ win. One Durable Object per repository is that serialization point.
 Receiving, hashing, and staging the pack happen in the Worker and fan
 out to the [hasher](/git/blocks/hasher).
 
-| Dimension         | Per repository               | Bound by                                                                |
-| ----------------- | ---------------------------- | ----------------------------------------------------------------------- |
-| Clone bandwidth   | edge line rate               | bundle bytes live in the blob store                                     |
-| Clone rate        | thousands per second         | the advertisement is cached, the Durable Object is called once per push |
-| Incremental fetch | milliseconds for recent tips | the commit graph in SQLite                                              |
-| Push rate         | 5–20 per second              | a ref is a serialization point in git's own semantics                   |
-| Repository size   | unbounded                    | packs live in the blob store                                            |
-| Push size         | unbounded                    | the body streams to the blob store as it arrives                        |
+| Dimension | Per repository | Bound by |
+| --- | --- | --- |
+| Clone bandwidth | edge line rate | bundle bytes live in the blob store |
+| Clone rate | thousands per second | the advertisement is cached, the Durable Object is called once per push |
+| Incremental fetch | milliseconds for recent tips | the commit graph in SQLite |
+| Push rate | 5–20 per second | a ref is a serialization point in git's own semantics |
+| Repository size | unbounded | packs live in the blob store |
+| Push size | unbounded | the body streams to the blob store as it arrives |
 
 ## Where the limits are
 
@@ -88,12 +88,12 @@ One client, the same edge, a fresh repository on each host. The
 delta-heavy pack is 40 MiB and 15.6k objects, the whole-blob pack is
 44 MiB:
 
-|                      | 40 MiB deltas            | 44 MiB blobs             | incremental |
-| -------------------- | ------------------------ | ------------------------ | ----------- |
-| GitHub               | 3.3 s                    | 4.6 s                    | 1.2 s       |
-| `HasherInline`       | 9.9–13.5 s               | 8.8 s                    | 0.2–0.4 s   |
-| `HasherWorkerLoader` | 5.9 s best, 6.5 s median | 4.8 s best, 6.4 s median | 0.2–0.4 s   |
-| `HasherLambda`       | 6.8–7.9 s                | 6.3–6.7 s                | 0.3–0.8 s   |
+| | 40 MiB deltas | 44 MiB blobs | incremental |
+| --- | --- | --- | --- |
+| GitHub | 3.3 s | 4.6 s | 1.2 s |
+| `HasherInline` | 9.9–13.5 s | 8.8 s | 0.2–0.4 s |
+| `HasherWorkerLoader` | 5.9 s best, 6.5 s median | 4.8 s best, 6.4 s median | 0.2–0.4 s |
+| `HasherLambda` | 6.8–7.9 s | 6.3–6.7 s | 0.3–0.8 s |
 
 Incremental pushes are the same on every hasher, so the choice only
 matters for pushes of tens of megabytes. `HasherLambda` runs every
@@ -106,12 +106,12 @@ is the two-cloud stack.
 
 The same 36 MiB, 15.6k-object repository, one client, the same edge:
 
-| Path                                | Throughput                                            |
-| ----------------------------------- | ----------------------------------------------------- |
-| a real `git clone` from a bundle    | 32.7 MiB/s typical, 80 MiB/s best (0.69 s end to end) |
-| raw bundle, four concurrent streams | 93 MiB/s aggregate                                    |
-| dynamic fetch, time to first byte   | 0.43–0.56 s                                           |
-| dynamic fetch, transfer             | 7–10 MiB/s                                            |
+| Path | Throughput |
+| --- | --- |
+| a real `git clone` from a bundle | 32.7 MiB/s typical, 80 MiB/s best (0.69 s end to end) |
+| raw bundle, four concurrent streams | 93 MiB/s aggregate |
+| dynamic fetch, time to first byte | 0.43–0.56 s |
+| dynamic fetch, transfer | 7–10 MiB/s |
 
 The bundle path is the client's line rate. Compaction is what keeps it
 that way: on a real repository of 13,699 objects, cloning back took

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/archil/what-is-archil
      upstream: website/src/content/docs/archil/what-is-archil.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Archil?
 
@@ -11,22 +11,22 @@ Archil runs code against your data. Your files live on **disks**, POSIX filesyst
 Take one small app: a `Dataset` disk of CSV files. A Cloudflare Worker counts their rows with a serverless call. An `Api` sandbox serves them at a public URL. A Container you run elsewhere mounts the disk to index it. The disk keeps recent data on Archil's fast storage and the rest in its bucket.
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization", icon: "brand:archil" },
-{ id: "region", label: "aws-us-east-1", type: "region", parent: "org", dashed: true, icon: "map-pin", areas: ["api dataset", "exec dataset"], phoneAreas: ["api exec", "dataset dataset"], colGap: 3 },
-{ id: "api", label: "Api", type: "sandbox", parent: "region", icon: "box" },
-{ id: "exec", label: "exec", type: "microVM per call", parent: "region", icon: "terminal" },
-{ id: "dataset", label: "Dataset", type: "disk", parent: "region", tone: "accent", icon: "hard-drive" },
-{ id: "bucket", label: "your bucket", type: "S3", icon: "archive" },
-]}
-areas={["org bucket"]}
-colGap={3}
-links={[
-{ from: "api", to: "dataset", label: "mounts" },
-{ from: "exec", to: "dataset", label: "mounts" },
-{ from: "dataset", to: "bucket", label: "syncs", dashed: true },
-]}
-caption="The disk, the sandbox and each exec call live in one region of the organization, and both mount the disk, whose files sync to your own bucket. Outside Archil, a Worker starts exec calls through Archil's API, and your Indexer Container mounts the disk over the network."
+  nodes={[
+    { id: "org", label: "acme", type: "organization", icon: "brand:archil" },
+    { id: "region", label: "aws-us-east-1", type: "region", parent: "org", dashed: true, icon: "map-pin", areas: ["api dataset", "exec dataset"], phoneAreas: ["api exec", "dataset dataset"], colGap: 3 },
+    { id: "api", label: "Api", type: "sandbox", parent: "region", icon: "box" },
+    { id: "exec", label: "exec", type: "microVM per call", parent: "region", icon: "terminal" },
+    { id: "dataset", label: "Dataset", type: "disk", parent: "region", tone: "accent", icon: "hard-drive" },
+    { id: "bucket", label: "your bucket", type: "S3", icon: "archive" },
+  ]}
+  areas={["org bucket"]}
+  colGap={3}
+  links={[
+    { from: "api", to: "dataset", label: "mounts" },
+    { from: "exec", to: "dataset", label: "mounts" },
+    { from: "dataset", to: "bucket", label: "syncs", dashed: true },
+  ]}
+  caption="The disk, the sandbox and each exec call live in one region of the organization, and both mount the disk, whose files sync to your own bucket. Outside Archil, a Worker starts exec calls through Archil's API, and your Indexer Container mounts the disk over the network."
 />
 
 ## Organizations: who owns the disks
@@ -62,8 +62,8 @@ See [Disks](/archil/storage/disks).
 **Serverless exec** runs one command against a disk: Archil boots a microVM with the disk at `/mnt/archil`, runs the command to completion (up to five minutes), and shuts it down. Each call is one charge, and a disk takes many calls at once. Files the command writes stay on the disk.
 
 ```typescript
-const dataset = yield * Archil.ExecDisk(Dataset);
-const result = yield * dataset.exec("wc -l /mnt/archil/*.csv");
+const dataset = yield* Archil.ExecDisk(Dataset);
+const result = yield* dataset.exec("wc -l /mnt/archil/*.csv");
 ```
 
 That makes it the natural place for an agent's shell tool, or a search across a large dataset.
@@ -100,7 +100,7 @@ See [Images](/archil/compute/images).
 A **mount** puts a disk at a path, in a sandbox or on any Linux machine running Archil's FUSE client. Its **mode** decides who can write: `exclusive` (the default) gives one client the whole disk, `conditional` lets many write anywhere, `shared` lets many write the paths they check out, and `read-only` never writes.
 
 ```typescript
-const dataset = yield * Archil.MountDisk(Dataset, { path: "/data", mode: "read-only" });
+const dataset = yield* Archil.MountDisk(Dataset, { path: "/data", mode: "read-only" });
 ```
 
 See [Mounting](/archil/storage/mounting).
@@ -110,7 +110,7 @@ See [Mounting](/archil/storage/mounting).
 A **disk user** is access to one disk: a mount token, an S3 key pair, or an AWS role that mounts with its own identity. Archil checks it itself, so a host holding one can't reach any other disk. Alchemy creates one per host for the bindings that need them:
 
 ```typescript
-const dataset = yield * Archil.ReadDisk(Dataset);
+const dataset = yield* Archil.ReadDisk(Dataset);
 ```
 
 See [Credentials and bindings](/archil/security/credentials).
@@ -120,8 +120,8 @@ See [Credentials and bindings](/archil/security/credentials).
 A **checkpoint** is a named snapshot of a disk, and a **branch** is a writable copy started from one. Both take tens of milliseconds whatever the disk's size, and writes on a branch never reach its source.
 
 ```typescript
-const seeds = yield * Archil.BranchDisk(Seed);
-const branch = yield * seeds.branch({ name: "session-42", fromCheckpoint: "base" });
+const seeds = yield* Archil.BranchDisk(Seed);
+const branch = yield* seeds.branch({ name: "session-42", fromCheckpoint: "base" });
 ```
 
 See [Branches and checkpoints](/archil/storage/branches).

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/clusters/registries
      upstream: website/src/content/docs/kubernetes/clusters/registries.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Container registries
 
@@ -18,32 +18,30 @@ const cluster = Kubernetes.KubeConfig({
   registry: { server: "ghcr.io/acme" },
 });
 
-const worker =
-  yield *
-  Kubernetes.Job(
-    "Worker",
-    { cluster, main: import.meta.url },
-    Effect.gen(function* () {
-      return { run: Effect.log("working") };
-    }),
-  );
+const worker = yield* Kubernetes.Job(
+  "Worker",
+  { cluster, main: import.meta.url },
+  Effect.gen(function* () {
+    return { run: Effect.log("working") };
+  }),
+);
 ```
 
 <Boundaries
-nodes={[
-{ id: "you", label: "alchemy deploy", type: "builds api:<hash>", col: 0, row: 0 },
-{ id: "reg", label: "ghcr.io/acme", type: "registry", col: 1, row: 0, tone: "accent" },
-{ id: "node", label: "node", type: "pulls api:<hash>", col: 2, row: 0 },
-]}
-zones={[
-{ id: "machine", label: "your machine", nodes: ["you"] },
-{ id: "cluster", label: "cluster", nodes: ["node"], tone: "warn" },
-]}
-links={[
-{ from: "you", to: "reg", label: "push" },
-{ from: "reg", to: "node", label: "pull" },
-]}
-caption="The image is built where you deploy and pulled by the node that runs it, so the registry has to be one both can reach."
+  nodes={[
+    { id: "you", label: "alchemy deploy", type: "builds api:<hash>", col: 0, row: 0 },
+    { id: "reg", label: "ghcr.io/acme", type: "registry", col: 1, row: 0, tone: "accent" },
+    { id: "node", label: "node", type: "pulls api:<hash>", col: 2, row: 0 },
+  ]}
+  zones={[
+    { id: "machine", label: "your machine", nodes: ["you"] },
+    { id: "cluster", label: "cluster", nodes: ["node"], tone: "warn" },
+  ]}
+  links={[
+    { from: "you", to: "reg", label: "push" },
+    { from: "reg", to: "node", label: "pull" },
+  ]}
+  caption="The image is built where you deploy and pulled by the node that runs it, so the registry has to be one both can reach."
 />
 
 On deploy, Alchemy bundles the program, builds the image with your
@@ -89,7 +87,7 @@ For CI, you can keep the credential in the program instead. Pass
 ```typescript
 import * as Config from "effect/Config";
 
-const token = yield * Config.Redacted("GHCR_TOKEN");
+const token = yield* Config.Redacted("GHCR_TOKEN");
 
 const cluster = Kubernetes.KubeConfig({
   context: "prod-us-east",
@@ -111,35 +109,31 @@ access to Artifact Registry and ACR. You can also use an image-pull
 Secret referenced from the pod template:
 
 ```typescript
-const pullSecret =
-  yield *
-  Kubernetes.Manifest("GhcrPullSecret", {
-    cluster,
-    manifest: {
-      apiVersion: "v1",
-      kind: "Secret",
-      type: "kubernetes.io/dockerconfigjson",
-      metadata: { name: "ghcr", namespace: "apps" },
-      data: { ".dockerconfigjson": dockerConfigJsonBase64 },
-    },
-  });
+const pullSecret = yield* Kubernetes.Manifest("GhcrPullSecret", {
+  cluster,
+  manifest: {
+    apiVersion: "v1",
+    kind: "Secret",
+    type: "kubernetes.io/dockerconfigjson",
+    metadata: { name: "ghcr", namespace: "apps" },
+    data: { ".dockerconfigjson": dockerConfigJsonBase64 },
+  },
+});
 
-const worker =
-  yield *
-  Kubernetes.Job(
-    "Worker",
-    {
-      cluster,
-      main: import.meta.url,
-      namespace: "apps",
-      podTemplate: {
-        spec: { imagePullSecrets: [{ name: pullSecret.name }] },
-      },
+const worker = yield* Kubernetes.Job(
+  "Worker",
+  {
+    cluster,
+    main: import.meta.url,
+    namespace: "apps",
+    podTemplate: {
+      spec: { imagePullSecrets: [{ name: pullSecret.name }] },
     },
-    Effect.gen(function* () {
-      return { run: Effect.log("working") };
-    }),
-  );
+  },
+  Effect.gen(function* () {
+    return { run: Effect.log("working") };
+  }),
+);
 ```
 
 ## Match the node architecture

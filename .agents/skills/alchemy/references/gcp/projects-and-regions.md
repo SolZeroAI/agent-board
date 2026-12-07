@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/projects-and-regions
      upstream: website/src/content/docs/gcp/projects-and-regions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Projects and regions
 
@@ -13,17 +13,17 @@ Everything you create on Google Cloud lives in a **project**: its resources, the
 Projects sit in a hierarchy. An **organization** is the root, usually your company's domain, and **folders** group projects inside it, by team or by environment. A role granted on a folder applies to every project under it, so a team's access can be set in one place.
 
 <Tree
-nodes={[
-{ id: "org", label: "example.com", type: "organization" },
-{ id: "prod", label: "Production", type: "folder", parent: "org" },
-{ id: "dev", label: "Development", type: "folder", parent: "org" },
-{ id: "p1", label: "my-app-prod", type: "project", parent: "prod", tone: "accent" },
-{ id: "p2", label: "billing-prod", type: "project", parent: "prod" },
-{ id: "p3", label: "my-app-dev", type: "project", parent: "dev" },
-{ id: "p4", label: "sam-sandbox", type: "project", parent: "dev" },
-]}
-scopes={[{ on: "dev", label: "roles/editor · dev-team@" }]}
-caption="Folders group projects under the organization. The dev team's role on Development covers both projects in it, and nothing in Production."
+  nodes={[
+    { id: "org", label: "example.com", type: "organization" },
+    { id: "prod", label: "Production", type: "folder", parent: "org" },
+    { id: "dev", label: "Development", type: "folder", parent: "org" },
+    { id: "p1", label: "my-app-prod", type: "project", parent: "prod", tone: "accent" },
+    { id: "p2", label: "billing-prod", type: "project", parent: "prod" },
+    { id: "p3", label: "my-app-dev", type: "project", parent: "dev" },
+    { id: "p4", label: "sam-sandbox", type: "project", parent: "dev" },
+  ]}
+  scopes={[{ on: "dev", label: "roles/editor · dev-team@" }]}
+  caption="Folders group projects under the organization. The dev team's role on Development covers both projects in it, and nothing in Production."
 />
 
 Use projects to keep environments apart: one for production, others for staging and development. Nothing in one project can reach another unless IAM allows it.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/custom-provider
      upstream: website/src/content/docs/infrastructure-as-code/custom-provider.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom Provider
 
@@ -270,7 +270,7 @@ Create only when observation came back empty — greenfield creates and
  }),
 ```
 
-Compare each mutable field of the _observed_ product against `news` and
+Compare each mutable field of the *observed* product against `news` and
 write only when something drifted — a no-drift deploy makes zero write
 calls.
 
@@ -393,7 +393,7 @@ return StripeProduct.Provider.of({
 ## Implement `read` (optional, for recovery and adoption)
 
 The engine calls `read` whenever a resource has no prior state, both
-to recover from interrupted reconciles _and_ to import pre-existing
+to recover from interrupted reconciles *and* to import pre-existing
 cloud resources into a fresh state store. Returning `undefined` tells
 Alchemy the resource doesn't exist and should be created.
 
@@ -514,12 +514,15 @@ import * as Provider from "alchemy/Provider";
 import * as Layer from "effect/Layer";
 import { StripeProduct, StripeProductProvider } from "./Product.ts";
 
-export class Providers extends Provider.ProviderCollection<Providers>()("Stripe") {}
+export class Providers extends Provider.ProviderCollection<Providers>()(
+  "Stripe",
+) {}
 
 export const providers = () =>
-  Layer.effect(Providers, Provider.collection([StripeProduct])).pipe(
-    Layer.provide(StripeProductProvider()),
-  );
+  Layer.effect(
+    Providers,
+    Provider.collection([StripeProduct]),
+  ).pipe(Layer.provide(StripeProductProvider()));
 ```
 
 `Layer.provide` wires each resource provider to the collection
@@ -609,8 +612,9 @@ const { test } = Test.make({ providers: StripeProvider.providers() });
 
 const stripe = new Stripe(process.env.STRIPE_API_KEY!);
 
-test.provider("create, update, delete a product", (stack) =>
-  Effect.gen(function* () {
+test.provider(
+  "create, update, delete a product",
+  (stack) => Effect.gen(function* () {
     // Create
     const created = yield* stack.deploy(
       Effect.gen(function* () {
@@ -622,7 +626,9 @@ test.provider("create, update, delete a product", (stack) =>
     );
     expect(created.productId).toBeDefined();
 
-    const live1 = yield* Effect.tryPromise(() => stripe.products.retrieve(created.productId));
+    const live1 = yield* Effect.tryPromise(() =>
+      stripe.products.retrieve(created.productId),
+    );
     expect(live1.name).toBe("v1");
 
     // Update (in place)
@@ -636,7 +642,9 @@ test.provider("create, update, delete a product", (stack) =>
     );
     expect(updated.productId).toBe(created.productId);
 
-    const live2 = yield* Effect.tryPromise(() => stripe.products.retrieve(updated.productId));
+    const live2 = yield* Effect.tryPromise(() =>
+      stripe.products.retrieve(updated.productId),
+    );
     expect(live2.name).toBe("v2");
 
     // Destroy

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/ai/vertex-ai
      upstream: website/src/content/docs/gcp/ai/vertex-ai.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vertex AI
 
@@ -54,12 +54,10 @@ The model runs on the `global` endpoint by default, which sends each
 request wherever there's capacity. Pin a region instead:
 
 ```typescript
-const gemini =
-  yield *
-  GCP.AIPlatform.GenerateContent({
-    model: "gemini-2.5-flash",
-    location: "us-central1",
-  });
+const gemini = yield* GCP.AIPlatform.GenerateContent({
+  model: "gemini-2.5-flash",
+  location: "us-central1",
+});
 ```
 
 ## Tune a request
@@ -67,13 +65,11 @@ const gemini =
 System instructions and generation settings go on each call:
 
 ```typescript
-const response =
-  yield *
-  gemini.generate({
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    systemInstruction: { parts: [{ text: "Answer in one sentence." }] },
-    generationConfig: { temperature: 0.2, maxOutputTokens: 256 },
-  });
+const response = yield* gemini.generate({
+  contents: [{ role: "user", parts: [{ text: prompt }] }],
+  systemInstruction: { parts: [{ text: "Answer in one sentence." }] },
+  generationConfig: { temperature: 0.2, maxOutputTokens: 256 },
+});
 ```
 
 ## Handle rejected prompts

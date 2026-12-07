@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/modal/services/servers
      upstream: website/src/content/docs/modal/services/servers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Servers
 
@@ -13,21 +13,21 @@ A `Modal.Server` runs your program as an HTTP server. Requests are routed throug
 A Function's container takes one call at a time unless you raise it. A Server's container serves requests side by side, and Modal adds a container when they pass its target:
 
 <Timeline
-end={10}
-lanes={[
-{ id: "c1", label: "container 1" },
-{ id: "c2", label: "container 2" },
-]}
-bars={[
-{ lane: "c1", start: 0, end: 4, label: "GET /", tone: "accent" },
-{ lane: "c1", start: 1, end: 5, label: "GET /a", tone: "accent" },
-{ lane: "c1", start: 2, end: 6, label: "GET /b", tone: "accent" },
-{ lane: "c2", start: 3, end: 3.8, tone: "warn" },
-{ lane: "c2", start: 3.8, end: 8, label: "GET /c", tone: "accent" },
-]}
-marks={[{ at: 3, label: "past the target" }]}
-legend={[{ tone: "accent", label: "request" }, { tone: "warn", label: "cold start" }]}
-caption="Container 1 serves three requests at once. When concurrency passes the target, Modal starts container 2."
+  end={10}
+  lanes={[
+    { id: "c1", label: "container 1" },
+    { id: "c2", label: "container 2" },
+  ]}
+  bars={[
+    { lane: "c1", start: 0, end: 4, label: "GET /", tone: "accent" },
+    { lane: "c1", start: 1, end: 5, label: "GET /a", tone: "accent" },
+    { lane: "c1", start: 2, end: 6, label: "GET /b", tone: "accent" },
+    { lane: "c2", start: 3, end: 3.8, tone: "warn" },
+    { lane: "c2", start: 3.8, end: 8, label: "GET /c", tone: "accent" },
+  ]}
+  marks={[{ at: 3, label: "past the target" }]}
+  legend={[{ tone: "accent", label: "request" }, { tone: "warn", label: "cold start" }]}
+  caption="Container 1 serves three requests at once. When concurrency passes the target, Modal starts container 2."
 />
 
 ## Declare the Server
@@ -94,8 +94,8 @@ Every function the program returns besides `fetch` is an RPC method, served at `
 ## Call a method
 
 ```typescript
-const api = yield * Modal.FetchServer(Api);
-const greeting = yield * api.greet("modal");
+const api = yield* Modal.FetchServer(Api);
+const greeting = yield* api.greet("modal");
 ```
 
 The client is typed from `Api`'s methods and goes through Modal's proxy auth like `fetch`. The binding also gives the Worker its own key, which the Server checks on every method call: callers without a binding get `401`. A method that returns a `Stream` streams to the caller as values are produced. See [schemaless RPC](/apis/schemaless/) for what methods can take and return.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/accounts-and-tokens
      upstream: website/src/content/docs/cloudflare/accounts-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Accounts and API tokens
 
@@ -9,17 +9,17 @@
 Everything you deploy to Cloudflare lives in an **account**: Workers, KV namespaces, R2 buckets, D1 databases, queues and your zones. An account has **members**, the people who can sign in to it, each with roles that decide what they can change.
 
 <Tree
-nodes={[
-{ id: "acct", label: "my-company", type: "account · members: ana, sam" },
-{ id: "zone", label: "example.com", type: "zone", parent: "acct" },
-{ id: "r1", label: "api", type: "DNS record", parent: "zone" },
-{ id: "r2", label: "www", type: "DNS record", parent: "zone" },
-{ id: "api", label: "Api", type: "Worker", parent: "acct", tone: "accent", side: true },
-{ id: "kv", label: "Sessions", type: "KV namespace", parent: "acct", side: true },
-{ id: "r2b", label: "Uploads", type: "R2 bucket", parent: "acct", side: true },
-]}
-scopes={[{ on: "zone", label: "token: DNS Write" }]}
-caption="An account holds your zones and everything you deploy. A token's policy can reach the whole account, or one zone, like this one that may edit only example.com's DNS."
+  nodes={[
+    { id: "acct", label: "my-company", type: "account · members: ana, sam" },
+    { id: "zone", label: "example.com", type: "zone", parent: "acct" },
+    { id: "r1", label: "api", type: "DNS record", parent: "zone" },
+    { id: "r2", label: "www", type: "DNS record", parent: "zone" },
+    { id: "api", label: "Api", type: "Worker", parent: "acct", tone: "accent", side: true },
+    { id: "kv", label: "Sessions", type: "KV namespace", parent: "acct", side: true },
+    { id: "r2b", label: "Uploads", type: "R2 bucket", parent: "acct", side: true },
+  ]}
+  scopes={[{ on: "zone", label: "token: DNS Write" }]}
+  caption="An account holds your zones and everything you deploy. A token's policy can reach the whole account, or one zone, like this one that may edit only example.com's DNS."
 />
 
 ## Sign in with a profile
@@ -53,19 +53,17 @@ An **API token** carries a list of policies. Each policy grants **permission gro
 **Account-owned tokens** belong to the account rather than to a person, so they keep working when someone leaves. Declare one in your Stack to give CI exactly what it needs:
 
 ```typescript title="alchemy.run.ts"
-const { accountId } = yield * yield * Cloudflare.CloudflareEnvironment;
+const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
 
-const token =
-  yield *
-  Cloudflare.ApiToken.AccountApiToken("ci-token", {
-    policies: [
-      {
-        effect: "allow",
-        permissionGroups: ["Workers Scripts Write", "Workers KV Storage Write"],
-        resources: { [`com.cloudflare.api.account.${accountId}`]: "*" },
-      },
-    ],
-  });
+const token = yield* Cloudflare.ApiToken.AccountApiToken("ci-token", {
+  policies: [
+    {
+      effect: "allow",
+      permissionGroups: ["Workers Scripts Write", "Workers KV Storage Write"],
+      resources: { [`com.cloudflare.api.account.${accountId}`]: "*" },
+    },
+  ],
+});
 ```
 
 `token.value` is an output. Pass it to whatever needs it, like a [GitHub Actions secret](/github/actions-config), and no one copies it by hand.

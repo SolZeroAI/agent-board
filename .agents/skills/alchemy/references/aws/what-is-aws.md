@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/what-is-aws
      upstream: website/src/content/docs/aws/what-is-aws.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is AWS?
 
@@ -11,22 +11,22 @@ Amazon Web Services (AWS) is a cloud platform with services for databases, queue
 Take one small app: a Lambda Function that stores files in an S3 Bucket and queues jobs for a second Function. Your profile signs you in to an account and sets a default region. Inside it, a Function runs as a role, and the role's policy lets it reach the Bucket and the Queue. The Queue in turn invokes the worker.
 
 <Tree
-nodes={[
-{ id: "account", label: "123456789012", type: "account", icon: "brand:aws", areas: ["role region"], colGap: 3 },
-{ id: "role", label: "Role", type: "IAM role · every region", parent: "account", icon: "id-card" },
-{ id: "region", label: "us-east-1", type: "region", parent: "account", dashed: true, icon: "map-pin", areas: ["api files", "api jobs", "api worker"], colGap: 3 },
-{ id: "api", label: "Api", type: "Lambda Function", parent: "region", tone: "accent", icon: "square-function" },
-{ id: "files", label: "Files", type: "S3 Bucket", parent: "region", icon: "archive" },
-{ id: "jobs", label: "Jobs", type: "SQS Queue", parent: "region", icon: "inbox" },
-{ id: "worker", label: "Worker", type: "Lambda Function", parent: "region", icon: "square-function" },
-]}
-links={[
-{ from: "api", to: "role", label: "runs as" },
-{ from: "api", to: "files", label: "writes" },
-{ from: "api", to: "jobs", label: "sends" },
-{ from: "jobs", to: "worker", label: "invokes", dashed: true },
-]}
-caption="IAM roles belong to the account and work in every region. The rest lives in one region. Api runs as Role, whose policy lets it write to Files and send to Jobs; Jobs invokes Worker."
+  nodes={[
+    { id: "account", label: "123456789012", type: "account", icon: "brand:aws", areas: ["role region"], colGap: 3 },
+    { id: "role", label: "Role", type: "IAM role · every region", parent: "account", icon: "id-card" },
+    { id: "region", label: "us-east-1", type: "region", parent: "account", dashed: true, icon: "map-pin", areas: ["api files", "api jobs", "api worker"], colGap: 3 },
+    { id: "api", label: "Api", type: "Lambda Function", parent: "region", tone: "accent", icon: "square-function" },
+    { id: "files", label: "Files", type: "S3 Bucket", parent: "region", icon: "archive" },
+    { id: "jobs", label: "Jobs", type: "SQS Queue", parent: "region", icon: "inbox" },
+    { id: "worker", label: "Worker", type: "Lambda Function", parent: "region", icon: "square-function" },
+  ]}
+  links={[
+    { from: "api", to: "role", label: "runs as" },
+    { from: "api", to: "files", label: "writes" },
+    { from: "api", to: "jobs", label: "sends" },
+    { from: "jobs", to: "worker", label: "invokes", dashed: true },
+  ]}
+  caption="IAM roles belong to the account and work in every region. The rest lives in one region. Api runs as Role, whose policy lets it write to Files and send to Jobs; Jobs invokes Worker."
 />
 
 ## Accounts: the boundary around everything
@@ -146,16 +146,15 @@ See [IAM and bindings](/aws/iam).
 Many services produce events: a message arrives on a Queue, an object lands in a Bucket, a row changes in a Table, a schedule fires. An **event source** connects one of them to a Function, and AWS invokes the Function with each batch.
 
 ```typescript title="src/worker.ts"
-yield *
-  SQS.consumeQueueMessages(
-    Jobs,
-    { batchSize: 10 },
-    Effect.fn(function* (event) {
-      for (const record of event.Records) {
-        yield* Console.log(record.body);
-      }
-    }),
-  );
+yield* SQS.consumeQueueMessages(
+  Jobs,
+  { batchSize: 10 },
+  Effect.fn(function* (event) {
+    for (const record of event.Records) {
+      yield* Console.log(record.body);
+    }
+  }),
+);
 ```
 
 The Function provides `AWS.Lambda.QueueEventSource`. Deploy creates the event source mapping and grants the role the permissions to receive and delete messages.
@@ -189,36 +188,41 @@ Every service reports to **CloudWatch**. Your Function's logs go to a **log grou
 A **dashboard** puts metrics side by side. It's declared next to the Function it watches, so each stage gets its own:
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Api;
+const api = yield* Api;
 
-yield *
-  AWS.CloudWatch.Dashboard("Api", {
-    DashboardBody: api.functionName.pipe(
-      Output.map((functionName) => ({
-        widgets: [
-          {
-            type: "metric",
-            width: 12,
-            height: 6,
-            properties: {
-              title: "Invocations and errors",
-              stat: "Sum",
-              period: 300,
-              metrics: [
-                ["AWS/Lambda", "Invocations", "FunctionName", functionName],
-                ["AWS/Lambda", "Errors", "FunctionName", functionName],
-              ],
-            },
+yield* AWS.CloudWatch.Dashboard("Api", {
+  DashboardBody: api.functionName.pipe(
+    Output.map((functionName) => ({
+      widgets: [
+        {
+          type: "metric",
+          width: 12,
+          height: 6,
+          properties: {
+            title: "Invocations and errors",
+            stat: "Sum",
+            period: 300,
+            metrics: [
+              ["AWS/Lambda", "Invocations", "FunctionName", functionName],
+              ["AWS/Lambda", "Errors", "FunctionName", functionName],
+            ],
           },
-        ],
-      })),
-    ),
-  });
+        },
+      ],
+    })),
+  ),
+});
 ```
 
 `functionName` is only known once the Function is deployed, so the body is built from it with `Output.map`.
 
-See [CloudWatch](/aws/observability/cloudwatch).
+Your own code's spans, metrics and logs go to CloudWatch too, over **OpenTelemetry**. Each export is signed with the runtime's own role, so there's no token to manage:
+
+```typescript title="src/api.ts"
+Effect.provide(AWS.CloudWatch.Telemetry({ traces: true, metrics: true }));
+```
+
+See [Observability on AWS](/aws/observability/overview).
 
 ## State: Alchemy's record in your account
 

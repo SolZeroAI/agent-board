@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/dns-adapters
      upstream: website/src/content/docs/infrastructure-as-code/dns-adapters.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # DNS Adapters
 
@@ -18,14 +18,13 @@ platform publishes its certificate-validation records and the records that
 point the hostname at it through that host:
 
 ```typescript
-yield *
-  AWS.Website.StaticSite("Site", {
-    path: "./dist",
-    domain: {
-      name: "app.example.com",
-      dns: Cloudflare.DNS.Adapter(),
-    },
-  });
+yield* AWS.Website.StaticSite("Site", {
+  path: "./dist",
+  domain: {
+    name: "app.example.com",
+    dns: Cloudflare.DNS.Adapter(),
+  },
+});
 ```
 
 The stack's `providers` must include the DNS host's `providers()` layer
@@ -34,11 +33,11 @@ Cloudflare.providers())`.
 
 ## Built-in adapters
 
-| Adapter                    | DNS host               | Options                                                    |
-| -------------------------- | ---------------------- | ---------------------------------------------------------- |
-| `Cloudflare.DNS.Adapter()` | A Cloudflare zone      | `zone` (zone id, zone name, or `Zone` resource), `proxied` |
-| `AWS.Route53.Adapter()`    | A Route 53 hosted zone | `hostedZoneId`                                             |
-| `Hetzner.DNS.Adapter()`    | A Hetzner DNS zone     | `zone` (zone id, zone name, or `Hetzner.Zone` resource)    |
+| Adapter | DNS host | Options |
+| --- | --- | --- |
+| `Cloudflare.DNS.Adapter()` | A Cloudflare zone | `zone` (zone id, zone name, or `Zone` resource), `proxied` |
+| `AWS.Route53.Adapter()` | A Route 53 hosted zone | `hostedZoneId` |
+| `Hetzner.DNS.Adapter()` | A Hetzner DNS zone | `zone` (zone id, zone name, or `Hetzner.Zone` resource) |
 
 Each adapter infers the zone from every hostname by walking its parent
 domains. Pass `zone` (or `hostedZoneId`) to pin it.
@@ -51,17 +50,17 @@ Hetzner can't, so an apex hostname on those hosts needs an AWS alias target
 
 ## Where `dns` works
 
-| Platform                                       | `dns` omitted               | Records published through the adapter                                                               |
-| ---------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------- |
-| `AWS.Website.*` sites and `AWS.Website.Router` | Route 53                    | ACM validation `CNAME`s; each hostname aliased to CloudFront                                        |
-| `AWS.ECS.Service` load balancer `domain`       | Route 53                    | ACM validation `CNAME`s; each hostname aliased to the load balancer                                 |
-| `AWS.Lambda.Function` `domain`                 | Route 53                    | ACM validation `CNAME`s; each hostname aliased to its API Gateway domain                            |
+| Platform | `dns` omitted | Records published through the adapter |
+| --- | --- | --- |
+| `AWS.Website.*` sites and `AWS.Website.Router` | Route 53 | ACM validation `CNAME`s; each hostname aliased to CloudFront |
+| `AWS.ECS.Service` load balancer `domain` | Route 53 | ACM validation `CNAME`s; each hostname aliased to the load balancer |
+| `AWS.Lambda.Function` `domain` | Route 53 | ACM validation `CNAME`s; each hostname aliased to its API Gateway domain |
 | `Cloudflare.Worker` and `Cloudflare.Website.*` | Native Worker custom domain | Custom-hostname ownership and certificate `TXT` records; a `CNAME` to your Cloudflare for SaaS zone |
-| `Fly.Website.*`                                | You publish the records     | The ACME challenge `CNAME`; `A`/`AAAA` records at the site                                          |
-| `Railway.Website.*`                            | You publish the records     | The `CNAME` and verification `TXT` Railway requires                                                 |
-| `Neon.Website.*`                               | You publish the records     | A `CNAME` to the custom domain's target                                                             |
-| `Prisma.Website.*`                             | You publish the records     | A `CNAME` to the app's regional switchboard, published before the domain is registered              |
-| `Hetzner.Website.*`                            | An `A` record in `zone`     | An `A` record at the server                                                                         |
+| `Fly.Website.*` | You publish the records | The ACME challenge `CNAME`; `A`/`AAAA` records at the site |
+| `Railway.Website.*` | You publish the records | The `CNAME` and verification `TXT` Railway requires |
+| `Neon.Website.*` | You publish the records | A `CNAME` to the custom domain's target |
+| `Prisma.Website.*` | You publish the records | A `CNAME` to the app's regional switchboard, published before the domain is registered |
+| `Hetzner.Website.*` | An `A` record in `zone` | An `A` record at the server |
 
 A plain string `domain` keeps each platform's default. Setting `dns` never
 changes how the platform serves the hostname, only where its records live.
@@ -71,15 +70,13 @@ changes how the platform serves the hostname, only where its records live.
 `dns` sits next to the other `domain` fields:
 
 ```typescript
-const router =
-  yield *
-  AWS.Website.Router("Router", {
-    domain: {
-      name: "example.com",
-      aliases: ["www.example.com"],
-      dns: Cloudflare.DNS.Adapter({ zone: "example.com" }),
-    },
-  });
+const router = yield* AWS.Website.Router("Router", {
+  domain: {
+    name: "example.com",
+    aliases: ["www.example.com"],
+    dns: Cloudflare.DNS.Adapter({ zone: "example.com" }),
+  },
+});
 ```
 
 ACM still issues the certificate. With Route 53 the certificate resource
@@ -93,15 +90,14 @@ through the same adapter.
 `AWS.ECS.Service` takes the same field on its load balancer domain:
 
 ```typescript
-yield *
-  AWS.ECS.Service("Api", {
-    cluster,
-    image: "my-org/api:latest",
-    port: 3000,
-    loadBalancer: {
-      domain: { name: "api.example.com", dns: Cloudflare.DNS.Adapter() },
-    },
-  });
+yield* AWS.ECS.Service("Api", {
+  cluster,
+  image: "my-org/api:latest",
+  port: 3000,
+  loadBalancer: {
+    domain: { name: "api.example.com", dns: Cloudflare.DNS.Adapter() },
+  },
+});
 ```
 
 ### Lambda Functions
@@ -113,15 +109,13 @@ payload format 2.0, the same event shape as a Function URL, so a `fetch`
 handler works unchanged:
 
 ```typescript
-const api =
-  yield *
-  AWS.Lambda.Function("Api", {
-    main: "./src/handler.ts",
-    domain: {
-      name: "api.example.com",
-      dns: Cloudflare.DNS.Adapter({ zone: "example.com" }),
-    },
-  });
+const api = yield* AWS.Lambda.Function("Api", {
+  main: "./src/handler.ts",
+  domain: {
+    name: "api.example.com",
+    dns: Cloudflare.DNS.Adapter({ zone: "example.com" }),
+  },
+});
 // api.domainUrl → "https://api.example.com"
 ```
 
@@ -135,32 +129,27 @@ on a Cloudflare zone you own, called the SaaS zone:
 
 ```typescript
 // Once per SaaS zone: an originless proxied record as the fallback origin.
-const origin =
-  yield *
-  Cloudflare.DNS.Record("SaasOrigin", {
-    zoneId: saasZone.zoneId,
-    name: "customers.my-saas.com",
-    type: "AAAA",
-    content: "100::",
-    proxied: true,
-  });
-const fallback =
-  yield *
-  Cloudflare.CustomHostname.FallbackOrigin("SaasFallback", {
-    zoneId: saasZone.zoneId,
-    origin: origin.name,
-  });
+const origin = yield* Cloudflare.DNS.Record("SaasOrigin", {
+  zoneId: saasZone.zoneId,
+  name: "customers.my-saas.com",
+  type: "AAAA",
+  content: "100::",
+  proxied: true,
+});
+const fallback = yield* Cloudflare.CustomHostname.FallbackOrigin(
+  "SaasFallback",
+  { zoneId: saasZone.zoneId, origin: origin.name },
+);
 
-yield *
-  Cloudflare.Worker("Api", {
-    main: "./src/api.ts",
-    domain: {
-      name: "app.example.com",
-      zoneId: saasZone.zoneId,
-      cnameTarget: fallback.origin,
-      dns: AWS.Route53.Adapter(),
-    },
-  });
+yield* Cloudflare.Worker("Api", {
+  main: "./src/api.ts",
+  domain: {
+    name: "app.example.com",
+    zoneId: saasZone.zoneId,
+    cnameTarget: fallback.origin,
+    dns: AWS.Route53.Adapter(),
+  },
+});
 ```
 
 Each hostname becomes a `Cloudflare.CustomHostname.CustomHostname` on the
@@ -181,13 +170,12 @@ custom-domain resources list. Use the object form of `domain` to publish
 them through an adapter:
 
 ```typescript
-yield *
-  Fly.Website.Vite("Web", {
-    domain: {
-      name: "app.example.com",
-      dns: AWS.Route53.Adapter(),
-    },
-  });
+yield* Fly.Website.Vite("Web", {
+  domain: {
+    name: "app.example.com",
+    dns: AWS.Route53.Adapter(),
+  },
+});
 ```
 
 On `Hetzner.Website.*`, `dns` replaces the `zone` prop, so the site can
@@ -198,11 +186,11 @@ also publish its `A` record in Cloudflare or Route 53.
 An adapter declares ordinary record resources of its own cloud, so they
 appear in the plan and in state like any other resource:
 
-| Adapter    | Hostname aliases                                                                                      | Validation and verification records |
-| ---------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Cloudflare | `Cloudflare.DNS.Records` (`CNAME`), or `Cloudflare.DNS.RecordList` for addresses                      | `Cloudflare.DNS.RecordList`         |
-| Route 53   | `AWS.Route53.Record` (`A`/`AAAA` alias or `CNAME`), `AWS.Route53.Records` (`A` + `AAAA`) for a Router | `AWS.Route53.RecordList`            |
-| Hetzner    | `Hetzner.DNS.RecordList`                                                                              | `Hetzner.DNS.RecordList`            |
+| Adapter | Hostname aliases | Validation and verification records |
+| --- | --- | --- |
+| Cloudflare | `Cloudflare.DNS.Records` (`CNAME`), or `Cloudflare.DNS.RecordList` for addresses | `Cloudflare.DNS.RecordList` |
+| Route 53 | `AWS.Route53.Record` (`A`/`AAAA` alias or `CNAME`), `AWS.Route53.Records` (`A` + `AAAA`) for a Router | `AWS.Route53.RecordList` |
+| Hetzner | `Hetzner.DNS.RecordList` | `Hetzner.DNS.RecordList` |
 
 Record ownership follows the rest of Alchemy:
 
@@ -241,11 +229,11 @@ An adapter is three functions that declare record resources. Each receives
 the zone and options from the user's `domain.dns` alongside its own
 arguments:
 
-| Function                                        | Declares                                                                                                                                              |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `alias(id, { zone, name, target, ipv6? })`      | Records pointing one hostname at a hostname target (`CNAME`, or a Route 53 alias when `target.route53Alias` is set) or an address target (`A`/`AAAA`) |
-| `aliasSet(id, { zone, names?, target, ipv6? })` | A record set that other composites add hostnames to by binding `{ names }`, used by `AWS.Website.Router`                                              |
-| `records(id, { zone, records, retain? })`       | Explicit records whose values usually come from another resource's outputs                                                                            |
+| Function | Declares |
+| --- | --- |
+| `alias(id, { zone, name, target, ipv6? })` | Records pointing one hostname at a hostname target (`CNAME`, or a Route 53 alias when `target.route53Alias` is set) or an address target (`A`/`AAAA`) |
+| `aliasSet(id, { zone, names?, target, ipv6? })` | A record set that other composites add hostnames to by binding `{ names }`, used by `AWS.Website.Router` |
+| `records(id, { zone, records, retain? })` | Explicit records whose values usually come from another resource's outputs |
 
 ## Build your own adapter
 
@@ -273,7 +261,11 @@ export interface RecordListProps {
   records: DnsRecord[];
 }
 
-export type RecordList = Resource<"AcmeDns.RecordList", RecordListProps, { records: DnsRecord[] }>;
+export type RecordList = Resource<
+  "AcmeDns.RecordList",
+  RecordListProps,
+  { records: DnsRecord[] }
+>;
 
 export const RecordList = Resource<RecordList>("AcmeDns.RecordList");
 ```
@@ -294,7 +286,9 @@ The constructor returns the plain data users put in `domain.dns`. Pick a
 // src/acme-dns/Adapter.ts
 import type { DnsConfig } from "alchemy/DNS";
 
-export const Adapter = (options: { zone?: string } = {}): DnsConfig<"AcmeDns"> => ({
+export const Adapter = (
+  options: { zone?: string } = {},
+): DnsConfig<"AcmeDns"> => ({
   type: "AcmeDns",
   ...(options.zone === undefined ? {} : { zone: options.zone }),
 });
@@ -321,11 +315,7 @@ export const adapter = {
   aliasSet: (id, { zone, names = [], target }) =>
     RecordList(id, {
       zone,
-      records: names.map((name) => ({
-        name,
-        type: "CNAME" as const,
-        value: target.hostname as string,
-      })),
+      records: names.map((name) => ({ name, type: "CNAME" as const, value: target.hostname as string })),
     }),
   // Records the platform computed, e.g. certificate validation CNAMEs.
   records: (id, { zone, records, retain }) =>
@@ -407,13 +397,13 @@ built-in adapters.
 
 ## Troubleshooting
 
-| Error                     | Cause and fix                                                                                                                                                                                                                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DnsAdapterNotRegistered` | `domain.dns` names a host whose `providers()` layer isn't in the stack. Add it, for example `Cloudflare.providers()` for `Cloudflare.DNS.Adapter()`.                                                                               |
-| `OwnedBySomeoneElse`      | A record already exists at a hostname the domain aliases. Delete it, or deploy with `--adopt` to take it over.                                                                                                                     |
-| `CertificateCaaError`     | A `CAA` record on the domain doesn't authorize Amazon, so ACM refused to issue the certificate. Add `0 issue "amazon.com"` (and `issuewild` for wildcard names) at the zone apex and redeploy. Alchemy never writes `CAA` records. |
-| `DnsAdapterError`         | The DNS host can't publish a record as requested, for example a `CNAME` at the apex of a pinned Hetzner zone. Use an address target or a host that flattens `CNAME`s.                                                              |
-| `SaasQuotaNotAllocated`   | A Worker's `domain.dns` names another host, but Cloudflare for SaaS isn't enabled on the SaaS zone.                                                                                                                                |
+| Error | Cause and fix |
+| --- | --- |
+| `DnsAdapterNotRegistered` | `domain.dns` names a host whose `providers()` layer isn't in the stack. Add it, for example `Cloudflare.providers()` for `Cloudflare.DNS.Adapter()`. |
+| `OwnedBySomeoneElse` | A record already exists at a hostname the domain aliases. Delete it, or deploy with `--adopt` to take it over. |
+| `CertificateCaaError` | A `CAA` record on the domain doesn't authorize Amazon, so ACM refused to issue the certificate. Add `0 issue "amazon.com"` (and `issuewild` for wildcard names) at the zone apex and redeploy. Alchemy never writes `CAA` records. |
+| `DnsAdapterError` | The DNS host can't publish a record as requested, for example a `CNAME` at the apex of a pinned Hetzner zone. Use an address target or a host that flattens `CNAME`s. |
+| `SaasQuotaNotAllocated` | A Worker's `domain.dns` names another host, but Cloudflare for SaaS isn't enabled on the SaaS zone. |
 
 ## Where to go next
 

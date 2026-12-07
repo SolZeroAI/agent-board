@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/apis
      upstream: website/src/content/docs/apis/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # APIs
 
@@ -46,17 +46,17 @@ service, anything you don't deploy yourself.
 
 ## The three modalities
 
-| Modality                           | Schema     | Per-request cost                                                                                                             | Use when                                                                                                            | Clients                                                                              |
-| ---------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [Schemaless RPC](/apis/schemaless) | None       | Proxy dispatch + structured clone (native Bindings) or JSON args (fetch transport) + an envelope-tag check — zero validation | Internal service-to-service: Worker → Worker, Worker → Durable Object, Durable Object → Container, Lambda → MicroVM | Any resource that binds the class (MicroVMs connect explicitly via `connectMicrovm`) |
-| [Effect RPC](/apis/effect-rpc)     | `RpcGroup` | Wire-frame parse + Schema decode of the payload + handler + Schema encode of the result — mirrored on the client             | Data needs sanitizing or crosses a trust boundary (web app, external service) and consumers are Effect/TypeScript   | The schema + a reference to the Fetcher — a Binding or just a URL                    |
-| [Effect HTTP](/apis/effect-http)   | `HttpApi`  | Same profile as Effect RPC                                                                                                   | Same trust-boundary case, but consumers are non-Effect / non-TypeScript                                             | Plain HTTP — real URLs, path params, query strings, headers, content types, `curl`   |
+| Modality                            | Schema     | Per-request cost                                                                                                   | Use when                                                                                                          | Clients                                                                                     |
+| ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Schemaless RPC](/apis/schemaless)   | None       | Proxy dispatch + structured clone (native Bindings) or JSON args (fetch transport) + an envelope-tag check — zero validation | Internal service-to-service: Worker → Worker, Worker → Durable Object, Durable Object → Container, Lambda → MicroVM | Any resource that binds the class (MicroVMs connect explicitly via `connectMicrovm`)          |
+| [Effect RPC](/apis/effect-rpc)       | `RpcGroup` | Wire-frame parse + Schema decode of the payload + handler + Schema encode of the result — mirrored on the client    | Data needs sanitizing or crosses a trust boundary (web app, external service) and consumers are Effect/TypeScript  | The schema + a reference to the Fetcher — a Binding or just a URL                             |
+| [Effect HTTP](/apis/effect-http)     | `HttpApi`  | Same profile as Effect RPC                                                                                          | Same trust-boundary case, but consumers are non-Effect / non-TypeScript                                            | Plain HTTP — real URLs, path params, query strings, headers, content types, `curl`            |
 
 ## Choosing
 
 Default to **Schemaless RPC for anything internal**. There is no schema to
 write, no runtime checking, and no per-request validation cost — and internal
-callers already get end-to-end types for free, because the client type _is_
+callers already get end-to-end types for free, because the client type *is*
 the class you bound.
 
 **Effect RPC and Effect HTTP are for trust boundaries.** They are discouraged

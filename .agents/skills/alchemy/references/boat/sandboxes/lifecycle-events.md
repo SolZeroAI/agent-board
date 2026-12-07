@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/sandboxes/lifecycle-events
      upstream: website/src/content/docs/boat/sandboxes/lifecycle-events.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Lifecycle events
 
@@ -13,22 +13,22 @@ A **webhook** is an HTTPS endpoint of yours that Boat calls with each event you 
 A sandbox fires an event as it becomes ready, gets its files back, stops, fails, or drops out of reach:
 
 <StateMachine
-states={[
-{ id: "ready", label: "sandbox.ready", col: 0, row: 0, start: true, tone: "accent" },
-{ id: "hydrated", label: "sandbox.hydrated", type: "files restored", col: 1, row: 0 },
-{ id: "degraded", label: "sandbox.degraded", type: "unreachable", col: 0, row: 1, tone: "warn" },
-{ id: "archived", label: "sandbox.archived", type: "stopped", col: 1, row: 1, end: true },
-{ id: "recovered", label: "sandbox.recovered", col: 0, row: 2 },
-{ id: "error", label: "sandbox.error", type: "failed", col: 1, row: 2, end: true, tone: "danger" },
-]}
-transitions={[
-{ from: "ready", to: "error" },
-{ from: "ready", to: "hydrated", label: "resumed, forked" },
-{ from: "hydrated", to: "archived", label: "stop" },
-{ from: "ready", to: "degraded" },
-{ from: "degraded", to: "recovered" },
-]}
-caption="sandbox.ready fires when a sandbox can take commands, and sandbox.hydrated once a resumed or forked sandbox has all its files back. sandbox.archived fires when it stops, and sandbox.error when it fails. A sandbox Boat can't reach fires sandbox.degraded, then sandbox.recovered."
+  states={[
+    { id: "ready", label: "sandbox.ready", col: 0, row: 0, start: true, tone: "accent" },
+    { id: "hydrated", label: "sandbox.hydrated", type: "files restored", col: 1, row: 0 },
+    { id: "degraded", label: "sandbox.degraded", type: "unreachable", col: 0, row: 1, tone: "warn" },
+    { id: "archived", label: "sandbox.archived", type: "stopped", col: 1, row: 1, end: true },
+    { id: "recovered", label: "sandbox.recovered", col: 0, row: 2 },
+    { id: "error", label: "sandbox.error", type: "failed", col: 1, row: 2, end: true, tone: "danger" },
+  ]}
+  transitions={[
+    { from: "ready", to: "error" },
+    { from: "ready", to: "hydrated", label: "resumed, forked" },
+    { from: "hydrated", to: "archived", label: "stop" },
+    { from: "ready", to: "degraded" },
+    { from: "degraded", to: "recovered" },
+  ]}
+  caption="sandbox.ready fires when a sandbox can take commands, and sandbox.hydrated once a resumed or forked sandbox has all its files back. sandbox.archived fires when it stops, and sandbox.error when it fails. A sandbox Boat can't reach fires sandbox.degraded, then sandbox.recovered."
 />
 
 ## Subscribe a Worker to events
@@ -82,25 +82,24 @@ The signing secret is what keeps others out: nothing reaches your handler withou
 Boat sends a webhook the events of every sandbox in the account. The event names only the sandbox's id, so the Worker reads its labels from Boat, with a key that can only read sandboxes, and hands your handler only the ones this stack and stage own: sandboxes the Stack declares, and the ones its bindings create.
 
 <Fanout
-item={{ title: "event", lines: ['"type": "sandbox.archived"', '"sandbox": { "id": "bx_7f3k" }'] }}
-group="Account acme · webhooks"
-routes={[
-{ label: "scope: stack", condition: ["bx_7f3k's labels:", "my-app · prod"], target: { label: "Api", type: "Worker · prod" }, match: true },
-{ label: "scope: stack", condition: ["bx_7f3k's labels:", "my-app · staging"], target: { label: "Api", type: "Worker · staging" }, match: false },
-{ label: "scope: account", condition: ["any sandbox"], target: { label: "Audit", type: "Worker" }, match: true },
-]}
-caption="bx_7f3k belongs to my-app's prod stage. Every webhook in the account receives its event: the prod Worker's handler gets it, the staging Worker acknowledges it and drops it, and a Worker with scope: account gets every sandbox's events."
+  item={{ title: "event", lines: ['"type": "sandbox.archived"', '"sandbox": { "id": "bx_7f3k" }'] }}
+  group="Account acme · webhooks"
+  routes={[
+    { label: "scope: stack", condition: ["bx_7f3k's labels:", "my-app · prod"], target: { label: "Api", type: "Worker · prod" }, match: true },
+    { label: "scope: stack", condition: ["bx_7f3k's labels:", "my-app · staging"], target: { label: "Api", type: "Worker · staging" }, match: false },
+    { label: "scope: account", condition: ["any sandbox"], target: { label: "Audit", type: "Worker" }, match: true },
+  ]}
+  caption="bx_7f3k belongs to my-app's prod stage. Every webhook in the account receives its event: the prod Worker's handler gets it, the staging Worker acknowledges it and drops it, and a Worker with scope: account gets every sandbox's events."
 />
 
 The event your handler gets carries the labels, so you can route by your own labels too:
 
 ```typescript
-yield *
-  Boat.consumeSandboxEvents({ events: ["sandbox.archived"] }, (event) =>
-    event.data.sandbox.labels?.user === undefined
-      ? Effect.void
-      : Effect.log(`${event.data.sandbox.labels.user}'s sandbox stopped`),
-  );
+yield* Boat.consumeSandboxEvents({ events: ["sandbox.archived"] }, (event) =>
+  event.data.sandbox.labels?.user === undefined
+    ? Effect.void
+    : Effect.log(`${event.data.sandbox.labels.user}'s sandbox stopped`),
+);
 ```
 
 The scope is a filter, not an access boundary: anyone in your Boat account who can create sandboxes can label one with your stack's labels. To receive every sandbox's events, pass `scope: "account"`. The Worker then skips the lookup, and `labels` is undefined. A sandbox that was deleted before its event arrived can't be read, so `scope: "stack"` drops its events. When Boat can't be reached for the lookup, the Worker answers 503 and Boat delivers the event again.
@@ -114,12 +113,10 @@ An account has at most 10 webhooks, and each Worker that consumes events, in eac
 For an endpoint that isn't an Alchemy host, declare the webhook directly:
 
 ```typescript title="alchemy.run.ts"
-const hook =
-  yield *
-  Boat.Webhook("Events", {
-    url: "https://example.com/boat",
-    events: ["sandbox.ready", "sandbox.archived"],
-  });
+const hook = yield* Boat.Webhook("Events", {
+  url: "https://example.com/boat",
+  events: ["sandbox.ready", "sandbox.archived"],
+});
 ```
 
 `hook.secret` is the signing secret, as a `Redacted` value: Boat shows it only when the webhook is created, so Alchemy keeps it in state. Check each delivery's signature, as above, before acting on the event. Changing the URL or the events updates the webhook in place.

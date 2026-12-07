@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/what-is-hetzner
      upstream: website/src/content/docs/hetzner/what-is-hetzner.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Hetzner?
 
@@ -11,25 +11,25 @@ Hetzner Cloud rents you virtual machines, called **Servers**, by the hour, at a 
 Take one small app: an API running on a Server, keeping its data on a Volume, behind a firewall and a domain. Your API token reaches one project. Inside it, a Server runs your Service, a Volume holds its data, a firewall guards it, and DNS points your domain at it.
 
 <Tree
-nodes={[
-{
-id: "project", label: "my-app", type: "project", icon: "brand:hetzner", colGap: 4,
-areas: ["fw location zone"],
-phoneAreas: ["fw zone", "location location"],
-},
-{ id: "fw", label: "Web", type: "firewall", parent: "project", icon: "shield" },
-{ id: "location", label: "nbg1", type: "location · Nuremberg", parent: "project", dashed: true, icon: "map-pin", areas: ["server", "vol"] },
-{ id: "server", label: "Box", type: "server · cx22", parent: "location", tone: "accent", icon: "server" },
-{ id: "vol", label: "Data", type: "volume", parent: "location", icon: "hard-drive" },
-{ id: "zone", label: "example.com", type: "DNS zone", parent: "project", dashed: true, icon: "globe" },
-{ id: "record", label: "api", type: "A record", parent: "zone", icon: "link" },
-]}
-links={[
-{ from: "fw", to: "server", label: "applies" },
-{ from: "record", to: "server", label: "points at" },
-{ from: "vol", to: "server", label: "attached" },
-]}
-caption="An API token reaches one project. A server and its volumes sit in one location. Firewalls and DNS zones belong to the project and apply anywhere in it."
+  nodes={[
+    {
+      id: "project", label: "my-app", type: "project", icon: "brand:hetzner", colGap: 4,
+      areas: ["fw location zone"],
+      phoneAreas: ["fw zone", "location location"],
+    },
+    { id: "fw", label: "Web", type: "firewall", parent: "project", icon: "shield" },
+    { id: "location", label: "nbg1", type: "location · Nuremberg", parent: "project", dashed: true, icon: "map-pin", areas: ["server", "vol"] },
+    { id: "server", label: "Box", type: "server · cx22", parent: "location", tone: "accent", icon: "server" },
+    { id: "vol", label: "Data", type: "volume", parent: "location", icon: "hard-drive" },
+    { id: "zone", label: "example.com", type: "DNS zone", parent: "project", dashed: true, icon: "globe" },
+    { id: "record", label: "api", type: "A record", parent: "zone", icon: "link" },
+  ]}
+  links={[
+    { from: "fw", to: "server", label: "applies" },
+    { from: "record", to: "server", label: "points at" },
+    { from: "vol", to: "server", label: "attached" },
+  ]}
+  caption="An API token reaches one project. A server and its volumes sit in one location. Firewalls and DNS zones belong to the project and apply anywhere in it."
 />
 
 ## Projects and API tokens
@@ -47,11 +47,7 @@ A **location** is one Hetzner data center: `nbg1` Nuremberg, `fsn1` Falkenstein,
 A **Server** is a virtual machine. You pick its **type**, which sets its CPUs, memory and disk, like `cx22`, an **image**, like `ubuntu-24.04`, and a location. It boots in about ten seconds.
 
 ```typescript title="src/server.ts"
-export const Box = Hetzner.Server("Box", {
-  serverType: "cx22",
-  image: "ubuntu-24.04",
-  location: "nbg1",
-});
+export const Box = Hetzner.Server("Box", { serverType: "cx22", image: "ubuntu-24.04", location: "nbg1" });
 ```
 
 Type, image and location are fixed once it's created: changing one replaces the Server. A **snapshot** saves a Server's disk as an image, to start others from.
@@ -60,7 +56,7 @@ See [Servers](/hetzner/compute/servers).
 
 ## SSH keys
 
-Servers are reached over SSH. An **SSH key** registered in the project is installed on a Server when it's created, so you can log in with it. Alchemy also installs a deploy key of its own on every Server it manages, which it uses to deploy your code.
+Servers are reached over SSH. An **SSH key** registered in the project is installed on a Server when it's created, so you can log in with it. Alchemy also installs a deploy key of its own on every Server it manages, which it uses to deploy your code, unless you opt a Server out with `bootstrap: false`.
 
 ## Services: your program on a Server
 

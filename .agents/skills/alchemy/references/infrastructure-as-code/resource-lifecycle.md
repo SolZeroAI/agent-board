@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/resource-lifecycle
      upstream: website/src/content/docs/infrastructure-as-code/resource-lifecycle.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Resource Lifecycle
 
@@ -18,15 +18,15 @@ flags that drive these operations, see the
 ## The lifecycle, end-to-end
 
 <Records
-columns={["in the Stack, the resource is", "the plan", "the provider runs"]}
-rows={[
-["new", "create", "reconcile"],
-["changed", "update", "reconcile"],
-["changed in a way it can't update", "replace", "reconcile a new one, then delete the old"],
-["gone", "delete", "delete"],
-["the same", "no-op", "nothing"],
-]}
-caption="The plan sorts each resource into one of five actions. Create and update both run the provider's single reconcile."
+  columns={["in the Stack, the resource is", "the plan", "the provider runs"]}
+  rows={[
+    ["new", "create", "reconcile"],
+    ["changed", "update", "reconcile"],
+    ["changed in a way it can't update", "replace", "reconcile a new one, then delete the old"],
+    ["gone", "delete", "delete"],
+    ["the same", "no-op", "nothing"],
+  ]}
+  caption="The plan sorts each resource into one of five actions. Create and update both run the provider's single reconcile."
 />
 
 Both create and update intents resolve to the provider's single
@@ -127,10 +127,10 @@ Each resource carries a **removal policy** that decides what happens
 to the physical cloud object when the resource is deleted — orphaned,
 destroyed, or superseded as a replacement's old generation:
 
-| Policy    | What the engine does                              |
-| --------- | ------------------------------------------------- |
-| `destroy` | Calls `provider.delete`, then drops the state row |
-| `retain`  | Skips `provider.delete`, then drops the state row |
+| Policy      | What the engine does                                     |
+| ----------- | -------------------------------------------------------- |
+| `destroy`   | Calls `provider.delete`, then drops the state row         |
+| `retain`    | Skips `provider.delete`, then drops the state row         |
 
 Under `retain`, alchemy forgets the resource either way — only the
 cloud object survives. Most resource types default to `destroy`; a few
@@ -151,7 +151,9 @@ Effect.gen(function* () {
   const uploads = yield* R2.Bucket("Uploads").pipe(RemovalPolicy.retain());
 
   // retained in prod, torn down in every other stage
-  const cache = yield* R2.Bucket("Cache").pipe(RemovalPolicy.retain(stack.stage === "prod"));
+  const cache = yield* R2.Bucket("Cache").pipe(
+    RemovalPolicy.retain(stack.stage === "prod"),
+  );
 });
 ```
 
@@ -162,7 +164,7 @@ changes. The deploy still persists the new policy onto the state row
 gone), so a policy change takes effect from the very next deploy.
 
 :::caution
-`retain` protects the resource from _alchemy_, not from the provider's
+`retain` protects the resource from *alchemy*, not from the provider's
 own delete semantics. Deleting a resource still cascades however that
 cloud API cascades — e.g. deleting a bucket that a provider empties
 first destroys its objects. Retain a resource **before** the deploy
@@ -178,7 +180,9 @@ seals stored data, use `protect()` instead. A plan that would replace
 or delete the resource fails before anything is applied:
 
 ```typescript
-const vpc = yield * AWS.EC2.Vpc("Vpc", { cidrBlock: "10.0.0.0/16" }).pipe(RemovalPolicy.protect());
+const vpc = yield* AWS.EC2.Vpc("Vpc", { cidrBlock: "10.0.0.0/16" }).pipe(
+  RemovalPolicy.protect(),
+);
 ```
 
 `alchemy plan`, `deploy` and `destroy` all refuse with a
@@ -217,7 +221,7 @@ overlapping purposes:
   imports it into the new state.
 
 A resource `read` recognizes as ours is adopted silently. One that
-exists but _isn't_ ours fails with `OwnedBySomeoneElse` — re-running
+exists but *isn't* ours fails with `OwnedBySomeoneElse` — re-running
 with `--adopt` (or scoping the effect with `adopt(true)`) unlocks
 the takeover. How providers signal ownership through `read`'s
 return value is part of the provider contract — see
@@ -236,12 +240,12 @@ return value is part of the provider contract — see
 
 The same engine powers all of these commands:
 
-| Command           | What it does                               |
-| ----------------- | ------------------------------------------ |
-| `alchemy plan`    | Run plan, print diff, exit                 |
-| `alchemy deploy`  | Plan, prompt for approval, apply           |
-| `alchemy destroy` | Plan with everything marked deleted, apply |
-| `alchemy dev`     | Plan + apply continuously on file changes  |
+| Command            | What it does                                  |
+| ------------------ | --------------------------------------------- |
+| `alchemy plan`     | Run plan, print diff, exit                    |
+| `alchemy deploy`   | Plan, prompt for approval, apply              |
+| `alchemy destroy`  | Plan with everything marked deleted, apply    |
+| `alchemy dev`      | Plan + apply continuously on file changes     |
 
 See the [CLI reference](/cli) for the full set of flags
 (`--yes`, `--force`, `--dry-run`, `--stage`, `--profile`, ...).

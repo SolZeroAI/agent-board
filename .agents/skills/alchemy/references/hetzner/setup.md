@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/setup
      upstream: website/src/content/docs/hetzner/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -83,7 +83,7 @@ alchemy profile show
 don't need to create or upload an SSH key for that — alchemy
 generates a dedicated deploy key for each Server it creates and
 injects it at boot. Adding your own `Hetzner.SshKey` is only for
-_your_ interactive `ssh` access.
+*your* interactive `ssh` access.
 :::
 
 ## State storage

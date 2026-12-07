@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/messaging/pubsub
      upstream: website/src/content/docs/gcp/messaging/pubsub.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Pub/Sub
 
@@ -15,14 +15,14 @@ it subscribes to, independent of the others.
 A **topic** is where messages are published. A **subscription** is one consumer's own stream of them: every subscription gets every message published after it was created, unless its filter says otherwise, and acknowledges them separately. A subscription either **pushes** each message to a URL or waits for a consumer to **pull**.
 
 <Fanout
-item={{ title: "message", lines: ['"data": { "orderId": "o_104" }', '"attributes":', '  { "type": "order.created" }'] }}
-group="Orders · topic"
-routes={[
-{ label: "push subscription", condition: ["no filter"], target: { label: "Api", type: "Cloud Run service" } },
-{ label: "pull subscription", condition: ["no filter"], target: { label: "Worker", type: "worker pool" } },
-{ label: "push subscription", condition: ['attributes.type = "order.refunded"'], target: { label: "Refunds", type: "Cloud Run service" }, match: false },
-]}
-caption="One publish reaches every subscription whose filter matches. Each acknowledges its own copy, so a slow Worker never holds back the Api."
+  item={{ title: "message", lines: ['"data": { "orderId": "o_104" }', '"attributes":', '  { "type": "order.created" }'] }}
+  group="Orders · topic"
+  routes={[
+    { label: "push subscription", condition: ["no filter"], target: { label: "Api", type: "Cloud Run service" } },
+    { label: "pull subscription", condition: ["no filter"], target: { label: "Worker", type: "worker pool" } },
+    { label: "push subscription", condition: ['attributes.type = "order.refunded"'], target: { label: "Refunds", type: "Cloud Run service" }, match: false },
+  ]}
+  caption="One publish reaches every subscription whose filter matches. Each acknowledges its own copy, so a slow Worker never holds back the Api."
 />
 
 ## Create a topic
@@ -115,12 +115,11 @@ Subscribe to a subset of messages. Pub/Sub applies the filter, so
 other messages never reach the service:
 
 ```typescript
-yield *
-  GCP.PubSub.consumeTopicMessages(
-    Orders,
-    { filter: 'attributes.type = "order.created"' },
-    (messages) => messages.pipe(Stream.runForEach(handle), Effect.orDie),
-  );
+yield* GCP.PubSub.consumeTopicMessages(
+  Orders,
+  { filter: 'attributes.type = "order.created"' },
+  (messages) => messages.pipe(Stream.runForEach(handle), Effect.orDie),
+);
 ```
 
 ## Dead-letter failures
@@ -129,32 +128,31 @@ Stop retrying a message after a few tries and park it on another
 topic:
 
 ```typescript
-yield *
-  GCP.PubSub.consumeTopicMessages(
-    Orders,
-    {
-      deadLetter: { topic: yield * FailedOrders, maxDeliveryAttempts: 5 },
-    },
-    (messages) => messages.pipe(Stream.runForEach(handle), Effect.orDie),
-  );
+yield* GCP.PubSub.consumeTopicMessages(
+  Orders,
+  {
+    deadLetter: { topic: yield* FailedOrders, maxDeliveryAttempts: 5 },
+  },
+  (messages) => messages.pipe(Stream.runForEach(handle), Effect.orDie),
+);
 ```
 
 <StateMachine
-states={[
-{ id: "pending", label: "outstanding", col: 0, row: 0, start: true },
-{ id: "delivered", label: "delivered", type: "to the handler", col: 1, row: 0, tone: "accent" },
-{ id: "acked", label: "acknowledged", type: "removed", col: 2, row: 0, end: true },
-{ id: "failed", label: "failed", type: "500 or deadline", col: 1, row: 1, tone: "warn" },
-{ id: "dead", label: "FailedOrders", type: "dead-letter topic", col: 2, row: 1, end: true, tone: "danger" },
-]}
-transitions={[
-{ from: "pending", to: "delivered", label: "push or pull" },
-{ from: "delivered", to: "acked", label: "handler succeeds" },
-{ from: "delivered", to: "failed", label: "handler fails", bend: 0.7 },
-{ from: "failed", to: "delivered", label: "redelivered", bend: 0.7 },
-{ from: "failed", to: "dead", label: "after 5 attempts" },
-]}
-caption="A message leaves its subscription only when it's acknowledged. One that fails maxDeliveryAttempts times moves to the dead-letter topic."
+  states={[
+    { id: "pending", label: "outstanding", col: 0, row: 0, start: true },
+    { id: "delivered", label: "delivered", type: "to the handler", col: 1, row: 0, tone: "accent" },
+    { id: "acked", label: "acknowledged", type: "removed", col: 2, row: 0, end: true },
+    { id: "failed", label: "failed", type: "500 or deadline", col: 1, row: 1, tone: "warn" },
+    { id: "dead", label: "FailedOrders", type: "dead-letter topic", col: 2, row: 1, end: true, tone: "danger" },
+  ]}
+  transitions={[
+    { from: "pending", to: "delivered", label: "push or pull" },
+    { from: "delivered", to: "acked", label: "handler succeeds" },
+    { from: "delivered", to: "failed", label: "handler fails", bend: 0.7 },
+    { from: "failed", to: "delivered", label: "redelivered", bend: 0.7 },
+    { from: "failed", to: "dead", label: "after 5 attempts" },
+  ]}
+  caption="A message leaves its subscription only when it's acknowledged. One that fails maxDeliveryAttempts times moves to the dead-letter topic."
 />
 
 A topic with no subscription drops what is published to it. Give the
@@ -176,10 +174,11 @@ A [worker pool](/gcp/compute/worker-pools) or a
 [job](/gcp/compute/jobs) has no URL. Pull instead:
 
 ```typescript
-yield *
-  GCP.PubSub.consumeTopicMessages(Orders, { maxMessages: 50 }, (messages) =>
-    messages.pipe(Stream.runForEach(handle), Effect.orDie),
-  );
+yield* GCP.PubSub.consumeTopicMessages(
+  Orders,
+  { maxMessages: 50 },
+  (messages) => messages.pipe(Stream.runForEach(handle), Effect.orDie),
+);
 // …provided with Effect.provide(GCP.Run.TopicPullEventSource)
 ```
 
@@ -192,8 +191,8 @@ To control the batch yourself, bind a pull subscription with
 BigQuery and exit:
 
 ```typescript
-const subscription = yield * GCP.PubSub.ReadSubscription(Inbox);
-const warehouse = yield * GCP.BigQuery.WriteTable(table);
+const subscription = yield* GCP.PubSub.ReadSubscription(Inbox);
+const warehouse = yield* GCP.BigQuery.WriteTable(table);
 
 return {
   run: Effect.gen(function* () {
@@ -207,7 +206,11 @@ return {
     yield* warehouse.insert(rows, { insertIds: rows.map((row) => row.id) });
     yield* subscription.acknowledge(messages.map((message) => message.ackId));
     return messages.length;
-  }).pipe(Effect.repeat({ until: (count) => count === 0 }), Effect.asVoid, Effect.orDie),
+  }).pipe(
+    Effect.repeat({ until: (count) => count === 0 }),
+    Effect.asVoid,
+    Effect.orDie,
+  ),
 };
 ```
 

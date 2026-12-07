@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/email/sending
      upstream: website/src/content/docs/aws/email/sending.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sending & managing email
 
@@ -49,11 +49,9 @@ An identity is a domain or a single address. A domain identity
 generates Easy DKIM tokens you publish as CNAME records:
 
 ```typescript
-const identity =
-  yield *
-  SES.EmailIdentity("Sender", {
-    emailIdentity: "mail.example.com",
-  });
+const identity = yield* SES.EmailIdentity("Sender", {
+  emailIdentity: "mail.example.com",
+});
 // publish identity.dkimTokens as CNAME records to finish verifying
 ```
 
@@ -120,22 +118,20 @@ an identity, letting another AWS account or IAM principal send as
 it:
 
 ```typescript
-const policy =
-  yield *
-  SES.EmailIdentityPolicy("AllowPartner", {
-    emailIdentity: identity.emailIdentity,
-    policy: {
-      Version: "2012-10-17",
-      Statement: [
-        {
-          Effect: "Allow",
-          Principal: { AWS: "arn:aws:iam::111122223333:root" },
-          Action: ["ses:SendEmail"],
-          Resource: identity.identityArn,
-        },
-      ],
-    },
-  });
+const policy = yield* SES.EmailIdentityPolicy("AllowPartner", {
+  emailIdentity: identity.emailIdentity,
+  policy: {
+    Version: "2012-10-17",
+    Statement: [
+      {
+        Effect: "Allow",
+        Principal: { AWS: "arn:aws:iam::111122223333:root" },
+        Action: ["ses:SendEmail"],
+        Resource: identity.identityArn,
+      },
+    ],
+  },
+});
 ```
 
 Alchemy serializes this typed IAM policy at the SES API boundary and
@@ -148,23 +144,21 @@ the backbone of SES's list-management and one-click unsubscribe
 handling:
 
 ```typescript
-const list =
-  yield *
-  SES.ContactList("Newsletter", {
-    description: "Weekly product newsletter",
-    topics: [
-      {
-        TopicName: "product-updates",
-        DisplayName: "Product Updates",
-        DefaultSubscriptionStatus: "OPT_IN",
-      },
-      {
-        TopicName: "promotions",
-        DisplayName: "Promotions",
-        DefaultSubscriptionStatus: "OPT_OUT",
-      },
-    ],
-  });
+const list = yield* SES.ContactList("Newsletter", {
+  description: "Weekly product newsletter",
+  topics: [
+    {
+      TopicName: "product-updates",
+      DisplayName: "Product Updates",
+      DefaultSubscriptionStatus: "OPT_IN",
+    },
+    {
+      TopicName: "promotions",
+      DisplayName: "Promotions",
+      DefaultSubscriptionStatus: "OPT_OUT",
+    },
+  ],
+});
 ```
 
 `updateContactList` replaces the topic set wholesale, so the full
@@ -177,16 +171,14 @@ A `Contact` is a single address on a list, with its own per-topic
 subscription preferences:
 
 ```typescript
-const contact =
-  yield *
-  SES.Contact("Subscriber", {
-    contactListName: list.contactListName,
-    emailAddress: "reader@example.com",
-    topicPreferences: [
-      { TopicName: "product-updates", SubscriptionStatus: "OPT_IN" },
-      { TopicName: "promotions", SubscriptionStatus: "OPT_OUT" },
-    ],
-  });
+const contact = yield* SES.Contact("Subscriber", {
+  contactListName: list.contactListName,
+  emailAddress: "reader@example.com",
+  topicPreferences: [
+    { TopicName: "product-updates", SubscriptionStatus: "OPT_IN" },
+    { TopicName: "promotions", SubscriptionStatus: "OPT_OUT" },
+  ],
+});
 ```
 
 The `(list, emailAddress)` pair is the stable key — changing either
@@ -200,33 +192,30 @@ when you verify a new address identity — replacing the plain
 default message:
 
 ```typescript
-const template =
-  yield *
-  SES.CustomVerificationEmailTemplate("Verify", {
-    fromEmailAddress: "verify@mail.example.com",
-    templateSubject: "Please confirm your email",
-    templateContent: "<html><body>Click the link to verify your address.</body></html>",
-    successRedirectionURL: "https://example.com/verified",
-    failureRedirectionURL: "https://example.com/verify-failed",
-  });
+const template = yield* SES.CustomVerificationEmailTemplate("Verify", {
+  fromEmailAddress: "verify@mail.example.com",
+  templateSubject: "Please confirm your email",
+  templateContent:
+    "<html><body>Click the link to verify your address.</body></html>",
+  successRedirectionURL: "https://example.com/verified",
+  failureRedirectionURL: "https://example.com/verify-failed",
+});
 ```
 
 Creating and managing the template works on any account. To
-actually _send_ one, bind `SES.SendCustomVerificationEmail` — an
+actually *send* one, bind `SES.SendCustomVerificationEmail` — an
 account-level binding (the template has no ARN to scope to) whose
 implementation is `SES.SendCustomVerificationEmailHttp`:
 
 ```typescript
 // Construction — inside the Lambda's Effect.gen body
-const sendVerification = yield * SES.SendCustomVerificationEmail();
+const sendVerification = yield* SES.SendCustomVerificationEmail();
 
 // runtime
-const { MessageId } =
-  yield *
-  sendVerification({
-    EmailAddress: "new-user@example.com",
-    TemplateName: yield * template.templateName,
-  });
+const { MessageId } = yield* sendVerification({
+  EmailAddress: "new-user@example.com",
+  TemplateName: yield* template.templateName,
+});
 ```
 
 Sending a custom verification email requires production access —
@@ -238,11 +227,9 @@ A `DedicatedIpPool` groups dedicated IPs so different kinds of mail
 (marketing vs. transactional) build reputation independently:
 
 ```typescript
-const pool =
-  yield *
-  SES.DedicatedIpPool("Transactional", {
-    scalingMode: "MANAGED",
-  });
+const pool = yield* SES.DedicatedIpPool("Transactional", {
+  scalingMode: "MANAGED",
+});
 ```
 
 :::caution
@@ -262,23 +249,19 @@ reputation metrics, sending status, and optional tenant-scoped
 suppression list — inside one SES account:
 
 ```typescript
-const tenant =
-  yield *
-  SES.Tenant("CustomerA", {
-    suppression: { reasons: ["BOUNCE", "COMPLAINT"], scope: "TENANT" },
-  });
+const tenant = yield* SES.Tenant("CustomerA", {
+  suppression: { reasons: ["BOUNCE", "COMPLAINT"], scope: "TENANT" },
+});
 ```
 
 Attach identities, configuration sets, or templates to the tenant
 with a `TenantResourceAssociation`:
 
 ```typescript
-const link =
-  yield *
-  SES.TenantResourceAssociation("SenderLink", {
-    tenantName: tenant.tenantName,
-    resourceArn: identity.identityArn,
-  });
+const link = yield* SES.TenantResourceAssociation("SenderLink", {
+  tenantName: tenant.tenantName,
+  resourceArn: identity.identityArn,
+});
 ```
 
 A single resource can belong to multiple tenants. Deleting the
@@ -292,11 +275,9 @@ across a primary region — where the endpoint is created — and one
 or more secondary regions:
 
 ```typescript
-const endpoint =
-  yield *
-  SES.MultiRegionEndpoint("Global", {
-    regions: ["eu-west-1"],
-  });
+const endpoint = yield* SES.MultiRegionEndpoint("Global", {
+  regions: ["eu-west-1"],
+});
 ```
 
 :::note
@@ -317,15 +298,13 @@ Manager (VDM). Only the aspects you specify are managed — omit the
 rest to leave them untouched:
 
 ```typescript
-const settings =
-  yield *
-  SES.AccountSettings("Account", {
-    vdm: {
-      enabled: "ENABLED",
-      dashboardEngagementMetrics: "ENABLED",
-    },
-    suppression: { reasons: ["BOUNCE", "COMPLAINT"] },
-  });
+const settings = yield* SES.AccountSettings("Account", {
+  vdm: {
+    enabled: "ENABLED",
+    dashboardEngagementMetrics: "ENABLED",
+  },
+  suppression: { reasons: ["BOUNCE", "COMPLAINT"] },
+});
 ```
 
 :::caution
@@ -346,31 +325,29 @@ per-recipient event timeline with `GetMessageInsights`:
 
 ```typescript
 // Construction — account-level binding, no resource argument
-const getInsights = yield * SES.GetMessageInsights();
+const getInsights = yield* SES.GetMessageInsights();
 
 // runtime — MessageId returned by a prior SendEmail
-const { Insights } = yield * getInsights({ MessageId: messageId });
+const { Insights } = yield* getInsights({ MessageId: messageId });
 ```
 
 Fetch aggregated metric time-series — sends, deliveries, bounces,
 complaints, opens, clicks — with `BatchGetMetricData`:
 
 ```typescript
-const getMetrics = yield * SES.BatchGetMetricData();
+const getMetrics = yield* SES.BatchGetMetricData();
 
-const { Results } =
-  yield *
-  getMetrics({
-    Queries: [
-      {
-        Id: "sends",
-        Namespace: "VDM",
-        Metric: "SEND",
-        StartDate: new Date(Date.now() - 7 * 24 * 3600 * 1000),
-        EndDate: new Date(),
-      },
-    ],
-  });
+const { Results } = yield* getMetrics({
+  Queries: [
+    {
+      Id: "sends",
+      Namespace: "VDM",
+      Metric: "SEND",
+      StartDate: new Date(Date.now() - 7 * 24 * 3600 * 1000),
+      EndDate: new Date(),
+    },
+  ],
+});
 ```
 
 Provide each with its `*Http` layer (`SES.GetMessageInsightsHttp`,
@@ -382,7 +359,7 @@ domain — the latter requires the SES deliverability dashboard
 subscription.
 
 Some of the SES surface isn't modeled as resources yet: the
-deliverability dashboard _subscription_ itself, and the dedicated-IP
+deliverability dashboard *subscription* itself, and the dedicated-IP
 data plane (assigning specific IPs to a pool and warming them). Use
 the console or the AWS SDK for those.
 

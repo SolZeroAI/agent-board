@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/runtime
      upstream: website/src/content/docs/acme/runtime.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Runtime issuance
 
@@ -82,7 +82,7 @@ owns a zone resource, import it instead of declaring another one.
 In the Worker's initialization Effect, bind the account:
 
 ```typescript
-const issuer = yield * ACME.IssueCertificate(Issuer);
+const issuer = yield* ACME.IssueCertificate(Issuer);
 ```
 
 Provide `ACME.IssueCertificateHttp` on that host Effect. The client methods run
@@ -92,7 +92,7 @@ operations.
 ## Bind DNS access
 
 ```typescript
-const dns = yield * Cloudflare.DNS.WriteDns(Zone);
+const dns = yield* Cloudflare.DNS.WriteDns(Zone);
 ```
 
 Provide `Cloudflare.DNS.WriteDnsHttp` on the same host Effect. It creates a DNS
@@ -115,12 +115,10 @@ serialization; possession of a DNS token alone is not tenant authorization.
 ## Issue one fixed hostname
 
 ```typescript
-const issued =
-  yield *
-  issuer.issue({
-    identifiers: ["api.example.com"],
-    solver: Cloudflare.ACME.zoneSolver(dns),
-  });
+const issued = yield* issuer.issue({
+  identifiers: ["api.example.com"],
+  solver: Cloudflare.ACME.zoneSolver(dns),
+});
 ```
 
 Keep the hostname fixed until you have a domain-authorization model. Constructing
@@ -130,7 +128,7 @@ a solver per call isolates its cleanup bookkeeping. The result includes `chain`,
 ## Revoke a leaf certificate
 
 ```typescript
-yield * issuer.revoke({ certificate: yield * request.text });
+yield* issuer.revoke({ certificate: yield* request.text });
 ```
 
 The account signs the revocation request. Alternatively, pass the certificate's
@@ -206,21 +204,27 @@ export default class IssuerWorker extends Cloudflare.Worker<IssuerWorker>()(
             { error: "Certificate authority rate limit" },
             {
               status: 429,
-              headers:
-                error.retryAfter === undefined
-                  ? {}
-                  : {
-                      "retry-after": String(Math.ceil(Duration.toMillis(error.retryAfter) / 1000)),
-                    },
+              headers: error.retryAfter === undefined
+                ? {}
+                : {
+                    "retry-after": String(Math.ceil(
+                      Duration.toMillis(error.retryAfter) / 1000,
+                    )),
+                  },
             },
           ),
         ),
         Effect.catchCause(() =>
-          Effect.succeed(HttpServerResponse.text("Certificate operation failed", { status: 502 })),
+          Effect.succeed(
+            HttpServerResponse.text("Certificate operation failed", { status: 502 }),
+          ),
         ),
       ),
     };
-  }).pipe(Effect.provide(ACME.IssueCertificateHttp), Effect.provide(Cloudflare.DNS.WriteDnsHttp)),
+  }).pipe(
+    Effect.provide(ACME.IssueCertificateHttp),
+    Effect.provide(Cloudflare.DNS.WriteDnsHttp),
+  ),
 ) {}
 ```
 

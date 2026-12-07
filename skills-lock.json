@@ -1,12 +1,50 @@
 {
-  "version": 2,
   "skills": {
     "alchemy": {
-      "source": "wyattjoh/skills",
-      "commit": "683d948d98523f4cb08021c6d3b787797b734a51",
-      "sourceType": "github",
+      "commit": "ff7e2e24e4795ceaf5d60ea76aa7e3f883d3ee4d",
+      "computedHash": "c1606128ab9c50277027b0bc021470dc602b51612f2730065b01ff88fdd34216",
       "skillPath": "skills/alchemy/SKILL.md",
-      "computedHash": "c4c802085034ee774b5ea2fbcdbd6d2cd487a8d52b33c057c4d0c87cee95e4f7"
+      "source": "wyattjoh/skills",
+      "sourceType": "github"
+    },
+    "effect": {
+      "commit": "71195e36024ebd2e66c5beac946e81eafd5abc43",
+      "computedHash": "08df6d7dd3d3f3d5a6658c17b90f6b776912fd566d15c85ac6140030fafc1a9c",
+      "skillPath": "skills/effect/SKILL.md",
+      "source": "kitlangton/skills",
+      "sourceType": "github"
+    },
+    "nub": {
+      "commit": "74d15a87179b0a08011e3eb08a00846a3ef1a1e9",
+      "computedHash": "5edbaab41f6bc63cadccfb8b87eaea4068cf312544325ab9002d7efba4ffbaf6",
+      "skillPath": "skills/nub/SKILL.md",
+      "source": "nubjs/nub",
+      "sourceType": "github"
+    },
+    "tegami": {
+      "computedHash": "40a2f48ba1a9f15c3d863665d9b5389cf97dc2bdb767f36fe135b0ca2d78b231",
+      "source": "./.agents/skills/tegami",
+      "sourceType": "local"
+    },
+    "tsrs": {
+      "computedHash": "4e7b7d621094d4129109e454cd6cb38d7168e400faa0fcf8d99c3b3b1c663deb",
+      "source": "./.agents/skills/tsrs",
+      "sourceType": "local"
+    },
+    "oxfmt": {
+      "commit": "c729be07588f3b64a3878cc9f5e99c362388554c",
+      "computedHash": "1696941b2ba6c5ad3a086ab469b2ffd1979f8882d354d0ac8141b7579724bc07",
+      "skillPath": "skills/oxfmt/SKILL.md",
+      "source": "delexw/claude-code-misc",
+      "sourceType": "github"
+    },
+    "oxlint": {
+      "commit": "c729be07588f3b64a3878cc9f5e99c362388554c",
+      "computedHash": "7e89f7fc1dc4639a61e1df0fcafe4260f2cf84525369975beac9a84e8b9bc61e",
+      "skillPath": "skills/oxlint/SKILL.md",
+      "source": "delexw/claude-code-misc",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

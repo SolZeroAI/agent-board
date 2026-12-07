@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/compute/projects
      upstream: website/src/content/docs/railway/compute/projects.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Projects
 
@@ -11,17 +11,17 @@ namespace. It owns environments and services. Names are unique per
 workspace.
 
 <Tree
-nodes={[
-{ id: "ws", label: "acme", type: "workspace" },
-{ id: "proj", label: "my-app-prod", type: "project", parent: "ws" },
-{ id: "prod", label: "production", type: "environment · created with the project", parent: "proj" },
-{ id: "api", label: "api", type: "Service", parent: "prod", tone: "accent" },
-{ id: "pg", label: "Postgres", type: "database", parent: "prod" },
-{ id: "stg", label: "staging", type: "Environment", parent: "proj", dashed: true },
-{ id: "api2", label: "api", type: "Service", parent: "stg", tone: "accent" },
-{ id: "pg2", label: "Postgres", type: "database", parent: "stg" },
-]}
-caption="A project belongs to a workspace and holds environments. Each environment runs its own copy of the project's services and databases."
+  nodes={[
+    { id: "ws", label: "acme", type: "workspace" },
+    { id: "proj", label: "my-app-prod", type: "project", parent: "ws" },
+    { id: "prod", label: "production", type: "environment · created with the project", parent: "proj" },
+    { id: "api", label: "api", type: "Service", parent: "prod", tone: "accent" },
+    { id: "pg", label: "Postgres", type: "database", parent: "prod" },
+    { id: "stg", label: "staging", type: "Environment", parent: "proj", dashed: true },
+    { id: "api2", label: "api", type: "Service", parent: "stg", tone: "accent" },
+    { id: "pg2", label: "Postgres", type: "database", parent: "stg" },
+  ]}
+  caption="A project belongs to a workspace and holds environments. Each environment runs its own copy of the project's services and databases."
 />
 
 ## Create a Project
@@ -29,7 +29,7 @@ caption="A project belongs to a workspace and holds environments. Each environme
 Alchemy generates a unique name unless you pass one.
 
 ```typescript
-const site = yield * Railway.Project("Site");
+const site = yield* Railway.Project("Site");
 ```
 
 `url` is `https://railway.com/project/{projectId}`. A production
@@ -51,11 +51,9 @@ reclaimable.
 Pass `name` when you need a stable project name.
 
 ```typescript
-const site =
-  yield *
-  Railway.Project("Site", {
-    name: "my-site",
-  });
+const site = yield* Railway.Project("Site", {
+  name: "my-site",
+});
 ```
 
 Changing `name` later updates the project in place.
@@ -65,11 +63,9 @@ Changing `name` later updates the project in place.
 `description` is optional and updates in place.
 
 ```typescript
-const site =
-  yield *
-  Railway.Project("Site", {
-    description: "production web app",
-  });
+const site = yield* Railway.Project("Site", {
+  description: "production web app",
+});
 ```
 
 ## Workspace
@@ -96,11 +92,9 @@ deleted.
 [Environment](/railway/compute/environments) resource.
 
 ```typescript
-const site =
-  yield *
-  Railway.Project("Site", {
-    defaultEnvironmentName: "production",
-  });
+const site = yield* Railway.Project("Site", {
+  defaultEnvironmentName: "production",
+});
 ```
 
 ## Module-scope declarations

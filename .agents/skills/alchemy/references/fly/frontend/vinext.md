@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/frontend/vinext
      upstream: website/src/content/docs/fly/frontend/vinext.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Vinext
 
@@ -100,8 +100,8 @@ The default data cache is process-local. For shared, persistent ISR and
 secret. A separately declared Redis resource retains its own lifecycle in dev.
 
 ```typescript
-const redis = yield * Fly.Redis("Cache", { eviction: true });
-const site = yield * Fly.Website.Vinext("Web", { redis });
+const redis = yield* Fly.Redis("Cache", { eviction: true });
+const site = yield* Fly.Website.Vinext("Web", { redis });
 ```
 
 ## Local development
@@ -115,11 +115,9 @@ Apply `.pipe(Alchemy.remote())` to the Website for a live deployment during dev.
 ## Custom domains
 
 ```typescript
-const site =
-  yield *
-  Fly.Website.Vinext("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Fly.Website.Vinext("Web", {
+  domain: "app.example.com",
+});
 ```
 
 See [Website domains](/fly/frontend/websites) for platform-specific DNS and

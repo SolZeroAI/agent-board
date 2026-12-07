@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/guides/production-auth
      upstream: website/src/content/docs/neon/guides/production-auth.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Production Auth
 
@@ -22,12 +22,10 @@ requires deliberate, resource-scoped adoption and review of its users and settin
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const auth =
-  yield *
-  Neon.Auth("Auth", {
-    branch,
-    name: "Example App",
-  });
+const auth = yield* Neon.Auth("Auth", {
+  branch,
+  name: "Example App",
+});
 ```
 
 The name appears in user-facing Auth messages. Keep the logical resource ID
@@ -36,12 +34,10 @@ stable when adding the settings below.
 ## Register the production origin
 
 ```typescript
-const origin =
-  yield *
-  Neon.AuthTrustedDomain("AppOrigin", {
-    auth,
-    domain: "https://app.example.com",
-  });
+const origin = yield* Neon.AuthTrustedDomain("AppOrigin", {
+  auth,
+  domain: "https://app.example.com",
+});
 ```
 
 Use the application's exact origin, including scheme and port when applicable,
@@ -149,14 +145,12 @@ verification requirements.
 ## Bind the OAuth credentials
 
 ```typescript
-const github =
-  yield *
-  Neon.AuthOAuthProvider("GitHub", {
-    auth,
-    provider: "github",
-    clientId: "your-oauth-client-id",
-    clientSecret: yield * Config.Redacted("GITHUB_CLIENT_SECRET"),
-  });
+const github = yield* Neon.AuthOAuthProvider("GitHub", {
+  auth,
+  provider: "github",
+  clientId: "your-oauth-client-id",
+  clientSecret: yield* Config.Redacted("GITHUB_CLIENT_SECRET"),
+});
 ```
 
 Neon-managed development credentials are not a production identity for your
@@ -188,13 +182,13 @@ security. A trusted origin does not protect a public Function by itself.
 
 ## Troubleshoot before launch
 
-| Symptom                                    | Check                                                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| OAuth `redirect_uri_mismatch`              | The provider's redirect is the selected branch's Auth URL plus `/callback/<provider>`, not the app's post-login URL                  |
-| Sign-in only works for the OAuth app owner | Provider testing mode, approved test users, consent-screen publication, and verification                                             |
-| Email missing or rejected                  | Verified sender, SMTP credentials/port, provider delivery logs, spam folder, and rate limits                                         |
-| Redirect rejected                          | Exact application origin in trusted domains, correct branch, and no production dependency on localhost                               |
-| Auth was disabled outside Alchemy          | Preserve `neon_auth` and state; use [State and recovery](/neon/guides/state-recovery) rather than dropping user data to re-enable it |
+| Symptom | Check |
+| --- | --- |
+| OAuth `redirect_uri_mismatch` | The provider's redirect is the selected branch's Auth URL plus `/callback/<provider>`, not the app's post-login URL |
+| Sign-in only works for the OAuth app owner | Provider testing mode, approved test users, consent-screen publication, and verification |
+| Email missing or rejected | Verified sender, SMTP credentials/port, provider delivery logs, spam folder, and rate limits |
+| Redirect rejected | Exact application origin in trusted domains, correct branch, and no production dependency on localhost |
+| Auth was disabled outside Alchemy | Preserve `neon_auth` and state; use [State and recovery](/neon/guides/state-recovery) rather than dropping user data to re-enable it |
 
 ## Related guides
 

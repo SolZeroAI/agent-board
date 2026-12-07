@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/kubernetes/clusters/connecting
      upstream: website/src/content/docs/kubernetes/clusters/connecting.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connecting to clusters
 
@@ -38,13 +38,11 @@ import * as Kubernetes from "@alchemy.run/kubernetes";
 
 const cluster = Kubernetes.KubeConfig({ context: "prod-east" });
 
-const api =
-  yield *
-  Kubernetes.Deployment("Api", {
-    cluster,
-    image: "ghcr.io/acme/api:v3",
-    port: 8080,
-  });
+const api = yield* Kubernetes.Deployment("Api", {
+  cluster,
+  image: "ghcr.io/acme/api:v3",
+  port: 8080,
+});
 ```
 
 All options are optional:
@@ -111,7 +109,7 @@ token:
 ```typescript
 import * as Config from "effect/Config";
 
-const token = yield * Config.String("K8S_TOKEN");
+const token = yield* Config.String("K8S_TOKEN");
 
 const cluster: Kubernetes.Connection = {
   endpoint: "https://10.0.0.10:6443",
@@ -183,13 +181,12 @@ for (const [region, cluster] of [
   ["East", east],
   ["West", west],
 ] as const) {
-  yield *
-    Kubernetes.Deployment(`Api${region}`, {
-      cluster,
-      name: "api",
-      image: "ghcr.io/acme/api:v3",
-      port: 8080,
-    });
+  yield* Kubernetes.Deployment(`Api${region}`, {
+    cluster,
+    name: "api",
+    image: "ghcr.io/acme/api:v3",
+    port: 8080,
+  });
 }
 ```
 
@@ -222,8 +219,8 @@ Each `auth.kind` is served by a [cluster adapter](/kubernetes/clusters/cluster-a
 `Kubernetes.providers()` registers `kubeconfig`, `token`,
 `client-cert`, and `exec`. Cloud platforms contribute their own.
 For example, EKS clusters need `AWS.providers()` in the Stack. If a
-deploy fails with _No Kubernetes cluster adapter is registered for
-auth kind …_, add the provider layer that contributes it.
+deploy fails with *No Kubernetes cluster adapter is registered for
+auth kind …*, add the provider layer that contributes it.
 
 ## Where next
 

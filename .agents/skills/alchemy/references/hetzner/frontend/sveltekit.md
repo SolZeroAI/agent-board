@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/frontend/sveltekit
      upstream: website/src/content/docs/hetzner/frontend/sveltekit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # SvelteKit
 
@@ -165,14 +165,12 @@ Alchemy creates an A RecordSet pointing at the Server's public IPv4.
 There is no TLS on the Service — `url` is `http://{domain}:3000`.
 
 ```typescript
-const zone = yield * Hetzner.Zone("dns", { name: "example.com" });
+const zone = yield* Hetzner.Zone("dns", { name: "example.com" });
 
-const site =
-  yield *
-  Hetzner.Website.SvelteKit("Web", {
-    domain: "app.example.com",
-    zone,
-  });
+const site = yield* Hetzner.Website.SvelteKit("Web", {
+  domain: "app.example.com",
+  zone,
+});
 ```
 
 Passing `domain` without `zone` fails.

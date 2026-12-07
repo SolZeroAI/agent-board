@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cluster/kubernetes
      upstream: website/src/content/docs/cluster/kubernetes.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Kubernetes
 
@@ -25,15 +25,15 @@ export const Default = ClusterKubernetes.DeploymentPool("Default", { replicas: 2
 Install `@alchemy.run/kubernetes`. `cluster` takes any cluster Alchemy manages, such as `AWS.EKS.Cluster`, or a `Kubernetes.KubeConfig(...)`.
 
 <Tree
-nodes={[
-{ id: "cluster", label: "Kind", type: "Kubernetes cluster" },
-{ id: "db", label: "Database", type: "Postgres pod", parent: "cluster" },
-{ id: "deploy", label: "Default", type: "Deployment", parent: "cluster" },
-{ id: "p1", label: "pod", type: "runner", parent: "deploy" },
-{ id: "p2", label: "pod", type: "runner", parent: "deploy" },
-{ id: "svc", label: "Default", type: "Service · :34500", parent: "cluster", side: true },
-]}
-caption="The pods reach each other at their own addresses. The Deployment's Service serves the gateway, inside the cluster unless serviceType says otherwise."
+  nodes={[
+    { id: "cluster", label: "Kind", type: "Kubernetes cluster" },
+    { id: "db", label: "Database", type: "Postgres pod", parent: "cluster" },
+    { id: "deploy", label: "Default", type: "Deployment", parent: "cluster" },
+    { id: "p1", label: "pod", type: "runner", parent: "deploy" },
+    { id: "p2", label: "pod", type: "runner", parent: "deploy" },
+    { id: "svc", label: "Default", type: "Service · :34500", parent: "cluster", side: true },
+  ]}
+  caption="The pods reach each other at their own addresses. The Deployment's Service serves the gateway, inside the cluster unless serviceType says otherwise."
 />
 
 ## The database

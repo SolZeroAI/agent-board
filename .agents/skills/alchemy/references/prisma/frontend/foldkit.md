@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/frontend/foldkit
      upstream: website/src/content/docs/prisma/frontend/foldkit.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Foldkit
 
@@ -195,11 +195,9 @@ export const Website = Prisma.Website.Foldkit("Website", {
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Prisma.Website.Foldkit("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Prisma.Website.Foldkit("Web", {
+  domain: "app.example.com",
+});
 ```
 
 This creates `Prisma.CustomDomain`. Configure the returned DNS records yourself

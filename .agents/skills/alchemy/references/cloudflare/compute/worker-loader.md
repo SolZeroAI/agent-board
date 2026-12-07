@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/worker-loader
      upstream: website/src/content/docs/cloudflare/compute/worker-loader.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Worker Loader
 
@@ -66,22 +66,20 @@ other Worker. Set `globalOutbound: null` to block its network access
 entirely:
 
 ```typescript
-const worker =
-  yield *
-  loader.load({
-    compatibilityDate: "2026-01-28",
-    mainModule: "worker.js",
-    modules: {
-      "worker.js": `export default {
+const worker = yield* loader.load({
+  compatibilityDate: "2026-01-28",
+  mainModule: "worker.js",
+  modules: {
+    "worker.js": `export default {
       async fetch(req) {
         // fetch() calls from here will fail
         const result = (0, eval)(await req.text());
         return new Response(String(result));
       }
     }`,
-    },
-    globalOutbound: null,
-  });
+  },
+  globalOutbound: null,
+});
 ```
 
 Untrusted code now runs in an isolate that can compute but cannot
@@ -97,13 +95,11 @@ only invoked to (re)supply the source on a cold start. Pass `null`
 as the name for an anonymous, always-fresh Worker:
 
 ```typescript
-const worker =
-  yield *
-  loader.get("tenant-42", () => ({
-    compatibilityDate: "2026-01-28",
-    mainModule: "worker.js",
-    modules: { "worker.js": tenantSource },
-  }));
+const worker = yield* loader.get("tenant-42", () => ({
+  compatibilityDate: "2026-01-28",
+  mainModule: "worker.js",
+  modules: { "worker.js": tenantSource },
+}));
 ```
 
 `getCode` may also return an `Effect`, which is useful when the source

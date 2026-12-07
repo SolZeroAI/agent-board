@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/functions
      upstream: website/src/content/docs/neon/functions.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Functions
 
@@ -13,13 +13,13 @@ A Neon Function is a Node.js program Neon runs for a branch. It answers HTTP at 
 A Function is declared on a branch, and reaches that branch's database and buckets with credentials Neon gives it. A preview branch gets its own copy of the Function, talking to its own data.
 
 <Tree
-nodes={[
-{ id: "pr", label: "pr-42", type: "branch" },
-{ id: "fn", label: "Api", type: "Function · public URL", parent: "pr", tone: "accent", specs: [["credentials", "this branch's, from Neon"]] },
-{ id: "db", label: "neondb", type: "Postgres database", parent: "pr" },
-{ id: "bucket", label: "Uploads", type: "Bucket", parent: "pr" },
-]}
-caption="A Function lives on a branch, next to that branch's database and storage, and Neon gives it credentials for them. A preview branch gets its own copy."
+  nodes={[
+    { id: "pr", label: "pr-42", type: "branch" },
+    { id: "fn", label: "Api", type: "Function · public URL", parent: "pr", tone: "accent", specs: [["credentials", "this branch's, from Neon"]] },
+    { id: "db", label: "neondb", type: "Postgres database", parent: "pr" },
+    { id: "bucket", label: "Uploads", type: "Bucket", parent: "pr" },
+  ]}
+  caption="A Function lives on a branch, next to that branch's database and storage, and Neon gives it credentials for them. A preview branch gets its own copy."
 />
 
 ## Declare a native Function
@@ -27,7 +27,7 @@ caption="A Function lives on a branch, next to that branch's database and storag
 A native Function is a file that exports a Fetch handler, an object with `fetch`, or an app like Hono. Point `main` at it:
 
 ```typescript title="alchemy.run.ts"
-const api = yield * Neon.Function("Api", { branch, main: "./src/api.ts" });
+const api = yield* Neon.Function("Api", { branch, main: "./src/api.ts" });
 ```
 
 Alchemy bundles the file and its dependencies, and Neon serves it.
@@ -71,10 +71,9 @@ export default class Api extends Neon.Function<Api>()(
 A Function can run when a file lands in a bucket. Subscribe from Construction:
 
 ```typescript title="src/api.ts"
-yield *
-  Neon.BucketEventSource(uploads, { name: "ProcessUploads", prefix: "incoming/" }, (event) =>
-    Effect.log(event.objectKey),
-  );
+yield* Neon.BucketEventSource(uploads, { name: "ProcessUploads", prefix: "incoming/" }, (event) =>
+  Effect.log(event.objectKey),
+);
 ```
 
 Provide `Neon.BucketEventSourceHttp`. The subscription creates the trigger and the route it calls. `Neon.CronEventSource`, with `Neon.CronEventSourceHttp`, runs a handler on a schedule instead.
@@ -86,7 +85,7 @@ These are HTTP deliveries, not a queue: there's no acknowledgement and no retry 
 To deploy output you've already built, like a framework's server bundle, pass `artifact` instead of `main`, and Alchemy uploads it as it is:
 
 ```typescript title="alchemy.run.ts"
-const site = yield * Neon.Function("Site", { branch, artifact: { directory: "./dist" } });
+const site = yield* Neon.Function("Site", { branch, artifact: { directory: "./dist" } });
 ```
 
 The directory must contain an `index.mjs` exporting a Fetch handler, with all its dependencies. The [Website resources](/neon/frontend/vite) build and deploy this way for you.

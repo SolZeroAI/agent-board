@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/prisma/guides/cloudflare-workers
      upstream: website/src/content/docs/prisma/guides/cloudflare-workers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connect from Cloudflare Workers
 
@@ -17,13 +17,11 @@ import * as SQL from "@alchemy.run/sql/Postgres";
 import * as Effect from "effect/Effect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
-const project = yield * Prisma.Project("app", { createDatabase: false });
-const postgres = yield * Prisma.Postgres("db", { project });
-const connection =
-  yield *
-  Prisma.Connection("api", {
-    database: postgres,
-  });
+const project = yield* Prisma.Project("app", { createDatabase: false });
+const postgres = yield* Prisma.Postgres("db", { project });
+const connection = yield* Prisma.Connection("api", {
+  database: postgres,
+});
 ```
 
 ## Over Hyperdrive
@@ -33,11 +31,9 @@ query it with `SQL.Postgres` — Hyperdrive pools and accelerates the
 TCP connection at the edge:
 
 ```typescript
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("api-hd", {
-    origin: connection.origin.as<Prisma.PostgresOrigin>(),
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("api-hd", {
+  origin: connection.origin.as<Prisma.PostgresOrigin>(),
+});
 
 export default Cloudflare.Worker(
   "api",

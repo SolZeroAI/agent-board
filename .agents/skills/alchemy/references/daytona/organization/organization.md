@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/organization/organization
      upstream: website/src/content/docs/daytona/organization/organization.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Members and roles
 
@@ -11,21 +11,21 @@ People reach an organization as **members**. Each member is an `owner` or a `mem
 ## A role is a set of permissions
 
 <Tree
-nodes={[
-{ id: "org", label: "acme", type: "organization" },
-{
-id: "dev",
-label: "Developer",
-type: "role",
-parent: "org",
-tone: "accent",
-side: true,
-specs: [["permissions", "write:sandboxes · delete:sandboxes · read:volumes"]],
-},
-{ id: "bob", label: "bob@example.com", type: "member", parent: "org", specs: [["role", "member"], ["roles", "Developer"]] },
-{ id: "alice", label: "alice@example.com", type: "invitation · pending", parent: "org", tone: "muted", specs: [["roles", "Developer"]] },
-]}
-caption="A role is a set of permissions. Bob is a member with the Developer role; Alice gets the same role when she accepts her invitation."
+  nodes={[
+    { id: "org", label: "acme", type: "organization" },
+    {
+      id: "dev",
+      label: "Developer",
+      type: "role",
+      parent: "org",
+      tone: "accent",
+      side: true,
+      specs: [["permissions", "write:sandboxes · delete:sandboxes · read:volumes"]],
+    },
+    { id: "bob", label: "bob@example.com", type: "member", parent: "org", specs: [["role", "member"], ["roles", "Developer"]] },
+    { id: "alice", label: "alice@example.com", type: "invitation · pending", parent: "org", tone: "muted", specs: [["roles", "Developer"]] },
+  ]}
+  caption="A role is a set of permissions. Bob is a member with the Developer role; Alice gets the same role when she accepts her invitation."
 />
 
 ## Create a role

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/governance
      upstream: website/src/content/docs/neon/governance.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Organization governance
 
@@ -11,14 +11,14 @@ API credentials, separate from Postgres roles, application users, and branch
 service credentials. Include `Neon.providers()` in your stack as described in
 [Setup](/neon/setup).
 
-| Resource                                                               | Controls                                              | On destroy                                                  |
-| ---------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
-| [OrganizationApiKey](/providers/neon/organizationapikey)               | An organization key, optionally project-restricted    | Revoke the exact recorded key                               |
-| [OrganizationMemberRole](/providers/neon/organizationmemberrole)       | An existing member's organization role                | Restore their original role, never remove membership        |
-| [ProjectMemberRole](/providers/neon/projectmemberrole)                 | An existing member's direct project grant             | Restore the original direct grant, or remove the new grant  |
-| [OrganizationSpendingLimit](/providers/neon/organizationspendinglimit) | Monthly spending-alert threshold                      | Restore the original threshold, or remove the new threshold |
-| [OrganizationVPCEndpoint](/providers/neon/organizationvpcendpoint)     | Registration of an existing AWS PrivateLink endpoint  | Restore an adopted label, or unregister a new registration  |
-| [ProjectVPCEndpoint](/providers/neon/projectvpcendpoint)               | A project's association with an organization endpoint | Restore an adopted label, or remove a new association       |
+| Resource | Controls | On destroy |
+| --- | --- | --- |
+| [OrganizationApiKey](/providers/neon/organizationapikey) | An organization key, optionally project-restricted | Revoke the exact recorded key |
+| [OrganizationMemberRole](/providers/neon/organizationmemberrole) | An existing member's organization role | Restore their original role, never remove membership |
+| [ProjectMemberRole](/providers/neon/projectmemberrole) | An existing member's direct project grant | Restore the original direct grant, or remove the new grant |
+| [OrganizationSpendingLimit](/providers/neon/organizationspendinglimit) | Monthly spending-alert threshold | Restore the original threshold, or remove the new threshold |
+| [OrganizationVPCEndpoint](/providers/neon/organizationvpcendpoint) | Registration of an existing AWS PrivateLink endpoint | Restore an adopted label, or unregister a new registration |
+| [ProjectVPCEndpoint](/providers/neon/projectvpcendpoint) | A project's association with an organization endpoint | Restore an adopted label, or remove a new association |
 
 ## Prepare the deployment identity
 
@@ -82,18 +82,14 @@ page. These results contain personal information; keep them out of public logs.
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const project =
-  yield *
-  Neon.Project("Application", {
-    orgId: "org-example",
-  });
+const project = yield* Neon.Project("Application", {
+  orgId: "org-example",
+});
 
-const automation =
-  yield *
-  Neon.OrganizationApiKey("Automation", {
-    orgId: "org-example",
-    projectId: project.projectId,
-  });
+const automation = yield* Neon.OrganizationApiKey("Automation", {
+  orgId: "org-example",
+  projectId: project.projectId,
+});
 ```
 
 The `automation.key` output is a `Redacted<string>`. Neon returns this secret only
@@ -114,13 +110,11 @@ a management key is not a branch service token.
 ```typescript
 import * as Alchemy from "alchemy";
 
-const membership =
-  yield *
-  Neon.OrganizationMemberRole("DeveloperRole", {
-    orgId: "org-example",
-    memberId: authorizedMemberId,
-    role: "editor",
-  }).pipe(Alchemy.adopt(true));
+const membership = yield* Neon.OrganizationMemberRole("DeveloperRole", {
+  orgId: "org-example",
+  memberId: authorizedMemberId,
+  role: "editor",
+}).pipe(Alchemy.adopt(true));
 ```
 
 Use the **membership ID**, not an email address or user ID. Resource-scoped
@@ -135,14 +129,12 @@ new control.
 ## Manage a direct project grant
 
 ```typescript
-const reviewer =
-  yield *
-  Neon.ProjectMemberRole("ReviewerAccess", {
-    orgId: "org-example",
-    memberId: authorizedMemberId,
-    project: { projectId: deployedProjectId },
-    role: "viewer",
-  });
+const reviewer = yield* Neon.ProjectMemberRole("ReviewerAccess", {
+  orgId: "org-example",
+  memberId: authorizedMemberId,
+  project: { projectId: deployedProjectId },
+  role: "viewer",
+});
 ```
 
 Deploy the project first and pass its resolved ID when initially creating this
@@ -155,12 +147,10 @@ place; it is not equivalent to removing every permission.
 ## Set a monthly spending alert
 
 ```typescript
-const spending =
-  yield *
-  Neon.OrganizationSpendingLimit("SpendingAlert", {
-    orgId: "org-example",
-    spendingLimitCents: 10000,
-  }).pipe(Alchemy.adopt(true));
+const spending = yield* Neon.OrganizationSpendingLimit("SpendingAlert", {
+  orgId: "org-example",
+  spendingLimitCents: 10000,
+}).pipe(Alchemy.adopt(true));
 ```
 
 This sets a $100 monthly alert threshold. Neon sends notifications at 80% and
@@ -175,14 +165,12 @@ its original threshold before declaring a control for another organization.
 ## Register an existing private endpoint
 
 ```typescript
-const network =
-  yield *
-  Neon.OrganizationVPCEndpoint("PrivateNetwork", {
-    orgId: "org-example",
-    regionId: "aws-us-east-2",
-    vpcEndpointId: "vpce-0123456789abcdef0",
-    label: "Application network",
-  });
+const network = yield* Neon.OrganizationVPCEndpoint("PrivateNetwork", {
+  orgId: "org-example",
+  regionId: "aws-us-east-2",
+  vpcEndpointId: "vpce-0123456789abcdef0",
+  label: "Application network",
+});
 ```
 
 Create the AWS endpoint separately. This resource registers it with Neon; it
@@ -195,13 +183,11 @@ inside/outside-network connection checks.
 ## Associate a project with the endpoint
 
 ```typescript
-const access =
-  yield *
-  Neon.ProjectVPCEndpoint("PrivateAccess", {
-    project,
-    endpoint: network,
-    label: "Application access",
-  });
+const access = yield* Neon.ProjectVPCEndpoint("PrivateAccess", {
+  project,
+  endpoint: network,
+  label: "Application access",
+});
 ```
 
 The project and organization registration must share an organization and AWS

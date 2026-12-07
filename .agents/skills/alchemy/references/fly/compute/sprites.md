@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/compute/sprites
      upstream: website/src/content/docs/fly/compute/sprites.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Sprites
 
@@ -19,18 +19,18 @@ Auth is `FLY_API_TOKEN`. Alchemy mints a Sprites bearer from that
 token. There is no extra token to store.
 
 <Timeline
-end={10}
-lanes={[{ id: "s", label: "Sprite", type: "your program" }]}
-bars={[
-{ lane: "s", start: 0, end: 2.2, label: "running" },
-{ lane: "s", start: 2.2, end: 5.6, label: "hibernated · idle", tone: "muted" },
-{ lane: "s", start: 5.6, end: 6.1, tone: "warn" },
-{ lane: "s", start: 6.1, end: 8, label: "running" },
-{ lane: "s", start: 8, end: 10, label: "hibernated", tone: "muted" },
-]}
-marks={[{ at: 5.6, label: "a request wakes it" }]}
-legend={[{ tone: "warn", label: "waking" }, { tone: "muted", label: "hibernated" }]}
-caption="A Sprite hibernates when nothing uses it and wakes on the next request, so an idle sandbox costs little."
+  end={10}
+  lanes={[{ id: "s", label: "Sprite", type: "your program" }]}
+  bars={[
+    { lane: "s", start: 0, end: 2.2, label: "running" },
+    { lane: "s", start: 2.2, end: 5.6, label: "hibernated · idle", tone: "muted" },
+    { lane: "s", start: 5.6, end: 6.1, tone: "warn" },
+    { lane: "s", start: 6.1, end: 8, label: "running" },
+    { lane: "s", start: 8, end: 10, label: "hibernated", tone: "muted" },
+  ]}
+  marks={[{ at: 5.6, label: "a request wakes it" }]}
+  legend={[{ tone: "warn", label: "waking" }, { tone: "muted", label: "hibernated" }]}
+  caption="A Sprite hibernates when nothing uses it and wakes on the next request, so an idle sandbox costs little."
 />
 
 ## Declare a Sprite
@@ -155,8 +155,8 @@ that deploys. A Sprite does not.
 [`ExecHttp`](/providers/fly/exechttp).
 
 ```typescript
-const exec = yield * Fly.Exec(Box);
-const result = yield * exec({ cmd: ["ls", "-la"] });
+const exec = yield* Fly.Exec(Box);
+const result = yield* exec({ cmd: ["ls", "-la"] });
 ```
 
 ## Checkpoint
@@ -166,9 +166,9 @@ Sprite disk. Provide
 [`CheckpointHttp`](/providers/fly/checkpointhttp).
 
 ```typescript
-const checkpoint = yield * Fly.Checkpoint(Box);
-yield * checkpoint.create({ comment: "before" });
-yield * checkpoint.restore("v1");
+const checkpoint = yield* Fly.Checkpoint(Box);
+yield* checkpoint.create({ comment: "before" });
+yield* checkpoint.restore("v1");
 ```
 
 :::caution[Restore is destructive]

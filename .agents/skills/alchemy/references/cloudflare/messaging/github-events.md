@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/messaging/github-events
      upstream: website/src/content/docs/cloudflare/messaging/github-events.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # React to GitHub events from a Worker
 
@@ -16,17 +16,17 @@ This event source is **Cloudflare-only today** — see
 [the note below](#cloudflare-only-today).
 
 <Boundaries
-nodes={[
-{ id: "other", label: "anyone else", type: "forged payload", col: 0, row: 0 },
-{ id: "gh", label: "GitHub", type: "repository webhook", col: 0, row: 1 },
-{ id: "handler", label: "your handler", type: "typed push payload", col: 1, row: 1, tone: "accent" },
-]}
-zones={[{ id: "worker", label: "Deploys", type: "Worker · checks the signature", nodes: ["handler"], tone: "warn" }]}
-links={[
-{ from: "gh", to: "handler", label: "signed" },
-{ from: "other", to: "worker", kind: "blocked", label: "401" },
-]}
-caption="Alchemy creates the webhook with a secret only it and GitHub know. Deliveries GitHub signed reach your handler. Anything else gets a 401 before the handler runs."
+  nodes={[
+    { id: "other", label: "anyone else", type: "forged payload", col: 0, row: 0 },
+    { id: "gh", label: "GitHub", type: "repository webhook", col: 0, row: 1 },
+    { id: "handler", label: "your handler", type: "typed push payload", col: 1, row: 1, tone: "accent" },
+  ]}
+  zones={[{ id: "worker", label: "Deploys", type: "Worker · checks the signature", nodes: ["handler"], tone: "warn" }]}
+  links={[
+    { from: "gh", to: "handler", label: "signed" },
+    { from: "other", to: "worker", kind: "blocked", label: "401" },
+  ]}
+  caption="Alchemy creates the webhook with a secret only it and GitHub know. Deliveries GitHub signed reach your handler. Anything else gets a 401 before the handler runs."
 />
 
 ## 1. Subscribe to push events
@@ -191,22 +191,21 @@ plumbing:
 selected. A `switch` on `event.name` narrows `payload` exhaustively:
 
 ```typescript
-yield *
-  GitHub.consumeRepositoryEvents(
-    {
-      owner: "my-org",
-      repository: "my-repo",
-      events: ["push", "pull_request"],
-    },
-    (event) => {
-      switch (event.name) {
-        case "push":
-          return Effect.log(`push to ${event.payload.ref}`);
-        case "pull_request":
-          return Effect.log(`PR: ${event.payload.pull_request.title}`);
-      }
-    },
-  );
+yield* GitHub.consumeRepositoryEvents(
+  {
+    owner: "my-org",
+    repository: "my-repo",
+    events: ["push", "pull_request"],
+  },
+  (event) => {
+    switch (event.name) {
+      case "push":
+        return Effect.log(`push to ${event.payload.ref}`);
+      case "pull_request":
+        return Effect.log(`PR: ${event.payload.pull_request.title}`);
+    }
+  },
+);
 ```
 
 Selecting `["*"]` (or omitting `events`) widens the union back to

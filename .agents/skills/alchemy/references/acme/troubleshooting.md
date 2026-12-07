@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme/troubleshooting
      upstream: website/src/content/docs/acme/troubleshooting.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Troubleshooting
 
@@ -75,14 +75,10 @@ its retry policy around the operation:
 ```typescript
 import * as Acme from "@distilled.cloud/acme";
 
-const issued =
-  yield *
-  issuer
-    .issue({
-      identifiers: ["api.example.com"],
-      solver,
-    })
-    .pipe(Acme.Retry.none);
+const issued = yield* issuer.issue({
+  identifiers: ["api.example.com"],
+  solver,
+}).pipe(Acme.Retry.none);
 ```
 
 Disabling retries does not bypass the CA's limits. Keep renewal jobs serialized,

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/daytona/sandboxes/programs
      upstream: website/src/content/docs/daytona/sandboxes/programs.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Programs in a sandbox
 
@@ -13,23 +13,23 @@ A sandbox can run a program you write, the same way a Worker or a Lambda does. A
 The sandbox outlives the program. A code change restarts the process in the same sandbox, at the same URL. Only a change Daytona can't make to a running sandbox, like a new mount, replaces it.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "sbx1", label: "sandbox 1" },
-{ id: "proc", label: "program" },
-{ id: "sbx2", label: "sandbox 2" },
-]}
-bars={[
-{ lane: "sbx1", start: 0, end: 6.8, label: "sandbox.url stays the same" },
-{ lane: "proc", start: 0, end: 3.4, label: "bundle a1b2" },
-{ lane: "proc", start: 3.6, end: 6.8, label: "bundle c3d4" },
-{ lane: "sbx2", start: 7, end: 10, label: "new sandbox" },
-]}
-marks={[
-{ at: 3.5, label: "code change" },
-{ at: 6.9, label: "mount added" },
-]}
-caption="A code change uploads the new bundle and restarts the process in the same sandbox. Adding a mount replaces the sandbox, since Daytona mounts volumes only when it creates one."
+  end={10}
+  lanes={[
+    { id: "sbx1", label: "sandbox 1" },
+    { id: "proc", label: "program" },
+    { id: "sbx2", label: "sandbox 2" },
+  ]}
+  bars={[
+    { lane: "sbx1", start: 0, end: 6.8, label: "sandbox.url stays the same" },
+    { lane: "proc", start: 0, end: 3.4, label: "bundle a1b2" },
+    { lane: "proc", start: 3.6, end: 6.8, label: "bundle c3d4" },
+    { lane: "sbx2", start: 7, end: 10, label: "new sandbox" },
+  ]}
+  marks={[
+    { at: 3.5, label: "code change" },
+    { at: 6.9, label: "mount added" },
+  ]}
+  caption="A code change uploads the new bundle and restarts the process in the same sandbox. Adding a mount replaces the sandbox, since Daytona mounts volumes only when it creates one."
 />
 
 ## Run a program

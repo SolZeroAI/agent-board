@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/compute/code-updates
      upstream: website/src/content/docs/cloudflare/compute/code-updates.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Code updates
 
@@ -74,23 +74,23 @@ the latest code. `count` is read back from storage, so it survives.
 Anything kept only in memory does not.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "w", label: "Worker", type: "isolates" },
-{ id: "lobby", label: 'DO "lobby"', type: "busy" },
-{ id: "room", label: 'DO "room-7"', type: "idle" },
-]}
-bars={[
-{ lane: "w", start: 0, end: 3, label: "version 1" },
-{ lane: "w", start: 3, end: 10, label: "version 2" },
-{ lane: "lobby", start: 0, end: 7, label: "version 1, still serving" },
-{ lane: "lobby", start: 7, end: 10, label: "version 2" },
-{ lane: "room", start: 0, end: 1.8, label: "version 1" },
-{ lane: "room", start: 1.8, end: 5.2, label: "hibernating", tone: "muted" },
-{ lane: "room", start: 5.2, end: 10, label: "version 2" },
-]}
-marks={[{ at: 3, label: "deploy" }, { at: 7, label: "lobby goes idle" }]}
-caption="New requests reach the new Worker within seconds. A busy object keeps its old code until it goes idle, and an idle one starts on the new code with its next request."
+  end={10}
+  lanes={[
+    { id: "w", label: "Worker", type: "isolates" },
+    { id: "lobby", label: 'DO "lobby"', type: "busy" },
+    { id: "room", label: 'DO "room-7"', type: "idle" },
+  ]}
+  bars={[
+    { lane: "w", start: 0, end: 3, label: "version 1" },
+    { lane: "w", start: 3, end: 10, label: "version 2" },
+    { lane: "lobby", start: 0, end: 7, label: "version 1, still serving" },
+    { lane: "lobby", start: 7, end: 10, label: "version 2" },
+    { lane: "room", start: 0, end: 1.8, label: "version 1" },
+    { lane: "room", start: 1.8, end: 5.2, label: "hibernating", tone: "muted" },
+    { lane: "room", start: 5.2, end: 10, label: "version 2" },
+  ]}
+  marks={[{ at: 3, label: "deploy" }, { at: 7, label: "lobby goes idle" }]}
+  caption="New requests reach the new Worker within seconds. A busy object keeps its old code until it goes idle, and an idle one starts on the new code with its next request."
 />
 
 ## Deploys wait for objects to go idle

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/command
      upstream: website/src/content/docs/command/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Command
 
@@ -24,15 +24,13 @@ Import from `alchemy/Command`.
 and tracks it in state:
 
 ```typescript
-const build =
-  yield *
-  Command.Build("vite-build", {
-    command: "npm run build",
-    cwd: "./frontend",
-    outdir: "dist",
-  });
-yield * Console.log(build.outdir); // path to the dist directory, relative to process.cwd()
-yield * Console.log(build.hash.output); // hash of the output files (when memo is enabled)
+const build = yield* Command.Build("vite-build", {
+  command: "npm run build",
+  cwd: "./frontend",
+  outdir: "dist",
+});
+yield* Console.log(build.outdir); // path to the dist directory, relative to process.cwd()
+yield* Console.log(build.hash.output); // hash of the output files (when memo is enabled)
 ```
 
 Inputs are content-hashed by default, so an unchanged project skips
@@ -42,19 +40,17 @@ how the hash is computed and how to scope it.
 `Exec` runs a command purely for its side effects:
 
 ```typescript
-yield *
-  Command.Exec("codegen", {
-    command: "npm run codegen",
-    cwd: "./packages/api",
-  });
+yield* Command.Exec("codegen", {
+  command: "npm run codegen",
+  cwd: "./packages/api",
+});
 
-yield *
-  Command.Exec("migrate", {
-    command: "npm run db:migrate",
-    env: {
-      DATABASE_URL: Redacted.make("postgres://..."),
-    },
-  });
+yield* Command.Exec("migrate", {
+  command: "npm run db:migrate",
+  env: {
+    DATABASE_URL: Redacted.make("postgres://..."),
+  },
+});
 ```
 
 There is no output contract: the resource succeeds iff the command
@@ -66,12 +62,10 @@ an `Exec` never reverses its side effects.
 `Dev` runs a long-lived process scoped to the stack instance:
 
 ```typescript
-const dev =
-  yield *
-  Command.Dev("Frontend", {
-    command: "npm run dev",
-  });
-yield * Console.log(dev.url); // e.g. "http://localhost:5173"
+const dev = yield* Command.Dev("Frontend", {
+  command: "npm run dev",
+});
+yield* Console.log(dev.url); // e.g. "http://localhost:5173"
 ```
 
 `Dev` only runs during `alchemy dev` — during `alchemy deploy` it is

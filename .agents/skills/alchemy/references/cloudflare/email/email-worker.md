@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/email/email-worker
      upstream: website/src/content/docs/cloudflare/email/email-worker.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Receive email in a Worker
 
@@ -77,14 +77,13 @@ account — declare it with `Email.Address` so Cloudflare sends the
 verification mail during deploy.
 
 ```typescript
-const ops =
-  yield *
-  Cloudflare.Email.Address("Ops", {
-    email: "ops@example.com",
-  });
+const ops = yield* Cloudflare.Email.Address("Ops", {
+  email: "ops@example.com",
+});
 
-yield *
-  Cloudflare.email({ zone: "example.com" }).subscribe((message) => message.forward(ops.email));
+yield* Cloudflare.email({ zone: "example.com" }).subscribe((message) =>
+  message.forward(ops.email),
+);
 ```
 
 `forward` (and `reply`) fail with `EmailError` if Cloudflare
@@ -97,12 +96,11 @@ never fails.
 sender. Use it for closed mailboxes or anti-abuse checks.
 
 ```typescript
-yield *
-  Cloudflare.email({ zone: "example.com" }).subscribe((message) =>
-    message.headers.get("x-spam-score") === "high"
-      ? message.setReject("Rejected: spam")
-      : message.forward("ops@example.com"),
-  );
+yield* Cloudflare.email({ zone: "example.com" }).subscribe((message) =>
+  message.headers.get("x-spam-score") === "high"
+    ? message.setReject("Rejected: spam")
+    : message.forward("ops@example.com"),
+);
 ```
 
 ## Match a specific address
@@ -112,11 +110,10 @@ every envelope no other rule claimed. Pass `matchers` to scope the
 subscription to specific recipients instead:
 
 ```typescript
-yield *
-  Cloudflare.email({
-    zone: "example.com",
-    matchers: [{ type: "literal", field: "to", value: "hello@example.com" }],
-  }).subscribe((message) => message.forward("ops@example.com"));
+yield* Cloudflare.email({
+  zone: "example.com",
+  matchers: [{ type: "literal", field: "to", value: "hello@example.com" }],
+}).subscribe((message) => message.forward("ops@example.com"));
 ```
 
 The two forms provision different resources, because Cloudflare
@@ -137,11 +134,29 @@ underlying `cf.ForwardableEmailMessage`. Useful for fields not yet
 surfaced on the wrapper, or for SDKs that want the native type.
 
 ```typescript
-yield *
-  Cloudflare.email({ zone: "example.com" }).subscribe((message) =>
-    Effect.log(`raw size: ${message.raw.rawSize}`),
-  );
+yield* Cloudflare.email({ zone: "example.com" }).subscribe((message) =>
+  Effect.log(`raw size: ${message.raw.rawSize}`),
+);
 ```
+
+## Test it under `alchemy dev`
+
+A local Worker isn't uploaded, so under `alchemy dev` the event
+source creates no `Email.Routing`, `Email.Rule` or
+`Email.CatchAll`. Run dev on its own stage: on your deployed stage,
+the dev run removes that stage's rule. Send mail to the local
+Worker through its trigger route instead, with the raw message as
+the body:
+
+```sh
+curl -X POST "http://localhost:1337/cdn-cgi/handler/email?from=sender@example.com&to=inbox@example.com" \
+  --data-binary @message.eml
+```
+
+The route answers `200` once the handler accepts the message, or
+`400` with the reason after `setReject`. A Worker piped through
+`Alchemy.remote()` runs on Cloudflare, so its routing is created as
+on deploy.
 
 ## Bring your own routing
 
@@ -150,7 +165,9 @@ in `alchemy.run.ts` and just want the runtime listener, call
 `email()` with no `zone` — the deploy-time half becomes a no-op.
 
 ```typescript
-yield * Cloudflare.email().subscribe((message) => Effect.log(`from ${message.from}`));
+yield* Cloudflare.email().subscribe((message) =>
+  Effect.log(`from ${message.from}`),
+);
 ```
 
 ## What's the difference vs. a native `email()` handler?

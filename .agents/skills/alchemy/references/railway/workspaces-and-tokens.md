@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/workspaces-and-tokens
      upstream: website/src/content/docs/railway/workspaces-and-tokens.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Workspaces and tokens
 
@@ -9,17 +9,17 @@
 Everything you run on Railway belongs to a **workspace**: your personal account, or a team you share with others. A workspace holds your projects, their members and their bill. Inside it, each **project** groups services and databases on their own private network.
 
 <Tree
-nodes={[
-{ id: "ws", label: "acme", type: "workspace · members, bill" },
-{ id: "prod", label: "my-app-prod", type: "project · one per stage", parent: "ws" },
-{ id: "api", label: "api", type: "Service", parent: "prod", tone: "accent" },
-{ id: "pg", label: "Postgres", type: "database", parent: "prod" },
-{ id: "pr", label: "my-app-pr-42", type: "project", parent: "ws" },
-{ id: "api2", label: "api", type: "Service", parent: "pr", tone: "accent" },
-{ id: "pg2", label: "Postgres", type: "database", parent: "pr" },
-]}
-scopes={[{ on: "ws", label: "workspace or account token" }]}
-caption="A workspace holds a project per stage, and each project its services and databases on a private network. Alchemy needs a token that reaches the workspace, because it creates the projects."
+  nodes={[
+    { id: "ws", label: "acme", type: "workspace · members, bill" },
+    { id: "prod", label: "my-app-prod", type: "project · one per stage", parent: "ws" },
+    { id: "api", label: "api", type: "Service", parent: "prod", tone: "accent" },
+    { id: "pg", label: "Postgres", type: "database", parent: "prod" },
+    { id: "pr", label: "my-app-pr-42", type: "project", parent: "ws" },
+    { id: "api2", label: "api", type: "Service", parent: "pr", tone: "accent" },
+    { id: "pg2", label: "Postgres", type: "database", parent: "pr" },
+  ]}
+  scopes={[{ on: "ws", label: "workspace or account token" }]}
+  caption="A workspace holds a project per stage, and each project its services and databases on a private network. Alchemy needs a token that reaches the workspace, because it creates the projects."
 />
 
 ## Sign in with a profile

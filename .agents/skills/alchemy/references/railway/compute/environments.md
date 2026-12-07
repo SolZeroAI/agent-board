@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/compute/environments
      upstream: website/src/content/docs/railway/compute/environments.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Environments
 
@@ -17,12 +17,10 @@ Alchemy generates a unique name unless you pass one. Production is
 already on the Project as `environmentId`.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const staging =
-  yield *
-  Railway.Environment("Staging", {
-    project: site,
-  });
+const site = yield* Railway.Project("Site");
+const staging = yield* Railway.Environment("Staging", {
+  project: site,
+});
 ```
 
 :::note
@@ -37,12 +35,10 @@ Changing it later updates the environment in place via
 `environmentRename`.
 
 ```typescript
-const staging =
-  yield *
-  Railway.Environment("Staging", {
-    project: site,
-    name: "staging",
-  });
+const staging = yield* Railway.Environment("Staging", {
+  project: site,
+  name: "staging",
+});
 ```
 
 ## Fork from production
@@ -51,12 +47,10 @@ const staging =
 variables from another environment. Create-only.
 
 ```typescript
-const staging =
-  yield *
-  Railway.Environment("Staging", {
-    project: site,
-    sourceEnvironmentId: site.environmentId,
-  });
+const staging = yield* Railway.Environment("Staging", {
+  project: site,
+  sourceEnvironmentId: site.environmentId,
+});
 ```
 
 ## Target an environment from a child
@@ -66,14 +60,12 @@ to the Project's primary environment. Pass `environment` to put them
 in staging.
 
 ```typescript
-const api =
-  yield *
-  Railway.Service("StagingApi", {
-    project: site,
-    environment: staging,
-    image: "hashicorp/http-echo",
-    port: 5678,
-  });
+const api = yield* Railway.Service("StagingApi", {
+  project: site,
+  environment: staging,
+  image: "hashicorp/http-echo",
+  port: 5678,
+});
 ```
 
 :::caution[Changing `project` replaces the Environment]

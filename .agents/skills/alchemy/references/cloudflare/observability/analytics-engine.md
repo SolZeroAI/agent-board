@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/observability/analytics-engine
      upstream: website/src/content/docs/cloudflare/observability/analytics-engine.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Analytics Engine
 
@@ -65,7 +65,9 @@ export default Cloudflare.Worker(
         return HttpServerResponse.text("ok");
       }).pipe(
         Effect.catchTag("DatasetError", (error) =>
-          Effect.succeed(HttpServerResponse.text(error.message, { status: 500 })),
+          Effect.succeed(
+            HttpServerResponse.text(error.message, { status: 500 }),
+          ),
         ),
       ),
     };
@@ -74,17 +76,17 @@ export default Cloudflare.Worker(
 ```
 
 <Records
-title="usage · Analytics Engine dataset"
-columns={["timestamp", "index1", "blob1", "double1"]}
-keys={2}
-rows={[
-["09:12:04", "account-1", "signup", "1"],
-["09:12:09", "account-2", "api_call", "1"],
-["09:13:30", "account-1", "signup", "1"],
-["09:14:02", "account-1", "api_call", "1"],
-]}
-query={{ label: "SELECT blob1, SUM(double1) … GROUP BY blob1", rows: [0, 2] }}
-caption="Each writeDataPoint is a row. Indexes pick how rows are sampled, blobs are what you group by, and doubles are what you add up."
+  title="usage · Analytics Engine dataset"
+  columns={["timestamp", "index1", "blob1", "double1"]}
+  keys={2}
+  rows={[
+    ["09:12:04", "account-1", "signup", "1"],
+    ["09:12:09", "account-2", "api_call", "1"],
+    ["09:13:30", "account-1", "signup", "1"],
+    ["09:14:02", "account-1", "api_call", "1"],
+  ]}
+  query={{ label: "SELECT blob1, SUM(double1) … GROUP BY blob1", rows: [0, 2] }}
+  caption="Each writeDataPoint is a row. Indexes pick how rows are sampled, blobs are what you group by, and doubles are what you add up."
 />
 
 A data point has three optional field groups — `indexes` (the

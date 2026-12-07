@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/acme
      upstream: website/src/content/docs/acme/index.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # ACME
 
@@ -16,14 +16,14 @@ chain and private key to Fly or another consumer.
 
 ## Choose when to issue
 
-|                     | During deployment              | From an application                    |
-| ------------------- | ------------------------------ | -------------------------------------- |
-| API                 | `ACME.Certificate`             | `ACME.IssueCertificate`                |
-| Account             | `ACME.Account`                 | Bind an existing `ACME.Account`        |
-| DNS-01 validation   | Serializable solver descriptor | Runtime DNS client wrapped as a solver |
-| Certificate storage | Stack state                    | Your application's responsibility      |
-| Renewal             | Evaluated on each deployment   | Your application's scheduler           |
-| Revocation          | Optional on resource deletion  | Explicit `revoke` call                 |
+| | During deployment | From an application |
+| --- | --- | --- |
+| API | `ACME.Certificate` | `ACME.IssueCertificate` |
+| Account | `ACME.Account` | Bind an existing `ACME.Account` |
+| DNS-01 validation | Serializable solver descriptor | Runtime DNS client wrapped as a solver |
+| Certificate storage | Stack state | Your application's responsibility |
+| Renewal | Evaluated on each deployment | Your application's scheduler |
+| Revocation | Optional on resource deletion | Explicit `revoke` call |
 
 Start with a deploy-time certificate unless your application needs to issue
 certificates without redeploying. Both paths support wildcard names and use

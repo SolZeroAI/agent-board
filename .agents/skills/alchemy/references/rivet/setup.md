@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/rivet/setup
      upstream: website/src/content/docs/rivet/setup.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Setup
 
@@ -44,15 +44,15 @@ export default Alchemy.Stack(
 
 Each cloud has its own entry point, and needs that cloud's provider package:
 
-| Import                          | Install                   |
-| ------------------------------- | ------------------------- |
-| `@alchemy.run/rivet/Docker`     | `@alchemy.run/docker`     |
-| `@alchemy.run/rivet/AWS`        | `@alchemy.run/aws`        |
-| `@alchemy.run/rivet/GCP`        | `@alchemy.run/gcp`        |
+| Import | Install |
+|---|---|
+| `@alchemy.run/rivet/Docker` | `@alchemy.run/docker` |
+| `@alchemy.run/rivet/AWS` | `@alchemy.run/aws` |
+| `@alchemy.run/rivet/GCP` | `@alchemy.run/gcp` |
 | `@alchemy.run/rivet/Kubernetes` | `@alchemy.run/kubernetes` |
-| `@alchemy.run/rivet/Fly`        | `@alchemy.run/fly`        |
-| `@alchemy.run/rivet/Hetzner`    | `@alchemy.run/hetzner`    |
-| `@alchemy.run/rivet/Railway`    | `@alchemy.run/railway`    |
+| `@alchemy.run/rivet/Fly` | `@alchemy.run/fly` |
+| `@alchemy.run/rivet/Hetzner` | `@alchemy.run/hetzner` |
+| `@alchemy.run/rivet/Railway` | `@alchemy.run/railway` |
 
 Then follow that cloud's setup to sign in, for example [AWS setup](/aws/setup) or [Hetzner setup](/hetzner/setup). The control plane and its nodes deploy to the account that profile signs in to.
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/frontend/react-router
      upstream: website/src/content/docs/fly/frontend/react-router.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # React Router
 
@@ -230,7 +230,9 @@ resources are created. Wrap the site in `Alchemy.remote()` to deploy the
 live App and Service even during dev:
 
 ```typescript
-export const Website = Fly.Website.ReactRouter("Website").pipe(Alchemy.remote());
+export const Website = Fly.Website.ReactRouter("Website").pipe(
+  Alchemy.remote(),
+);
 ```
 
 ## React Server Components
@@ -244,11 +246,9 @@ rather than deploying something broken.
 ## Custom domain
 
 ```typescript
-const site =
-  yield *
-  Fly.Website.ReactRouter("Web", {
-    domain: "app.example.com",
-  });
+const site = yield* Fly.Website.ReactRouter("Web", {
+  domain: "app.example.com",
+});
 ```
 
 `domain` requests ACME (`Fly.Certificate`) on the App. `url`

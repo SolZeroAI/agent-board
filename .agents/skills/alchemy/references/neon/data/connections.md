@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/neon/data/connections
      upstream: website/src/content/docs/neon/data/connections.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Connections
 
@@ -18,8 +18,8 @@ attributes:
 ```typescript
 import * as Neon from "@alchemy.run/neon";
 
-const project = yield * Neon.Project("app-db");
-const branch = yield * Neon.Branch("preview", { project });
+const project = yield* Neon.Project("app-db");
+const branch = yield* Neon.Branch("preview", { project });
 
 branch.connectionUri; //       direct Postgres URI
 branch.pooledConnectionUri; // pooled URI (Neon's pgbouncer)
@@ -36,12 +36,12 @@ lets many short-lived clients share a small number of Postgres
 connections.
 
 <Tree
-nodes={[
-{ id: "branch", label: "main", type: "branch" },
-{ id: "pool", label: "pooler", type: "pgbouncer · ep-…-pooler host", parent: "branch", tone: "accent", specs: [["URI", "pooled"], ["for", "Workers, Lambdas, short clients"]] },
-{ id: "ep", label: "compute endpoint", type: "Postgres · ep-… host", parent: "branch", specs: [["URI", "direct"], ["for", "migrations, long sessions"]] },
-]}
-caption="Both URIs reach the same branch. The pooled one shares a few Postgres connections among many short-lived clients. The direct one is a real session, for work that needs one."
+  nodes={[
+    { id: "branch", label: "main", type: "branch" },
+    { id: "pool", label: "pooler", type: "pgbouncer · ep-…-pooler host", parent: "branch", tone: "accent", specs: [["URI", "pooled"], ["for", "Workers, Lambdas, short clients"]] },
+    { id: "ep", label: "compute endpoint", type: "Postgres · ep-… host", parent: "branch", specs: [["URI", "direct"], ["for", "migrations, long sessions"]] },
+  ]}
+  caption="Both URIs reach the same branch. The pooled one shares a few Postgres connections among many short-lived clients. The direct one is a real session, for work that needs one."
 />
 
 ## The origin shape
@@ -73,12 +73,10 @@ Hyperdrive is itself a connection pooler, so point it at the
 poolers fighting over the same connections:
 
 ```typescript
-const hyperdrive =
-  yield *
-  Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
-    origin: branch.origin, //    direct — Hyperdrive does the pooling
-    dev: branch.pooledOrigin, // local dev bypasses Hyperdrive
-  });
+const hyperdrive = yield* Cloudflare.Hyperdrive.Connection("app-hyperdrive", {
+  origin: branch.origin, //    direct — Hyperdrive does the pooling
+  dev: branch.pooledOrigin, // local dev bypasses Hyperdrive
+});
 ```
 
 The `dev` override matters because `alchemy dev` doesn't create

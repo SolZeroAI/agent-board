@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/hetzner/tutorial/part-3
      upstream: website/src/content/docs/hetzner/tutorial/part-3.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Part 3: Persist Data with a Volume
 
@@ -38,7 +38,7 @@ export const Box = Hetzner.Server("box", {
 
 `size` is in GB (10 is the minimum), and the `location` must match
 the Server's — volumes attach over the local network. Note what's
-_not_ here: no `server` prop. The Service will claim it instead.
+*not* here: no `server` prop. The Service will claim it instead.
 
 ## Mount it into the Service
 

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/resource
      upstream: website/src/content/docs/infrastructure-as-code/resource.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Resources
 
@@ -16,12 +16,10 @@ Resources are declared with a **logical ID** and optional **input
 properties**:
 
 ```typescript
-const bucket = yield * Cloudflare.R2.Bucket("Bucket");
-const queue =
-  yield *
-  AWS.SQS.Queue("Jobs", {
-    fifoQueue: true,
-  });
+const bucket = yield* Cloudflare.R2.Bucket("Bucket");
+const queue = yield* AWS.SQS.Queue("Jobs", {
+  fifoQueue: true,
+});
 ```
 
 The logical ID (`"Bucket"`, `"Jobs"`) is stable across deploys. It
@@ -41,7 +39,7 @@ expressions on the resource — lazy, typed references that resolve
 once the upstream resource has been created:
 
 ```typescript
-const bucket = yield * Cloudflare.R2.Bucket("Bucket");
+const bucket = yield* Cloudflare.R2.Bucket("Bucket");
 bucket.bucketName; // Output<string>
 ```
 
@@ -115,11 +113,9 @@ typed reference to a resource that's already been deployed
 stack entirely:
 
 ```typescript
-const project =
-  yield *
-  Neon.Project.ref("app-db", {
-    stage: "staging",
-  });
+const project = yield* Neon.Project.ref("app-db", {
+  stage: "staging",
+});
 // project: Neon.Project — same shape, same typed attributes
 ```
 
@@ -134,8 +130,8 @@ A typical pattern: PR-preview stages reference long-lived
 
 ```typescript
 const project = stage.startsWith("pr-")
-  ? yield * Neon.Project.ref("app-db", { stage: "staging" })
-  : yield * Neon.Project("app-db", { region: "aws-us-east-1" });
+  ? yield* Neon.Project.ref("app-db", { stage: "staging" })
+  : yield* Neon.Project("app-db", { region: "aws-us-east-1" });
 ```
 
 See [References](/infrastructure-as-code/references) for the full reference
@@ -151,7 +147,7 @@ within its stack:
 
 ```typescript
 const Bucket = Cloudflare.R2.Bucket("Bucket"); // logical ID: "Bucket"
-const Jobs = AWS.SQS.Queue("Jobs"); // logical ID: "Jobs"
+const Jobs = AWS.SQS.Queue("Jobs");           // logical ID: "Jobs"
 ```
 
 The logical ID is how alchemy tracks the resource in state across
@@ -200,7 +196,7 @@ three things:
 ```
 
 The first three are obvious. The **instance ID** is a short,
-deterministic suffix tied to _this specific instance_ of the
+deterministic suffix tied to *this specific instance* of the
 resource. While the resource lives, the instance ID stays the same,
 so re-running create finds the existing resource instead of
 duplicating it.
@@ -285,12 +281,10 @@ export type StripeProduct = Resource<
 export const StripeProduct = Resource<StripeProduct>("Stripe.Product");
 
 // 2. Use it like any built-in resource.
-const Pro =
-  yield *
-  StripeProduct("Pro", {
-    name: "Pro plan",
-    price: 2900,
-  });
+const Pro = yield* StripeProduct("Pro", {
+  name: "Pro plan",
+  price: 2900,
+});
 // ^? typed Pro.productId, Pro.priceId
 ```
 
@@ -313,21 +307,17 @@ one resource as input to another draws an edge in the dependency
 graph. Take this stack:
 
 ```typescript
-const Bucket = yield * Cloudflare.R2.Bucket("Bucket");
-const Sessions = yield * Cloudflare.KV.Namespace("Sessions");
+const Bucket = yield* Cloudflare.R2.Bucket("Bucket");
+const Sessions = yield* Cloudflare.KV.Namespace("Sessions");
 
-const Queue =
-  yield *
-  AWS.SQS.Queue("Queue", {
-    name: Output.interpolate`${Bucket.bucketName}-events`,
-  });
+const Queue = yield* AWS.SQS.Queue("Queue", {
+  name: Output.interpolate`${Bucket.bucketName}-events`,
+});
 
-const Worker =
-  yield *
-  Cloudflare.Worker("Worker", {
-    main: import.meta.url,
-    env: { Bucket, Sessions, Queue },
-  });
+const Worker = yield* Cloudflare.Worker("Worker", {
+  main: import.meta.url,
+  env: { Bucket, Sessions, Queue },
+});
 ```
 
 Alchemy reads the Outputs in each resource's props and builds:
@@ -389,6 +379,12 @@ Diagram (nodes and edges as authored):
 
 See [Circular Bindings](/infrastructure-as-effects/circular-bindings) for the full A↔B
 build-up and how alchemy plans the two-phase create-then-wire deploy.
+
+A cycle has to run through bindings: resources whose props reference
+each other fail the plan with `DeclarationCycleError`. Two
+[async Workers](/cloudflare/compute/workers#async-workers) can instead
+reach one another with
+[`Worker.ref`](/infrastructure-as-code/references#reference-a-resource-declared-in-this-stack).
 
 ## Where next
 

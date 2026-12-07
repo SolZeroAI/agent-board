@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/effect-sql/migrations
      upstream: website/src/content/docs/sql/effect-sql/migrations.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Migrations
 
@@ -35,11 +35,9 @@ CREATE TABLE posts (
 ## Wire the directory in
 
 ```typescript
-const db =
-  yield *
-  Cloudflare.D1.Database("app-db", {
-    migrations: "./migrations",
-  });
+const db = yield* Cloudflare.D1.Database("app-db", {
+  migrations: "./migrations",
+});
 ```
 
 The same prop exists on `Neon.Project`, `Neon.Branch`,
@@ -79,14 +77,12 @@ To put the bookkeeping in a differently-named table, use the object
 form of the prop:
 
 ```typescript
-const db =
-  yield *
-  Cloudflare.D1.Database("app-db", {
-    migrations: {
-      dir: "./migrations",
-      table: "my_migrations", // default: "__alchemy_migrations"
-    },
-  });
+const db = yield* Cloudflare.D1.Database("app-db", {
+  migrations: {
+    dir: "./migrations",
+    table: "my_migrations", // default: "__alchemy_migrations"
+  },
+});
 ```
 
 ## Change migration history safely
@@ -182,12 +178,12 @@ recorded — no action needed.
 Each database documents its own mechanics — transactionality and
 quirks:
 
-| Database             | Mechanics                                                                                                 |
-| -------------------- | --------------------------------------------------------------------------------------------------------- |
-| Cloudflare D1        | [D1 migrations](/cloudflare/data/d1#migrations) — batched application (no transactions over HTTP)         |
-| Neon                 | [Neon migrations](/neon/data/migrations) — applied transactionally on the branch                          |
-| PlanetScale          | [PlanetScale migrations](/planetscale/data/migrations) — the same contract on Postgres and MySQL branches |
-| Fly Managed Postgres | [Fly Postgres](/fly/data/postgres#migrations) — applied over the direct URI                               |
+| Database | Mechanics |
+| --- | --- |
+| Cloudflare D1 | [D1 migrations](/cloudflare/data/d1#migrations) — batched application (no transactions over HTTP) |
+| Neon | [Neon migrations](/neon/data/migrations) — applied transactionally on the branch |
+| PlanetScale | [PlanetScale migrations](/planetscale/data/migrations) — the same contract on Postgres and MySQL branches |
+| Fly Managed Postgres | [Fly Postgres](/fly/data/postgres#migrations) — applied over the direct URI |
 
 ## Generated migrations target the same contract
 
@@ -235,9 +231,9 @@ export class Users extends Cloudflare.DurableObject<Users>()(
 
       return {
         listUsers: () =>
-          state.storage.sql
-            .exec("SELECT id, name FROM users")
-            .pipe(Effect.flatMap((cursor) => cursor.toArray())),
+          state.storage.sql.exec("SELECT id, name FROM users").pipe(
+            Effect.flatMap((cursor) => cursor.toArray()),
+          ),
       };
     });
   }),
@@ -254,12 +250,10 @@ prevents activation if the schema cannot be initialized.
 The object form selects a different history table:
 
 ```typescript
-const migrations =
-  yield *
-  Cloudflare.SqlMigrations({
-    dir: "./drizzle",
-    table: "app_migrations", // default: "__alchemy_migrations"
-  });
+const migrations = yield* Cloudflare.SqlMigrations({
+  dir: "./drizzle",
+  table: "app_migrations", // default: "__alchemy_migrations"
+});
 ```
 
 ### Per-instance application

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/what-is-boat
      upstream: website/src/content/docs/boat/what-is-boat.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # What is Boat?
 
@@ -11,30 +11,30 @@ Boat runs sandboxes: Linux machines for agents, untrusted code and dev boxes. A 
 Take one small app: a `MyProfile` credential profile holding an Anthropic key, a `MyEnv` environment that holds an npm token and names the profile, and a `Golden` snapshot of a sandbox with the project's dependencies installed. For each task, a Cloudflare Worker creates a sandbox from `Golden` on the `MyEnv` environment, runs the agent's commands there, and calls the dev server it starts on port 3000.
 
 <Tree
-nodes={[
-{
-id: "account", label: "acme", type: "account", icon: "brand:boat",
-areas: ["hook profile", "golden env", "task task"],
-phoneAreas: ["task task", "golden env", "hook profile"],
-},
-{ id: "golden", label: "Golden", type: "snapshot", parent: "account", icon: "camera" },
-{ id: "env", label: "MyEnv", type: "environment", parent: "account", icon: "file-key", specs: [["NPM_TOKEN", "secret"]] },
-{ id: "profile", label: "MyProfile", type: "credential profile", parent: "account", icon: "key-round", specs: [["anthropic", "secret"]] },
-{ id: "hook", label: "events", type: "webhook", parent: "account", icon: "webhook" },
-{ id: "task", label: "task-42", type: "sandbox · running", parent: "account", tone: "accent", icon: "box", specs: [[":3000", "task-42-3000.on.boat.dev"]] },
-{ id: "worker", label: "Api", type: "Cloudflare Worker", icon: "square-function", specs: [["key", "its own, scoped"]] },
-]}
-areas={["worker account"]}
-phoneAreas={["worker", "account"]}
-colGap={3.5}
-links={[
-{ from: "golden", to: "task", label: "disk" },
-{ from: "env", to: "task", label: "secrets" },
-{ from: "profile", to: "env", label: "AI keys" },
-{ from: "worker", to: "task", label: "creates" },
-{ from: "hook", to: "worker", dashed: true },
-]}
-caption="Everything belongs to the account acme, which can bill an organization instead. For each task, the Api Worker creates a sandbox like task-42 with a key of its own: it starts from Golden's disk with MyEnv's secrets and the AI keys of the profile MyEnv names, and serves port 3000 at its own URL. Boat sends each sandbox's events to the account's webhook, which calls the Worker."
+  nodes={[
+    {
+      id: "account", label: "acme", type: "account", icon: "brand:boat",
+      areas: ["hook profile", "golden env", "task task"],
+      phoneAreas: ["task task", "golden env", "hook profile"],
+    },
+    { id: "golden", label: "Golden", type: "snapshot", parent: "account", icon: "camera" },
+    { id: "env", label: "MyEnv", type: "environment", parent: "account", icon: "file-key", specs: [["NPM_TOKEN", "secret"]] },
+    { id: "profile", label: "MyProfile", type: "credential profile", parent: "account", icon: "key-round", specs: [["anthropic", "secret"]] },
+    { id: "hook", label: "events", type: "webhook", parent: "account", icon: "webhook" },
+    { id: "task", label: "task-42", type: "sandbox · running", parent: "account", tone: "accent", icon: "box", specs: [[":3000", "task-42-3000.on.boat.dev"]] },
+    { id: "worker", label: "Api", type: "Cloudflare Worker", icon: "square-function", specs: [["key", "its own, scoped"]] },
+  ]}
+  areas={["worker account"]}
+  phoneAreas={["worker", "account"]}
+  colGap={3.5}
+  links={[
+    { from: "golden", to: "task", label: "disk" },
+    { from: "env", to: "task", label: "secrets" },
+    { from: "profile", to: "env", label: "AI keys" },
+    { from: "worker", to: "task", label: "creates" },
+    { from: "hook", to: "worker", dashed: true },
+  ]}
+  caption="Everything belongs to the account acme, which can bill an organization instead. For each task, the Api Worker creates a sandbox like task-42 with a key of its own: it starts from Golden's disk with MyEnv's secrets and the AI keys of the profile MyEnv names, and serves port 3000 at its own URL. Boat sends each sandbox's events to the account's webhook, which calls the Worker."
 />
 
 ## Accounts: where everything lives
@@ -60,9 +60,8 @@ See [Account & API keys](/boat/account-and-keys#narrow-a-key-to-what-it-needs).
 A **sandbox** is one machine, in one of four sizes. You run commands in it, read and write its files, and call its ports. It runs for its `autoStop` (an hour unless you say otherwise), then Boat stops it and saves its disk for 14 days. A stopped sandbox resumes with its files. **Labels** tag a sandbox when it's created, so you can find it again.
 
 ```typescript
-const sandbox =
-  yield * sandboxes.create({ type: "small", autoStop: "10 minutes", labels: { task } });
-const result = yield * sandbox.exec("npm test");
+const sandbox = yield* sandboxes.create({ type: "small", autoStop: "10 minutes", labels: { task } });
+const result = yield* sandbox.exec("npm test");
 ```
 
 See [Sandboxes](/boat/sandboxes/sandboxes).
@@ -132,8 +131,8 @@ See [Credential profiles](/boat/security/credential-profiles#keep-real-keys-out-
 A server that listens on a port inside a sandbox answers at `https://<subdomain>-<port>.on.boat.dev`. Each port needs a token unless you make it public, and a port's `fetch` sends it for you:
 
 ```typescript
-const port = yield * sandbox.getTcpPort(3000);
-const response = yield * port.fetch(HttpClientRequest.get("/health"));
+const port = yield* sandbox.getTcpPort(3000);
+const response = yield* port.fetch(HttpClientRequest.get("/health"));
 ```
 
 See [Ports & URLs](/boat/sandboxes/ports).
@@ -143,10 +142,9 @@ See [Ports & URLs](/boat/sandboxes/ports).
 Boat reports what happens to each sandbox (ready, stopped, failed, restored) to a **webhook**: a URL you register for the account, called with each event, signed with a secret. A Worker receives them with `consumeSandboxEvents`, which checks the signature and hands it only your stack's sandboxes.
 
 ```typescript
-yield *
-  Boat.consumeSandboxEvents({ events: ["sandbox.archived"] }, (event) =>
-    Effect.log(`${event.data.sandbox.id} stopped`),
-  );
+yield* Boat.consumeSandboxEvents({ events: ["sandbox.archived"] }, (event) =>
+  Effect.log(`${event.data.sandbox.id} stopped`),
+);
 ```
 
 See [Lifecycle events](/boat/sandboxes/lifecycle-events).
@@ -158,10 +156,7 @@ Boat has no storage for Alchemy's own record of what each Stack created. Keep it
 ```typescript title="alchemy.run.ts"
 export default Alchemy.Stack(
   "MyApp",
-  {
-    providers: Layer.mergeAll(Cloudflare.providers(), Boat.providers()),
-    state: Cloudflare.state(),
-  },
+  { providers: Layer.mergeAll(Cloudflare.providers(), Boat.providers()), state: Cloudflare.state() },
   Effect.gen(function* () {
     return {};
   }),

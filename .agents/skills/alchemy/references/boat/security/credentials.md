@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/boat/security/credentials
      upstream: website/src/content/docs/boat/security/credentials.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Credentials & bindings
 
@@ -26,8 +26,8 @@ They deploy, update and delete with the Stack like any other resource.
 Everything per task or per request comes from a binding. `CreateSandbox` creates sandboxes, with Boat's own parameters:
 
 ```typescript
-const sandboxes = yield * Boat.CreateSandbox(Golden);
-const sandbox = yield * sandboxes.create({ type: "small", autoStop: "10 minutes" });
+const sandboxes = yield* Boat.CreateSandbox(Golden);
+const sandbox = yield* sandboxes.create({ type: "small", autoStop: "10 minutes" });
 ```
 
 `ConnectSandbox(DevBox)` works in a sandbox the Stack declares, and `consumeSandboxEvents` receives lifecycle events. Both sandbox bindings return the same handle.
@@ -37,28 +37,26 @@ const sandbox = yield * sandboxes.create({ type: "small", autoStop: "10 minutes"
 Sandboxes a binding creates are labelled with the stack, stage and host (`alchemy.stack`, `alchemy.stage`, `alchemy.id`) and are not deleted when the stack is destroyed. Boat's label keys can't hold `:`, so they use `.` where Alchemy's tags use `::`.
 
 <Tree
-nodes={[
-{ id: "account", label: "acme", type: "account" },
-{ id: "devbox", label: "DevBox", type: "Boat.Sandbox · in the Stack", parent: "account" },
-{ id: "labels", label: "my-app · prod · Api", type: "CreateSandbox on Api", parent: "account", dashed: true },
-{ id: "t1", label: "task-1", type: "sandbox", parent: "labels" },
-{ id: "t2", label: "task-2", type: "sandbox", parent: "labels" },
-{ id: "other", label: "scratch", type: "sandbox · not yours", parent: "account", tone: "muted", side: true },
-]}
-scopes={[{ on: "labels", label: "kept on destroy" }]}
-caption="A declared sandbox is a resource in the Stack and goes with it. Sandboxes created while the app runs carry the labels of their stack, stage and host; destroying the Stack leaves them in place."
+  nodes={[
+    { id: "account", label: "acme", type: "account" },
+    { id: "devbox", label: "DevBox", type: "Boat.Sandbox · in the Stack", parent: "account" },
+    { id: "labels", label: "my-app · prod · Api", type: "CreateSandbox on Api", parent: "account", dashed: true },
+    { id: "t1", label: "task-1", type: "sandbox", parent: "labels" },
+    { id: "t2", label: "task-2", type: "sandbox", parent: "labels" },
+    { id: "other", label: "scratch", type: "sandbox · not yours", parent: "account", tone: "muted", side: true },
+  ]}
+  scopes={[{ on: "labels", label: "kept on destroy" }]}
+  caption="A declared sandbox is a resource in the Stack and goes with it. Sandboxes created while the app runs carry the labels of their stack, stage and host; destroying the Stack leaves them in place."
 />
 
 List them by those labels to clean them up, from the host that created them (its key deletes only its own):
 
 ```typescript
-const sandboxes = yield * Boat.CreateSandbox();
-const left =
-  yield *
-  sandboxes.list({
-    labels: { "alchemy.stack": "my-app", "alchemy.stage": "prod", "alchemy.id": "Api" },
-  });
-yield * Effect.forEach(left, (sandbox) => sandboxes.delete(sandbox.id));
+const sandboxes = yield* Boat.CreateSandbox();
+const left = yield* sandboxes.list({
+  labels: { "alchemy.stack": "my-app", "alchemy.stage": "prod", "alchemy.id": "Api" },
+});
+yield* Effect.forEach(left, (sandbox) => sandboxes.delete(sandbox.id));
 ```
 
 ## Each host gets a key of its own
@@ -76,7 +74,7 @@ These are the keys your app holds. What a sandbox holds comes from its [environm
 A port's token opens one port of one sandbox, for a browser or a client that shouldn't hold a key:
 
 ```typescript
-const port = yield * sandbox.getTcpPort(3000);
+const port = yield* sandbox.getTcpPort(3000);
 const link = `${port.url}?_token=${Redacted.value(port.token!)}`;
 ```
 

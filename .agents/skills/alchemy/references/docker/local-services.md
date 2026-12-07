@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/docker/local-services
      upstream: website/src/content/docs/docker/local-services.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Local Postgres
 
@@ -11,21 +11,21 @@ Run Postgres for development the same way you run your cloud resources: declared
 You'll need a Docker engine and the provider installed, as in [Setup](/docker/setup). The full program is the checked-in [`examples/docker-postgres`](https://github.com/alchemy-run/alchemy/tree/main/examples/docker-postgres).
 
 <Tree
-areas={["psql engine"]}
-phoneAreas={["psql", "engine"]}
-colGap={9}
-nodes={[
-{ id: "psql", label: "psql", type: "your machine", icon: "square-terminal" },
-{ id: "engine", label: "local Docker", type: "engine", icon: "brand:docker", areas: ["net", "vol"] },
-{ id: "net", label: "app-network", type: "network", parent: "engine", dashed: true, icon: "network", areas: ["pg"] },
-{ id: "pg", label: "postgres", type: "container · alias postgres", parent: "net", tone: "accent", icon: "brand:postgresql", specs: [["image", "postgres:18-alpine"]] },
-{ id: "vol", label: "postgres-data", type: "volume", parent: "engine", icon: "hard-drive" },
-]}
-links={[
-{ from: "psql", to: "pg", label: "localhost:15432" },
-{ from: "pg", to: "vol", label: "mounts" },
-]}
-caption="psql on your machine reaches Postgres through its published port, and containers on app-network reach it as postgres:5432. Its data lives on a volume, so recreating the container keeps it."
+  areas={["psql engine"]}
+  phoneAreas={["psql", "engine"]}
+  colGap={9}
+  nodes={[
+    { id: "psql", label: "psql", type: "your machine", icon: "square-terminal" },
+    { id: "engine", label: "local Docker", type: "engine", icon: "brand:docker", areas: ["net", "vol"] },
+    { id: "net", label: "app-network", type: "network", parent: "engine", dashed: true, icon: "network", areas: ["pg"] },
+    { id: "pg", label: "postgres", type: "container · alias postgres", parent: "net", tone: "accent", icon: "brand:postgresql", specs: [["image", "postgres:18-alpine"]] },
+    { id: "vol", label: "postgres-data", type: "volume", parent: "engine", icon: "hard-drive" },
+  ]}
+  links={[
+    { from: "psql", to: "pg", label: "localhost:15432" },
+    { from: "pg", to: "vol", label: "mounts" },
+  ]}
+  caption="psql on your machine reaches Postgres through its published port, and containers on app-network reach it as postgres:5432. Its data lives on a volume, so recreating the container keeps it."
 />
 
 ## Pin the image
@@ -58,8 +58,8 @@ export default Alchemy.Stack(
 ## A network and a volume
 
 ```typescript
-const network = yield * Docker.Network("app-network");
-const data = yield * Docker.Volume("postgres-data");
+const network = yield* Docker.Network("app-network");
+const data = yield* Docker.Volume("postgres-data");
 ```
 
 Neither needs props. Alchemy names each one from the Stack, stage and resource ID, so two stages never share a volume. Changing a volume's props later replaces it with an empty one, so settle them before it holds data.
@@ -70,13 +70,13 @@ Neither needs props. Alchemy names each one from the Stack, stage and resource I
 import * as Config from "effect/Config";
 import * as Option from "effect/Option";
 
-const configuredPassword = yield * Config.Redacted("POSTGRES_PASSWORD").pipe(Config.option);
-const password =
-  yield *
-  Option.match(configuredPassword, {
-    onSome: Effect.succeed,
-    onNone: () => Alchemy.makeRandom("PostgresPassword", { bytes: 16 }),
-  });
+const configuredPassword = yield* Config.Redacted("POSTGRES_PASSWORD").pipe(
+  Config.option,
+);
+const password = yield* Option.match(configuredPassword, {
+  onSome: Effect.succeed,
+  onNone: () => Alchemy.makeRandom("PostgresPassword", { bytes: 16 }),
+});
 ```
 
 If `POSTGRES_PASSWORD` is set, it's used as it is. Otherwise `Alchemy.makeRandom` generates a random password once and keeps it in the Stack's state, so every deploy uses the same one. Either way the value is `Redacted`, and it never appears on the `docker` command line.
@@ -84,28 +84,28 @@ If `POSTGRES_PASSWORD` is set, it's used as it is. Otherwise `Alchemy.makeRandom
 ## The container
 
 ```typescript
-const postgres =
-  yield *
-  Docker.Container("postgres", {
-    name: "alchemy-example-postgres",
-    image,
-    environment: {
-      POSTGRES_DB: "app",
-      POSTGRES_USER: "alchemy",
-      POSTGRES_PASSWORD: password,
-    },
-    sharedMemorySize: "256m",
-    ports: [{ external: 15432, internal: 5432 }],
-    volumes: [{ hostPath: data.name, containerPath: "/var/lib/postgresql/data" }],
-    networks: [{ name: network.name, aliases: ["postgres"] }],
-    healthcheck: {
-      cmd: ["CMD-SHELL", "pg_isready -U alchemy -d app"],
-      interval: "5 seconds",
-      timeout: "5 seconds",
-      retries: 10,
-    },
-    start: true,
-  });
+const postgres = yield* Docker.Container("postgres", {
+  name: "alchemy-example-postgres",
+  image,
+  environment: {
+    POSTGRES_DB: "app",
+    POSTGRES_USER: "alchemy",
+    POSTGRES_PASSWORD: password,
+  },
+  sharedMemorySize: "256m",
+  ports: [{ external: 15432, internal: 5432 }],
+  volumes: [
+    { hostPath: data.name, containerPath: "/var/lib/postgresql/data" },
+  ],
+  networks: [{ name: network.name, aliases: ["postgres"] }],
+  healthcheck: {
+    cmd: ["CMD-SHELL", "pg_isready -U alchemy -d app"],
+    interval: "5 seconds",
+    timeout: "5 seconds",
+    retries: 10,
+  },
+  start: true,
+});
 ```
 
 `image` takes the `RemoteImage` resource itself. A `hostPath` set to the volume's name mounts the volume. The `postgres` alias is the name other containers on `app-network` connect to. The health check marks the container healthy once Postgres accepts connections, and `start: true` runs it, rather than leaving it created and stopped.
@@ -119,7 +119,7 @@ const postgres =
 return { container: postgres.name, hostPort: postgres.ports };
 
 // or live, from any Effect with the Docker provider:
-const runtime = yield * Docker.inspectContainer("alchemy-example-postgres");
+const runtime = yield* Docker.inspectContainer("alchemy-example-postgres");
 ```
 
 `ports` maps each container port to its host port, here `"5432/tcp"` to `15432`. `Docker.inspectContainer` reads the same attributes straight from the engine, for any container by name.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/networking/custom-domains
      upstream: website/src/content/docs/aws/networking/custom-domains.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom domains
 
@@ -42,12 +42,10 @@ Certificates for CloudFront must be in `us-east-1`, wherever the rest of the app
 Websites, Lambda Functions and ECS load balancers take a `domain` prop. Name the domain, and Alchemy requests the certificate, validates it, attaches it and creates the records, `A` and `AAAA` aliases for websites and load balancers:
 
 ```typescript title="alchemy.run.ts"
-const site =
-  yield *
-  AWS.Website.StaticSite("Site", {
-    path: "./dist",
-    domain: { name: "app.example.com", aliases: ["www.app.example.com"] },
-  });
+const site = yield* AWS.Website.StaticSite("Site", {
+  path: "./dist",
+  domain: { name: "app.example.com", aliases: ["www.app.example.com"] },
+});
 ```
 
 The zone is found by walking up the name's labels until one matches a hosted zone in the account. Pass `hostedZoneId` to name it yourself. The site's `url` becomes `https://app.example.com`.
@@ -55,8 +53,7 @@ The zone is found by walking up the name's labels until one matches a hosted zon
 A Lambda Function's URL can't serve a custom name. Give the Function a `domain`, and Alchemy puts an HTTP API in front of it with a regional certificate. Its `fetch` handler works unchanged:
 
 ```typescript title="alchemy.run.ts"
-const api =
-  yield * AWS.Lambda.Function("Api", { main: "./src/handler.ts", domain: "api.example.com" });
+const api = yield* AWS.Lambda.Function("Api", { main: "./src/handler.ts", domain: "api.example.com" });
 ```
 
 An ECS Service with `loadBalancer` takes a `domain` too, on its load balancer.
@@ -66,12 +63,10 @@ An ECS Service with `loadBalancer` takes a `domain` too, on its load balancer.
 When the domain's DNS is on Cloudflare or Hetzner, give the `domain` that host's DNS adapter:
 
 ```typescript title="alchemy.run.ts"
-const site =
-  yield *
-  AWS.Website.StaticSite("Site", {
-    path: "./dist",
-    domain: { name: "app.example.com", dns: Cloudflare.DNS.Adapter() },
-  });
+const site = yield* AWS.Website.StaticSite("Site", {
+  path: "./dist",
+  domain: { name: "app.example.com", dns: Cloudflare.DNS.Adapter() },
+});
 ```
 
 The certificate is still issued by ACM, and its validation records and the name's CNAME are written to the other host instead. Add `Cloudflare.providers()` next to `AWS.providers()` in the Stack. See [DNS adapters](/infrastructure-as-code/dns-adapters).
@@ -83,7 +78,7 @@ To manage DNS by hand, set `dns: false` and pass a certificate you already have 
 To bring a domain into Route 53, declare its zone:
 
 ```typescript title="alchemy.run.ts"
-const zone = yield * AWS.Route53.HostedZone("Zone", { name: "example.com" });
+const zone = yield* AWS.Route53.HostedZone("Zone", { name: "example.com" });
 ```
 
 Then set the zone's `nameServers` as the domain's name servers at your registrar. From then on, Route 53 answers for the domain.
@@ -91,12 +86,10 @@ Then set the zone's `nameServers` as the domain's name servers at your registrar
 This always creates a new zone, since Route 53 allows several zones with the same name. To manage a zone that already exists, pass its id:
 
 ```typescript title="alchemy.run.ts"
-const zone =
-  yield *
-  AWS.Route53.HostedZone("Zone", {
-    name: "example.com",
-    hostedZoneId: "Z0123456789ABCDEFGHIJ",
-  });
+const zone = yield* AWS.Route53.HostedZone("Zone", {
+  name: "example.com",
+  hostedZoneId: "Z0123456789ABCDEFGHIJ",
+});
 ```
 
 To only reference it, without managing it, use `AWS.Route53.HostedZone.lookup({ id })`.
@@ -106,13 +99,11 @@ To only reference it, without managing it, use `AWS.Route53.HostedZone.lookup({ 
 The `domain` prop is made of resources you can declare yourself. A certificate, validated in the zone:
 
 ```typescript title="alchemy.run.ts"
-const cert =
-  yield *
-  AWS.ACM.Certificate("Cert", {
-    domainName: "app.example.com",
-    subjectAlternativeNames: ["www.app.example.com"],
-    hostedZoneId: zone.id,
-  });
+const cert = yield* AWS.ACM.Certificate("Cert", {
+  domainName: "app.example.com",
+  subjectAlternativeNames: ["www.app.example.com"],
+  hostedZoneId: zone.id,
+});
 ```
 
 Deploy writes the validation records and waits until the certificate is issued, so `cert.certificateArn` is ready to use. For a regional resource outside `us-east-1`, set `region`.
@@ -121,13 +112,12 @@ Alias records pointing a name at a distribution, one per address family:
 
 ```typescript title="alchemy.run.ts"
 for (const type of ["A", "AAAA"] as const) {
-  yield *
-    AWS.Route53.Record(`Alias-${type}`, {
-      hostedZoneId: zone.id,
-      name: "app.example.com",
-      type,
-      aliasTarget: { hostedZoneId: distribution.hostedZoneId, dnsName: distribution.domainName },
-    });
+  yield* AWS.Route53.Record(`Alias-${type}`, {
+    hostedZoneId: zone.id,
+    name: "app.example.com",
+    type,
+    aliasTarget: { hostedZoneId: distribution.hostedZoneId, dnsName: distribution.domainName },
+  });
 }
 ```
 

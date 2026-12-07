@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/stack
      upstream: website/src/content/docs/infrastructure-as-code/stack.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Stacks
 
@@ -68,7 +68,11 @@ import * as Layer from "effect/Layer";
 export default Alchemy.Stack(
   "MyApp",
   {
-    providers: Layer.mergeAll(Cloudflare.providers(), AWS.providers(), Neon.providers()),
+    providers: Layer.mergeAll(
+      Cloudflare.providers(),
+      AWS.providers(),
+      Neon.providers(),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -147,7 +151,9 @@ Effect.gen(function* () {
   yield* Console.log(stack.name); // "MyApp"
   yield* Console.log(stack.stage); // "dev_sam"
 
-  const queue = yield* SQS.Queue("Jobs").pipe(RemovalPolicy.retain(stack.stage === "prod"));
+  const queue = yield* SQS.Queue("Jobs").pipe(
+    RemovalPolicy.retain(stack.stage === "prod"),
+  );
 });
 ```
 
@@ -184,7 +190,10 @@ persisted outputs at plan time:
 
 ```typescript
 // backend/src/Stack.ts — typed handle shared across packages
-export class Backend extends Alchemy.Stack<Backend, { url: string }>()("Backend") {}
+export class Backend extends Alchemy.Stack<
+  Backend,
+  { url: string }
+>()("Backend") {}
 ```
 
 ```typescript

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/aws/apis/effect-rpc
      upstream: website/src/content/docs/aws/apis/effect-rpc.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Effect RPC on Lambda
 
@@ -58,13 +58,15 @@ export class Job extends Schema.Class<Job>("Job")({
   content: Schema.String,
 }) {}
 
-export class JobNotFound extends Schema.TaggedClass<JobNotFound>()("JobNotFound", {
-  jobId: JobId,
-}) {}
+export class JobNotFound extends Schema.TaggedClass<JobNotFound>()(
+  "JobNotFound",
+  { jobId: JobId },
+) {}
 
-export class PutJobFailed extends Schema.TaggedClass<PutJobFailed>()("PutJobFailed", {
-  message: Schema.String,
-}) {}
+export class PutJobFailed extends Schema.TaggedClass<PutJobFailed>()(
+  "PutJobFailed",
+  { message: Schema.String },
+) {}
 ```
 
 RPC errors are schema-backed tagged classes. The client receives
@@ -123,9 +125,9 @@ export default class JobFunction extends AWS.Lambda.Function<JobFunction>()(
 ) {}
 ```
 
-The generator is the **Construction phase**. It runs at _deploy time_ (when
+The generator is the **Construction phase**. It runs at *deploy time* (when
 Alchemy plans the stack and collects bindings into IAM policies and
-environment variables) and again _inside the deployed Lambda_ at
+environment variables) and again *inside the deployed Lambda* at
 cold start. Only do pure construction here — bindings, layers, never
 per-request work.
 
@@ -288,15 +290,25 @@ export default class JobFunction extends AWS.Lambda.Function<JobFunction>()(
             },
           });
           return jobId;
-        }).pipe(Effect.mapError((error) => new PutJobFailed({ message: error.message }))),
+        }).pipe(
+          Effect.mapError(
+            (error) => new PutJobFailed({ message: error.message }),
+          ),
+        ),
     });
 
     return {
       fetch: yield* RpcServer.toHttpEffect(JobRpcs).pipe(
-        Effect.provide(Layer.mergeAll(handlersLayer, RpcSerialization.layerJson)),
+        Effect.provide(
+          Layer.mergeAll(handlersLayer, RpcSerialization.layerJson),
+        ),
       ),
     };
-  }).pipe(Effect.provide(Layer.mergeAll(AWS.DynamoDB.GetItemHttp, AWS.DynamoDB.PutItemHttp))),
+  }).pipe(
+    Effect.provide(
+      Layer.mergeAll(AWS.DynamoDB.GetItemHttp, AWS.DynamoDB.PutItemHttp),
+    ),
+  ),
 ) {}
 ```
 
@@ -322,7 +334,7 @@ export default Alchemy.Stack(
 );
 ```
 
-Yielding `JobFunction` deploys the function _and_ everything it
+Yielding `JobFunction` deploys the function *and* everything it
 declared inside the constructor — the DynamoDB table, the generated IAM role
 with the two table-scoped statements, and the Function URL.
 

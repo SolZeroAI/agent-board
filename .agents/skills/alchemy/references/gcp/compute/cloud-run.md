@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/gcp/compute/cloud-run
      upstream: website/src/content/docs/gcp/compute/cloud-run.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Cloud Run
 
@@ -22,24 +22,24 @@ you deploy. To deploy without Docker, use
 Each deploy creates a **revision**, and traffic moves to it. A revision runs in **instances**: copies of your container that each take up to 80 requests at once by default. Cloud Run starts more instances as traffic grows and stops them when it falls, down to none.
 
 <Timeline
-end={10}
-lanes={[
-{ id: "i1", label: "instance 1" },
-{ id: "i2", label: "instance 2" },
-]}
-bars={[
-{ lane: "i1", start: 0, end: 0.6, tone: "warn" },
-{ lane: "i1", start: 0.6, end: 2.4, label: "request" },
-{ lane: "i1", start: 1.2, end: 3.2, label: "request" },
-{ lane: "i1", start: 1.6, end: 3.8, label: "request" },
-{ lane: "i1", start: 3.4, end: 5.6, label: "request" },
-{ lane: "i2", start: 2.2, end: 2.8, tone: "warn" },
-{ lane: "i2", start: 2.8, end: 4.8, label: "request" },
-{ lane: "i2", start: 3, end: 5.2, label: "request" },
-]}
-marks={[{ at: 2.2, label: "traffic grows" }, { at: 7, label: "idle: no instances" }]}
-legend={[{ tone: "accent", label: "request" }, { tone: "warn", label: "cold start" }]}
-caption="Each instance serves many requests side by side. When traffic grows past what the running instances take, Cloud Run starts another, and when it stops, it stops them all."
+  end={10}
+  lanes={[
+    { id: "i1", label: "instance 1" },
+    { id: "i2", label: "instance 2" },
+  ]}
+  bars={[
+    { lane: "i1", start: 0, end: 0.6, tone: "warn" },
+    { lane: "i1", start: 0.6, end: 2.4, label: "request" },
+    { lane: "i1", start: 1.2, end: 3.2, label: "request" },
+    { lane: "i1", start: 1.6, end: 3.8, label: "request" },
+    { lane: "i1", start: 3.4, end: 5.6, label: "request" },
+    { lane: "i2", start: 2.2, end: 2.8, tone: "warn" },
+    { lane: "i2", start: 2.8, end: 4.8, label: "request" },
+    { lane: "i2", start: 3, end: 5.2, label: "request" },
+  ]}
+  marks={[{ at: 2.2, label: "traffic grows" }, { at: 7, label: "idle: no instances" }]}
+  legend={[{ tone: "accent", label: "request" }, { tone: "warn", label: "cold start" }]}
+  caption="Each instance serves many requests side by side. When traffic grows past what the running instances take, Cloud Run starts another, and when it stops, it stops them all."
 />
 
 You pay while instances serve requests, so an idle service costs nothing. Set `scaling.minInstanceCount` to keep some warm and skip the cold start.
@@ -166,6 +166,17 @@ and nothing else. See [How bindings grant IAM](/gcp/security/iam).
 Values can be Outputs from other resources. For credentials, use
 [Secret Manager](/gcp/security/secrets-kms) instead.
 
+A revision's plain env values are readable by anyone who can view the
+service (`run.services.get`), so a `Redacted` value never goes there.
+The deploy puts each one, from `env` or from a binding, in a Secret
+Manager secret of the service's own, grants the service account
+`roles/secretmanager.secretAccessor` on it, and the container reads it
+through `secretKeyRef`. `process.env` and `Config.Redacted` read the
+same string as before. The same holds for worker pools, jobs, sidecar
+containers, the websites under [Frontend](/gcp/frontend), and
+[Cloud Functions](/gcp/compute/cloud-functions), which read them as
+secret environment variables.
+
 ## Choose the region
 
 A service deploys to the Stack's region (your profile's region, else
@@ -279,10 +290,9 @@ delivery (a push subscription, a scheduler job, an Eventarc trigger)
 and lets only that delivery in, so the service can stay private:
 
 ```typescript
-yield *
-  GCP.PubSub.consumeTopicMessages(Orders, (messages) =>
-    messages.pipe(Stream.runForEach(({ message }) => handle(message))),
-  );
+yield* GCP.PubSub.consumeTopicMessages(Orders, (messages) =>
+  messages.pipe(Stream.runForEach(({ message }) => handle(message))),
+);
 // …provided with Effect.provide(GCP.Run.TopicEventSource)
 ```
 
@@ -296,14 +306,12 @@ See [Pub/Sub](/gcp/messaging/pubsub),
 Leave out `main` to deploy any container image:
 
 ```typescript
-const hello =
-  yield *
-  GCP.Run.Service("Hello", {
-    invokerIamDisabled: true,
-    template: {
-      containers: [{ image: "us-docker.pkg.dev/cloudrun/container/hello" }],
-    },
-  });
+const hello = yield* GCP.Run.Service("Hello", {
+  invokerIamDisabled: true,
+  template: {
+    containers: [{ image: "us-docker.pkg.dev/cloudrun/container/hello" }],
+  },
+});
 ```
 
 An image service can list sidecars too; see

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/data/secrets
      upstream: website/src/content/docs/fly/data/secrets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secrets
 
@@ -143,8 +143,8 @@ export default class Api extends Fly.Service<Api>()(
 ```
 
 ```typescript
-const list = yield * Fly.ListSecrets(Site);
-const { secrets } = yield * list();
+const list = yield* Fly.ListSecrets(Site);
+const { secrets } = yield* list();
 ```
 
 Fly only returns plaintext from a Machine in the same App. From
@@ -170,10 +170,10 @@ token, bound like any `Config.Redacted` value:
 
 ```typescript
 // Machine config of a Service that owns its App
-processes: [{ secrets: [{ env_var: "FLY_API_TOKEN", name: "ALCHEMY_3F9A1C2E_FLY_API_TOKEN" }] }];
+processes: [{ secrets: [{ env_var: "FLY_API_TOKEN", name: "ALCHEMY_3F9A1C2E_FLY_API_TOKEN" }] }]
 
 // read it through Config; process.env holds the packed form
-const token = yield * Config.Redacted("FLY_API_TOKEN"); // Redacted<"FlyV1 …">
+const token = yield* Config.Redacted("FLY_API_TOKEN"); // Redacted<"FlyV1 …">
 ```
 
 ## KMS keys
@@ -204,20 +204,20 @@ export const Box = Fly.SecretKey("Box", {
 One binding per operation. The key is fixed when you bind.
 
 ```typescript
-const encrypt = yield * Fly.Encrypt(Box);
-const decrypt = yield * Fly.Decrypt(Box);
+const encrypt = yield* Fly.Encrypt(Box);
+const decrypt = yield* Fly.Decrypt(Box);
 
-const { ciphertext } = yield * encrypt({ plaintext: bytes });
-const { plaintext } = yield * decrypt({ ciphertext });
+const { ciphertext } = yield* encrypt({ plaintext: bytes });
+const { plaintext } = yield* decrypt({ ciphertext });
 const raw = Redacted.value(plaintext);
 ```
 
 ```typescript
-const sign = yield * Fly.Sign(Signing);
-const verify = yield * Fly.Verify(Signing);
+const sign = yield* Fly.Sign(Signing);
+const verify = yield* Fly.Verify(Signing);
 
-const { signature } = yield * sign({ plaintext: bytes });
-yield * verify({ plaintext: bytes, signature });
+const { signature } = yield* sign({ plaintext: bytes });
+yield* verify({ plaintext: bytes, signature });
 ```
 
 Provide the matching `*Http` layer on the Service or Action.

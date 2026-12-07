@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cloudflare/data/iceberg-tables
      upstream: website/src/content/docs/cloudflare/data/iceberg-tables.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Iceberg tables
 
@@ -20,45 +20,43 @@ get into it in two ways:
   your own code or engines write.
 
 <Tree
-nodes={[
-{ id: "bucket", label: "Lake", type: "R2 bucket · catalog enabled" },
-{ id: "ns", label: "sales", type: "namespace", parent: "bucket" },
-{
-id: "orders",
-label: "Orders",
-type: "Iceberg table",
-parent: "ns",
-tone: "accent",
-specs: [
-["data", "Parquet files"],
-["metadata", "schema, snapshots"],
-],
-},
-{
-id: "refunds",
-label: "Refunds",
-type: "Iceberg table",
-parent: "ns",
-specs: [
-["data", "Parquet files"],
-["metadata", "schema, snapshots"],
-],
-},
-]}
-caption="The catalog organizes a bucket into namespaces and tables. Each table is data files plus metadata, so Spark, DuckDB or Snowflake can read it through the catalog's Iceberg REST endpoint."
+  nodes={[
+    { id: "bucket", label: "Lake", type: "R2 bucket · catalog enabled" },
+    { id: "ns", label: "sales", type: "namespace", parent: "bucket" },
+    {
+      id: "orders",
+      label: "Orders",
+      type: "Iceberg table",
+      parent: "ns",
+      tone: "accent",
+      specs: [
+        ["data", "Parquet files"],
+        ["metadata", "schema, snapshots"],
+      ],
+    },
+    {
+      id: "refunds",
+      label: "Refunds",
+      type: "Iceberg table",
+      parent: "ns",
+      specs: [
+        ["data", "Parquet files"],
+        ["metadata", "schema, snapshots"],
+      ],
+    },
+  ]}
+  caption="The catalog organizes a bucket into namespaces and tables. Each table is data files plus metadata, so Spark, DuckDB or Snowflake can read it through the catalog's Iceberg REST endpoint."
 />
 
 ## Enable the catalog on a bucket
 
 ```typescript
 // alchemy.run.ts
-const lake = yield * Cloudflare.R2.Bucket("Lake");
+const lake = yield* Cloudflare.R2.Bucket("Lake");
 
-const catalog =
-  yield *
-  Cloudflare.Basin.Catalog("Catalog", {
-    bucket: lake,
-  });
+const catalog = yield* Cloudflare.Basin.Catalog("Catalog", {
+  bucket: lake,
+});
 ```
 
 `Basin.Catalog` is the same resource as `Cloudflare.R2.DataCatalog`. It
@@ -74,14 +72,12 @@ Iceberg tables accumulate small files and old snapshots. The catalog can
 compact files and expire snapshots for every table in the warehouse:
 
 ```typescript
-const catalog =
-  yield *
-  Cloudflare.Basin.Catalog("Catalog", {
-    bucket: lake,
-    compaction: { state: "enabled", targetSizeMb: "128" },
-    snapshotExpiration: { state: "enabled", maxSnapshotAge: "7d", minSnapshotsToKeep: 10 },
-    token: yield * Config.Redacted("CATALOG_MAINTENANCE_TOKEN"),
-  });
+const catalog = yield* Cloudflare.Basin.Catalog("Catalog", {
+  bucket: lake,
+  compaction: { state: "enabled", targetSizeMb: "128" },
+  snapshotExpiration: { state: "enabled", maxSnapshotAge: "7d", minSnapshotsToKeep: 10 },
+  token: yield* Config.Redacted("CATALOG_MAINTENANCE_TOKEN"),
+});
 ```
 
 The maintenance jobs run with `token`, a Cloudflare API token with access to R2
@@ -103,15 +99,13 @@ const Order = Schema.Struct({
   note: Schema.optional(Schema.String),
 });
 
-const orders =
-  yield *
-  Cloudflare.Basin.Table("Orders", {
-    catalog,
-    namespace: "sales",
-    schema: Order,
-    partitionBy: ["day(at)"],
-    properties: { "write.format.default": "parquet" },
-  });
+const orders = yield* Cloudflare.Basin.Table("Orders", {
+  catalog,
+  namespace: "sales",
+  schema: Order,
+  partitionBy: ["day(at)"],
+  properties: { "write.format.default": "parquet" },
+});
 ```
 
 The table name is generated from the stack, stage, and logical ID unless you
@@ -150,17 +144,15 @@ the table.
 `maintenance` overrides the catalog's settings for one table:
 
 ```typescript
-const orders =
-  yield *
-  Cloudflare.Basin.Table("Orders", {
-    catalog,
-    namespace: "sales",
-    schema: Order,
-    maintenance: {
-      compaction: { targetSizeMb: "256" },
-      snapshotExpiration: { olderThan: "3 days", retainLast: 5 },
-    },
-  });
+const orders = yield* Cloudflare.Basin.Table("Orders", {
+  catalog,
+  namespace: "sales",
+  schema: Order,
+  maintenance: {
+    compaction: { targetSizeMb: "256" },
+    snapshotExpiration: { olderThan: "3 days", retainLast: 5 },
+  },
+});
 ```
 
 Per-table snapshot expiration only works after snapshot expiration is enabled
@@ -173,8 +165,8 @@ default, so removing it from your program never deletes data:
 
 ```typescript
 Cloudflare.Basin.Table("Orders", { catalog, namespace: "sales", schema: Order, delete: "retain" }); // default
-Cloudflare.Basin.Table("Orders", { catalog, namespace: "sales", schema: Order, delete: "drop" }); // drop the table, keep its files
-Cloudflare.Basin.Table("Orders", { catalog, namespace: "sales", schema: Order, delete: "purge" }); // drop the table and its files
+Cloudflare.Basin.Table("Orders", { catalog, namespace: "sales", schema: Order, delete: "drop" });   // drop the table, keep its files
+Cloudflare.Basin.Table("Orders", { catalog, namespace: "sales", schema: Order, delete: "purge" });  // drop the table and its files
 ```
 
 ## Query from other engines
@@ -211,12 +203,10 @@ API:
 ```typescript
 import * as Iceberg from "@distilled.cloud/iceberg";
 
-const table =
-  yield *
-  Iceberg.loadTable({ namespace: "sales", table: "orders" }).pipe(
-    Effect.provide(Iceberg.IcebergProtocol),
-    Effect.provide(Iceberg.fromCatalogConfig({ uri: catalogUri, warehouse, token })),
-  );
+const table = yield* Iceberg.loadTable({ namespace: "sales", table: "orders" }).pipe(
+  Effect.provide(Iceberg.IcebergProtocol),
+  Effect.provide(Iceberg.fromCatalogConfig({ uri: catalogUri, warehouse, token })),
+);
 ```
 
 ## Where next

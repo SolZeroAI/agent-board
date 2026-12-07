@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/fly/data/tigris
      upstream: website/src/content/docs/fly/data/tigris.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Tigris
 
@@ -20,7 +20,7 @@ endpoint and credentials. You never read `AWS_*` yourself.
 Alchemy generates a unique name unless you pass one.
 
 ```typescript
-const data = yield * Fly.Bucket("Data");
+const data = yield* Fly.Bucket("Data");
 ```
 
 ## A stable name
@@ -28,11 +28,9 @@ const data = yield * Fly.Bucket("Data");
 Pass `name` when you need a stable Tigris bucket name.
 
 ```typescript
-const data =
-  yield *
-  Fly.Bucket("Data", {
-    name: "my-bucket",
-  });
+const data = yield* Fly.Bucket("Data", {
+  name: "my-bucket",
+});
 ```
 
 :::caution[Changing `name` replaces the Bucket]
@@ -76,11 +74,9 @@ Buckets are private by default. `public: true` serves objects
 without credentials.
 
 ```typescript
-const assets =
-  yield *
-  Fly.Bucket("Assets", {
-    public: true,
-  });
+const assets = yield* Fly.Bucket("Assets", {
+  public: true,
+});
 ```
 
 ## Custom domain
@@ -89,12 +85,10 @@ const assets =
 CNAME at `{name}.t3.tigrisbucket.io`.
 
 ```typescript
-const assets =
-  yield *
-  Fly.Bucket("Assets", {
-    public: true,
-    domainName: "assets.example.com",
-  });
+const assets = yield* Fly.Bucket("Assets", {
+  public: true,
+  domainName: "assets.example.com",
+});
 ```
 
 ## Organization
@@ -102,11 +96,9 @@ const assets =
 Org defaults to the current token. Pass `orgSlug` to pin it.
 
 ```typescript
-const data =
-  yield *
-  Fly.Bucket("Data", {
-    orgSlug: "my-org",
-  });
+const data = yield* Fly.Bucket("Data", {
+  orgSlug: "my-org",
+});
 ```
 
 :::caution[Changing `orgSlug` replaces the Bucket]

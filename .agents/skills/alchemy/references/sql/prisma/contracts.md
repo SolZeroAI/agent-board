@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/sql/prisma/contracts
      upstream: website/src/content/docs/sql/prisma/contracts.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Contracts
 
@@ -24,13 +24,13 @@ for a complete deployment example.
 
 ## Choose an authoring form
 
-|                                   | PSL-first                     | TypeScript-first                      |
-| --------------------------------- | ----------------------------- | ------------------------------------- |
-| Source of truth                   | `contract.psl` (or `.prisma`) | `contract.ts`                         |
-| Model definitions                 | Prisma Schema Language        | Prisma's native builders              |
-| Application import                | Generated `makeDatabase`      | The authored `contract`               |
-| Generate before compiling queries | Required                      | Not required                          |
-| Optional Effect row schemas       | Generated standalone module   | `makeSchemas(contract)` or generation |
+| | PSL-first | TypeScript-first |
+| --- | --- | --- |
+| Source of truth | `contract.psl` (or `.prisma`) | `contract.ts` |
+| Model definitions | Prisma Schema Language | Prisma's native builders |
+| Application import | Generated `makeDatabase` | The authored `contract` |
+| Generate before compiling queries | Required | Not required |
+| Optional Effect row schemas | Generated standalone module | `makeSchemas(contract)` or generation |
 
 The generated contract files are outputs, not a second schema to edit.
 TypeScript-first applications can infer query types directly from their
@@ -101,8 +101,8 @@ Import the generated factory in application code:
 ```typescript
 import { makeDatabase } from "./prisma/generated/client.ts";
 
-const db = yield * makeDatabase(connectionString);
-const users = yield * db.orm.public.User.select("id", "email").all();
+const db = yield* makeDatabase(connectionString);
+const users = yield* db.orm.public.User.select("id", "email").all();
 ```
 
 These calls run inside an Effect. `connectionString` is an Effect producing a
@@ -190,8 +190,8 @@ Pass the source contract directly to `Postgres` inside an Effect:
 import { Postgres } from "@alchemy.run/prisma/ORM/Postgres";
 import { contract } from "./prisma/contract.ts";
 
-const db = yield * Postgres(connectionString, { contract });
-const users = yield * db.orm.public.User.select("id", "email").all();
+const db = yield* Postgres(connectionString, { contract });
+const users = yield* db.orm.public.User.select("id", "email").all();
 ```
 
 No generated application import or explicit contract type parameter is
@@ -203,11 +203,11 @@ behave the same as the PSL-first factory.
 `alchemy provider prisma generate` supports both authoring forms. The second argument
 to `withEffect` controls which Effect modules it emits:
 
-| Options                            | Effect outputs                            |
-| ---------------------------------- | ----------------------------------------- |
-| `{ client: true, schemas: true }`  | Client factory and standalone row schemas |
-| `{ client: true, schemas: false }` | Client factory only                       |
-| `{ client: false, schemas: true }` | Standalone row schemas only               |
+| Options | Effect outputs |
+| --- | --- |
+| `{ client: true, schemas: true }` | Client factory and standalone row schemas |
+| `{ client: true, schemas: false }` | Client factory only |
+| `{ client: false, schemas: true }` | Standalone row schemas only |
 
 Both options default to `true`. Prisma's canonical `contract.json` and
 `contract.d.ts` are emitted in every mode. With both options enabled, the
@@ -236,7 +236,7 @@ import * as Schema from "effect/Schema";
 import { contract } from "./prisma/contract.ts";
 
 const schemas = makeSchemas(contract);
-const user = yield * Schema.decodeUnknownEffect(schemas.public.User)(input);
+const user = yield* Schema.decodeUnknownEffect(schemas.public.User)(input);
 ```
 
 PSL-first applications import the standalone generated module:
@@ -245,7 +245,7 @@ PSL-first applications import the standalone generated module:
 import * as Schema from "effect/Schema";
 import { schemas } from "./prisma/generated/schemas.ts";
 
-const user = yield * Schema.decodeUnknownEffect(schemas.public.User)(input);
+const user = yield* Schema.decodeUnknownEffect(schemas.public.User)(input);
 ```
 
 The generated schema module imports Effect, not Alchemy, Prisma, a connection
@@ -317,12 +317,12 @@ repository normally ignores declaration files.
 
 The source contract, emitted artifacts, and database each have a separate role:
 
-| Step     | What it does                                                             |
-| -------- | ------------------------------------------------------------------------ |
-| Author   | Edit `contract.psl` or `contract.ts`                                     |
+| Step | What it does |
+| --- | --- |
+| Author | Edit `contract.psl` or `contract.ts` |
 | Generate | Emit contract artifacts and optional Effect bindings, without a database |
-| Plan     | Compare contracts and write reviewable migration packages                |
-| Apply    | Run pending migration packages against the database                      |
+| Plan | Compare contracts and write reviewable migration packages |
+| Apply | Run pending migration packages against the database |
 
 `Prisma.Contract` uses `prisma.config.ts` to emit the contract and plan missing
 migration packages during deployment. `Prisma.Migrate` applies those packages.

@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/environments/auth-providers
      upstream: website/src/content/docs/environments/auth-providers.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Auth Providers
 
@@ -19,7 +19,10 @@ CI environment resolver and its declared environment contract:
 
 ```typescript
 // alchemy/Auth/AuthProvider
-export interface AuthProviderImpl<Config extends { method: string }, Credentials> {
+export interface AuthProviderImpl<
+  Config extends { method: string },
+  Credentials,
+> {
   readonly configSchema: Schema.Codec<Config>;
   configure(profileName: string): Effect.Effect<Config, AuthError>;
   configureWith?(
@@ -33,7 +36,10 @@ export interface AuthProviderImpl<Config extends { method: string }, Credentials
     profileName: string,
     config: Config,
   ): Effect.Effect<ProviderDetails, AuthError | NeedsReauth>;
-  read(profileName: string, config: Config): Effect.Effect<Credentials, AuthError | NeedsReauth>;
+  read(
+    profileName: string,
+    config: Config,
+  ): Effect.Effect<Credentials, AuthError | NeedsReauth>;
   readonly readEnvironment?: Effect.Effect<Credentials, AuthError>;
   readonly environment?: ReadonlyArray<EnvironmentVariable>;
 }
@@ -142,10 +148,10 @@ twice — once to get the Effect out of the service, once to run it:
 
 ```typescript
 // Cloudflare (packages/cloudflare/src/Calls/App.ts)
-const { accountId } = yield * yield * CloudflareEnvironment;
+const { accountId } = yield* yield* CloudflareEnvironment;
 
 // AWS — AWSEnvironment.current does the double yield for you
-const { accountId, region } = yield * AWSEnvironment.current;
+const { accountId, region } = yield* AWSEnvironment.current;
 ```
 
 Most handlers never touch credentials at all. They call distilled
@@ -184,7 +190,10 @@ export const fromProfile = () =>
         CloudflareAuthConfig,
         CloudflareResolvedCredentials
       >(CLOUDFLARE_AUTH_PROVIDER_NAME);
-      return yield* resolve.pipe(Effect.orDie, Effect.cached);
+      return yield* resolve.pipe(
+        Effect.orDie,
+        Effect.cached,
+      );
     }),
   );
 ```
@@ -221,16 +230,19 @@ stored value. Every resolve checks expiry and refreshes proactively:
 const fresh =
   creds.expires > Date.now() + 10_000
     ? creds
-    : yield *
-      OAuthClient.refresh(creds).pipe(
+    : yield* OAuthClient.refresh(creds).pipe(
         Effect.tap((refreshed) =>
-          store.write(profileName, "cloudflare-oauth", OAuthClient.OAuthCredentials, refreshed),
+          store.write(
+            profileName,
+            "cloudflare-oauth",
+            OAuthClient.OAuthCredentials,
+            refreshed,
+          ),
         ),
         Effect.mapError(
           (e) =>
             new AuthError({
-              message:
-                "Cloudflare OAuth refresh failed. Run: alchemy profile refresh --profile default --provider Cloudflare",
+              message: "Cloudflare OAuth refresh failed. Run: alchemy profile refresh --profile default --provider Cloudflare",
               cause: e,
             }),
         ),

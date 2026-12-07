@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/railway/data/buckets
      upstream: website/src/content/docs/railway/data/buckets.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Buckets
 
@@ -20,8 +20,8 @@ Pass a Project. Alchemy generates a unique name and deploys to the
 project's primary environment in `sjc`.
 
 ```typescript
-const site = yield * Railway.Project("Site");
-const data = yield * Railway.Bucket("Data", { project: site });
+const site = yield* Railway.Project("Site");
+const data = yield* Railway.Bucket("Data", { project: site });
 ```
 
 :::caution[Changing `project` replaces the Bucket]
@@ -35,12 +35,10 @@ this plus a short hash (`s3BucketName`). Changing `name` updates in
 place.
 
 ```typescript
-const data =
-  yield *
-  Railway.Bucket("Data", {
-    project: site,
-    name: "uploads",
-  });
+const data = yield* Railway.Bucket("Data", {
+  project: site,
+  name: "uploads",
+});
 ```
 
 ## Put and get objects
@@ -82,12 +80,10 @@ Omit `region` to use `sjc`. Changing it replaces the Bucket. See
 [Regions](/railway/compute/regions).
 
 ```typescript
-const data =
-  yield *
-  Railway.Bucket("Data", {
-    project: site,
-    region: "iad",
-  });
+const data = yield* Railway.Bucket("Data", {
+  project: site,
+  region: "iad",
+});
 ```
 
 ## Environment
@@ -96,13 +92,11 @@ Defaults to the Project's primary environment. Pass a
 [Environment](/railway/compute/environments) to target another one.
 
 ```typescript
-const staging = yield * Railway.Environment("Staging", { project: site });
-const data =
-  yield *
-  Railway.Bucket("StagingData", {
-    project: site,
-    environment: staging,
-  });
+const staging = yield* Railway.Environment("Staging", { project: site });
+const data = yield* Railway.Bucket("StagingData", {
+  project: site,
+  environment: staging,
+});
 ```
 
 :::caution[Changing `environment` replaces the Bucket]

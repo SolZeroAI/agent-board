@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/turso/databases
      upstream: website/src/content/docs/turso/databases.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Create & configure databases
 
@@ -11,8 +11,8 @@ A Turso database is a SQLite database that lives in a [group](/turso/groups).
 ## Create a database
 
 ```typescript
-const group = yield * Turso.Group("Group", { location: "aws-us-east-1" });
-const db = yield * Turso.Database("Db", { group: group.name });
+const group = yield* Turso.Group("Group", { location: "aws-us-east-1" });
+const db = yield* Turso.Database("Db", { group: group.name });
 ```
 
 `db.url` is the URL apps connect to. `db.hostname` and `db.httpUrl` are there too.
@@ -22,7 +22,7 @@ Moving a database to another group creates a new, empty one.
 ## Name it
 
 ```typescript
-const db = yield * Turso.Database("Db", { group: group.name, name: "app" });
+const db = yield* Turso.Database("Db", { group: group.name, name: "app" });
 ```
 
 Without `name`, Alchemy picks one for each stage. Names must be unique in your organization.
@@ -30,12 +30,10 @@ Without `name`, Alchemy picks one for each stage. Names must be unique in your o
 ## Apply migrations
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    migrations: "./migrations",
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  migrations: "./migrations",
+});
 ```
 
 See [Migrations](/turso/migrations).
@@ -43,12 +41,10 @@ See [Migrations](/turso/migrations).
 ## Copy another database
 
 ```typescript
-const preview =
-  yield *
-  Turso.Database("Preview", {
-    group: group.name,
-    seed: { type: "database", name: db.name },
-  });
+const preview = yield* Turso.Database("Preview", {
+  group: group.name,
+  seed: { type: "database", name: db.name },
+});
 ```
 
 The new database starts with all of `db`'s tables and rows. Add `timestamp` to copy it as it was at that time:
@@ -62,12 +58,10 @@ seed: { type: "database", name: db.name, timestamp: "2026-10-07T12:00:00Z" },
 ## Block reads or writes
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    blockWrites: true,
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  blockWrites: true,
+});
 ```
 
 `blockWrites` makes the database read-only. `blockReads` turns it off completely. Remove the prop and deploy to undo it.
@@ -75,12 +69,10 @@ const db =
 ## Protect it from deletion
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    deleteProtection: true,
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  deleteProtection: true,
+});
 ```
 
 While this is on, you can't destroy the database. Set it to `false` and deploy first.
@@ -88,12 +80,10 @@ While this is on, you can't destroy the database. Set it to `false` and deploy f
 ## Limit who can connect
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    allowedIps: ["203.0.113.0/24"],
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  allowedIps: ["203.0.113.0/24"],
+});
 ```
 
 `allowedIps` and `allowedAwsVpcIds` need a paid Turso plan.
@@ -101,15 +91,13 @@ const db =
 ## Encrypt with your own key
 
 ```typescript
-const db =
-  yield *
-  Turso.Database("Db", {
-    group: group.name,
-    encryption: {
-      key: Redacted.make(process.env.DB_KEY!),
-      cipher: "aes256gcm",
-    },
-  });
+const db = yield* Turso.Database("Db", {
+  group: group.name,
+  encryption: {
+    key: Redacted.make(process.env.DB_KEY!),
+    cipher: "aes256gcm",
+  },
+});
 ```
 
 The key is 32 random bytes, base64-encoded. Changing `encryption` creates a new database. Encryption needs a Pro or Enterprise plan.

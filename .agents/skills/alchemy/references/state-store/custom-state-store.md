@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/state-store/custom-state-store
      upstream: website/src/content/docs/state-store/custom-state-store.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom State Store
 
@@ -28,7 +28,9 @@ ambient services your implementation needs. The `State` service does
 `Effect<StateService>` that lazily builds one:
 
 ```typescript
-class State extends Context.Service<State, Effect.Effect<StateService>>()("alchemy/State") {}
+class State extends Context.Service<State, Effect.Effect<StateService>>()(
+  "alchemy/State",
+) {}
 ```
 
 This indirection matters. Commands like `alchemy profile show` provide the

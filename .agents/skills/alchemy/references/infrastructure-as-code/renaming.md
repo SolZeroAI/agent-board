@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/infrastructure-as-code/renaming
      upstream: website/src/content/docs/infrastructure-as-code/renaming.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Renaming Resources
 
@@ -47,7 +47,7 @@ as you would have written the `id` in the same position:
 ```typescript
 // this Worker's FQN used to be `<id>/Worker`; now it is `<id>`
 // (what Cloudflare.Website.StaticSite does internally)
-yield * Worker(id, props).pipe(Alchemy.renamedFrom(`${id}/Worker`));
+yield* Worker(id, props).pipe(Alchemy.renamedFrom(`${id}/Worker`));
 ```
 
 When a resource moved **between** namespaces, a relative id can't
@@ -55,11 +55,10 @@ express the old location — pass the absolute form, the full FQN
 exactly as it appears in state:
 
 ```typescript
-yield *
-  Cloudflare.R2.Bucket("Assets").pipe(
-    Alchemy.renamedFrom({ fqn: "LegacySite/Assets" }),
-    Namespace.push("NewSite"),
-  );
+yield* Cloudflare.R2.Bucket("Assets").pipe(
+  Alchemy.renamedFrom({ fqn: "LegacySite/Assets" }),
+  Namespace.push("NewSite"),
+);
 ```
 
 ## Renamed more than once
@@ -68,7 +67,9 @@ List every former id, **most recent first** — alchemy checks them in
 order and migrates from the first matching row:
 
 ```typescript
-yield * Cloudflare.R2.Bucket("Assets").pipe(Alchemy.renamedFrom("StaticAssets", "Bucket"));
+yield* Cloudflare.R2.Bucket("Assets").pipe(
+  Alchemy.renamedFrom("StaticAssets", "Bucket"),
+);
 ```
 
 ## Reusing the old ID
@@ -81,8 +82,10 @@ is created fresh:
 ```typescript
 // `Assets` keeps the physical resource previously known as
 // `Bucket`; this `Bucket` is a brand-new one.
-const assets = yield * Cloudflare.R2.Bucket("Assets").pipe(Alchemy.renamedFrom("Bucket"));
-const bucket = yield * Cloudflare.R2.Bucket("Bucket");
+const assets = yield* Cloudflare.R2.Bucket("Assets").pipe(
+  Alchemy.renamedFrom("Bucket"),
+);
+const bucket = yield* Cloudflare.R2.Bucket("Bucket");
 ```
 
 The migration deploy plans one **update** for the renamed resource
@@ -107,7 +110,7 @@ a copy — it's dropped state-only, the physical resource untouched:
 +);
 ```
 
-A former row with a _different_ instance ID is someone else's — the
+A former row with a *different* instance ID is someone else's — the
 old name was reused after the rename shipped — so the alias is
 ignored and the row follows normal lifecycle rules:
 
@@ -133,7 +136,7 @@ migrates, and the orphaned row follows its own lifecycle:
 +);
 ```
 
-And a different-typed row sitting at the _new_ ID fails the plan —
+And a different-typed row sitting at the *new* ID fails the plan —
 migrating over it would silently abandon its cloud resource:
 
 ```diff lang="typescript"
@@ -150,8 +153,8 @@ migrating over it would silently abandon its cloud resource:
 ID fail instead of racing for the row:
 
 ```typescript
-yield * Cloudflare.R2.Bucket("Assets").pipe(Alchemy.renamedFrom("Bucket"));
-yield * Cloudflare.R2.Bucket("Files").pipe(Alchemy.renamedFrom("Bucket"));
+yield* Cloudflare.R2.Bucket("Assets").pipe(Alchemy.renamedFrom("Bucket"));
+yield* Cloudflare.R2.Bucket("Files").pipe(Alchemy.renamedFrom("Bucket"));
 // ✗ 'Assets' and 'Files' both claim former FQN 'Bucket'
 ```
 
@@ -160,8 +163,8 @@ each row follows its resource, and pending replacement cleanup rides
 along:
 
 ```typescript
-yield * Cloudflare.R2.Bucket("B").pipe(Alchemy.renamedFrom("A")); // row at A → B
-yield * Cloudflare.R2.Bucket("C").pipe(Alchemy.renamedFrom("B")); // row at B → C
+yield* Cloudflare.R2.Bucket("B").pipe(Alchemy.renamedFrom("A")); // row at A → B
+yield* Cloudflare.R2.Bucket("C").pipe(Alchemy.renamedFrom("B")); // row at B → C
 ```
 
 **Swaps fail.** Exchanging two live IDs is a rename cycle — the two
@@ -169,8 +172,8 @@ migrations would overwrite each other's rows — so the plan fails;
 rename through a temporary ID across two deploys instead:
 
 ```typescript
-yield * Cloudflare.R2.Bucket("A").pipe(Alchemy.renamedFrom("B"));
-yield * Cloudflare.R2.Bucket("B").pipe(Alchemy.renamedFrom("A"));
+yield* Cloudflare.R2.Bucket("A").pipe(Alchemy.renamedFrom("B"));
+yield* Cloudflare.R2.Bucket("B").pipe(Alchemy.renamedFrom("A"));
 // ✗ rename cycle detected among ['A', 'B']
 ```
 

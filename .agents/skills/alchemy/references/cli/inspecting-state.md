@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/cli/inspecting-state
      upstream: website/src/content/docs/cli/inspecting-state.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Inspecting State
 
@@ -83,7 +83,6 @@ resources:
 {run} alchemy state delete myapp/pr-42
 
 # a whole stack
-
 {run} alchemy state delete myapp`} />
 
 Then deploy — resources alchemy owns are re-imported automatically:

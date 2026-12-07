@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/sign-in-providers/custom-oauth
      upstream: website/src/content/docs/better-auth/sign-in-providers/custom-oauth.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Custom OAuth and OIDC
 
@@ -35,7 +35,10 @@ const makeAuth = Effect.gen(function* () {
   });
 });
 
-export class Auth extends Context.Service<Auth, Effect.Success<typeof makeAuth>>()("app/Auth") {
+export class Auth extends Context.Service<
+  Auth,
+  Effect.Success<typeof makeAuth>
+>()("app/Auth") {
   static readonly layer = Layer.effect(Auth, makeAuth);
 }
 ```
@@ -112,7 +115,9 @@ import * as Layer from "effect/Layer";
 import { Auth } from "./auth.ts";
 import { AuthDb } from "./database.ts";
 
-export const AuthLive = Auth.layer.pipe(Layer.provide(CloudflareD1(AuthDb)));
+export const AuthLive = Auth.layer.pipe(
+  Layer.provide(CloudflareD1(AuthDb)),
+);
 ```
 
 `CloudflareD1` supplies the database binding and automatic supported schema migrations. Alchemy also provisions the stable signing secret automatically; do not invent a manual secret for this example.
@@ -173,8 +178,8 @@ Create `public/index.html`:
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Company sign-in</title>
   </head>
   <body>
@@ -216,18 +221,17 @@ The client uses the page's origin and the default `/api/auth` path; no `genericO
 Append to `src/client.ts`:
 
 ```typescript
-document.getElementById("sign-in")!.onclick = () =>
-  void run(async () => {
-    const { data, error } = await authClient.signIn.social({
-      provider: "company",
-      callbackURL: "/",
-      disableRedirect: true,
-    });
-    if (error) return "Could not start company sign-in. Check the configuration.";
-    if (!data?.url) return "No authorization URL was returned.";
-    window.location.assign(data.url);
-    return "Redirecting to company sign-in…";
+document.getElementById("sign-in")!.onclick = () => void run(async () => {
+  const { data, error } = await authClient.signIn.social({
+    provider: "company",
+    callbackURL: "/",
+    disableRedirect: true,
   });
+  if (error) return "Could not start company sign-in. Check the configuration.";
+  if (!data?.url) return "No authorization URL was returned.";
+  window.location.assign(data.url);
+  return "Redirecting to company sign-in…";
+});
 ```
 
 The provider ID matches the server's `company` registration. Better Auth returns the authorization URL and sends successful callbacks back to `/`.
@@ -254,11 +258,10 @@ The page checks the session on load, including after the OAuth callback. The but
 Append to `src/client.ts`:
 
 ```typescript
-document.getElementById("sign-out")!.onclick = () =>
-  void run(async () => {
-    const { error } = await authClient.signOut();
-    return error ? "Could not sign out. Try again." : "Signed out.";
-  });
+document.getElementById("sign-out")!.onclick = () => void run(async () => {
+  const { error } = await authClient.signOut();
+  return error ? "Could not sign out. Try again." : "Signed out.";
+});
 ```
 
 This ends the application session. Because provider logout is disabled, a subsequent sign-in may reuse the user's existing Keycloak SSO session.

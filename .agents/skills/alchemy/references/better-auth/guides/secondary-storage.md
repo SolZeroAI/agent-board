@@ -1,6 +1,6 @@
 <!-- source: https://alchemy.run/better-auth/guides/secondary-storage
      upstream: website/src/content/docs/better-auth/guides/secondary-storage.mdx
-     alchemy 2.0.0-beta.87 @ d1f364a -->
+     alchemy 2.0.0-beta.88 @ 489dac8 -->
 
 # Secondary storage
 
@@ -10,7 +10,10 @@
 
 ```typescript
 // storage.ts
-import { BetterAuthStorageError, SecondaryStorage } from "@alchemy.run/better-auth";
+import {
+  BetterAuthStorageError,
+  SecondaryStorage,
+} from "@alchemy.run/better-auth";
 import { Redis } from "@upstash/redis";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -32,36 +35,32 @@ export const RedisStorage = Layer.effect(
     const token = yield* Config.Redacted("REDIS_REST_TOKEN");
     const run = <A>(operation: (redis: Redis) => Promise<A>) =>
       Effect.tryPromise({
-        try: (signal) =>
-          operation(
-            new Redis({
-              url,
-              token: Redacted.value(token),
-              automaticDeserialization: false,
-              enableAutoPipelining: false,
-              retry: false,
-              signal,
-            }),
-          ),
-        catch: (cause) =>
-          new BetterAuthStorageError({
-            message: "Secondary storage operation failed",
-            cause,
-          }),
+        try: (signal) => operation(new Redis({
+          url,
+          token: Redacted.value(token),
+          automaticDeserialization: false,
+          enableAutoPipelining: false,
+          retry: false,
+          signal,
+        })),
+        catch: (cause) => new BetterAuthStorageError({
+          message: "Secondary storage operation failed",
+          cause,
+        }),
       });
     const keyFor = (key: string) => `better-auth:${key}`;
     return SecondaryStorage.of({
       get: (key) => run((redis) => redis.get<string>(keyFor(key))),
-      set: (key, value, ttlSeconds) =>
-        run((redis) =>
-          ttlSeconds === undefined
-            ? redis.set(keyFor(key), value)
-            : redis.set(keyFor(key), value, { ex: ttlSeconds }),
-        ).pipe(Effect.asVoid),
+      set: (key, value, ttlSeconds) => run((redis) =>
+        ttlSeconds === undefined
+          ? redis.set(keyFor(key), value)
+          : redis.set(keyFor(key), value, { ex: ttlSeconds }),
+      ).pipe(Effect.asVoid),
       delete: (key) => run((redis) => redis.del(keyFor(key))).pipe(Effect.asVoid),
       getAndDelete: (key) => run((redis) => redis.getdel<string>(keyFor(key))),
-      increment: (key, ttlSeconds) =>
-        run((redis) => redis.eval<[number], number>(incrementScript, [keyFor(key)], [ttlSeconds])),
+      increment: (key, ttlSeconds) => run((redis) =>
+        redis.eval<[number], number>(incrementScript, [keyFor(key)], [ttlSeconds]),
+      ),
     });
   }),
 );
@@ -112,7 +111,9 @@ export default class AuthApi extends Cloudflare.Worker<AuthApi>()(
       },
     });
     return { fetch: auth.fetch };
-  }).pipe(Effect.provide(Layer.merge(CloudflareD1(AuthDb), RedisStorage))),
+  }).pipe(
+    Effect.provide(Layer.merge(CloudflareD1(AuthDb), RedisStorage)),
+  ),
 ) {}
 ```
 
