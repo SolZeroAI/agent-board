@@ -18,6 +18,7 @@ import {
   type SchemaInput,
   type SyncedView,
 } from "./types.ts";
+import { randomId } from "./ids.ts";
 import { said } from "./words.ts";
 import { toast } from "./chrome.ts";
 
@@ -232,7 +233,12 @@ export async function boot() {
   );
 
   person = me;
-  set((current) => ({ ...current, me, channels, discovery: { name: "Agent Board", sync: [] } }));
+  set((current) => ({
+    ...current,
+    me,
+    channels,
+    discovery: { name: "Agent Board", url: id, sync: [] },
+  }));
   const events: BoardEventView[] = [];
 
   for (const channel of Object.values(channels)) {
@@ -331,6 +337,16 @@ export const loadFiltered = async (channel: string | undefined, _filter: store.F
   if (channel !== undefined) await loadChannel(channel);
 };
 
+const SPAN: Record<string, number> = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 };
+
+const spanMs = (text: string | undefined) => {
+  const match = /^(\d+)(s|m|h|d)$/.exec((text ?? "").trim());
+
+  if (!match) return undefined;
+
+  return Number(match[1]) * (SPAN[match[2]!] ?? 0);
+};
+
 const fail = (key: string, error: unknown) =>
   set((current) => ({
     ...current,
@@ -350,7 +366,7 @@ export async function send(
     task?: store.Pending["task"];
     later?: store.Pending["later"];
   },
-  key: string = crypto.randomUUID(),
+  key: string = randomId(),
 ) {
   set((current) => ({
     ...current,
@@ -373,6 +389,29 @@ export async function send(
 
   try {
     const id = await ensureBoard();
+
+    if (post.later && post.re !== null) {
+      const everyMs = spanMs(post.later.every);
+      const inMs =
+        spanMs(post.later.in) ??
+        (post.later.at ? Math.max(250, Date.parse(post.later.at) - Date.now()) : undefined);
+      const times = post.later.times === undefined ? "" : String(post.later.times).trim();
+
+      await call("ScheduleFollowUp", id, {
+        threadId: post.re,
+        body: post.text,
+        ...(inMs === undefined ? {} : { inMs }),
+        ...(everyMs === undefined ? {} : { everyMs }),
+        ...(times === "" ? {} : { times }),
+      });
+      set((current) => ({
+        ...current,
+        pending: current.pending.filter((item) => item.key !== key),
+      }));
+
+      return;
+    }
+
     const name = post.re === null ? "PostMessage" : "ReplyMessage";
     const input =
       post.re === null
@@ -413,7 +452,7 @@ export const discard = (key: string) =>
   set((current) => ({ ...current, pending: current.pending.filter((post) => post.key !== key) }));
 
 const change = async (id: string, op: store.Op, run: () => Promise<void>) => {
-  const token = crypto.randomUUID();
+  const token = randomId();
 
   set((current) => store.addOp(current, id, token, op));
 
@@ -530,8 +569,16 @@ export const explain = async (
   return page.reply as Explanation;
 };
 
-export async function loadSchedules(_all = false) {
-  set((current) => ({ ...current, schedules: { is: "ready", items: [] }, everySchedule: _all }));
+let scheduleAsk = 0;
+
+export async function loadSchedules(all = false) {
+  const ask = ++scheduleAsk;
+
+  set((current) => {
+    if (ask !== scheduleAsk) return current;
+
+    return { ...current, schedules: { is: "ready", items: [] }, everySchedule: all };
+  });
 }
 
 export async function cancelSchedule(_id: string) {}

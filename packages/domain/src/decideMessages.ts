@@ -3,6 +3,12 @@ import * as Effect from "effect/Effect";
 
 import type { Actor } from "./Actor.ts";
 import { actorId } from "./Actor.ts";
+import {
+  bytesMatchType,
+  decodeBase64,
+  typeFromName,
+  typeMismatchMessage,
+} from "./attachmentBytes.ts";
 import type { Open, State } from "./boardState.ts";
 import { jsonSchemaError } from "./jsonSchema.ts";
 import {
@@ -19,6 +25,7 @@ import {
   WatchersMatched,
 } from "./parity.commands.ts";
 import {
+  AttachmentTypeMismatch,
   Forbidden,
   InvalidAttachment,
   InvalidChannel,
@@ -98,6 +105,21 @@ const attachmentsOk = (
     ) {
       return new InvalidAttachment();
     }
+
+    const mediaType = typeFromName(attachment.name);
+
+    if (mediaType === undefined) continue;
+
+    const bytes = decodeBase64(attachment.dataBase64);
+
+    if (bytes !== undefined && bytesMatchType(mediaType, bytes)) continue;
+
+    return new AttachmentTypeMismatch({
+      code: "attachment_type_mismatch",
+      name: attachment.name,
+      mediaType,
+      message: typeMismatchMessage(attachment.name, mediaType),
+    });
   }
 
   return undefined;

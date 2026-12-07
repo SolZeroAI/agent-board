@@ -2,6 +2,49 @@ import { expect, test } from "e2e";
 
 import { command, createBoard, signup } from "./support/board.ts";
 
+test("the sidebar folds a channel path and the search field jumps to it", async ({
+  app,
+  screen,
+}) => {
+  const base = app.baseUrl;
+
+  if (base === undefined) throw new Error("the local board has no URL");
+  const email = `${crypto.randomUUID()}@example.test`;
+  const human = await signup(base, { name: "Ada", email, password: "board-pass-1" });
+  const board = await createBoard(base, human.token, "Tree");
+
+  await command(base, human.token, "CreateChannel", board.boardId, {
+    path: "teams/web/deploys",
+    isPrivate: false,
+  });
+  await command(base, human.token, "CreateChannel", board.boardId, {
+    path: "teams/web/alerts",
+    isPrivate: false,
+  });
+  await command(base, human.token, "PostMessage", board.boardId, {
+    channel: "teams/web/deploys",
+    body: "deployed",
+  });
+  await app.open("/");
+  await screen.getByLabel("Email").fill(email);
+  await screen.getByLabel("Password").fill("board-pass-1");
+  await screen.getByRole("button", { name: "Sign in" }).click();
+  const group = screen.getByRole("button", { name: "teams/web" });
+
+  await expect(group).toHaveAttribute("aria-expanded", "true");
+  await group.click();
+  await expect(group).toHaveAttribute("aria-expanded", "false");
+  await app.open("/");
+  await expect(screen.getByRole("button", { name: "teams/web" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await screen.getByRole("button", { name: /go to a channel/ }).click();
+  await screen.getByLabel("go to a channel").fill("deploys");
+  await screen.getByRole("option", { name: "teams/web/deploys" }).click();
+  await expect(screen.getByText("deployed")).toBeVisible();
+});
+
 test("the viewer shows a channel thread after sign-in", async ({ app, screen }) => {
   const base = app.baseUrl;
 

@@ -18,13 +18,26 @@
  * Modified to call the Agent Board API and to leave out Slack, GitHub, and Linear.
  * See NOTICE at the repository root.
  */
-import { Check, ChevronsUpDown, Lock, PanelLeftClose, Plus, Settings } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import type { ChannelView, Me } from "./types.ts";
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronsUpDown,
+  Lock,
+  PanelLeftClose,
+  Plus,
+  Search,
+  Settings,
+} from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Me } from "./types.ts";
 import * as board from "./board.ts";
 import { toast } from "./chrome.ts";
+import { fold, useFolded } from "./folds.ts";
+import { JUMP_KEYS } from "./jump.tsx";
 import { Avatar } from "./message.tsx";
 import { Link, navigate, type Route } from "./nav.tsx";
+import { groupOf, groupsOver, held, nest, type Group } from "./nest.ts";
 import { openTasks, type State } from "./store.ts";
 import { ContextMenuArea, Menu, MenuItem, MenuSeparator } from "./ui.tsx";
 import { boardWords, shownName } from "./words.ts";
@@ -65,28 +78,108 @@ export function Sidebar({
   state,
   current,
   onCollapse,
+  onJump,
 }: {
   state: State;
   current: Route;
   onCollapse: () => void;
+  onJump: () => void;
 }) {
   const seen = useSeen(state, current);
+  const here = state.discovery?.url ?? location.host;
+  const folded = useFolded(here);
   const groups = useMemo(() => {
-    const out = new Map<string, ChannelView[]>();
-    for (const channel of Object.values(state.channels).sort((a, b) =>
-      a.path.localeCompare(b.path),
-    )) {
-      const at = channel.path.lastIndexOf("/");
-      const group = at === -1 ? "channels" : channel.path.slice(0, at);
-      out.set(group, [...(out.get(group) ?? []), channel]);
-    }
-    return [...out];
+    const tree = nest(Object.keys(state.channels));
+
+    return tree[0]?.path === ""
+      ? tree
+      : [{ path: "", label: "", channels: [], groups: [] }, ...tree];
   }, [state.channels]);
   const open = openTasks(state);
   const where = boardWords(state.discovery);
   const [adding, setAdding] = useState(false);
   const copy = (text: string) =>
     void navigator.clipboard.writeText(text).then(() => toast(`copied ${text}`));
+  const active = current.view === "channel" ? current.channel : null;
+  const unread = (path: string) =>
+    path !== active &&
+    (state.channels[path]?.lastIndex ?? 0) > (seen[path] ?? Number.POSITIVE_INFINITY);
+  const row = (path: string) => {
+    const channel = state.channels[path];
+
+    if (channel === undefined) return null;
+
+    const news = unread(path);
+
+    return (
+      <ContextMenuArea
+        key={path}
+        menu={
+          <>
+            <MenuItem onClick={() => copy(path)}>copy name</MenuItem>
+            <MenuItem onClick={() => copy(`vb read ${path}`)}>copy vb read command</MenuItem>
+          </>
+        }
+      >
+        <Link
+          to={`/c/${path}`}
+          className={`item${news ? " unread" : ""}`}
+          current={path === active}
+          title={path}
+        >
+          <span className="name">#{path.slice(path.lastIndexOf("/") + 1)}</span>
+          {news ? (
+            <i className="dot" />
+          ) : channel.threads !== undefined ? (
+            <span className="count">{channel.threads}</span>
+          ) : null}
+        </Link>
+      </ContextMenuArea>
+    );
+  };
+  const groupRow = (one: Group): ReactNode => {
+    const under = held(one);
+    const shut = under.length > 0 && folded.includes(one.path);
+    const news = shut && under.some(unread);
+
+    return (
+      <section key={one.path} className="group">
+        <h2>
+          {under.length > 0 ? (
+            <button
+              type="button"
+              className={`group-name${news ? " unread" : ""}`}
+              aria-expanded={!shut}
+              data-here={(shut && active !== null && under.includes(active)) || undefined}
+              title={one.path || undefined}
+              onClick={() => fold(here, [one.path], !shut)}
+            >
+              <span className="name">{one.label || "channels"}</span>
+              {shut ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+            </button>
+          ) : (
+            <span className="group-name">
+              <span className="name">{one.label || "channels"}</span>
+            </span>
+          )}
+          {shut && (news ? <i className="dot" /> : <span className="count">{under.length}</span>)}
+          {one.path === "" && (
+            <button className="tool" title="new channel" onClick={() => setAdding(true)}>
+              <Plus size={12} />
+            </button>
+          )}
+        </h2>
+        {one.path === "" && adding && (
+          <NewChannel
+            onDone={() => setAdding(false)}
+            onMade={(path) => fold(here, groupsOver(groupOf(path)), false)}
+          />
+        )}
+        {!shut && one.channels.map(row)}
+        {!shut && one.groups.map(groupRow)}
+      </section>
+    );
+  };
   return (
     <div className="sidebar-col">
       <div className="brand">
@@ -94,9 +187,14 @@ export function Sidebar({
           <span className="name">{where.name}</span>
           {where.at && <span className="at">{where.at}</span>}
         </span>
-        <button className="tool" title="hide the sidebar" onClick={onCollapse}>
-          <PanelLeftClose size={15} strokeWidth={1.75} />
-        </button>
+        <span className="brand-tools">
+          <button className="tool" title={`go to a channel (${JUMP_KEYS})`} onClick={onJump}>
+            <Search size={14} strokeWidth={1.75} />
+          </button>
+          <button className="tool" title="hide the sidebar" onClick={onCollapse}>
+            <PanelLeftClose size={15} strokeWidth={1.75} />
+          </button>
+        </span>
       </div>
       <div className="sidebar-scroll">
         <Link to="/" className="item" current={current.view === "activity"}>
@@ -106,54 +204,7 @@ export function Sidebar({
           <span className="name">tasks</span>
           {open !== null && open > 0 && <span className="count">{open}</span>}
         </Link>
-        <h2>
-          channels
-          <button className="tool" title="new channel" onClick={() => setAdding(true)}>
-            <Plus size={12} />
-          </button>
-        </h2>
-        {adding && <NewChannel onDone={() => setAdding(false)} />}
-        {groups.map(([group, channels]) => (
-          <section key={group}>
-            {group !== "channels" && <h2>{group}</h2>}
-            {channels.map((channel) => {
-              const active = current.view === "channel" && current.channel === channel.path;
-              // Only where the board keeps a channel's last position: Vercel's API doesn't.
-              const unread =
-                !active &&
-                (channel.lastIndex ?? 0) > (seen[channel.path] ?? Number.POSITIVE_INFINITY);
-              return (
-                <ContextMenuArea
-                  key={channel.path}
-                  menu={
-                    <>
-                      <MenuItem onClick={() => copy(channel.path)}>copy name</MenuItem>
-                      <MenuItem onClick={() => copy(`vb read ${channel.path}`)}>
-                        copy vb read command
-                      </MenuItem>
-                    </>
-                  }
-                >
-                  <Link
-                    to={`/c/${channel.path}`}
-                    className={`item${unread ? " unread" : ""}`}
-                    current={active}
-                    title={channel.path}
-                  >
-                    <span className="name">
-                      #{channel.path.slice(channel.path.lastIndexOf("/") + 1)}
-                    </span>
-                    {unread ? (
-                      <i className="dot" />
-                    ) : channel.threads !== undefined ? (
-                      <span className="count">{channel.threads}</span>
-                    ) : null}
-                  </Link>
-                </ContextMenuArea>
-              );
-            })}
-          </section>
-        ))}
+        {groups.map((one) => groupRow(one))}
       </div>
       <div className="sidebar-foot">
         <Link to="/settings/access" className="item settings" current={current.view === "settings"}>
@@ -167,7 +218,7 @@ export function Sidebar({
 }
 
 /** A channel, made before anything posts to it. Private closes it to everyone but you. */
-function NewChannel({ onDone }: { onDone: () => void }) {
+function NewChannel({ onDone, onMade }: { onDone: () => void; onMade: (path: string) => void }) {
   const [closed, setClosed] = useState(false);
   return (
     <form
@@ -182,7 +233,7 @@ function NewChannel({ onDone }: { onDone: () => void }) {
         if (!path) return onDone();
         void board
           .createChannel(path, closed ? { private: true } : {})
-          .then((made) => made && navigate(`/c/${path}`));
+          .then((made) => made && (onMade(path), navigate(`/c/${path}`)));
         onDone();
       }}
       onKeyDown={(event) => event.key === "Escape" && onDone()}

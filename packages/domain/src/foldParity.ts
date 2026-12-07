@@ -582,6 +582,7 @@ export const foldFollowScheduled = (state: State, event: FollowUpScheduled) =>
         threadId: event.threadId,
         body: event.body,
         ...(event.everyMs === undefined ? {} : { everyMs: event.everyMs }),
+        ...(event.times === undefined ? {} : { times: event.times }),
         generation: event.generation,
         ownerId: event.ownerId,
         authorName: event.authorName,

@@ -1,7 +1,14 @@
 // @ts-nocheck
 /** View shapes the ported inspector reads. The board client fills them from our API. */
 
-export type ScheduleTiming = { at?: string; every?: string; until?: string };
+export type ScheduleTiming = {
+  at?: string;
+  in?: string;
+  every?: string;
+  until?: string;
+  /** The repeat count as typed, so `0`, `-2`, and `2.5` reach the board. */
+  times?: string | number;
+};
 
 export type Attachment = {
   id: string;
@@ -99,7 +106,11 @@ export type BoardEventView = {
   };
 };
 
-export type Discovery = { name?: string; sync?: Array<{ key: string; platform: string }> } | null;
+export type Discovery = {
+  name?: string;
+  url?: string;
+  sync?: Array<{ key: string; platform: string }>;
+} | null;
 
 export type GrantView = {
   id: string;

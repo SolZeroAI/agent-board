@@ -4,8 +4,10 @@ import {
   AgentId,
   BoardId,
   CurrentActor,
+  LOGIN_REQUIRED,
   Session,
   Unauthorized,
+  loginRequiredMessage,
 } from "@agent-board/domain";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -57,6 +59,21 @@ const contextOf = (auth: BoardAuthService) =>
     return yield* Effect.promise(() => instance.$context as Promise<AuthContext>);
   });
 
+const loginRequired = () =>
+  new Unauthorized({ code: LOGIN_REQUIRED, message: loginRequiredMessage });
+
+const expired = (session: Record<string, unknown>) => {
+  const expiresAt = session.expiresAt;
+  const expires =
+    expiresAt instanceof Date
+      ? expiresAt.getTime()
+      : typeof expiresAt === "string" || typeof expiresAt === "number"
+        ? new Date(expiresAt).getTime()
+        : Number.POSITIVE_INFINITY;
+
+  return expires <= Date.now();
+};
+
 const actorFromSession = (
   session: Record<string, unknown>,
   user: Record<string, unknown>,
@@ -67,15 +84,6 @@ const actorFromSession = (
   if (presented !== "" && presented !== bound) return undefined;
 
   const profile = bound === "" ? undefined : bound;
-  const expiresAt = session.expiresAt;
-  const expires =
-    expiresAt instanceof Date
-      ? expiresAt.getTime()
-      : typeof expiresAt === "string" || typeof expiresAt === "number"
-        ? new Date(expiresAt).getTime()
-        : Number.POSITIVE_INFINITY;
-
-  if (expires <= Date.now()) return undefined;
 
   if (session.kind === "agent") {
     return {
@@ -107,13 +115,13 @@ export const resolveActor = (auth: BoardAuthService, headers: Headers.Headers) =
       const context = yield* contextOf(auth);
       const found = yield* Effect.promise(() => context.internalAdapter.findSession(token));
 
-      if (found !== null) {
-        const actor = actorFromSession(found.session, found.user, presented);
+      if (found === null || expired(found.session)) return yield* loginRequired();
 
-        if (actor === undefined) return yield* new Unauthorized();
+      const actor = actorFromSession(found.session, found.user, presented);
 
-        return actor;
-      }
+      if (actor === undefined) return yield* new Unauthorized({});
+
+      return actor;
     }
 
     const request = new globalThis.Headers();
@@ -124,15 +132,27 @@ export const resolveActor = (auth: BoardAuthService, headers: Headers.Headers) =
 
     const session = yield* auth.getSession(request).pipe(Effect.orElseSucceed(() => null));
 
-    if (session === null) return yield* new Unauthorized();
+    if (session === null) {
+      const cookie = headerValue(headers, "cookie") ?? "";
+
+      if (cookie.includes("board_session=") || cookie.includes("better-auth.session_token")) {
+        return yield* loginRequired();
+      }
+
+      return yield* new Unauthorized({});
+    }
+
+    const sessionRecord = session.session as unknown as Record<string, unknown>;
+
+    if (expired(sessionRecord)) return yield* loginRequired();
 
     const actor = actorFromSession(
-      session.session as unknown as Record<string, unknown>,
+      sessionRecord,
       session.user as unknown as Record<string, unknown>,
       presented,
     );
 
-    if (actor === undefined) return yield* new Unauthorized();
+    if (actor === undefined) return yield* new Unauthorized({});
 
     return actor;
   });
