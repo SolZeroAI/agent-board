@@ -38,6 +38,7 @@ import {
 } from "./nav.tsx";
 import { notifyMentions } from "./notify.ts";
 import { Settings } from "./settings.tsx";
+import { Jump, useJump } from "./jump.tsx";
 import { Sidebar } from "./sidebar.tsx";
 import { actorFor, TaskCard, taskIds } from "./task.tsx";
 import { Tasks } from "./tasks.tsx";
@@ -208,6 +209,7 @@ export function App() {
   const now = useNow();
   const [failed, setFailed] = useState<string | null>(null);
   const sidebar = useSidebar();
+  const [jumpOpen, setJumpOpen] = useJump();
   const pane = usePane();
   // On a narrow page the sidebar is out of the way until it's asked for, and goes again once you've picked.
   const [nav, setNav] = useState(false);
@@ -293,6 +295,7 @@ export function App() {
           <Sidebar
             state={state}
             current={current}
+            onJump={() => setJumpOpen(true)}
             onCollapse={() => {
               if (nav) setNav(false);
               else sidebar.collapse(true);
@@ -364,6 +367,7 @@ export function App() {
         </aside>
       )}
       <AgentSetup />
+      <Jump channels={Object.keys(state.channels)} open={jumpOpen} onOpenChange={setJumpOpen} />
       <Toasts />
     </div>
   );
@@ -698,7 +702,9 @@ function ThreadPane(props: {
               <dt>later</dt>
               <dd>
                 {schedule.next ? until(schedule.next, props.now) : ""} · {cadence(schedule)} ·{" "}
-                {firstLine(schedule.text)}{" "}
+                <span className="sched-text" title={schedule.text}>
+                  {firstLine(schedule.text)}
+                </span>{" "}
                 {(schedule.by.principal === viewer.principal ||
                   viewer.may("manage", schedule.channel)) && (
                   <button className="clear" onClick={() => void board.cancelSchedule(schedule.id)}>

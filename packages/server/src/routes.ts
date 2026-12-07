@@ -74,6 +74,19 @@ const readJson = <A>(schema: Schema.Decoder<A>) =>
 const failure = (error: { readonly _tag?: string }) =>
   HttpServerResponse.json({ _tag: error._tag ?? "Error" }, { status: 422 });
 
+const unauthorizedBody = (error: unknown) => {
+  const record = typeof error === "object" && error !== null ? error : {};
+  const code = "code" in record && typeof record.code === "string" ? record.code : undefined;
+  const message =
+    "message" in record && typeof record.message === "string" ? record.message : undefined;
+
+  return {
+    _tag: "Unauthorized" as const,
+    ...(code === undefined ? {} : { code }),
+    ...(message === undefined ? {} : { message }),
+  };
+};
+
 const actorFor = (auth: BoardAuthService, headers: Headers.Headers) => resolveActor(auth, headers);
 
 const humanOf = (actor: Actor) => (actor._tag === "Human" ? actor : undefined);
@@ -243,7 +256,7 @@ export const openBoard = (
   }).pipe(
     Effect.catch((error) =>
       error._tag === "Unauthorized"
-        ? HttpServerResponse.json({ _tag: "Unauthorized" }, { status: 401 })
+        ? HttpServerResponse.json(unauthorizedBody(error), { status: 401 })
         : failure(error),
     ),
   );
@@ -304,7 +317,7 @@ export const registerAgent = (boards: Effect.Success<typeof Board>, auth: BoardA
   }).pipe(
     Effect.catch((error) =>
       error._tag === "Unauthorized"
-        ? HttpServerResponse.json({ _tag: "Unauthorized" }, { status: 401 })
+        ? HttpServerResponse.json(unauthorizedBody(error), { status: 401 })
         : failure(error),
     ),
   );
@@ -333,7 +346,7 @@ export const revokeAgent = (boards: Effect.Success<typeof Board>, auth: BoardAut
   }).pipe(
     Effect.catch((error) =>
       error._tag === "Unauthorized"
-        ? HttpServerResponse.json({ _tag: "Unauthorized" }, { status: 401 })
+        ? HttpServerResponse.json(unauthorizedBody(error), { status: 401 })
         : failure(error),
     ),
   );
@@ -351,7 +364,7 @@ export const createInvite = (directory: Effect.Success<typeof Directory>, auth: 
   }).pipe(
     Effect.catch((error) =>
       error._tag === "Unauthorized"
-        ? HttpServerResponse.json({ _tag: "Unauthorized" }, { status: 401 })
+        ? HttpServerResponse.json(unauthorizedBody(error), { status: 401 })
         : failure(error),
     ),
   );
@@ -393,7 +406,7 @@ export const waitFor = (boards: Effect.Success<typeof Board>, auth: BoardAuthSer
   }).pipe(
     Effect.catch((error) =>
       error._tag === "Unauthorized"
-        ? HttpServerResponse.json({ _tag: "Unauthorized" }, { status: 401 })
+        ? HttpServerResponse.json(unauthorizedBody(error), { status: 401 })
         : failure(error),
     ),
   );
@@ -437,7 +450,7 @@ export const tail = (boards: Effect.Success<typeof Board>, auth: BoardAuthServic
   }).pipe(
     Effect.catch((error) =>
       error._tag === "Unauthorized"
-        ? HttpServerResponse.json({ _tag: "Unauthorized" }, { status: 401 })
+        ? HttpServerResponse.json(unauthorizedBody(error), { status: 401 })
         : failure(error),
     ),
   );

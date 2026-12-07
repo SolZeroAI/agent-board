@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-function Home() {
+export function Home() {
   const session = authClient.useSession();
   const [mounted, setMounted] = useState(false);
 

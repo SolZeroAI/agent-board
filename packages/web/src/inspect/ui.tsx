@@ -48,7 +48,10 @@ export function Menu(props: {
   children: ReactNode;
 }) {
   return (
-    <BaseMenu.Root {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}>
+    <BaseMenu.Root
+      modal={false}
+      {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}
+    >
       <BaseMenu.Trigger
         className={props.className ?? "tool"}
         aria-label={props.title}
@@ -77,7 +80,10 @@ export function ContextMenuArea(props: {
     <ContextMenu.Root {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}>
       <ContextMenu.Trigger render={props.children} />
       <ContextMenu.Portal>
-        <ContextMenu.Positioner className="positioner">
+        <ContextMenu.Positioner
+          className="positioner"
+          collisionAvoidance={{ side: "shift", align: "shift", fallbackAxisSide: "none" }}
+        >
           <Frame>
             <ContextMenu.Popup className="menu">{props.menu}</ContextMenu.Popup>
           </Frame>

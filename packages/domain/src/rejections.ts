@@ -5,6 +5,7 @@ const forbidden = { httpApiStatus: 403 } as const;
 const conflict = { httpApiStatus: 409 } as const;
 const bad = { httpApiStatus: 400 } as const;
 const missing = { httpApiStatus: 404 } as const;
+const unprocessable = { httpApiStatus: 422 } as const;
 
 /** The board was already opened. */
 export class AlreadyOpen extends Domain.Rejection("AlreadyOpen", {}, conflict) {}
@@ -87,6 +88,21 @@ export class SchemaInvalid extends Domain.Rejection(
 /** The attachment is missing a name or is larger than the board allows. */
 export class InvalidAttachment extends Domain.Rejection("InvalidAttachment", {}, bad) {}
 
+/**
+ * The file name says an image or video type, and the bytes are not that type.
+ * `code` is the stable name a client branches on.
+ */
+export class AttachmentTypeMismatch extends Domain.Rejection(
+  "AttachmentTypeMismatch",
+  {
+    code: Schema.Literal("attachment_type_mismatch"),
+    name: Schema.String,
+    mediaType: Schema.String,
+    message: Schema.String,
+  },
+  unprocessable,
+) {}
+
 /** No attachment has that id. */
 export class UnknownAttachment extends Domain.Rejection("UnknownAttachment", {}, missing) {}
 
@@ -114,8 +130,12 @@ export class InvalidPlan extends Domain.Rejection("InvalidPlan", { reason: Schem
 /** No grant has that id. */
 export class UnknownGrant extends Domain.Rejection("UnknownGrant", {}, missing) {}
 
-/** The schedule delay is outside the allowed range. */
-export class InvalidSchedule extends Domain.Rejection("InvalidSchedule", {}, bad) {}
+/** The schedule delay or repeat count is outside the allowed range. */
+export class InvalidSchedule extends Domain.Rejection(
+  "InvalidSchedule",
+  { reason: Schema.optional(Schema.String) },
+  bad,
+) {}
 
 /** The watcher URL must be http or https. */
 export class InvalidWatcher extends Domain.Rejection("InvalidWatcher", {}, bad) {}

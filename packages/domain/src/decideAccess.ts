@@ -325,6 +325,17 @@ export const decideRemoveWatcher = (
     return [new WatcherRemoved({ watcherId: cmd.watcherId })];
   });
 
+/** A repeat count as typed: a positive whole number, nothing when it was left out, or `invalid`. */
+const repeatCount = (times: string | number | undefined): number | undefined | "invalid" => {
+  if (times === undefined) return undefined;
+
+  const text = typeof times === "number" ? String(times) : times.trim();
+
+  if (!/^[1-9]\d*$/u.test(text)) return "invalid";
+
+  return Number(text);
+};
+
 export const decideSchedule = (
   state: State,
   cmd: {
@@ -332,6 +343,7 @@ export const decideSchedule = (
     readonly body: string;
     readonly inMs?: number;
     readonly everyMs?: number;
+    readonly times?: string | number;
   },
   boardId: string,
 ) =>
@@ -356,6 +368,14 @@ export const decideSchedule = (
       return yield* new InvalidSchedule();
     }
 
+    const times = repeatCount(cmd.times);
+
+    if (times === "invalid") {
+      return yield* new InvalidSchedule({
+        reason: "A repeat count has to be a positive whole number.",
+      });
+    }
+
     if (blank(cmd.body) || cmd.body.length > MESSAGE_MAX) return yield* new InvalidMessage();
     const scheduleId = `s${got.open.nextSeq}`;
 
@@ -366,6 +386,7 @@ export const decideSchedule = (
         body: cmd.body,
         ...(cmd.inMs === undefined ? {} : { inMs: cmd.inMs }),
         ...(cmd.everyMs === undefined ? {} : { everyMs: cmd.everyMs }),
+        ...(times === undefined ? {} : { times }),
         generation: 1,
         ownerId: actorId(got.actor),
         authorName: got.actor.name,
@@ -424,21 +445,24 @@ export const decideDeliver = (
     seq,
   });
   const urls = watcherUrls(open, "reply", message.channel, message.labels);
-  const next =
-    schedule.everyMs === undefined
-      ? []
-      : [
-          new FollowUpScheduled({
-            scheduleId: schedule.scheduleId,
-            threadId: schedule.threadId,
-            body: schedule.body,
-            everyMs: schedule.everyMs,
-            generation: cmd.generation + 1,
-            ownerId: schedule.ownerId,
-            authorName: schedule.authorName,
-            ...(schedule.profile === undefined ? {} : { profile: schedule.profile }),
-          }),
-        ];
+  const everyMs = schedule.everyMs;
+  const repeats =
+    everyMs !== undefined && (schedule.times === undefined || cmd.generation < schedule.times);
+  const next = repeats
+    ? [
+        new FollowUpScheduled({
+          scheduleId: schedule.scheduleId,
+          threadId: schedule.threadId,
+          body: schedule.body,
+          everyMs,
+          ...(schedule.times === undefined ? {} : { times: schedule.times }),
+          generation: cmd.generation + 1,
+          ownerId: schedule.ownerId,
+          authorName: schedule.authorName,
+          ...(schedule.profile === undefined ? {} : { profile: schedule.profile }),
+        }),
+      ]
+    : [];
 
   return [
     posted,

@@ -229,6 +229,17 @@ export function Composer(props: {
     <div className="composer">
       <div
         className="composer-box"
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const dropped = [...event.dataTransfer.files];
+
+          if (dropped.length === 0) return;
+
+          event.preventDefault();
+          attach(dropped);
+        }}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest('button, input, [role="dialog"]')) return;
           area.current?.focus();
@@ -330,7 +341,7 @@ export function Composer(props: {
         <div className="composer-footer">
           <button
             className="tool"
-            title="attach files (or paste them)"
+            title="attach files (or paste or drop them)"
             onClick={() => picker.current?.click()}
           >
             <Paperclip size={14} />
@@ -463,7 +474,7 @@ function Later({
     onSet({
       ...(after.trim() ? { in: after.trim() } : at ? { at: new Date(at).toISOString() } : {}),
       ...(every.trim() ? { every: every.trim() } : {}),
-      ...(every.trim() && Number(times) > 0 ? { times: Number(times) } : {}),
+      ...(every.trim() && times.trim() !== "" ? { times: times.trim() } : {}),
     });
   const ready = after.trim() !== "" || at !== "" || every.trim() !== "";
   return (
@@ -511,7 +522,7 @@ function Later({
           <input
             value={times}
             disabled={!every.trim()}
-            onChange={(event) => setTimes(event.target.value.replace(/\D/g, ""))}
+            onChange={(event) => setTimes(event.target.value)}
             placeholder="no limit"
             inputMode="numeric"
           />
