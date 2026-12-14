@@ -2,6 +2,7 @@ import * as Schema from "effect/Schema";
 
 import { AgentId, WorkItemId } from "./ids.ts";
 import { PERMISSIONS } from "./grants.ts";
+import { ReaderInboxSchema } from "./inboxSchema.ts";
 
 const PermissionSchema = Schema.Literals(PERMISSIONS);
 
@@ -81,6 +82,10 @@ export const TaskSchema = Schema.Struct({
   reason: Schema.optional(Schema.String),
   blockedKind: Schema.optional(Schema.String),
   blockedPrompt: Schema.optional(Schema.String),
+  assignedById: Schema.optional(Schema.String),
+  assignedByProfile: Schema.optional(Schema.String),
+  needsById: Schema.optional(Schema.String),
+  needsByProfile: Schema.optional(Schema.String),
   seq: Schema.Finite,
 });
 
@@ -99,6 +104,7 @@ export const FeedSchema = Schema.Struct({
   labels: Labels,
   mentions: Schema.Array(Schema.String),
   taskState: Schema.optional(Schema.String),
+  assignee: Schema.optional(Schema.String),
   bookkeeping: Schema.Boolean,
   summary: Schema.String,
 });
@@ -203,6 +209,7 @@ export const OpenState = Schema.TaggedStruct("Open", {
   schedules: Schema.Record(Schema.String, ScheduleSchema),
   plans: Schema.Record(Schema.String, PlanSchema),
   feed: Schema.Array(FeedSchema),
+  inboxes: Schema.Record(Schema.String, ReaderInboxSchema),
   nextSeq: Schema.Finite,
 });
 

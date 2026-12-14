@@ -276,6 +276,16 @@ a:focus-visible, button:focus-visible, [role='separator']:focus-visible { outlin
 .source svg { display: block; width: 100%; height: 100%; }
 .source.text { display: grid; place-items: center; font-size: 9px; font-weight: 600; }
 .mention { color: var(--accent); font-weight: 600; }
+.inbox-filters { display: flex; gap: 8px; padding: 8px 16px; }
+.inbox-filters button.on { font-weight: 600; }
+.inbox-item { display: flex; gap: 8px; align-items: center; padding: 8px 16px; }
+.inbox-item.unread .inbox-text { font-weight: 600; }
+.inbox-item.current { background: var(--shade); }
+.inbox-open { display: flex; flex-direction: column; align-items: flex-start; flex: 1; text-align: left; background: none; border: 0; color: inherit; }
+.channel-threads .item.sub { padding-left: 28px; }
+.new-messages { margin: 8px 0; color: var(--accent); font-size: 12px; }
+.typing { margin: 0 16px 8px; color: var(--faint); font-size: 13px; }
+.mention-picker { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--hairline); }
 .removed { color: var(--faint); font-style: italic; }
 .edited { color: var(--faint); font-size: 11px; }
 .undelivered { margin-top: 4px; font-size: 11px; color: var(--red); }

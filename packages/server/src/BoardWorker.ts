@@ -39,7 +39,9 @@ import {
   waitFor,
   WakeLive,
 } from "./routes.ts";
+import { meRoutes } from "./meRoutes.ts";
 import { SessionLive } from "./SessionLive.ts";
+import TypingRoom from "./TypingRoom.ts";
 
 const AuthDb = Cloudflare.D1.Database("AuthDb");
 
@@ -66,6 +68,7 @@ export default class BoardWorker extends Cloudflare.Worker<BoardWorker>()(
     workersDev: true,
   },
   Effect.gen(function* () {
+    const typing = yield* TypingRoom;
     const api = yield* BoardApi;
     const boards = yield* Board;
     const directory = yield* Directory;
@@ -150,6 +153,8 @@ export default class BoardWorker extends Cloudflare.Worker<BoardWorker>()(
           return yield* revokeAgent(boards, auth);
 
         if (request.method === "POST" && path === "/wait") return yield* waitFor(boards, auth);
+
+        if (path === "/me" || path.startsWith("/me/")) return yield* meRoutes(boards, auth, typing);
 
         if (request.method === "GET" && path === "/tail") return yield* tail(boards, auth);
 

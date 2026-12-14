@@ -67,6 +67,7 @@ export const withFeed = (
       labels: entry.labels ?? {},
       mentions: [...(entry.mentions ?? [])],
       ...(entry.taskState === undefined ? {} : { taskState: entry.taskState }),
+      ...(entry.assignee === undefined ? {} : { assignee: entry.assignee }),
       bookkeeping: entry.bookkeeping ?? false,
       summary: entry.summary,
     },

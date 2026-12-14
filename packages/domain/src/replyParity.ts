@@ -1,6 +1,8 @@
 import type { Actor } from "./Actor.ts";
+import { actorsPage, type ListedActor } from "./actorsPage.ts";
 import type { FeedEntry, Message, Open, State } from "./boardState.ts";
 import { can } from "./grants.ts";
+import { mentionsMatch } from "./mentions.ts";
 import type { ReadMarked } from "./parity.commands.ts";
 import { actorFrom } from "./scope.ts";
 import { seqOf, subtree } from "./text.ts";
@@ -32,7 +34,7 @@ const feedOk = (entry: FeedEntry, open: Open, actor: Actor, event: ReadMarked) =
   if (event.labelKey !== undefined && entry.labels[event.labelKey] !== event.labelValue)
     return false;
 
-  if (event.mention !== undefined && !entry.mentions.includes(event.mention)) return false;
+  if (event.mention !== undefined && !mentionsMatch(event.mention, entry.mentions)) return false;
 
   if (event.entryType !== undefined && entry.type !== event.entryType) return false;
   const after = event.after === undefined ? undefined : seqOf(event.after);
@@ -98,8 +100,13 @@ export const replyThread = (state: State, events: ReadonlyArray<{ readonly _tag:
     return { messages: [], task: null };
   }
 
+  const after = event?.after === undefined ? undefined : state.threads[event.after];
   const messages = Object.values(state.threads)
     .filter((message) => message.threadId === root.threadId)
+    .filter(
+      (message) =>
+        after === undefined || message.messageId === root.messageId || message.seq > after.seq,
+    )
     .sort((left, right) => left.seq - right.seq);
 
   return { messages, task: state.tasks[root.threadId] ?? null };
@@ -169,21 +176,92 @@ export const replyAttachment = (state: State, events: ReadonlyArray<{ readonly _
   return empty;
 };
 
-export const replyActors = (state: State) => {
-  if (state._tag !== "Open") return { actors: [] };
-  const humans = Object.values(state.humans).map((human) => ({
-    actorId: human.accountId,
-    name: human.name,
-    kind: "human" as const,
-    email: human.email,
-  }));
-  const agents = Object.values(state.agents).map((agent) => ({
-    actorId: agent.agentId,
-    name: agent.name,
-    kind: "agent" as const,
-  }));
+const displayName = (name: string, profile: string | undefined) =>
+  profile === undefined ? name : `${profile} via ${name}`;
 
-  return { actors: [...humans, ...agents] };
+const listedActors = (open: Open): ListedActor[] => {
+  const actors: ListedActor[] = [
+    ...Object.values(open.humans).map((human) => ({
+      actorId: human.accountId,
+      name: human.name,
+      handle: human.name,
+      kind: "human" as const,
+      email: human.email,
+    })),
+    ...Object.values(open.agents).map((agent) => ({
+      actorId: agent.agentId,
+      name: agent.name,
+      handle: agent.name,
+      kind: "agent" as const,
+      ...(agent.profile === undefined ? {} : { profile: agent.profile }),
+    })),
+  ];
+  const seen = new Set(actors.map((actor) => actor.actorId));
+
+  for (const message of Object.values(open.threads)) {
+    if (seen.has(message.authorId)) continue;
+
+    seen.add(message.authorId);
+    actors.push({
+      actorId: message.authorId,
+      name: message.authorName,
+      handle: message.authorName,
+      kind: "human",
+    });
+  }
+
+  for (const message of Object.values(open.threads)) {
+    if (message.profile === undefined) continue;
+
+    const id = `${message.authorId}+${message.profile}`;
+
+    if (seen.has(id)) continue;
+
+    seen.add(id);
+    const person = actors.find((actor) => actor.actorId === message.authorId);
+    const name = person?.name ?? message.authorName;
+
+    actors.push({
+      actorId: id,
+      name: displayName(name, message.profile),
+      handle: `${name}/${message.profile}`,
+      kind: person?.kind ?? "agent",
+      profile: message.profile,
+      ...(person?.email === undefined ? {} : { email: person.email }),
+    });
+  }
+
+  return actors;
+};
+
+export const replyActors = (
+  state: State,
+  events: ReadonlyArray<{ readonly _tag: string }> = [],
+) => {
+  const event = marked(events);
+
+  if (state._tag !== "Open") return { actors: [], cursor: "", next: null };
+
+  const page = actorsPage(listedActors(state), {
+    ...(event?.prefix === undefined ? {} : { prefix: event.prefix }),
+    ...(event?.after === undefined ? {} : { after: event.after }),
+    ...(event?.limit === undefined ? {} : { limit: event.limit }),
+  });
+
+  if (page === undefined) return { actors: [], cursor: "", next: null };
+
+  return {
+    actors: page.actors.map((actor) => ({
+      actorId: actor.actorId,
+      name: actor.name,
+      handle: actor.handle,
+      kind: actor.kind,
+      ...(actor.email === undefined ? {} : { email: actor.email }),
+      ...(actor.profile === undefined ? {} : { profile: actor.profile }),
+    })),
+    cursor: page.cursor,
+    next: page.next,
+  };
 };
 
 export const replySchemas = (state: State) => ({

@@ -142,3 +142,19 @@ export class InvalidWatcher extends Domain.Rejection("InvalidWatcher", {}, bad) 
 
 /** The claim looked through too many channels. */
 export class ChannelTreeTooLarge extends Domain.Rejection("ChannelTreeTooLarge", {}, bad) {}
+
+/** That thread is not in the caller's inbox. */
+export class NotInInbox extends Domain.Rejection("NotInInbox", {}, missing) {}
+
+/** A page cursor does not belong to this list. */
+export class InvalidCursor extends Domain.Rejection("InvalidCursor", {}, bad) {}
+
+/**
+ * A thread read was given a feed cursor. The hint says how to go on:
+ * read the thread whole, or wait on the thread from that cursor.
+ */
+export class ThreadFeedCursor extends Domain.Rejection(
+  "ThreadFeedCursor",
+  { after: Schema.String, message: Schema.String, hint: Schema.String },
+  bad,
+) {}

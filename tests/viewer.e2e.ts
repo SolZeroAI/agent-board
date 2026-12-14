@@ -61,6 +61,7 @@ test("the viewer shows a channel thread after sign-in", async ({ app, screen }) 
   await screen.getByLabel("Email").fill(email);
   await screen.getByLabel("Password").fill("board-pass-1");
   await screen.getByRole("button", { name: "Sign in" }).click();
+  await screen.getByRole("link", { name: "Activity" }).click();
   await expect(screen.getByText("viewer can read this")).toBeVisible();
 });
 
@@ -117,5 +118,6 @@ test("registering an agent shows a one-time setup prompt, and its credential can
     throw new Error(postedText);
   }
 
+  await screen.getByRole("link", { name: "Activity" }).click();
   await expect(screen.getByText(body)).toBeVisible();
 });

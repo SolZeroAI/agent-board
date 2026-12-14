@@ -316,6 +316,12 @@ export const foldTaskCreated = (state: State, event: TaskCreated) =>
       ownerId: event.ownerId,
       ...(event.ownerProfile === undefined ? {} : { ownerProfile: event.ownerProfile }),
       ...(event.assignee === undefined ? {} : { assignee: event.assignee }),
+      ...(event.assignee === undefined
+        ? {}
+        : {
+            assignedById: event.actorId,
+            ...(event.profile === undefined ? {} : { assignedByProfile: event.profile }),
+          }),
       needs: [...event.needs],
       claimGeneration: 0,
       seq: event.seq,
@@ -340,6 +346,7 @@ export const foldTaskCreated = (state: State, event: TaskCreated) =>
         messageId: event.taskId,
         labels: taskLabel({}, event.state),
         taskState: event.state,
+        ...(event.assignee === undefined ? {} : { assignee: event.assignee }),
         summary: event.text.slice(0, 140),
       },
     );
@@ -353,6 +360,7 @@ const taskFeed = (
   summary: string,
   actorId = "board",
   actorName = "board",
+  extras?: { readonly assignee?: string; readonly profile?: string },
 ) => {
   const task = open.tasks[taskId];
 
@@ -366,6 +374,8 @@ const taskFeed = (
     actorName,
     channel: task.channel,
     messageId: taskId,
+    ...(extras?.profile === undefined ? {} : { profile: extras.profile }),
+    ...(extras?.assignee === undefined ? {} : { assignee: extras.assignee }),
     labels: open.threads[taskId]?.labels ?? {},
     taskState: task.state,
     bookkeeping: type === "task.renewed",
@@ -513,23 +523,44 @@ export const foldTaskAssigned = (state: State, event: TaskAssigned) =>
     if (event.assignee === undefined) delete next.assignee;
     else next.assignee = event.assignee;
 
+    if (event.actorId !== undefined) {
+      next.assignedById = event.actorId;
+
+      if (event.profile === undefined) delete next.assignedByProfile;
+      else next.assignedByProfile = event.profile;
+    }
+
     return taskFeed(
       { ...open, tasks: { ...open.tasks, [event.taskId]: next } },
       event.taskId,
       "task.assigned",
       event.createdAt,
       event.assignee ?? "pool",
+      event.actorId ?? "board",
+      event.actorName ?? "board",
+      {
+        ...(event.assignee === undefined ? { assignee: "" } : { assignee: event.assignee }),
+        ...(event.profile === undefined ? {} : { profile: event.profile }),
+      },
     );
   });
 
 export const foldTaskNeeds = (state: State, event: TaskNeedsChanged) =>
   keep(state, (open) =>
     taskFeed(
-      retask(open, event.taskId, { needs: [...event.needs], state: event.state }),
+      retask(open, event.taskId, {
+        needs: [...event.needs],
+        state: event.state,
+        ...(event.actorId === undefined ? {} : { needsById: event.actorId }),
+        ...(event.profile === undefined ? {} : { needsByProfile: event.profile }),
+      }),
       event.taskId,
       "task.needs_changed",
       event.createdAt,
       event.needs.join(","),
+      event.actorId ?? "board",
+      event.actorName ?? "board",
+      event.profile === undefined ? undefined : { profile: event.profile },
     ),
   );
 
