@@ -42,7 +42,22 @@ const headers = (options: BoardOptions | undefined) => {
   return value;
 };
 
-const call = async (options: BoardOptions | undefined, path: string, body: unknown) => {
+const loginRequiredMessage =
+  "The board didn't accept your credentials: they expired or were revoked.";
+
+/** Ask Better Auth to extend the session, then the caller retries the request once. */
+const refreshSession = async (options: BoardOptions | undefined) => {
+  await fetch(`${root(options)}/api/auth/get-session`, { headers: headers(options) }).catch(
+    () => undefined,
+  );
+};
+
+const call = async (
+  options: BoardOptions | undefined,
+  path: string,
+  body: unknown,
+  retried = false,
+): Promise<{ reply?: Record<string, unknown> }> => {
   const response = await fetch(`${root(options)}${path}`, {
     method: "POST",
     headers: headers(options),
@@ -50,7 +65,27 @@ const call = async (options: BoardOptions | undefined, path: string, body: unkno
   });
   const text = await response.text();
 
-  if (!response.ok) throw new Error(`${path} failed (${response.status}): ${text}`);
+  if (!response.ok) {
+    const parsed = text.startsWith("{")
+      ? (JSON.parse(text) as { code?: string; message?: string })
+      : {};
+
+    if (parsed.code === "login_required" && !retried) {
+      await refreshSession(options);
+
+      return call(options, path, body, true);
+    }
+
+    if (parsed.code === "login_required") {
+      const error = new Error(parsed.message ?? loginRequiredMessage);
+
+      error.name = "login_required";
+
+      throw error;
+    }
+
+    throw new Error(`${path} failed (${response.status}): ${text}`);
+  }
 
   return JSON.parse(text) as { reply?: Record<string, unknown> };
 };

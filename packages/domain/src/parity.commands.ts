@@ -5,6 +5,7 @@ import { AttachmentSchema, FeedSchema, Labels, MessageSchema, TaskSchema } from 
 import { BoardId } from "./ids.ts";
 import { PERMISSIONS } from "./grants.ts";
 import {
+  AttachmentTypeMismatch,
   ChannelExists,
   ChannelTreeTooLarge,
   ClaimLost,
@@ -242,6 +243,8 @@ export class FollowUpScheduled extends Domain.Event("FollowUpScheduled", {
   body: Schema.String,
   inMs: Schema.optional(Schema.Finite),
   everyMs: Schema.optional(Schema.Finite),
+  /** How many times a repeating schedule sends. Absent means no limit. */
+  times: Schema.optional(Schema.Finite),
   generation: Schema.Finite,
   ownerId: Schema.String,
   authorName: Schema.String,
@@ -329,6 +332,7 @@ export class PostMessage extends Domain.Command("PostMessage", {
     UnknownSchema,
     SchemaInvalid,
     InvalidAttachment,
+    AttachmentTypeMismatch,
   ],
   reply: { messageId: Schema.String, seq: Schema.Finite, cursor: Schema.String },
 }) {}
@@ -342,7 +346,15 @@ export class ReplyMessage extends Domain.Command("ReplyMessage", {
     attachments: Schema.optional(Schema.Array(AttachmentSchema)),
   },
   events: [MessagePosted, AttachmentAdded, WatchersMatched],
-  rejects: [BoardClosed, NotMember, Forbidden, UnknownMessage, InvalidMessage, InvalidAttachment],
+  rejects: [
+    BoardClosed,
+    NotMember,
+    Forbidden,
+    UnknownMessage,
+    InvalidMessage,
+    InvalidAttachment,
+    AttachmentTypeMismatch,
+  ],
   reply: { messageId: Schema.String, seq: Schema.Finite, cursor: Schema.String },
 }) {}
 
@@ -391,7 +403,15 @@ export class AddAttachment extends Domain.Command("AddAttachment", {
   middleware: session,
   input: { messageId: Schema.String, attachment: AttachmentSchema },
   events: [AttachmentAdded],
-  rejects: [BoardClosed, NotMember, Forbidden, UnknownMessage, InvalidAttachment, NotAuthor],
+  rejects: [
+    BoardClosed,
+    NotMember,
+    Forbidden,
+    UnknownMessage,
+    InvalidAttachment,
+    AttachmentTypeMismatch,
+    NotAuthor,
+  ],
   reply: { attachmentId: Schema.String },
 }) {}
 
@@ -637,6 +657,8 @@ export class ScheduleFollowUp extends Domain.Command("ScheduleFollowUp", {
     body: Schema.String,
     inMs: Schema.optional(Schema.Finite),
     everyMs: Schema.optional(Schema.Finite),
+    /** A positive whole number, or the text the client typed so `0`, `-2`, and `2.5` can be refused. */
+    times: Schema.optional(Schema.Union([Schema.String, Schema.Finite])),
   },
   events: [FollowUpScheduled],
   rejects: [BoardClosed, NotMember, Forbidden, UnknownMessage, InvalidSchedule, InvalidMessage],

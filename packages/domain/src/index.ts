@@ -44,7 +44,7 @@ export { ItemThread } from "./ItemThread.view.ts";
 
 export { leaseCommandId } from "./LeaseDeadline.policy.ts";
 
-export { Session, Unauthorized } from "./Session.ts";
+export { LOGIN_REQUIRED, Session, Unauthorized, loginRequiredMessage } from "./Session.ts";
 
 export { PublicMessage, PublicWorkItem } from "./WorkItem.ts";
 

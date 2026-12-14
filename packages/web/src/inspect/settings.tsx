@@ -211,8 +211,25 @@ function Sync({ state, entry }: { state: State; entry: string | null }) {
     board.loadInbox(key).then(setEvents, (e: Error) => setError(e.message));
   };
   useEffect(() => {
+    let current = true;
+
     setEvents(null);
-    load();
+    setError(null);
+
+    if (key === null) return;
+
+    board.loadInbox(key).then(
+      (events) => {
+        if (current) setEvents(events);
+      },
+      (cause: Error) => {
+        if (current) setError(cause.message);
+      },
+    );
+
+    return () => {
+      current = false;
+    };
   }, [key]);
   if (entries.length === 0 || key === null)
     return <p className="empty">this board syncs nothing</p>;

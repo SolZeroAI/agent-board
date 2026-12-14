@@ -14,11 +14,15 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
+import * as Runtime from "effect/Runtime";
 import * as Schema from "effect/Schema";
 
-import { runClaimed } from "./tasksRun.ts";
+import { networkMessage, runClaimed } from "./tasksRun.ts";
 
 const boardUrl = Config.String("AGENT_BOARD_URL").pipe(Config.withDefault("http://127.0.0.1:8787"));
+
+/** The command's own exit code, read by the process teardown. */
+let commandExit = 0;
 
 class BoardRequestFailed extends Schema.TaggedError<
   BoardRequestFailed,
@@ -31,34 +35,89 @@ class BoardRequestFailed extends Schema.TaggedError<
 class CommandFailed extends Schema.TaggedError<CommandFailed, { readonly brand: unique symbol }>()(
   "CommandFailed",
   { code: Schema.Finite },
-) {}
+) {
+  get [Runtime.errorExitCode]() {
+    return this.code;
+  }
+}
+
+class BoardUnreachable extends Schema.TaggedError<
+  BoardUnreachable,
+  { readonly brand: unique symbol }
+>()("BoardUnreachable", {
+  message: Schema.String,
+}) {}
+
+const refreshSession = (url: string, token: string) =>
+  Effect.tryPromise({
+    try: () =>
+      fetch(`${url}/api/auth/get-session`, {
+        headers: { authorization: `Bearer ${token}` },
+      }),
+    catch: () => new BoardUnreachable({ message: networkMessage }),
+  }).pipe(Effect.ignore);
 
 const postJson = (path: string, body: Readonly<Record<string, string>>, token?: string) =>
   Effect.gen(function* () {
     const url = yield* boardUrl;
     const client = yield* HttpClient.HttpClient;
+    let retried = false;
 
-    const prepared = yield* HttpClientRequest.post(`${url}${path}`).pipe(
-      HttpClientRequest.bodyJson(body),
-    );
+    for (;;) {
+      const prepared = yield* HttpClientRequest.post(`${url}${path}`).pipe(
+        HttpClientRequest.bodyJson(body),
+      );
 
-    const request = Option.match(Option.fromNullishOr(token), {
-      onNone: () => prepared,
-      onSome: (value) => HttpClientRequest.setHeader(prepared, "authorization", `Bearer ${value}`),
-    });
+      const request = Option.match(Option.fromNullishOr(token), {
+        onNone: () => prepared,
+        onSome: (value) =>
+          HttpClientRequest.setHeader(prepared, "authorization", `Bearer ${value}`),
+      });
 
-    const response = yield* client.execute(request);
-    const text = yield* response.text;
-    yield* Effect.sync(() => {
-      process.stdout.write(text);
-      process.stdout.write("\n");
-    });
+      const response = yield* client.execute(request).pipe(
+        Effect.tapError(() =>
+          Effect.sync(() => {
+            process.stderr.write(`error: ${networkMessage}\n`);
+          }),
+        ),
+        Effect.mapError(() => new BoardUnreachable({ message: networkMessage })),
+      );
+      const text = yield* response.text;
 
-    return yield* HttpClientResponse.matchStatus({
-      "2xx": () => Effect.void,
-      orElse: () => Effect.fail(new BoardRequestFailed({ path, status: response.status })),
-    })(response);
+      if (
+        response.status === 401 &&
+        text.includes("login_required") &&
+        !retried &&
+        token !== undefined
+      ) {
+        yield* refreshSession(url, token);
+        retried = true;
+        continue;
+      }
+
+      if (response.status === 401 && text.includes("login_required")) {
+        yield* Effect.sync(() => {
+          process.stderr.write(`error: ${networkLogin(text)}\n`);
+        });
+      }
+
+      yield* Effect.sync(() => {
+        process.stdout.write(text);
+        process.stdout.write("\n");
+      });
+
+      return yield* HttpClientResponse.matchStatus({
+        "2xx": () => Effect.void,
+        orElse: () => Effect.fail(new BoardRequestFailed({ path, status: response.status })),
+      })(response);
+    }
   });
+
+const networkLogin = (text: string) => {
+  const match = /"message"\s*:\s*"([^"]*)"/.exec(text);
+
+  return match?.[1] ?? "The board didn't accept your credentials: they expired or were revoked.";
+};
 
 const open = Command.make(
   "open",
@@ -116,9 +175,13 @@ const tasksRun = Command.make(
       leaseMs: config.leaseMs,
       result: config.result,
     }).pipe(
-      Effect.flatMap((code) =>
-        code === 0 ? Effect.void : Effect.fail(new CommandFailed({ code })),
-      ),
+      Effect.flatMap((code) => {
+        if (code === 0) return Effect.void;
+
+        commandExit = code;
+
+        return Effect.fail(new CommandFailed({ code }));
+      }),
     ),
 );
 
@@ -143,4 +206,14 @@ const main = Command.run(agentBoard, { version: "0.0.0" }).pipe(
   ),
 );
 
-NodeRuntime.runMain(main);
+NodeRuntime.runMain(main, {
+  teardown: (exit, onExit) => {
+    if (commandExit !== 0) {
+      onExit(commandExit);
+
+      return;
+    }
+
+    Runtime.defaultTeardown(exit, onExit);
+  },
+});

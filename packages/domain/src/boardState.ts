@@ -122,6 +122,7 @@ export const ScheduleSchema = Schema.Struct({
   threadId: Schema.String,
   body: Schema.String,
   everyMs: Schema.optional(Schema.Finite),
+  times: Schema.optional(Schema.Finite),
   generation: Schema.Finite,
   ownerId: Schema.String,
   authorName: Schema.String,
