@@ -3,8 +3,8 @@ name: Pack alchemy.new archive
 on:
   workflow_call:
     inputs:
-      validate-only:
-        description: Run the deploy check and do not publish.
+      dry-run:
+        description: Pack and check the archive. Do not call the registry.
         type: boolean
         default: false
       ref:
@@ -22,7 +22,7 @@ on:
 
 jobs:
   archive:
-    name: ${{ inputs.validate-only && 'Pack and validate' || 'Publish to alchemy.new' }}
+    name: ${{ inputs.dry-run && 'Pack and validate' || 'Publish to alchemy.new' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: ${{ inputs.environment }}
@@ -58,15 +58,17 @@ jobs:
       # OIDC audience: https://alchemy.new/registry/publish
       # OIDC issuer: https://token.actions.githubusercontent.com
       # Exchange: POST https://alchemy.new/v1/oidc/github/exchange
-      # validate stays at its default. validate-only skips the registry.
-      - name: ${{ inputs.validate-only && 'Validate the archive' || 'Publish to alchemy.new' }}
+      # dry-run packs, runs runtime-import-check, and does not call the registry.
+      # The publish job leaves dry-run at its default, false.
+      - name: ${{ inputs.dry-run && 'Validate the archive' || 'Publish to alchemy.new' }}
         uses: SolZeroAI/alchemy-new-publish-action@v1
         with:
           registry-url: https://alchemy.new
           version: ${{ steps.version.outputs.version }}
           path: .
           manifest: alchemy.new.jsonc
-          validate-only: ${{ inputs.validate-only }}
+          dry-run: ${{ inputs.dry-run }}
+          runtime-import-check: error
           exclude: |
             **/*.md
             **/*.map

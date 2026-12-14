@@ -19,5 +19,5 @@ jobs:
       contents: read
     uses: ./.github/workflows/alchemy-new-archive.yml
     with:
-      validate-only: true
+      dry-run: true
       ref: ${{ github.event.pull_request.head.sha }}
