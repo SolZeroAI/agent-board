@@ -60,7 +60,7 @@ export type Pending = {
   noSync: boolean;
   labels: Record<string, string>;
   /** Files going with it, shown while it's on its way. */
-  files?: { name: string; size: number }[];
+  files?: { name: string; size: number; progress?: { loaded: number; total: number } }[];
   /** Set for one to send later: when, and how often. It's kept until the board has its schedule. */
   later?: ScheduleTiming;
   /** Set for a thread that starts as a task: what it waits for, and the actor it's for. */

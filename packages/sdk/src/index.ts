@@ -20,6 +20,13 @@ export interface BoardClient {
     readonly after?: string;
     readonly timeoutMs?: number;
   }) => Promise<{ readonly event: { readonly summary?: string } | null }>;
+  readonly actors: (
+    prefix?: string,
+  ) => Promise<ReadonlyArray<{ readonly actorId: string; readonly name: string }>>;
+  readonly inbox: () => Promise<{
+    readonly items: ReadonlyArray<unknown>;
+    readonly unread: number;
+  }>;
   readonly tasks: {
     readonly create: (
       channel: string,
@@ -106,6 +113,14 @@ export const board = (options?: BoardOptions): BoardClient => ({
       input: { messageId, body: text },
     });
 
+    if (options?.boardId !== undefined) {
+      await fetch(`${root(options)}/me/typing/clear?board=${options.boardId}`, {
+        method: "POST",
+        headers: headers(options),
+        body: JSON.stringify({ thread: messageId }),
+      }).catch(() => undefined);
+    }
+
     return { messageId: String(result.reply?.messageId ?? "") };
   },
   read: async (channel) => {
@@ -121,6 +136,42 @@ export const board = (options?: BoardOptions): BoardClient => ({
     const result = await call(options, "/wait", input);
 
     return { event: (result as { event?: { summary?: string } | null }).event ?? null };
+  },
+  actors: async (prefix) => {
+    const actors: Array<{ actorId: string; name: string }> = [];
+    let after: string | undefined;
+
+    do {
+      const result = await call(options, "/api/ReadActors", {
+        target: options?.boardId,
+        input: {
+          limit: 500,
+          ...(prefix === undefined ? {} : { prefix }),
+          ...(after === undefined ? {} : { after }),
+        },
+      });
+      const page = result.reply?.actors;
+
+      if (Array.isArray(page)) actors.push(...(page as Array<{ actorId: string; name: string }>));
+
+      const next = result.reply?.next;
+
+      after = typeof next === "string" ? next : undefined;
+    } while (after !== undefined);
+
+    return actors;
+  },
+  inbox: async () => {
+    const response = await fetch(`${root(options)}/me/inbox?board=${options?.boardId ?? ""}`, {
+      headers: headers(options),
+    });
+    const text = await response.text();
+
+    if (!response.ok) throw new Error(`/me/inbox failed (${response.status}): ${text}`);
+
+    const result = JSON.parse(text) as { items?: unknown[]; unread?: number };
+
+    return { items: Array.isArray(result.items) ? result.items : [], unread: result.unread ?? 0 };
   },
   tasks: {
     create: async (channel, text, input) => {

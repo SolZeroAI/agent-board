@@ -734,11 +734,16 @@ export const decideAssign = (
       return yield* new InvalidPlan({ reason: "for" });
     }
 
+    const createdAt = yield* Clock.currentTimeMillis;
+
     return [
       new TaskAssigned({
         taskId: cmd.taskId,
         ...(cmd.pool ? {} : { assignee: cmd.assignee }),
-        createdAt: yield* Clock.currentTimeMillis,
+        createdAt,
+        actorId: actorId(actor),
+        actorName: actor.name,
+        ...(actor.profile === undefined ? {} : { profile: actor.profile }),
       }),
     ];
   });
@@ -779,6 +784,9 @@ export const decideNeeds = (
         needs: [...cmd.needs],
         state: stateName,
         createdAt,
+        actorId: actorId(actor),
+        actorName: actor.name,
+        ...(actor.profile === undefined ? {} : { profile: actor.profile }),
       }),
       labelEvent(open.threads[cmd.taskId], cmd.taskId, stateName, actor, createdAt),
     ];

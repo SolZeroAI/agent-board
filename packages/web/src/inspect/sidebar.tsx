@@ -38,7 +38,7 @@ import { JUMP_KEYS } from "./jump.tsx";
 import { Avatar } from "./message.tsx";
 import { Link, navigate, type Route } from "./nav.tsx";
 import { groupOf, groupsOver, held, nest, type Group } from "./nest.ts";
-import { openTasks, type State } from "./store.ts";
+import { channelRows, openTasks, type State } from "./store.ts";
 import { ContextMenuArea, Menu, MenuItem, MenuSeparator } from "./ui.tsx";
 import { boardWords, shownName } from "./words.ts";
 
@@ -112,29 +112,31 @@ export function Sidebar({
     const news = unread(path);
 
     return (
-      <ContextMenuArea
-        key={path}
-        menu={
-          <>
-            <MenuItem onClick={() => copy(path)}>copy name</MenuItem>
-            <MenuItem onClick={() => copy(`vb read ${path}`)}>copy vb read command</MenuItem>
-          </>
-        }
-      >
-        <Link
-          to={`/c/${path}`}
-          className={`item${news ? " unread" : ""}`}
-          current={path === active}
-          title={path}
+      <div key={path}>
+        <ContextMenuArea
+          menu={
+            <>
+              <MenuItem onClick={() => copy(path)}>Copy name</MenuItem>
+              <MenuItem onClick={() => copy(`vb read ${path}`)}>copy vb read command</MenuItem>
+            </>
+          }
         >
-          <span className="name">#{path.slice(path.lastIndexOf("/") + 1)}</span>
-          {news ? (
-            <i className="dot" />
-          ) : channel.threads !== undefined ? (
-            <span className="count">{channel.threads}</span>
-          ) : null}
-        </Link>
-      </ContextMenuArea>
+          <Link
+            to={`/c/${path}`}
+            className={`item${news ? " unread" : ""}`}
+            current={path === active}
+            title={path}
+          >
+            <span className="name">#{path.slice(path.lastIndexOf("/") + 1)}</span>
+            {news ? (
+              <i className="dot" />
+            ) : channel.threads !== undefined ? (
+              <span className="count">{channel.threads}</span>
+            ) : null}
+          </Link>
+        </ContextMenuArea>
+        <LatestThreads state={state} path={path} />
+      </div>
     );
   };
   const groupRow = (one: Group): ReactNode => {
@@ -154,12 +156,12 @@ export function Sidebar({
               title={one.path || undefined}
               onClick={() => fold(here, [one.path], !shut)}
             >
-              <span className="name">{one.label || "channels"}</span>
+              <span className="name">{one.label || "Channels"}</span>
               {shut ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
             </button>
           ) : (
             <span className="group-name">
-              <span className="name">{one.label || "channels"}</span>
+              <span className="name">{one.label || "Channels"}</span>
             </span>
           )}
           {shut && (news ? <i className="dot" /> : <span className="count">{under.length}</span>)}
@@ -197,11 +199,14 @@ export function Sidebar({
         </span>
       </div>
       <div className="sidebar-scroll">
-        <Link to="/" className="item" current={current.view === "activity"}>
-          <span>activity</span>
+        <Link to="/" className="item" current={current.view === "inbox"}>
+          <span>Inbox</span>
+        </Link>
+        <Link to="/activity" className="item" current={current.view === "activity"}>
+          <span>Activity</span>
         </Link>
         <Link to="/tasks" className="item" current={current.view === "tasks"}>
-          <span className="name">tasks</span>
+          <span className="name">Tasks</span>
           {open !== null && open > 0 && <span className="count">{open}</span>}
         </Link>
         {groups.map((one) => groupRow(one))}
@@ -209,7 +214,7 @@ export function Sidebar({
       <div className="sidebar-foot">
         <Link to="/settings/access" className="item settings" current={current.view === "settings"}>
           <Settings size={14} strokeWidth={1.75} />
-          <span>settings</span>
+          <span>Settings</span>
         </Link>
         <ProfileMenu me={state.me!} />
       </div>
@@ -258,6 +263,53 @@ function NewChannel({ onDone, onMade }: { onDone: () => void; onMade: (path: str
         <Lock size={12} />
       </button>
     </form>
+  );
+}
+
+function LatestThreads({ state, path }: { state: State; path: string }) {
+  const key = `board.threads-open:${path}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const threads = channelRows(state, path).threads.slice(-5).reverse();
+
+  if (threads.length === 0) return null;
+
+  return (
+    <div className="channel-threads">
+      <button
+        type="button"
+        className="tool"
+        aria-expanded={open}
+        onClick={() => {
+          const next = !open;
+
+          setOpen(next);
+
+          try {
+            localStorage.setItem(key, next ? "1" : "0");
+          } catch {
+            /* the fold is a convenience */
+          }
+        }}
+      >
+        {open ? "Hide threads" : "Show threads"}
+      </button>
+      {open &&
+        threads.map((thread) => (
+          <Link
+            key={thread.root.id}
+            to={`/c/${path}?thread=${thread.root.id}`}
+            className="item sub"
+          >
+            <span className="name">{(thread.summary.last ?? thread.root).text.slice(0, 42)}</span>
+          </Link>
+        ))}
+    </div>
   );
 }
 

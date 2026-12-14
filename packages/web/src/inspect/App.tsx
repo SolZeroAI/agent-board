@@ -64,6 +64,7 @@ import {
 import { Ask, Header, nativeMenu, ResizeHandle, type KnownLabels } from "./ui.tsx";
 import { boardWords, cadence, firstLine, until } from "./words.ts";
 import { AgentSetup } from "./AgentSetup.tsx";
+import { InboxView, TypingLine } from "./inbox.tsx";
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
@@ -311,6 +312,7 @@ export function App() {
         </nav>
       )}
       <main className="main">
+        {current.view === "inbox" && <InboxView lead={expand} />}
         {current.view === "activity" && (
           <Activity state={state} options={options} known={known} lead={expand} filters={filters} />
         )}
@@ -730,15 +732,23 @@ function ThreadPane(props: {
             <div className="divider">
               {t.replies.length === 1 ? "1 reply" : `${t.replies.length} replies`}
             </div>
-            <Messages messages={t.replies} now={props.now} options={options} after={t.root} />
+            <Messages
+              messages={t.replies}
+              now={props.now}
+              options={options}
+              after={t.root}
+              unreadFrom={board.unreadFrom(id)}
+            />
             <Pendings posts={t.pending} me={state.me!} after={t.replies.at(-1)} />
           </>
         )}
       </Feed>
+      {t && <TypingLine thread={id} />}
       {t && (
         <Composer
           scope={`thread:${id}`}
           role="thread"
+          thread={id}
           placeholder="reply to thread…"
           known={props.known}
           onSend={({ text, noSync, labels, files, later }) =>

@@ -116,6 +116,35 @@ import {
   replyTasks,
   replyThread,
 } from "./replyParity.ts";
+import {
+  AddInboxItem,
+  decideAddInbox,
+  decideFollow,
+  decideMarkInbox,
+  decideReadActors,
+  decideReadFollows,
+  decideReadInbox,
+  decideReadInboxEvents,
+  decideReadThread,
+  decideRemoveInbox,
+  decideSnoozeInbox,
+  FollowInbox,
+  InboxSynced,
+  MarkInbox,
+  ReadFollows,
+  ReadInbox,
+  ReadInboxEvents,
+  RemoveInboxItem,
+  SnoozeInbox,
+  UnfollowInbox,
+} from "./inbox.commands.ts";
+import {
+  followTarget,
+  replyFollows,
+  replyInbox,
+  replyInboxEvents,
+  replyInboxItem,
+} from "./inboxReply.ts";
 import { AgentRevoked, RegisterAgent, RevokeAgent } from "./RegisterAgent.command.ts";
 import { MessageSent, SendMessage } from "./SendMessage.command.ts";
 import { PublicWorkItem } from "./WorkItem.ts";
@@ -258,6 +287,15 @@ export class Board extends Domain.Aggregate("Board", {
     Parity.ReadActors,
     Parity.ReadSchemas,
     Parity.ReadGrants,
+    ReadInbox,
+    ReadInboxEvents,
+    FollowInbox,
+    UnfollowInbox,
+    AddInboxItem,
+    RemoveInboxItem,
+    MarkInbox,
+    SnoozeInbox,
+    ReadFollows,
     RevokeAgent,
   ],
   decide: {
@@ -528,14 +566,24 @@ export class Board extends Domain.Aggregate("Board", {
     ReadFeed: (state, cmd, ctx) =>
       decideRead(state, ctx.id, "feed", cmd, cmd.includeBookkeeping ?? false),
     ReadChannel: (state, cmd, ctx) => decideRead(state, ctx.id, "channel", cmd),
-    ReadThread: (state, cmd, ctx) => decideRead(state, ctx.id, "thread", cmd),
+    ReadThread: (state, cmd, ctx) => decideReadThread(state, cmd, ctx.id),
     ReadTasks: (state, cmd, ctx) => decideRead(state, ctx.id, "tasks", cmd),
     ReadChannels: (state, _cmd, ctx) => decideRead(state, ctx.id, "channels"),
     ReadAttachment: (state, cmd, ctx) =>
       decideRead(state, ctx.id, "attachment", { messageId: cmd.attachmentId }),
     ExplainAccess: (state, cmd, ctx) =>
       decideRead(state, ctx.id, "explain", { channel: cmd.channel }),
-    ReadActors: (state, _cmd, ctx) => decideRead(state, ctx.id, "actors"),
+    ReadActors: (state, cmd, ctx) => decideReadActors(state, cmd, ctx.id),
+    ReadInbox: (state, cmd, ctx) => decideReadInbox(state, cmd, ctx.id),
+    ReadInboxEvents: (state, cmd, ctx) => decideReadInboxEvents(state, cmd.after, ctx.id),
+    FollowInbox: (state, cmd, ctx) => decideFollow(state, cmd, ctx.id, true),
+    UnfollowInbox: (state, cmd, ctx) => decideFollow(state, cmd, ctx.id, false),
+    AddInboxItem: (state, cmd, ctx) => decideAddInbox(state, cmd.messageId, ctx.id),
+    RemoveInboxItem: (state, cmd, ctx) => decideRemoveInbox(state, cmd.messageId, ctx.id),
+    MarkInbox: (state, cmd, ctx) =>
+      decideMarkInbox(state, cmd.messageId, cmd.unread === true, ctx.id),
+    SnoozeInbox: (state, cmd, ctx) => decideSnoozeInbox(state, cmd.messageId, cmd.until, ctx.id),
+    ReadFollows: (state, cmd, ctx) => decideReadFollows(state, cmd, ctx.id),
     ReadSchemas: (state, _cmd, ctx) => decideRead(state, ctx.id, "schemas"),
     ReadGrants: (state, _cmd, ctx) => decideRead(state, ctx.id, "grants"),
   },
@@ -558,6 +606,7 @@ export class Board extends Domain.Aggregate("Board", {
       schedules: {},
       plans: {},
       feed: [],
+      inboxes: {},
       nextSeq: 1,
     }),
     HumanJoined: (state, event) =>
@@ -732,6 +781,10 @@ export class Board extends Domain.Aggregate("Board", {
     FollowUpDelivered: foldFollowDelivered,
     PlanNoted: foldPlan,
     ReadMarked: (state) => state,
+    InboxSynced: (state, event) =>
+      state._tag === "Open"
+        ? { ...state, inboxes: { ...state.inboxes, [event.reader]: event.inbox } }
+        : state,
   },
   reply: {
     OpenBoard: (state) => ({
@@ -863,7 +916,18 @@ export class Board extends Domain.Aggregate("Board", {
     ReadChannels: replyChannels,
     ReadAttachment: replyAttachment,
     ExplainAccess: explain,
-    ReadActors: (state) => replyActors(state),
+    ReadActors: (state, events) => replyActors(state, events),
+    ReadInbox: replyInbox,
+    ReadInboxEvents: replyInboxEvents,
+    FollowInbox: (_state, events) => followTarget(events),
+    UnfollowInbox: (_state, events) => followTarget(events),
+    AddInboxItem: replyInboxItem,
+    RemoveInboxItem: (_state, events) => ({
+      messageId: events.find((event) => event._tag === "ReadMarked")?.messageId ?? "",
+    }),
+    MarkInbox: replyInboxItem,
+    SnoozeInbox: replyInboxItem,
+    ReadFollows: replyFollows,
     ReadSchemas: (state) => replySchemas(state),
     ReadGrants: (state) => replyGrants(state),
   },

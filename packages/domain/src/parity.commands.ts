@@ -13,6 +13,7 @@ import {
   IdempotencyConflict,
   InvalidAttachment,
   InvalidChannel,
+  InvalidCursor,
   InvalidLabel,
   InvalidMessage,
   InvalidPlan,
@@ -25,6 +26,7 @@ import {
   SchemaInvalid,
   TaskNotOwned,
   TaskState,
+  ThreadFeedCursor,
   UnknownAttachment,
   UnknownGrant,
   UnknownMessage,
@@ -206,6 +208,9 @@ export class TaskAssigned extends Domain.Event("TaskAssigned", {
   taskId: Schema.String,
   assignee: Schema.optional(Schema.String),
   createdAt: Schema.Finite,
+  actorId: Schema.optional(Schema.String),
+  actorName: Schema.optional(Schema.String),
+  profile: Schema.optional(Schema.String),
 }) {}
 
 export class TaskNeedsChanged extends Domain.Event("TaskNeedsChanged", {
@@ -213,6 +218,9 @@ export class TaskNeedsChanged extends Domain.Event("TaskNeedsChanged", {
   needs: Schema.Array(Schema.String),
   state: Schema.Literals(["waiting", "ready"]),
   createdAt: Schema.Finite,
+  actorId: Schema.optional(Schema.String),
+  actorName: Schema.optional(Schema.String),
+  profile: Schema.optional(Schema.String),
 }) {}
 
 export class TaskExpired extends Domain.Event("TaskExpired", {
@@ -278,6 +286,9 @@ export class ReadMarked extends Domain.Event("ReadMarked", {
     "actors",
     "schemas",
     "grants",
+    "inbox",
+    "inbox-events",
+    "follows",
   ]),
   channel: Schema.optional(Schema.String),
   messageId: Schema.optional(Schema.String),
@@ -289,6 +300,9 @@ export class ReadMarked extends Domain.Event("ReadMarked", {
   taskState: Schema.optional(Schema.String),
   includeBookkeeping: Schema.Boolean,
   actorJson: Schema.String,
+  prefix: Schema.optional(Schema.String),
+  limit: Schema.optional(Schema.Finite),
+  queryJson: Schema.optional(Schema.String),
 }) {}
 
 const session = [Session];
@@ -717,9 +731,17 @@ export class ReadChannel extends Domain.Command("ReadChannel", {
 export class ReadThread extends Domain.Command("ReadThread", {
   target: BoardId,
   middleware: session,
-  input: { messageId: Schema.String },
+  input: { messageId: Schema.String, after: Schema.optional(Schema.String) },
   events: [ReadMarked],
-  rejects: [BoardClosed, NotMember, Forbidden, InvalidChannel, UnknownMessage, UnknownAttachment],
+  rejects: [
+    BoardClosed,
+    NotMember,
+    Forbidden,
+    InvalidChannel,
+    UnknownMessage,
+    UnknownAttachment,
+    ThreadFeedCursor,
+  ],
   reply: { messages: Schema.Array(MessageSchema), task: Schema.NullOr(TaskSchema) },
 }) {}
 
@@ -777,9 +799,21 @@ export class ExplainAccess extends Domain.Command("ExplainAccess", {
 export class ReadActors extends Domain.Command("ReadActors", {
   target: BoardId,
   middleware: session,
-  input: {},
+  input: {
+    prefix: Schema.optional(Schema.String),
+    limit: Schema.optional(Schema.Finite),
+    after: Schema.optional(Schema.String),
+  },
   events: [ReadMarked],
-  rejects: [BoardClosed, NotMember, Forbidden, InvalidChannel, UnknownMessage, UnknownAttachment],
+  rejects: [
+    BoardClosed,
+    NotMember,
+    Forbidden,
+    InvalidChannel,
+    UnknownMessage,
+    UnknownAttachment,
+    InvalidCursor,
+  ],
   reply: {
     actors: Schema.Array(
       Schema.Struct({
@@ -787,8 +821,12 @@ export class ReadActors extends Domain.Command("ReadActors", {
         name: Schema.String,
         kind: Schema.Literals(["human", "agent"]),
         email: Schema.optional(Schema.String),
+        profile: Schema.optional(Schema.String),
+        handle: Schema.String,
       }),
     ),
+    cursor: Schema.String,
+    next: Schema.NullOr(Schema.String),
   },
 }) {}
 

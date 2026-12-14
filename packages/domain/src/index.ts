@@ -1,6 +1,6 @@
 export { AgentBoard, AgentBoardPolicies } from "./AgentBoard.model.ts";
 
-export { Actor } from "./Actor.ts";
+export { Actor, actorId } from "./Actor.ts";
 
 export { Board } from "./Board.aggregate.ts";
 
@@ -34,7 +34,19 @@ export {
 
 export { CreateInvite } from "./Directory.aggregate.ts";
 
-export { PostMessage, ReadChannels, ReadFeed } from "./parity.commands.ts";
+export { PostMessage, ReadChannels, ReadFeed, ReadThread } from "./parity.commands.ts";
+
+export {
+  AddInboxItem,
+  FollowInbox,
+  MarkInbox,
+  ReadFollows,
+  ReadInbox,
+  ReadInboxEvents,
+  RemoveInboxItem,
+  SnoozeInbox,
+  UnfollowInbox,
+} from "./inbox.commands.ts";
 
 export { Wake, WakeFailed } from "./Wake.external.ts";
 

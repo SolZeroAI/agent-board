@@ -23,6 +23,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ATTACHMENT_BYTES_MAX, ATTACHMENTS_PER_MESSAGE_MAX } from "./contract.ts";
 import type { ScheduleTiming } from "./types.ts";
 import { toast } from "./chrome.ts";
+import * as board from "./board.ts";
 import { profilesOf, type State } from "./store.ts";
 import { actorFor, taskIds } from "./task.tsx";
 import { fieldMenu, LabelEditor, Panel, Suggest, type KnownLabels } from "./ui.tsx";
@@ -82,6 +83,8 @@ export function Composer(props: {
   scope: string;
   /** `data-composer`, for typing anywhere to land here. */
   role: string;
+  /** The thread a reply is in, so writing it says you are typing. */
+  thread?: string;
   placeholder: string;
   known: KnownLabels;
   channels?: string[];
@@ -107,6 +110,8 @@ export function Composer(props: {
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [labelsOpen, setLabelsOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
+  const [actors, setActors] = useState<board.NamedActor[]>([]);
+  const [mentionAt, setMentionAt] = useState(0);
   const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -186,8 +191,65 @@ export function Composer(props: {
     ]);
   };
 
+  const mentionQuery = () => {
+    const el = area.current;
+
+    if (!el) return undefined;
+
+    const caret = el.selectionStart;
+    const upto = text.slice(0, caret);
+    const at = upto.lastIndexOf("@");
+
+    if (at === -1 || upto.slice(at).includes(" ") || upto.slice(at).includes("\n"))
+      return undefined;
+
+    return { at, query: upto.slice(at + 1).toLowerCase() };
+  };
+  const mention = mentionQuery();
+  const mentionChoices = mention
+    ? actors.filter((actor) => actor.handle.toLowerCase().startsWith(mention.query)).slice(0, 8)
+    : [];
+
+  useEffect(() => {
+    if (!mention) return;
+
+    void board.everyActor().then(setActors);
+  }, [mention?.query]);
+
+  useEffect(() => {
+    if (!props.thread || text.trim() === "") return;
+
+    const timer = setTimeout(() => void board.typing(props.thread!), 300);
+
+    return () => clearTimeout(timer);
+  }, [text, props.thread]);
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     const el = event.currentTarget;
+
+    if (mentionChoices.length > 0 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      setMentionAt((at) =>
+        event.key === "ArrowDown"
+          ? Math.min(mentionChoices.length - 1, at + 1)
+          : Math.max(0, at - 1),
+      );
+
+      return;
+    }
+
+    if (mention && mentionChoices.length > 0 && (event.key === "Enter" || event.key === "Tab")) {
+      event.preventDefault();
+      const chosen = mentionChoices[mentionAt] ?? mentionChoices[0];
+
+      if (!chosen) return;
+
+      const next = `${text.slice(0, mention.at)}@${chosen.handle} ${text.slice(el.selectionStart)}`;
+
+      change(next);
+
+      return;
+    }
     const mod = event.metaKey || event.ctrlKey;
     if (event.key === "Escape") return el.blur();
     if (mod && !event.shiftKey && ["b", "i", "e"].includes(event.key.toLowerCase())) {
@@ -321,6 +383,30 @@ export function Composer(props: {
             attach(pasted);
           }}
         />
+        {mentionChoices.length > 0 && (
+          <div className="mention-picker" role="listbox">
+            {mentionChoices.map((actor, index) => (
+              <button
+                key={actor.actorId}
+                type="button"
+                role="option"
+                aria-selected={index === mentionAt}
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  const el = area.current;
+
+                  if (!mention || !el) return;
+
+                  change(
+                    `${text.slice(0, mention.at)}@${actor.handle} ${text.slice(el.selectionStart)}`,
+                  );
+                }}
+              >
+                {actor.handle}
+              </button>
+            ))}
+          </div>
+        )}
         {files.length > 0 && (
           <div className="chips composer-files">
             {files.map((file, i) => (

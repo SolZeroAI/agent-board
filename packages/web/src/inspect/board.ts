@@ -72,12 +72,15 @@ export function viewerOf(me: Me): store.Viewer {
   };
 }
 
-const call = async (name: string, target: string, input: unknown) => {
+const uploads = new Map<string, AbortController>();
+
+const call = async (name: string, target: string, input: unknown, signal?: AbortSignal) => {
   const response = await fetch(`/api/${name}`, {
     method: "POST",
     credentials: "include",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ target, input }),
+    signal,
   });
   const text = await response.text();
 
@@ -118,7 +121,12 @@ const toMessage = (message: ApiMessage): MessageView => {
     re: message.threadId === message.messageId ? null : message.threadId,
     version: message.seq,
     by: { actor: message.authorId },
-    author: { name: message.authorName },
+    author: {
+      name:
+        message.profile === undefined
+          ? message.authorName
+          : `${message.profile} via ${message.authorName}`,
+    },
     createdAt: new Date(message.createdAt).toISOString(),
     from: null,
     ...(message.profile === undefined ? {} : { schedule: undefined }),
@@ -383,9 +391,16 @@ export async function send(
         error: null,
         ...(post.later === undefined ? {} : { later: post.later }),
         ...(post.task === undefined ? {} : { task: post.task }),
+        ...(post.files === undefined
+          ? {}
+          : { files: post.files.map((file) => ({ name: file.name, size: file.size })) }),
       },
     ],
   }));
+
+  const controller = new AbortController();
+
+  uploads.set(key, controller);
 
   try {
     const id = await ensureBoard();
@@ -412,6 +427,26 @@ export async function send(
       return;
     }
 
+    const attachments = await readAttachments(
+      post.files ?? [],
+      controller.signal,
+      (loaded, total) => {
+        set((current) => ({
+          ...current,
+          pending: current.pending.map((item) =>
+            item.key !== key
+              ? item
+              : {
+                  ...item,
+                  files: (item.files ?? []).map((file) => ({
+                    ...file,
+                    progress: { loaded, total },
+                  })),
+                },
+          ),
+        }));
+      },
+    );
     const name = post.re === null ? "PostMessage" : "ReplyMessage";
     const input =
       post.re === null
@@ -419,9 +454,23 @@ export async function send(
             channel: post.channel,
             body: post.text,
             ...(Object.keys(post.labels).length > 0 ? { labels: post.labels } : {}),
+            ...(attachments.length === 0 ? {} : { attachments }),
           }
-        : { messageId: post.re, body: post.text };
-    const receipt = await call(name, id, input);
+        : {
+            messageId: post.re,
+            body: post.text,
+            ...(attachments.length === 0 ? {} : { attachments }),
+          };
+    const receipt = await call(name, id, input, controller.signal);
+
+    if (post.re !== null) {
+      void fetch("/me/typing/clear", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ board: id, thread: post.re }),
+      });
+    }
     const messageId = String(receipt.reply.messageId ?? "");
 
     written.add(messageId);
@@ -448,8 +497,11 @@ export const retry = (pending: store.Pending) =>
     pending.key,
   );
 
-export const discard = (key: string) =>
+export const discard = (key: string) => {
+  uploads.get(key)?.abort();
+  uploads.delete(key);
   set((current) => ({ ...current, pending: current.pending.filter((post) => post.key !== key) }));
+};
 
 const change = async (id: string, op: store.Op, run: () => Promise<void>) => {
   const token = randomId();
@@ -626,3 +678,141 @@ export async function registerAgent(input: {
     }),
   };
 }
+
+const readAttachments = (
+  files: readonly File[],
+  signal: AbortSignal,
+  onProgress: (loaded: number, total: number) => void,
+) => {
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  let loaded = 0;
+
+  return Promise.all(
+    files.map(
+      (file) =>
+        new Promise<{ attachmentId: string; name: string; mediaType: string; dataBase64: string }>(
+          (resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onprogress = (event) => onProgress(loaded + event.loaded, total || 1);
+            reader.onerror = () => reject(reader.error ?? new Error("upload failed"));
+            reader.onload = () => {
+              loaded += file.size;
+              onProgress(loaded, total || 1);
+              const result = String(reader.result ?? "");
+              const comma = result.indexOf(",");
+
+              resolve({
+                attachmentId: randomId(),
+                name: file.name,
+                mediaType: file.type || "application/octet-stream",
+                dataBase64: comma === -1 ? result : result.slice(comma + 1),
+              });
+            };
+            signal.addEventListener("abort", () => {
+              reader.abort();
+              reject(new Error("upload aborted"));
+            });
+            reader.readAsDataURL(file);
+          },
+        ),
+    ),
+  );
+};
+
+export interface InboxItem {
+  thread: string;
+  message: string | null;
+  unread: number;
+  unreadFrom: string | null;
+  unreadTask: "assigned" | "ready" | null;
+  reasons: string[];
+  first: { channel: string; body: string; authorName: string };
+  last: { body: string; authorName: string };
+}
+
+let unreadLine: { thread: string; messageId: string } | undefined;
+
+export const unreadFrom = (thread: string) =>
+  unreadLine?.thread === thread ? unreadLine.messageId : undefined;
+
+const me = async (path: string, init?: RequestInit) => {
+  const board = await ensureBoard();
+  const url = path.includes("?") ? `${path}&board=${board}` : `${path}?board=${board}`;
+  const response = await fetch(url, { credentials: "include", ...init });
+  const text = await response.text();
+
+  if (!response.ok) throw new BoardError(text, response.status);
+
+  return JSON.parse(text) as Record<string, unknown>;
+};
+
+export const inboxPage = async (filter: "all" | "unread" | "read" | "snoozed") => {
+  const query = filter === "all" ? "" : `&${filter}=true`;
+  const page = await me(`/me/inbox?limit=50${query}`);
+
+  return page as { items: InboxItem[]; unread: number; cursor: string; older: string | null };
+};
+
+export const markInbox = (messageId: string, unread = false) =>
+  me("/me/inbox/read", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ messageId, ...(unread ? { unread: true } : {}) }),
+  });
+
+export const followInbox = (input: { channel?: string; messageId?: string }, unfollow = false) =>
+  me(unfollow ? "/me/inbox/unfollow" : "/me/inbox/follow", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+export const openInboxItem = async (item: InboxItem) => {
+  if (item.unreadFrom) unreadLine = { thread: item.thread, messageId: item.unreadFrom };
+
+  await markInbox(item.thread);
+};
+
+export const typing = (thread: string) =>
+  me("/me/typing", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ thread }),
+  });
+
+export const whoIsTyping = async (thread: string) => {
+  const page = await me(`/me/typing?thread=${encodeURIComponent(thread)}`);
+  const typing = page.typing;
+
+  return Array.isArray(typing) ? (typing as Array<{ name: string; actorId: string }>) : [];
+};
+
+export interface NamedActor {
+  actorId: string;
+  name: string;
+  handle: string;
+}
+
+/** Every actor, one page after another, so a mention past the first page still resolves. */
+export const everyActor = async (prefix?: string): Promise<NamedActor[]> => {
+  const actors: NamedActor[] = [];
+  let after: string | undefined;
+
+  do {
+    const page = await call("ReadActors", await ensureBoard(), {
+      limit: 500,
+      ...(prefix === undefined ? {} : { prefix }),
+      ...(after === undefined ? {} : { after }),
+    });
+    const batch = page.reply.actors;
+
+    if (Array.isArray(batch)) actors.push(...(batch as NamedActor[]));
+
+    const next = page.reply.next;
+
+    after = typeof next === "string" ? next : undefined;
+  } while (after !== undefined);
+
+  return actors;
+};

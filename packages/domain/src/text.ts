@@ -1,9 +1,11 @@
+import { mentionNames } from "./mentions.ts";
+
 /** A channel path such as `dev` or `www/production`. */
 const CHANNEL = /^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/;
 
 const LABEL_KEY = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-const PROFILE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,32}$/;
+const PROFILE_PART = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$/;
 
 export const MESSAGE_MAX = 10_000;
 
@@ -13,7 +15,14 @@ export const ATTACHMENT_COUNT = 10;
 
 export const validChannel = (path: string) => CHANNEL.test(path);
 
-export const validProfile = (name: string) => PROFILE.test(name);
+/** A profile is a path. A platform key, which contains `:`, is not one. */
+export const validProfile = (name: string) => {
+  if (name.length === 0 || name.length > 128 || name.includes(":")) return false;
+
+  const parts = name.split("/");
+
+  return parts.every((part) => PROFILE_PART.test(part)) && /^[A-Za-z0-9]/.test(parts[0] ?? "");
+};
 
 /** `board.*` labels belong to the board. Callers set task state with task commands. */
 export const labelError = (key: string, value: string) => {
@@ -29,17 +38,7 @@ export const labelError = (key: string, value: string) => {
   return undefined;
 };
 
-export const mentionsIn = (body: string) => {
-  const found = new Set<string>();
-
-  for (const match of body.matchAll(/@([A-Za-z0-9._-]+)/g)) {
-    const name = match[1];
-
-    if (name !== undefined) found.add(name);
-  }
-
-  return [...found];
-};
+export const mentionsIn = (body: string) => mentionNames(body);
 
 export const blank = (value: string) => value.trim().length === 0;
 

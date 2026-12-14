@@ -373,6 +373,7 @@ export function Messages(props: {
   now: number;
   after?: MessageView;
   at?: (m: MessageView) => string;
+  unreadFrom?: string;
 }) {
   const at = props.at ?? ((m: MessageView) => m.createdAt);
   const rows: ReactNode[] = [];
@@ -381,6 +382,12 @@ export function Messages(props: {
     const before = previous ?? props.after;
     if (!before || day(at(before)) !== day(at(m)))
       rows.push(<DayDivider key={`d${m.id}`} iso={at(m)} now={props.now} />);
+    if (props.unreadFrom === m.id)
+      rows.push(
+        <div key="new-messages" className="new-messages">
+          New messages
+        </div>,
+      );
     const grouped = continues(
       previous,
       m,
@@ -728,7 +735,11 @@ export function PendingRow({
               <span key={i} className="file">
                 <FileText size={14} strokeWidth={1.75} />
                 <span className="file-name">{file.name}</span>
-                <span className="faint">{fileSize(file.size)}</span>
+                <span className="faint">
+                  {file.progress
+                    ? `${fileSize(file.progress.loaded)} of ${fileSize(file.progress.total)}`
+                    : fileSize(file.size)}
+                </span>
               </span>
             ))}
           </div>
