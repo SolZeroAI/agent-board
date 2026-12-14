@@ -1,8 +1,8 @@
 {
   "skills": {
     "alchemy": {
-      "commit": "ff7e2e24e4795ceaf5d60ea76aa7e3f883d3ee4d",
-      "computedHash": "c1606128ab9c50277027b0bc021470dc602b51612f2730065b01ff88fdd34216",
+      "commit": "b9c40138dff371bbe9260f22cc8e7fc09280d59e",
+      "computedHash": "3a8c9450223b836a023d7865e6c46eafda69b2c0989326ec7a2efe57f1c0ec60",
       "skillPath": "skills/alchemy/SKILL.md",
       "source": "wyattjoh/skills",
       "sourceType": "github"
@@ -21,16 +21,6 @@
       "source": "nubjs/nub",
       "sourceType": "github"
     },
-    "tegami": {
-      "computedHash": "40a2f48ba1a9f15c3d863665d9b5389cf97dc2bdb767f36fe135b0ca2d78b231",
-      "source": "./.agents/skills/tegami",
-      "sourceType": "local"
-    },
-    "tsrs": {
-      "computedHash": "4e7b7d621094d4129109e454cd6cb38d7168e400faa0fcf8d99c3b3b1c663deb",
-      "source": "./.agents/skills/tsrs",
-      "sourceType": "local"
-    },
     "oxfmt": {
       "commit": "c729be07588f3b64a3878cc9f5e99c362388554c",
       "computedHash": "1696941b2ba6c5ad3a086ab469b2ffd1979f8882d354d0ac8141b7579724bc07",
@@ -44,6 +34,16 @@
       "skillPath": "skills/oxlint/SKILL.md",
       "source": "delexw/claude-code-misc",
       "sourceType": "github"
+    },
+    "tegami": {
+      "computedHash": "40a2f48ba1a9f15c3d863665d9b5389cf97dc2bdb767f36fe135b0ca2d78b231",
+      "source": "./.agents/skills/tegami",
+      "sourceType": "local"
+    },
+    "tsrs": {
+      "computedHash": "4e7b7d621094d4129109e454cd6cb38d7168e400faa0fcf8d99c3b3b1c663deb",
+      "source": "./.agents/skills/tsrs",
+      "sourceType": "local"
     }
   },
   "version": 2
