@@ -353,6 +353,25 @@ export function unlistedReply(state: State, event: BoardEventView): string | nul
   return listing?.loaded && !rowOf(listing, message.re) ? message.channel : null;
 }
 
+function renamed(state: State, from: string, to: string): State {
+  const channels = { ...state.channels };
+  const channel = channels[from];
+  delete channels[from];
+  if (channel) channels[to] = { ...channel, path: to };
+  const listings = { ...state.listings };
+  if (Object.hasOwn(listings, from)) {
+    listings[to] = listings[from]!;
+    delete listings[from];
+  }
+  const messages = Object.fromEntries(
+    Object.entries(state.messages).map(([id, message]) => [
+      id,
+      message.channel === from ? { ...message, channel: to } : message,
+    ]),
+  );
+  return { ...state, channels, listings, messages };
+}
+
 /** Folds one live event in: the message it concerns, channel counts, listed threads, and actor details. */
 export function applyEvent(state: State, event: BoardEventView): State {
   let next = event.message ? merge(state, [event.message]) : state;
@@ -391,6 +410,9 @@ export function applyEvent(state: State, event: BoardEventView): State {
       };
   }
   // One made before anything posted to it lists at once, empty; a post that beat it here already did.
+  if (event.type === "channel.renamed" && event.payload.from && event.payload.to) {
+    next = renamed(next, event.payload.from, event.payload.to);
+  }
   if (event.type === "channel.created" && !next.channels[event.payload.channel]) {
     const { channel } = event.payload;
     next = {
@@ -962,27 +984,32 @@ export const schemaOf = (
 ): SchemaView | undefined =>
   state.schemas?.find((schema) => schema.name === name && schema.version === version);
 
+/** A block's field names and descriptions, in schema order then extras, without reading values. */
+export function blockFieldMeta(
+  block: BlockView,
+  schema: SchemaView | undefined,
+): { name: string; description?: string }[] {
+  const defined = schema?.schema.properties;
+  const properties = (isRecord(defined) ? defined : {}) as Record<string, unknown>;
+  const data = (block.data ?? {}) as Record<string, unknown>;
+  const names = [
+    ...Object.keys(properties).filter((name) => Object.hasOwn(data, name)),
+    ...Object.keys(data).filter((name) => !Object.hasOwn(properties, name)),
+  ];
+  return names.map((name) => {
+    const property = properties[name];
+    const description = isRecord(property) ? property.description : undefined;
+    return { name, ...(typeof description === "string" ? { description } : {}) };
+  });
+}
+
 /** A block's fields, in the order its schema lists them, then any it doesn't: each with what the schema says of it. */
 export function blockFields(
   block: BlockView,
   schema: SchemaView | undefined,
 ): { name: string; value: unknown; description?: string }[] {
-  const defined = schema?.schema.properties;
-  // A property's definition may be `true` or `false`, which says nothing of it.
-  const properties = (isRecord(defined) ? defined : {}) as Record<string, unknown>;
-  const names = [
-    ...Object.keys(properties).filter((name) => name in block.data),
-    ...Object.keys(block.data).filter((name) => !(name in properties)),
-  ];
-  return names.map((name) => {
-    const property = properties[name];
-    const description = isRecord(property) ? property.description : undefined;
-    return {
-      name,
-      value: block.data[name],
-      ...(typeof description === "string" ? { description } : {}),
-    };
-  });
+  const data = (block.data ?? {}) as Record<string, unknown>;
+  return blockFieldMeta(block, schema).map((field) => ({ ...field, value: data[field.name] }));
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

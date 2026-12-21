@@ -21,8 +21,9 @@ export interface BoardClient {
     readonly timeoutMs?: number;
   }) => Promise<{ readonly event: { readonly summary?: string } | null }>;
   readonly actors: (
-    prefix?: string,
+    query?: string | { readonly prefix?: string; readonly bare?: ReadonlyArray<string> },
   ) => Promise<ReadonlyArray<{ readonly actorId: string; readonly name: string }>>;
+  readonly renameChannel: (from: string, to: string) => Promise<{ readonly path: string }>;
   readonly inbox: () => Promise<{
     readonly items: ReadonlyArray<unknown>;
     readonly unread: number;
@@ -137,9 +138,26 @@ export const board = (options?: BoardOptions): BoardClient => ({
 
     return { event: (result as { event?: { summary?: string } | null }).event ?? null };
   },
-  actors: async (prefix) => {
+  renameChannel: async (from, to) => {
+    const response = await fetch(
+      `${root(options)}/channels/rename?board=${encodeURIComponent(options?.boardId ?? "")}`,
+      {
+        method: "POST",
+        headers: headers(options),
+        body: JSON.stringify({ from, to, boardId: options?.boardId }),
+      },
+    );
+    const text = await response.text();
+
+    if (!response.ok) throw new Error(`/channels/rename failed (${response.status}): ${text}`);
+
+    return JSON.parse(text) as { path: string };
+  },
+  actors: async (query) => {
     const actors: Array<{ actorId: string; name: string }> = [];
     let after: string | undefined;
+    const prefix = typeof query === "string" ? query : query?.prefix;
+    const bare = typeof query === "object" ? query.bare : undefined;
 
     do {
       const result = await call(options, "/api/ReadActors", {
@@ -147,6 +165,7 @@ export const board = (options?: BoardOptions): BoardClient => ({
         input: {
           limit: 500,
           ...(prefix === undefined ? {} : { prefix }),
+          ...(bare === undefined ? {} : { bare }),
           ...(after === undefined ? {} : { after }),
         },
       });

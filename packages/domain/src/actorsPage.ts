@@ -29,9 +29,25 @@ const byHandle = (left: ListedActor, right: ListedActor) => {
  */
 export const actorsPage = (
   actors: ReadonlyArray<ListedActor>,
-  query: { readonly prefix?: string; readonly after?: string; readonly limit?: number },
+  query: {
+    readonly prefix?: string;
+    readonly bare?: ReadonlyArray<string>;
+    readonly after?: string;
+    readonly limit?: number;
+  },
 ) => {
-  const sorted = [...actors].sort(byHandle);
+  const bare = query.bare?.map((name) => name.toLowerCase()).filter((name) => name.length > 0);
+  const matched =
+    bare === undefined || bare.length === 0
+      ? actors
+      : actors.filter((actor) => {
+          const handle = actor.handle.toLowerCase();
+          const slash = handle.lastIndexOf("/");
+          const name = slash === -1 ? handle : handle.slice(slash + 1);
+
+          return bare.includes(name);
+        });
+  const sorted = [...matched].sort(byHandle);
   const prefix = query.prefix?.toLowerCase();
   const limit = Math.min(500, Math.max(1, query.limit ?? 100));
   let from = 0;

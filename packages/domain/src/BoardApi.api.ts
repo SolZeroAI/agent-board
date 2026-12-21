@@ -17,6 +17,7 @@ export class BoardApi extends Domain.Api("BoardApi", {
     "ReleaseWork",
     "SendMessage",
     "CreateChannel",
+    "RenameChannel",
     "PostMessage",
     "ReplyMessage",
     "EditMessage",

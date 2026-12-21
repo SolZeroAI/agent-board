@@ -102,6 +102,8 @@ type ApiMessage = {
   deleted: boolean;
   seq: number;
   createdAt: number;
+  schemaId?: string;
+  dataJson?: string;
 };
 
 const toMessage = (message: ApiMessage): MessageView => {
@@ -130,6 +132,17 @@ const toMessage = (message: ApiMessage): MessageView => {
     createdAt: new Date(message.createdAt).toISOString(),
     from: null,
     ...(message.profile === undefined ? {} : { schedule: undefined }),
+    ...(message.schemaId === undefined || message.dataJson === undefined
+      ? {}
+      : {
+          blocks: [
+            {
+              schema: message.schemaId.split("@")[0],
+              version: Number(message.schemaId.split("@")[1] ?? "1"),
+              data: JSON.parse(message.dataJson) as unknown,
+            },
+          ],
+        }),
   };
 };
 
@@ -300,19 +313,25 @@ export async function boot() {
       channel?: string;
       summary?: string;
       type?: string;
+      from?: string;
+      to?: string;
     };
     const view: BoardEventView = {
       type:
         parsed.type === "message.posted" || parsed.type === "MessagePosted"
           ? "message.posted"
-          : (parsed.type ?? "event"),
+          : parsed.type === "channel.renamed" || parsed.type === "ChannelRenamed"
+            ? "channel.renamed"
+            : (parsed.type ?? "event"),
       cursor: parsed.cursor ?? "",
-      payload: { channel: parsed.channel },
+      payload: { channel: parsed.channel, from: parsed.from, to: parsed.to },
     };
 
     for (const listener of live) listener(view);
 
-    if (parsed.channel !== undefined) void pull();
+    if (view.type === "channel.renamed") {
+      set((current) => store.applyEvent(current, view));
+    } else if (parsed.channel !== undefined) void pull();
   };
   source.onerror = () => set((current) => ({ ...current, live: "reconnecting" }));
 
@@ -798,11 +817,13 @@ export interface NamedActor {
 export const everyActor = async (prefix?: string): Promise<NamedActor[]> => {
   const actors: NamedActor[] = [];
   let after: string | undefined;
+  const bare = prefix !== undefined && !prefix.includes("/") ? [prefix] : undefined;
 
   do {
     const page = await call("ReadActors", await ensureBoard(), {
       limit: 500,
-      ...(prefix === undefined ? {} : { prefix }),
+      ...(prefix === undefined || bare !== undefined ? {} : { prefix }),
+      ...(bare === undefined ? {} : { bare }),
       ...(after === undefined ? {} : { after }),
     });
     const batch = page.reply.actors;

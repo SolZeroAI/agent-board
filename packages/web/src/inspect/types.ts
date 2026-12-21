@@ -56,7 +56,7 @@ export type MessageView = {
   editedAt?: string;
 };
 
-export type BlockView = { schema?: string; data?: unknown; title?: string };
+export type BlockView = { schema?: string; version?: number; data?: unknown; title?: string };
 
 export type ChannelView = {
   path: string;
@@ -96,6 +96,8 @@ export type BoardEventView = {
   message?: MessageView;
   payload: Record<string, string | undefined> & {
     channel?: string;
+    from?: string;
+    to?: string;
     actor?: string;
     kind?: string;
     handle?: string;
@@ -119,7 +121,14 @@ export type GrantView = {
   principals: Array<Record<string, string>>;
 };
 
-export type SchemaView = { id: string; name: string; schema?: unknown };
+export type SchemaView = {
+  id: string;
+  name: string;
+  version?: number;
+  schema?: unknown;
+  description?: string;
+  builtIn?: boolean;
+};
 
 export type ScheduleView = { id: string; channel?: string; text?: string; canceled?: boolean };
 

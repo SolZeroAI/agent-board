@@ -45,14 +45,17 @@ import {
   taskLabel,
   watcherUrls,
 } from "./scope.ts";
+import { resolveMessage } from "./resolveMessage.ts";
 import {
   ATTACHMENT_COUNT,
   ATTACHMENT_MAX,
   blank,
+  isAuthorLabel,
   labelError,
   mentionsIn,
   MESSAGE_MAX,
   messageCursor,
+  threadKeyOf,
   validChannel,
 } from "./text.ts";
 import { CurrentActor } from "./CurrentActor.ts";
@@ -192,6 +195,7 @@ export const decidePost = (
       mentions: mentionsIn(cmd.body),
       ...(cmd.schemaId === undefined ? {} : { schemaId: cmd.schemaId }),
       ...(dataJson === undefined ? {} : { dataJson }),
+      threadKey: threadKeyOf(actorId(actor), messageId),
       createdAt,
       seq,
     });
@@ -233,7 +237,7 @@ export const decideReply = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const parent = open.threads[cmd.messageId];
+    const parent = resolveMessage(open, cmd.messageId);
 
     if (parent === undefined) return yield* new UnknownMessage();
     const ready = yield* context(state, boardId, parent.channel, "post");
@@ -257,6 +261,7 @@ export const decideReply = (
       ...(actor.profile === undefined ? {} : { profile: actor.profile }),
       labels: {},
       mentions: mentionsIn(cmd.body),
+      ...(parent.threadKey === undefined ? {} : { threadKey: parent.threadKey }),
       createdAt,
       seq,
     });
@@ -275,7 +280,7 @@ export const decideReply = (
   });
 
 const editable = (open: Open, actor: Actor, messageId: string, boardAllowsOwnerDelete: boolean) => {
-  const message = open.threads[messageId];
+  const message = resolveMessage(open, messageId);
 
   if (message === undefined || message.deleted) return new UnknownMessage();
 
@@ -295,7 +300,7 @@ export const decideEdit = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const current = open.threads[cmd.messageId];
+    const current = resolveMessage(open, cmd.messageId);
 
     if (current === undefined) return yield* new UnknownMessage();
     const ready = yield* context(state, boardId, current.channel, "post");
@@ -303,11 +308,11 @@ export const decideEdit = (
     if (!("open" in ready)) return ready;
 
     if (blank(cmd.body) || cmd.body.length > MESSAGE_MAX) return yield* new InvalidMessage();
-    const message = editable(ready.open, ready.actor, cmd.messageId, false);
+    const message = editable(ready.open, ready.actor, current.messageId, false);
 
     if (message instanceof UnknownMessage || message instanceof NotAuthor) return yield* message;
     const edited = new MessageEdited({
-      messageId: cmd.messageId,
+      messageId: current.messageId,
       body: cmd.body,
       mentions: mentionsIn(cmd.body),
       ...authored(ready.actor, ready.createdAt),
@@ -343,17 +348,17 @@ export const decideDelete = (state: State, cmd: { readonly messageId: string }, 
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const current = open.threads[cmd.messageId];
+    const current = resolveMessage(open, cmd.messageId);
 
     if (current === undefined) return yield* new UnknownMessage();
     const ready = yield* context(state, boardId, current.channel, "post");
 
     if (!("open" in ready)) return ready;
-    const message = editable(ready.open, ready.actor, cmd.messageId, true);
+    const message = editable(ready.open, ready.actor, current.messageId, true);
 
     if (message instanceof UnknownMessage || message instanceof NotAuthor) return yield* message;
     const deleted = new MessageDeleted({
-      messageId: cmd.messageId,
+      messageId: current.messageId,
       ...authored(ready.actor, ready.createdAt),
     });
     const task = ready.open.tasks[message.threadId];
@@ -390,7 +395,7 @@ export const decideLabels = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const message = open.threads[cmd.messageId];
+    const message = resolveMessage(open, cmd.messageId);
 
     if (message === undefined) return yield* new UnknownMessage();
     const ready = yield* context(state, boardId, message.channel, "label");
@@ -401,8 +406,16 @@ export const decideLabels = (
     if (bad !== undefined) return yield* bad;
 
     for (const key of cmd.unset ?? []) {
-      if (labelError(key, "x") !== undefined || key.startsWith("board.")) {
+      if (labelError(key, "x") !== undefined || (key.startsWith("board.") && !isAuthorLabel(key))) {
         return yield* new InvalidLabel({ key });
+      }
+    }
+
+    const authorKeys = [...Object.keys(cmd.set ?? {}), ...(cmd.unset ?? [])].filter(isAuthorLabel);
+
+    if (authorKeys.length > 0 && !ownsMessage(message, ready.actor)) {
+      if (!(ready.actor._tag === "Human" && ready.actor.role === "owner")) {
+        return yield* new NotAuthor();
       }
     }
 
@@ -412,7 +425,7 @@ export const decideLabels = (
     if (message.labels["board.task"] !== undefined)
       labels["board.task"] = message.labels["board.task"];
     const changed = new LabelsChanged({
-      messageId: cmd.messageId,
+      messageId: message.messageId,
       labels,
       ...authored(ready.actor, ready.createdAt),
     });
@@ -433,7 +446,7 @@ export const decideReact = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const message = open.threads[cmd.messageId];
+    const message = resolveMessage(open, cmd.messageId);
 
     if (message === undefined || message.deleted) return yield* new UnknownMessage();
     const ready = yield* context(state, boardId, message.channel, "react");
@@ -447,12 +460,12 @@ export const decideReact = (
     );
     const event = exists
       ? new ReactionRemoved({
-          messageId: cmd.messageId,
+          messageId: message.messageId,
           emoji: cmd.emoji,
           ...authored(ready.actor, ready.createdAt),
         })
       : new ReactionAdded({
-          messageId: cmd.messageId,
+          messageId: message.messageId,
           emoji: cmd.emoji,
           ...authored(ready.actor, ready.createdAt),
         });
@@ -477,13 +490,13 @@ export const decideAttach = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const message = open.threads[cmd.messageId];
+    const message = resolveMessage(open, cmd.messageId);
 
     if (message === undefined || message.deleted) return yield* new UnknownMessage();
     const ready = yield* context(state, boardId, message.channel, "post");
 
     if (!("open" in ready)) return ready;
-    const owner = editable(ready.open, ready.actor, cmd.messageId, false);
+    const owner = editable(ready.open, ready.actor, message.messageId, false);
 
     if (owner instanceof UnknownMessage || owner instanceof NotAuthor) return yield* owner;
     const bad = attachmentsOk([cmd.attachment]);
@@ -494,7 +507,7 @@ export const decideAttach = (
 
     return [
       new AttachmentAdded({
-        messageId: cmd.messageId,
+        messageId: message.messageId,
         attachment: cmd.attachment,
         ...authored(ready.actor, ready.createdAt),
       }),
