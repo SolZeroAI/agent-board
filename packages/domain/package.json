@@ -11,7 +11,7 @@
     "typecheck": "tsrs --pretty false --noEmit --incremental false"
   },
   "dependencies": {
-    "@alchemy.run/domain": "2.0.0-beta.85",
+    "@alchemy.run/domain": "2.0.0-beta.88",
     "effect": "4.2.1"
   }
 }

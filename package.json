@@ -36,34 +36,34 @@
   },
   "dependencies": {
     "@agent-board/server": "workspace:*",
-    "@alchemy.run/cloudflare": "2.0.0-beta.85",
-    "@alchemy.run/domain": "2.0.0-beta.85",
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@alchemy.run/domain": "2.0.0-beta.88",
     "@effect/platform-node": "4.2.1",
-    "alchemy": "2.0.0-beta.85",
+    "alchemy": "2.0.0-beta.88",
     "effect": "4.2.1",
     "vite": "7.3.8"
   },
   "devDependencies": {
-    "@ai-sdk/anthropic": "4.0.120",
-    "@ai-sdk/openai": "4.0.134",
-    "@ai-sdk/typesafe-ai": "3.0.51",
+    "@ai-sdk/anthropic": "4.0.125",
+    "@ai-sdk/openai": "4.0.140",
+    "@ai-sdk/typesafe-ai": "3.0.56",
     "@e2e-dev/decision": "0.3.4",
     "@e2e-dev/github": "0.4.7",
     "@e2e-dev/web": "0.17.2",
     "@effect/tsgo": "0.78.0",
     "@mpsuesser/oxlint-plugin-effect": "0.6.0",
     "@oxlint/plugins": "1.98.0",
-    "@types/node": "24.10.1",
-    "ai": "7.1.5",
+    "@types/node": "24.19.5",
+    "ai": "7.1.14",
     "e2e": "0.26.1",
-    "lefthook": "^2.3.3",
+    "lefthook": "2.3.3",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-plugin-solzero": "0.1.0",
-    "tegami": "1.5.0",
-    "tsrs": "7.1.0-beta.tsrs7",
-    "turbo": "2.11.7",
-    "typescript": "7.0.2"
+    "tegami": "1.5.1",
+    "tsrs": "7.1.0-rc.5",
+    "turbo": "2.11.17",
+    "typescript": "7.1.2"
   },
   "overrides": {
     "@effect/sql-d1": "4.2.1"
@@ -76,11 +76,11 @@
     },
     "runtime": {
       "name": "node",
-      "version": "24.15.0"
+      "version": "24.24.0"
     }
   },
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": "v24.24.0"
   },
   "packageManager": "nub@0.11.4",
   "allowScripts": {
