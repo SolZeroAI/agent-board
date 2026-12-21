@@ -39,7 +39,9 @@ import {
   TaskState,
   UnknownMessage,
   UnknownTask,
+  PayloadTooLarge,
 } from "./rejections.ts";
+import { resolveMessage } from "./resolveMessage.ts";
 import { allowed, asOpen, authored, onBoard, ownsTask, taskLabel, watcherUrls } from "./scope.ts";
 import {
   blank,
@@ -47,6 +49,8 @@ import {
   mentionsIn,
   messageCursor,
   subtree,
+  TASK_NOTE_MAX,
+  threadKeyOf,
   validChannel,
   validProfile,
 } from "./text.ts";
@@ -198,6 +202,7 @@ const createOne = (
       ...(actor.profile === undefined ? {} : { profile: actor.profile }),
       labels,
       mentions: mentionsIn(cmd.text),
+      threadKey: threadKeyOf(actorId(actor), taskId),
       createdAt,
       seq,
     });
@@ -320,6 +325,7 @@ export const decidePlan = (
           ...(got.actor.profile === undefined ? {} : { profile: got.actor.profile }),
           labels,
           mentions: mentionsIn(task.text),
+          threadKey: threadKeyOf(actorId(got.actor), taskId),
           createdAt: got.createdAt,
           seq,
         }),
@@ -344,8 +350,10 @@ export const decidePlan = (
     return events;
   });
 
+const taskKey = (open: Open, taskId: string) => resolveMessage(open, taskId)?.threadId ?? taskId;
+
 const held = (open: Open, taskId: string, actor: Actor) => {
-  const task = open.tasks[taskId];
+  const task = open.tasks[taskKey(open, taskId)];
 
   if (task === undefined) return new UnknownTask();
 
@@ -380,7 +388,7 @@ export const decideClaimTask = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
     const got = yield* ready(state, boardId, task.channel, "label");
@@ -474,7 +482,7 @@ export const decideRenew = (
 
     return [
       new TaskRenewed({
-        taskId: cmd.taskId,
+        taskId: taskKey(open, cmd.taskId),
         leaseMs: cmd.leaseMs,
         claimGeneration: task.claimGeneration + 1,
         createdAt: yield* Clock.currentTimeMillis,
@@ -521,6 +529,15 @@ export const decideComplete = (
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
+
+    if (cmd.result.length > TASK_NOTE_MAX) {
+      return yield* new PayloadTooLarge({
+        code: "payload_too_large",
+        message:
+          "result: a task's result is at most 1,000 characters. Reply the full details in the task thread, then complete it with a short summary.",
+      });
+    }
+
     const task = held(open, cmd.taskId, actor);
 
     if (!(task instanceof Object) || !("taskId" in task)) return yield* task;
@@ -528,9 +545,9 @@ export const decideComplete = (
     return settle(
       open,
       actor,
-      cmd.taskId,
+      taskKey(open, cmd.taskId),
       new TaskCompleted({
-        taskId: cmd.taskId,
+        taskId: taskKey(open, cmd.taskId),
         result: cmd.result,
         createdAt: yield* Clock.currentTimeMillis,
       }),
@@ -553,6 +570,15 @@ export const decideFail = (
     if (member !== undefined) return yield* member;
 
     if (blank(cmd.reason)) return yield* new InvalidWork();
+
+    if (cmd.reason.length > TASK_NOTE_MAX) {
+      return yield* new PayloadTooLarge({
+        code: "payload_too_large",
+        message:
+          "reason: a task's reason is at most 1,000 characters. Reply the full details in the task thread, then fail it with a short summary.",
+      });
+    }
+
     const task = held(open, cmd.taskId, actor);
 
     if (!(task instanceof Object) || !("taskId" in task)) return yield* task;
@@ -560,9 +586,9 @@ export const decideFail = (
     return settle(
       open,
       actor,
-      cmd.taskId,
+      taskKey(open, cmd.taskId),
       new TaskFailed({
-        taskId: cmd.taskId,
+        taskId: taskKey(open, cmd.taskId),
         reason: cmd.reason.trim(),
         createdAt: yield* Clock.currentTimeMillis,
       }),
@@ -586,8 +612,11 @@ export const decideRelease = (state: State, cmd: { readonly taskId: string }, bo
     return settle(
       open,
       actor,
-      cmd.taskId,
-      new TaskReleased({ taskId: cmd.taskId, createdAt: yield* Clock.currentTimeMillis }),
+      taskKey(open, cmd.taskId),
+      new TaskReleased({
+        taskId: taskKey(open, cmd.taskId),
+        createdAt: yield* Clock.currentTimeMillis,
+      }),
       "ready",
     );
   });
@@ -608,7 +637,7 @@ export const decideBlock = (
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
     const claimant = task.state === "claimed" && held(open, cmd.taskId, actor);
@@ -620,14 +649,28 @@ export const decideBlock = (
     }
 
     if (blank(cmd.prompt) || blank(cmd.kind)) return yield* new InvalidWork();
+
+    if (cmd.prompt.length > TASK_NOTE_MAX) {
+      return yield* new PayloadTooLarge({
+        code: "payload_too_large",
+        message:
+          "reason: a task's reason is at most 1,000 characters. Reply the full details in the task thread, then block it with a short summary.",
+      });
+    }
     const createdAt = yield* Clock.currentTimeMillis;
     const blocked = new TaskBlocked({
-      taskId: cmd.taskId,
+      taskId: taskKey(open, cmd.taskId),
       kind: cmd.kind.trim(),
       prompt: cmd.prompt.trim(),
       createdAt,
     });
-    const labels = labelEvent(open.threads[cmd.taskId], cmd.taskId, "blocked", actor, createdAt);
+    const labels = labelEvent(
+      open.threads[taskKey(open, cmd.taskId)],
+      cmd.taskId,
+      "blocked",
+      actor,
+      createdAt,
+    );
 
     return [blocked, labels, ...wake(open, task.channel, labels.labels, cmd.prompt)];
   });
@@ -641,7 +684,7 @@ export const decideUnblock = (state: State, cmd: { readonly taskId: string }, bo
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
 
@@ -650,8 +693,18 @@ export const decideUnblock = (state: State, cmd: { readonly taskId: string }, bo
     if (task.state !== "blocked") return yield* new TaskState({ state: task.state });
     const stateName = initialState(open, task.needs);
     const createdAt = yield* Clock.currentTimeMillis;
-    const event = new TaskUnblocked({ taskId: cmd.taskId, state: stateName, createdAt });
-    const labels = labelEvent(open.threads[cmd.taskId], cmd.taskId, stateName, actor, createdAt);
+    const event = new TaskUnblocked({
+      taskId: taskKey(open, cmd.taskId),
+      state: stateName,
+      createdAt,
+    });
+    const labels = labelEvent(
+      open.threads[taskKey(open, cmd.taskId)],
+      cmd.taskId,
+      stateName,
+      actor,
+      createdAt,
+    );
 
     return [event, labels];
   });
@@ -669,16 +722,35 @@ export const decideCancel = (
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
 
     if (!ownerOrManage(open, task, actor)) return yield* new TaskNotOwned();
 
     if (blank(cmd.reason)) return yield* new InvalidWork();
+
+    if (cmd.reason.length > TASK_NOTE_MAX) {
+      return yield* new PayloadTooLarge({
+        code: "payload_too_large",
+        message:
+          "reason: a task's reason is at most 1,000 characters. Reply the full details in the task thread, then cancel it with a short summary.",
+      });
+    }
+
     const createdAt = yield* Clock.currentTimeMillis;
-    const event = new TaskCanceled({ taskId: cmd.taskId, reason: cmd.reason.trim(), createdAt });
-    const labels = labelEvent(open.threads[cmd.taskId], cmd.taskId, "canceled", actor, createdAt);
+    const event = new TaskCanceled({
+      taskId: taskKey(open, cmd.taskId),
+      reason: cmd.reason.trim(),
+      createdAt,
+    });
+    const labels = labelEvent(
+      open.threads[taskKey(open, cmd.taskId)],
+      cmd.taskId,
+      "canceled",
+      actor,
+      createdAt,
+    );
 
     return [event, labels, ...wake(open, task.channel, labels.labels, cmd.reason)];
   });
@@ -692,7 +764,7 @@ export const decideReopen = (state: State, cmd: { readonly taskId: string }, boa
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
 
@@ -706,8 +778,8 @@ export const decideReopen = (state: State, cmd: { readonly taskId: string }, boa
     const createdAt = yield* Clock.currentTimeMillis;
 
     return [
-      new TaskReopened({ taskId: cmd.taskId, state: stateName, createdAt }),
-      labelEvent(open.threads[cmd.taskId], cmd.taskId, stateName, actor, createdAt),
+      new TaskReopened({ taskId: taskKey(open, cmd.taskId), state: stateName, createdAt }),
+      labelEvent(open.threads[taskKey(open, cmd.taskId)], cmd.taskId, stateName, actor, createdAt),
     ];
   });
 
@@ -724,7 +796,7 @@ export const decideAssign = (
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
 
@@ -738,7 +810,7 @@ export const decideAssign = (
 
     return [
       new TaskAssigned({
-        taskId: cmd.taskId,
+        taskId: taskKey(open, cmd.taskId),
         ...(cmd.pool ? {} : { assignee: cmd.assignee }),
         createdAt,
         actorId: actorId(actor),
@@ -761,7 +833,7 @@ export const decideNeeds = (
     const member = onBoard(open, actor, boardId);
 
     if (member !== undefined) return yield* member;
-    const task = open.tasks[cmd.taskId];
+    const task = open.tasks[taskKey(open, cmd.taskId)];
 
     if (task === undefined) return yield* new UnknownTask();
 
@@ -780,7 +852,7 @@ export const decideNeeds = (
 
     return [
       new TaskNeedsChanged({
-        taskId: cmd.taskId,
+        taskId: taskKey(open, cmd.taskId),
         needs: [...cmd.needs],
         state: stateName,
         createdAt,
@@ -788,7 +860,7 @@ export const decideNeeds = (
         actorName: actor.name,
         ...(actor.profile === undefined ? {} : { profile: actor.profile }),
       }),
-      labelEvent(open.threads[cmd.taskId], cmd.taskId, stateName, actor, createdAt),
+      labelEvent(open.threads[taskKey(open, cmd.taskId)], cmd.taskId, stateName, actor, createdAt),
     ];
   });
 
@@ -801,7 +873,7 @@ export const decideMakeTask = (
     const open = asOpen(state);
 
     if (open._tag !== "Open") return yield* open;
-    const message = open.threads[cmd.messageId];
+    const message = resolveMessage(open, cmd.messageId);
 
     if (message === undefined || message.messageId !== message.threadId)
       return yield* new UnknownMessage();
@@ -809,10 +881,10 @@ export const decideMakeTask = (
 
     if (!("open" in got)) return got;
 
-    if (got.open.tasks[cmd.messageId] !== undefined)
+    if (got.open.tasks[message.messageId] !== undefined)
       return yield* new TaskState({ state: "ready" });
     const created = new TaskCreated({
-      taskId: cmd.messageId,
+      taskId: message.messageId,
       channel: message.channel,
       state: "ready",
       ownerId: actorId(got.actor),
@@ -823,7 +895,7 @@ export const decideMakeTask = (
       ...authored(got.actor, got.createdAt),
     });
 
-    return [created, labelEvent(message, cmd.messageId, "ready", got.actor, got.createdAt)];
+    return [created, labelEvent(message, message.messageId, "ready", got.actor, got.createdAt)];
   });
 
 export const claimLost = ClaimLost;

@@ -64,7 +64,29 @@ export class Forbidden extends Domain.Rejection(
 export class InvalidChannel extends Domain.Rejection("InvalidChannel", {}, bad) {}
 
 /** A channel with that path already exists. */
-export class ChannelExists extends Domain.Rejection("ChannelExists", {}, conflict) {}
+export class ChannelExists extends Domain.Rejection(
+  "ChannelExists",
+  { code: Schema.optional(Schema.String) },
+  conflict,
+) {}
+
+/** No channel has that path. */
+export class ChannelNotFound extends Domain.Rejection(
+  "ChannelNotFound",
+  { code: Schema.optional(Schema.String), path: Schema.String },
+  missing,
+) {}
+
+/** A rename could not keep the channel's access. */
+export class ChannelGranted extends Domain.Rejection(
+  "ChannelGranted",
+  {
+    code: Schema.optional(Schema.String),
+    grantId: Schema.String,
+    message: Schema.String,
+  },
+  conflict,
+) {}
 
 /** No message has that id. */
 export class UnknownMessage extends Domain.Rejection("UnknownMessage", {}, missing) {}
@@ -74,6 +96,13 @@ export class NotAuthor extends Domain.Rejection("NotAuthor", {}, forbidden) {}
 
 /** A label key or value was rejected, including reserved `board.*` keys. */
 export class InvalidLabel extends Domain.Rejection("InvalidLabel", { key: Schema.String }, bad) {}
+
+/** A task result or reason is longer than the board keeps on the task. */
+export class PayloadTooLarge extends Domain.Rejection(
+  "PayloadTooLarge",
+  { code: Schema.optional(Schema.String), message: Schema.String },
+  { httpApiStatus: 413 },
+) {}
 
 /** No schema is registered under that id. */
 export class UnknownSchema extends Domain.Rejection("UnknownSchema", {}, missing) {}

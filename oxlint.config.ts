@@ -139,6 +139,7 @@ export default defineConfig({
       files: ["packages/web/src/inspect/**"],
       rules: {
         "eslint/max-lines": "off",
+        "anti-slop/no-object-parameters": "off",
       },
     },
     {

@@ -5,6 +5,7 @@ import { can } from "./grants.ts";
 import { mentionsMatch } from "./mentions.ts";
 import type { ReadMarked } from "./parity.commands.ts";
 import { actorFrom } from "./scope.ts";
+import { resolveMessage } from "./resolveMessage.ts";
 import { seqOf, subtree } from "./text.ts";
 
 const marked = (events: ReadonlyArray<{ readonly _tag: string }>) => {
@@ -22,7 +23,25 @@ const visibleChannel = (open: Open, actor: Actor, channel: string) =>
 const feedOk = (entry: FeedEntry, open: Open, actor: Actor, event: ReadMarked) => {
   if (!event.includeBookkeeping && entry.bookkeeping) return false;
 
-  if (entry.channel !== undefined && !visibleChannel(open, actor, entry.channel)) return false;
+  if (entry.type === "channel.renamed") {
+    const from = entry.from ?? "";
+    const to = entry.to ?? entry.channel ?? "";
+
+    if (!event.includeBookkeeping) return false;
+
+    if (!visibleChannel(open, actor, from) || !visibleChannel(open, actor, to)) return false;
+
+    if (
+      event.channel !== undefined ||
+      event.labelKey !== undefined ||
+      event.mention !== undefined ||
+      (event.entryType !== undefined && event.entryType !== "channel.renamed")
+    ) {
+      return false;
+    }
+  } else if (entry.channel !== undefined && !visibleChannel(open, actor, entry.channel)) {
+    return false;
+  }
 
   if (
     event.channel !== undefined &&
@@ -89,7 +108,7 @@ export const replyThread = (state: State, events: ReadonlyArray<{ readonly _tag:
   const root =
     event?.messageId === undefined || state._tag !== "Open"
       ? undefined
-      : state.threads[event.messageId];
+      : resolveMessage(state, event.messageId);
 
   if (
     root === undefined ||
@@ -244,6 +263,7 @@ export const replyActors = (
 
   const page = actorsPage(listedActors(state), {
     ...(event?.prefix === undefined ? {} : { prefix: event.prefix }),
+    ...(event?.bare === undefined ? {} : { bare: event.bare }),
     ...(event?.after === undefined ? {} : { after: event.after }),
     ...(event?.limit === undefined ? {} : { limit: event.limit }),
   });

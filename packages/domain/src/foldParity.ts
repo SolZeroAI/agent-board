@@ -2,6 +2,7 @@ import type { Message, Open, State, Task } from "./boardState.ts";
 import type {
   AttachmentAdded,
   ChannelCreated,
+  ChannelRenamed,
   FollowUpCanceled,
   FollowUpDelivered,
   FollowUpScheduled,
@@ -51,6 +52,7 @@ const messageOf = (event: MessagePosted): Message => ({
   attachments: [],
   ...(event.schemaId === undefined ? {} : { schemaId: event.schemaId }),
   ...(event.dataJson === undefined ? {} : { dataJson: event.dataJson }),
+  ...(event.threadKey === undefined ? {} : { threadKey: event.threadKey }),
   deleted: false,
   seq: event.seq,
   createdAt: event.createdAt,
@@ -74,6 +76,59 @@ const retask = (open: Open, taskId: string, patch: Partial<Task>) => {
 
   return { ...open, tasks: { ...open.tasks, [taskId]: { ...task, ...patch } } };
 };
+
+export const foldChannelRenamed = (state: State, event: ChannelRenamed) =>
+  keep(state, (open) => {
+    const channels = { ...open.channels };
+    const channel = channels[event.from];
+
+    delete channels[event.from];
+
+    if (channel !== undefined) channels[event.to] = { ...channel, path: event.to };
+
+    const threads = Object.fromEntries(
+      Object.entries(open.threads).map(([id, message]) => [
+        id,
+        message.channel === event.from ? { ...message, channel: event.to } : message,
+      ]),
+    );
+    const tasks = Object.fromEntries(
+      Object.entries(open.tasks).map(([id, task]) => [
+        id,
+        task.channel === event.from ? { ...task, channel: event.to } : task,
+      ]),
+    );
+
+    return withFeed(
+      {
+        ...open,
+        channels,
+        threads,
+        tasks,
+        grants: [...event.grants],
+        nextGrant: Math.max(
+          open.nextGrant,
+          ...event.grants.map((grant) => {
+            const n = Number(grant.grantId.slice(1));
+
+            return Number.isInteger(n) ? n + 1 : open.nextGrant;
+          }),
+        ),
+      },
+      {
+        seq: event.seq,
+        type: "channel.renamed",
+        createdAt: event.createdAt,
+        actorId: event.actorId,
+        actorName: event.actorName,
+        ...(event.profile === undefined ? {} : { profile: event.profile }),
+        channel: event.to,
+        from: event.from,
+        to: event.to,
+        summary: `${event.from} → ${event.to}`,
+      },
+    );
+  });
 
 export const foldChannelCreated = (state: State, event: ChannelCreated) =>
   keep(state, (open) =>
@@ -316,12 +371,8 @@ export const foldTaskCreated = (state: State, event: TaskCreated) =>
       ownerId: event.ownerId,
       ...(event.ownerProfile === undefined ? {} : { ownerProfile: event.ownerProfile }),
       ...(event.assignee === undefined ? {} : { assignee: event.assignee }),
-      ...(event.assignee === undefined
-        ? {}
-        : {
-            assignedById: event.actorId,
-            ...(event.profile === undefined ? {} : { assignedByProfile: event.profile }),
-          }),
+      assignedById: event.actorId,
+      ...(event.profile === undefined ? {} : { assignedByProfile: event.profile }),
       needs: [...event.needs],
       claimGeneration: 0,
       seq: event.seq,

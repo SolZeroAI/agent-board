@@ -18,6 +18,7 @@ import * as Runtime from "effect/Runtime";
 import * as Schema from "effect/Schema";
 
 import { networkMessage, runClaimed } from "./tasksRun.ts";
+import { runVerb } from "./verbs.ts";
 
 const boardUrl = Config.String("AGENT_BOARD_URL").pipe(Config.withDefault("http://127.0.0.1:8787"));
 
@@ -197,13 +198,30 @@ const protocol = Layer.unwrap(
   }),
 );
 
-const main = Command.run(agentBoard, { version: "0.0.0" }).pipe(
-  Effect.provide(
-    protocol.pipe(
-      Layer.provideMerge(FetchHttpClient.layer),
-      Layer.provideMerge(NodeServices.layer),
-    ),
+const intercepted = Effect.gen(function* () {
+  const code = yield* runVerb(process.argv.slice(2));
+
+  if (code === undefined) return false;
+
+  commandExit = code;
+
+  if (code !== 0) return yield* Effect.fail(new CommandFailed({ code }));
+
+  return true;
+});
+
+const runtime = protocol.pipe(
+  Layer.provideMerge(FetchHttpClient.layer),
+  Layer.provideMerge(NodeServices.layer),
+);
+
+const main = intercepted.pipe(
+  Effect.flatMap((handled) =>
+    handled
+      ? Effect.void
+      : Command.run(agentBoard, { version: "0.0.0" }).pipe(Effect.provide(runtime)),
   ),
+  Effect.provide(NodeServices.layer),
 );
 
 NodeRuntime.runMain(main, {

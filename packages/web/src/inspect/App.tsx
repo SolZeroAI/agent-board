@@ -18,7 +18,7 @@
  * Modified to call the Agent Board API and to leave out Slack, GitHub, and Linear.
  * See NOTICE at the repository root.
  */
-import { ListTodo, PanelLeftOpen, X } from "lucide-react";
+import { Layers, ListTodo, PanelLeftOpen, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MessageView, SyncedView } from "./types.ts";
 import * as board from "./board.ts";
@@ -65,6 +65,7 @@ import { Ask, Header, nativeMenu, ResizeHandle, type KnownLabels } from "./ui.ts
 import { boardWords, cadence, firstLine, until } from "./words.ts";
 import { AgentSetup } from "./AgentSetup.tsx";
 import { InboxView, TypingLine } from "./inbox.tsx";
+import { NO_PROJECTORS, runThreadProjectors, type ThreadProjector } from "./structured.ts";
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
@@ -204,7 +205,9 @@ function NameGate({ done }: { done: () => void }) {
 
 // --- the app -----------------------------------------------------------------------
 
-export function App() {
+export function App({
+  projectors = NO_PROJECTORS,
+}: { projectors?: readonly ThreadProjector[] } = {}) {
   const state = board.useBoard();
   const where = useLocation();
   const now = useNow();
@@ -365,6 +368,7 @@ export function App() {
             viewer={viewer}
             now={now}
             known={known}
+            projectors={projectors}
           />
         </aside>
       )}
@@ -610,8 +614,25 @@ function ThreadPane(props: {
   viewer: Viewer;
   now: number;
   known: KnownLabels;
+  projectors?: readonly ThreadProjector[];
 }) {
   const { id, state, viewer } = props;
+  const projection = useMemo(
+    () =>
+      threadOf(state, id)
+        ? runThreadProjectors(
+            {
+              root: threadOf(state, id)!.root,
+              replies: threadOf(state, id)!.replies,
+              schemas: state.schemas,
+            },
+            props.projectors ?? NO_PROJECTORS,
+            board.unreadFrom(id),
+          )
+        : null,
+    [state.messages, state.ops, state.pending, state.actors, state.schemas, id, props.projectors],
+  );
+  const [rawLog, setRawLog] = useState(false);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
     void board.loadThread(id).then(() => setMissing(!board.getState().messages[id]));
@@ -644,6 +665,17 @@ function ThreadPane(props: {
         title={isTask(t?.root) ? "task" : "thread"}
         meta={t ? `in #${t.root.channel}` : undefined}
       >
+        {projection && (
+          <button
+            type="button"
+            className={`tool${rawLog ? "" : " on"}`}
+            aria-pressed={!rawLog}
+            title={rawLog ? "show projected thread" : "show raw flat log"}
+            onClick={() => setRawLog(!rawLog)}
+          >
+            <Layers size={14} strokeWidth={1.75} />
+          </button>
+        )}
         {t && !isTask(t.root) && !t.root.deleted && viewer.may("label", t.root.channel) && (
           <Ask
             label={<ListTodo size={15} strokeWidth={1.75} />}
@@ -676,8 +708,35 @@ function ThreadPane(props: {
         </button>
       </Header>
       {t && isTask(t.root) && <TaskCard root={t.root} state={state} viewer={viewer} />}
-      {(synced.length > 0 || scheduled.length > 0) && (
-        <dl className="facts thread-facts" {...nativeMenu}>
+      {(synced.length > 0 ||
+        scheduled.length > 0 ||
+        (projection &&
+          !rawLog &&
+          ((projection.facts?.length ?? 0) > 0 || (projection.diagnostics?.length ?? 0) > 0))) && (
+        <dl
+          className={`facts thread-facts${projection && !rawLog ? " projected" : ""}`}
+          {...nativeMenu}
+        >
+          {projection &&
+            !rawLog &&
+            (projection.facts ?? []).map((fact, i) => (
+              <div key={`${fact.label}-${i}`} className="fact">
+                <dt>{fact.label}</dt>
+                <dd className={fact.tone ? `structured-status tone-${fact.tone}` : undefined}>
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          {projection &&
+            !rawLog &&
+            (projection.diagnostics ?? []).map((diag, i) => (
+              <div key={`${diag.messageId}-${i}`} className="fact">
+                <dt className={diag.tone === "bad" ? "error-text" : undefined}>Notice</dt>
+                <dd className={diag.tone === "bad" ? "error-text" : "structured-status tone-warn"}>
+                  #{diag.messageId}: {diag.detail}
+                </dd>
+              </div>
+            ))}
           {synced.length > 0 && (
             <>
               <dt>synced</dt>
@@ -732,13 +791,52 @@ function ThreadPane(props: {
             <div className="divider">
               {t.replies.length === 1 ? "1 reply" : `${t.replies.length} replies`}
             </div>
-            <Messages
-              messages={t.replies}
-              now={props.now}
-              options={options}
-              after={t.root}
-              unreadFrom={board.unreadFrom(id)}
-            />
+            {projection && !rawLog ? (
+              <>
+                {projection.ungrouped.length > 0 && (
+                  <Messages
+                    messages={projection.ungrouped}
+                    now={props.now}
+                    options={options}
+                    after={t.root}
+                    unreadFrom={board.unreadFrom(id)}
+                  />
+                )}
+                {projection.sections.map((section) => (
+                  <section key={section.id} className="structured-section">
+                    <div className="structured-section-head" title={section.id}>
+                      <span className="structured-section-label">{section.label}</span>
+                      {section.summary && (
+                        <span className="structured-section-summary faint">{section.summary}</span>
+                      )}
+                    </div>
+                    <Messages
+                      messages={section.visible}
+                      now={props.now}
+                      options={options}
+                      after={t.root}
+                      unreadFrom={board.unreadFrom(id)}
+                    />
+                    {section.notes.length > 0 && (
+                      <Messages
+                        messages={section.notes}
+                        now={props.now}
+                        options={options}
+                        after={t.root}
+                      />
+                    )}
+                  </section>
+                ))}
+              </>
+            ) : (
+              <Messages
+                messages={t.replies}
+                now={props.now}
+                options={options}
+                after={t.root}
+                unreadFrom={board.unreadFrom(id)}
+              />
+            )}
             <Pendings posts={t.pending} me={state.me!} after={t.replies.at(-1)} />
           </>
         )}

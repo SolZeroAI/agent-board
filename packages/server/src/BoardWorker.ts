@@ -40,6 +40,7 @@ import {
   WakeLive,
 } from "./routes.ts";
 import { meRoutes } from "./meRoutes.ts";
+import { listActors, renameChannel } from "./protocolRoutes.ts";
 import { SessionLive } from "./SessionLive.ts";
 import TypingRoom from "./TypingRoom.ts";
 
@@ -153,6 +154,11 @@ export default class BoardWorker extends Cloudflare.Worker<BoardWorker>()(
           return yield* revokeAgent(boards, auth);
 
         if (request.method === "POST" && path === "/wait") return yield* waitFor(boards, auth);
+
+        if (request.method === "POST" && path === "/channels/rename")
+          return yield* renameChannel(boards, auth);
+
+        if (request.method === "GET" && path === "/actors") return yield* listActors(boards, auth);
 
         if (path === "/me" || path.startsWith("/me/")) return yield* meRoutes(boards, auth, typing);
 

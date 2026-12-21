@@ -15,6 +15,7 @@ import {
 import { ExpireLease, LeaseExpired } from "./ExpireLease.command.ts";
 import { Heartbeat, LeaseExtended } from "./Heartbeat.command.ts";
 import { AgentId, BoardId, LEASE_MAX_MS, LEASE_MIN_MS, MessageId, WorkItemId } from "./ids.ts";
+import { MessageIdFallback, taskReply, WorkItemIdFallback } from "./boardReply.ts";
 import { allowed } from "./scope.ts";
 import { openBoard } from "./decideAccess.ts";
 import {
@@ -29,6 +30,7 @@ import {
   decideWatcher,
 } from "./decideAccess.ts";
 import { decideRead } from "./decideReads.ts";
+import { decideRename } from "./decideRename.ts";
 import {
   decideClaimReady,
   decideClaimTask,
@@ -58,6 +60,7 @@ import {
 import {
   foldAttachment,
   foldChannelCreated,
+  foldChannelRenamed,
   foldFollowCanceled,
   foldFollowDelivered,
   foldFollowScheduled,
@@ -246,6 +249,7 @@ export class Board extends Domain.Aggregate("Board", {
     ExpireLease,
     SendMessage,
     Parity.CreateChannel,
+    Parity.RenameChannel,
     Parity.PostMessage,
     Parity.ReplyMessage,
     Parity.EditMessage,
@@ -519,6 +523,7 @@ export class Board extends Domain.Aggregate("Board", {
       ];
     }),
     CreateChannel: (state, cmd, ctx) => decideChannel(state, cmd, ctx.id),
+    RenameChannel: (state, cmd, ctx) => decideRename(state, cmd, ctx.id),
     PostMessage: (state, cmd, ctx) => decidePost(state, cmd, ctx.id),
     ReplyMessage: (state, cmd, ctx) => decideReply(state, cmd, ctx.id),
     EditMessage: (state, cmd, ctx) => decideEdit(state, cmd, ctx.id),
@@ -749,6 +754,7 @@ export class Board extends Domain.Aggregate("Board", {
           }
         : state,
     ChannelCreated: foldChannelCreated,
+    ChannelRenamed: foldChannelRenamed,
     MessagePosted: foldMessagePosted,
     MessageEdited: foldMessageEdited,
     MessageDeleted: foldMessageDeleted,
@@ -843,6 +849,9 @@ export class Board extends Domain.Aggregate("Board", {
     },
     CreateChannel: (state) => ({
       path: state._tag === "Open" ? (Object.keys(state.channels).at(-1) ?? "") : "",
+    }),
+    RenameChannel: (_state, events) => ({
+      path: events.find((event) => event._tag === "ChannelRenamed")?.to ?? "",
     }),
     PostMessage: (_state, events) => postedReply(events),
     ReplyMessage: (_state, events) => postedReply(events),
@@ -978,18 +987,3 @@ const planIds = (
 
   return [...(state.plans[noted.idempotencyKey]?.taskIds ?? [])];
 };
-
-const taskReply = (
-  state: State,
-  events: ReadonlyArray<{ readonly _tag: string; readonly taskId?: string }>,
-) => {
-  const claimed = events.find((event) => event._tag === "TaskClaimed");
-
-  if (claimed?.taskId === undefined || state._tag !== "Open") return null;
-
-  return state.tasks[claimed.taskId] ?? null;
-};
-
-const WorkItemIdFallback = () => WorkItemId.make("missing");
-
-const MessageIdFallback = () => MessageId.make("missing");

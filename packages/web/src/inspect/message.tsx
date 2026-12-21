@@ -185,6 +185,7 @@ function Body({
             block={part.block}
             schema={schemaOf({ schemas: schemas ?? null }, part.block.schema, part.block.version)}
             registry={schemas !== null && schemas !== undefined}
+            collapsedByDefault={parts.some((item) => "text" in item)}
           />
         ),
       )}

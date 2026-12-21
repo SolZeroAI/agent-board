@@ -34,7 +34,14 @@ export {
 
 export { CreateInvite } from "./Directory.aggregate.ts";
 
-export { PostMessage, ReadChannels, ReadFeed, ReadThread } from "./parity.commands.ts";
+export {
+  PostMessage,
+  ReadActors,
+  ReadChannels,
+  ReadFeed,
+  ReadThread,
+  RenameChannel,
+} from "./parity.commands.ts";
 
 export {
   AddInboxItem,

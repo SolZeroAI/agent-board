@@ -6,6 +6,7 @@ import { ReadMarked } from "./parity.commands.ts";
 import { Forbidden, InvalidChannel, UnknownAttachment, UnknownMessage } from "./rejections.ts";
 import { asOpen, onBoard, snapshot } from "./scope.ts";
 import { can } from "./grants.ts";
+import { resolveMessage } from "./resolveMessage.ts";
 import { validChannel } from "./text.ts";
 
 const mark = (
@@ -56,7 +57,7 @@ export const decideRead = (
     }
 
     if (kind === "thread" && fields.messageId !== undefined) {
-      const message = open.threads[fields.messageId];
+      const message = resolveMessage(open, fields.messageId);
 
       if (message === undefined) return yield* new UnknownMessage();
 

@@ -1,12 +1,21 @@
 import * as Domain from "@alchemy.run/domain";
 import * as Schema from "effect/Schema";
 
-import { AttachmentSchema, FeedSchema, Labels, MessageSchema, TaskSchema } from "./boardState.ts";
+import {
+  AttachmentSchema,
+  FeedSchema,
+  GrantSchema,
+  Labels,
+  MessageSchema,
+  TaskSchema,
+} from "./boardState.ts";
 import { BoardId } from "./ids.ts";
 import { PERMISSIONS } from "./grants.ts";
 import {
   AttachmentTypeMismatch,
   ChannelExists,
+  ChannelGranted,
+  ChannelNotFound,
   ChannelTreeTooLarge,
   ClaimLost,
   Forbidden,
@@ -22,6 +31,7 @@ import {
   InvalidWork,
   NotAuthor,
   NotMember,
+  PayloadTooLarge,
   NothingReady,
   SchemaInvalid,
   TaskNotOwned,
@@ -72,8 +82,20 @@ export class MessagePosted extends Domain.Event("MessagePosted", {
   mentions: Schema.Array(Schema.String),
   schemaId: Schema.optional(Schema.String),
   dataJson: Schema.optional(Schema.String),
+  threadKey: Schema.optional(Schema.String),
   createdAt: Schema.Finite,
   seq: Schema.Finite,
+}) {}
+
+export class ChannelRenamed extends Domain.Event("ChannelRenamed", {
+  from: Schema.String,
+  to: Schema.String,
+  seq: Schema.Finite,
+  actorId: Schema.String,
+  actorName: Schema.String,
+  profile: Schema.optional(Schema.String),
+  createdAt: Schema.Finite,
+  grants: Schema.Array(GrantSchema),
 }) {}
 
 export class MessageEdited extends Domain.Event("MessageEdited", {
@@ -301,6 +323,7 @@ export class ReadMarked extends Domain.Event("ReadMarked", {
   includeBookkeeping: Schema.Boolean,
   actorJson: Schema.String,
   prefix: Schema.optional(Schema.String),
+  bare: Schema.optional(Schema.Array(Schema.String)),
   limit: Schema.optional(Schema.Finite),
   queryJson: Schema.optional(Schema.String),
 }) {}
@@ -321,6 +344,23 @@ export class CreateChannel extends Domain.Command("CreateChannel", {
   input: { path: Schema.String, isPrivate: Schema.Boolean },
   events: [ChannelCreated, GrantCreated],
   rejects: [BoardClosed, NotMember, Forbidden, InvalidChannel, ChannelExists],
+  reply: { path: Schema.String },
+}) {}
+
+export class RenameChannel extends Domain.Command("RenameChannel", {
+  target: BoardId,
+  middleware: session,
+  input: { from: Schema.String, to: Schema.String },
+  events: [ChannelRenamed],
+  rejects: [
+    BoardClosed,
+    NotMember,
+    Forbidden,
+    InvalidChannel,
+    ChannelNotFound,
+    ChannelExists,
+    ChannelGranted,
+  ],
   reply: { path: Schema.String },
 }) {}
 
@@ -399,7 +439,7 @@ export class SetLabels extends Domain.Command("SetLabels", {
     unset: Schema.optional(Schema.Array(Schema.String)),
   },
   events: [LabelsChanged, WatchersMatched],
-  rejects: [BoardClosed, NotMember, Forbidden, UnknownMessage, InvalidLabel],
+  rejects: [BoardClosed, NotMember, Forbidden, UnknownMessage, InvalidLabel, NotAuthor],
   reply: { messageId: Schema.String },
 }) {}
 
@@ -476,6 +516,7 @@ const taskRejects = [
   InvalidPlan,
   IdempotencyConflict,
   UnknownMessage,
+  PayloadTooLarge,
   ChannelTreeTooLarge,
 ] as const;
 
@@ -801,6 +842,7 @@ export class ReadActors extends Domain.Command("ReadActors", {
   middleware: session,
   input: {
     prefix: Schema.optional(Schema.String),
+    bare: Schema.optional(Schema.Array(Schema.String)),
     limit: Schema.optional(Schema.Finite),
     after: Schema.optional(Schema.String),
   },

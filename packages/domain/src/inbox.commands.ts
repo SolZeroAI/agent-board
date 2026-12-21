@@ -37,6 +37,7 @@ import {
 } from "./rejections.ts";
 import { actorIdFromCursor } from "./actorsPage.ts";
 import { decideRead } from "./decideReads.ts";
+import { resolveMessage } from "./resolveMessage.ts";
 import { CurrentActor } from "./CurrentActor.ts";
 import { asOpen, onBoard, snapshot } from "./scope.ts";
 import { can } from "./grants.ts";
@@ -364,21 +365,31 @@ export const decideReadThread = (
       });
     }
 
+    const resolved =
+      state._tag === "Open"
+        ? (resolveMessage(state, cmd.messageId)?.messageId ?? cmd.messageId)
+        : cmd.messageId;
+
     if (cmd.after !== undefined && state._tag === "Open") {
-      const root = state.threads[cmd.messageId];
-      const target = state.threads[cmd.after];
+      const root = resolveMessage(state, cmd.messageId);
+      const target = resolveMessage(state, cmd.after);
 
       if (root === undefined || target === undefined || target.threadId !== root.threadId) {
         return yield* new UnknownMessage();
       }
     }
 
-    return yield* decideRead(state, boardId, "thread", cmd);
+    return yield* decideRead(state, boardId, "thread", { ...cmd, messageId: resolved });
   });
 
 export const decideReadActors = (
   state: State,
-  cmd: { readonly prefix?: string; readonly limit?: number; readonly after?: string },
+  cmd: {
+    readonly prefix?: string;
+    readonly bare?: ReadonlyArray<string>;
+    readonly limit?: number;
+    readonly after?: string;
+  },
   boardId: string,
 ) =>
   Effect.gen(function* () {
@@ -401,6 +412,7 @@ export const decideReadActors = (
 
     return yield* decideRead(state, boardId, "actors", {
       ...(cmd.prefix === undefined ? {} : { prefix: cmd.prefix }),
+      ...(cmd.bare === undefined ? {} : { bare: cmd.bare }),
       ...(cmd.limit === undefined ? {} : { limit: cmd.limit }),
       ...(cmd.after === undefined ? {} : { after: cmd.after }),
     });

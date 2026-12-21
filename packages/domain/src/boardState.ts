@@ -49,6 +49,7 @@ export const MessageSchema = Schema.Struct({
   attachments: Schema.Array(AttachmentSchema),
   schemaId: Schema.optional(Schema.String),
   dataJson: Schema.optional(Schema.String),
+  threadKey: Schema.optional(Schema.String),
   deleted: Schema.Boolean,
   seq: Schema.Finite,
   createdAt: Schema.Finite,
@@ -105,6 +106,8 @@ export const FeedSchema = Schema.Struct({
   mentions: Schema.Array(Schema.String),
   taskState: Schema.optional(Schema.String),
   assignee: Schema.optional(Schema.String),
+  from: Schema.optional(Schema.String),
+  to: Schema.optional(Schema.String),
   bookkeeping: Schema.Boolean,
   summary: Schema.String,
 });

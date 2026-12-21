@@ -213,7 +213,7 @@ export function Composer(props: {
   useEffect(() => {
     if (!mention) return;
 
-    void board.everyActor().then(setActors);
+    void board.everyActor(mention.query).then(setActors);
   }, [mention?.query]);
 
   useEffect(() => {

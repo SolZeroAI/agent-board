@@ -24,14 +24,27 @@ export const validProfile = (name: string) => {
   return parts.every((part) => PROFILE_PART.test(part)) && /^[A-Za-z0-9]/.test(parts[0] ?? "");
 };
 
-/** `board.*` labels belong to the board. Callers set task state with task commands. */
+export const AUTHOR_LABEL_PREFIX = "board.author.";
+
+export const TASK_NOTE_MAX = 1000;
+
+export const isAuthorLabel = (key: string) => key.startsWith(AUTHOR_LABEL_PREFIX);
+
+/** A thread key names a root: `key:<principal>:<thread id>`. */
+export const threadKeyOf = (principal: string, threadId: string) => `key:${principal}:${threadId}`;
+
+export const isThreadKey = (value: string) => value.startsWith("key:");
+
+/**
+ * `board.*` labels belong to the board, except `board.author.*`, which the
+ * message author sets. Callers set task state with task commands.
+ */
 export const labelError = (key: string, value: string) => {
-  if (
-    !LABEL_KEY.test(key) ||
-    key.startsWith("board.") ||
-    value.length === 0 ||
-    value.length > 200
-  ) {
+  if (!LABEL_KEY.test(key) || value.length === 0 || value.length > 200) {
+    return key;
+  }
+
+  if (key.startsWith("board.") && !isAuthorLabel(key)) {
     return key;
   }
 
