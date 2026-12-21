@@ -1,10 +1,34 @@
 {
   "skills": {
+    "ai-sdk": {
+      "commit": "767773c5b112fe9242f846faa39306c03ec1a01c",
+      "computedHash": "dc62304b7b4f4def3be201f2e9b066c1e5f47420b38cef82c2b06b14c267dd84",
+      "installMode": "copy",
+      "skillPath": "skills/ai-sdk/SKILL.md",
+      "source": "vercel/ai",
+      "sourceType": "github"
+    },
     "alchemy": {
       "commit": "b9c40138dff371bbe9260f22cc8e7fc09280d59e",
       "computedHash": "3a8c9450223b836a023d7865e6c46eafda69b2c0989326ec7a2efe57f1c0ec60",
       "skillPath": "skills/alchemy/SKILL.md",
       "source": "wyattjoh/skills",
+      "sourceType": "github"
+    },
+    "cloudflare": {
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "1e54d54781758d966774f5f81df52a614fe2bd4fd6e8880aa5e5c493fc9b22e2",
+      "installMode": "copy",
+      "skillPath": "skills/cloudflare/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "durable-objects": {
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "659669f02a6e1b37020b799be0f71e3fecc7b5111f3f406d9f844a0a21994113",
+      "installMode": "copy",
+      "skillPath": "skills/durable-objects/SKILL.md",
+      "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "effect": {
@@ -33,6 +57,22 @@
       "computedHash": "7e89f7fc1dc4639a61e1df0fcafe4260f2cf84525369975beac9a84e8b9bc61e",
       "skillPath": "skills/oxlint/SKILL.md",
       "source": "delexw/claude-code-misc",
+      "sourceType": "github"
+    },
+    "react-start": {
+      "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
+      "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5",
+      "installMode": "copy",
+      "skillPath": "packages/react-start/skills/react-start/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "start-core": {
+      "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
+      "computedHash": "07a97186cd2e03dfea5a10b64d284b18fc4322c3b6b61174d4a5cb95cb3a13d6",
+      "installMode": "copy",
+      "skillPath": "packages/start-client-core/skills/start-core/SKILL.md",
+      "source": "TanStack/router",
       "sourceType": "github"
     },
     "tegami": {
