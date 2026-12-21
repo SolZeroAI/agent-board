@@ -12,7 +12,7 @@ Write for someone who will run an agent against the board. Name the command, the
 
 `nub run typecheck` is the typecheck gate. It runs tsrs `7.1.0-beta.tsrs7`.
 
-`nub run effect:diagnostics` runs `effect-tsgo tsc --noEmit` from `@effect/tsgo` `0.78.0` against `tsconfig.diagnostics.json`. It is not a gate. Error-level Effect diagnostics fail that command. Warnings and suggestions do not.
+`nub run effect:diagnostics` runs `effect-tsgo tsc --noEmit` from `@effect/tsgo` `0.79.0` against `tsconfig.diagnostics.json`. It is not a gate. Error-level Effect diagnostics fail that command. Warnings and suggestions do not.
 
 ## Lint
 
