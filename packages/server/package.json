@@ -16,7 +16,7 @@
     "@alchemy.run/cloudflare": "2.0.0-beta.85",
     "@alchemy.run/domain": "2.0.0-beta.85",
     "alchemy": "2.0.0-beta.85",
-    "better-auth": "1.7.7",
+    "better-auth": "1.7.16",
     "effect": "4.2.1",
     "kysely": "0.28.17",
     "vite": "7.3.8"
