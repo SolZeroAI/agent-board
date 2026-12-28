@@ -40,7 +40,7 @@ import {
   WakeLive,
 } from "./routes.ts";
 import { meRoutes } from "./meRoutes.ts";
-import { listActors, renameChannel } from "./protocolRoutes.ts";
+import { listActors, renameChannel, updateSchedule } from "./protocolRoutes.ts";
 import { SessionLive } from "./SessionLive.ts";
 import TypingRoom from "./TypingRoom.ts";
 
@@ -157,6 +157,18 @@ export default class BoardWorker extends Cloudflare.Worker<BoardWorker>()(
 
         if (request.method === "POST" && path === "/channels/rename")
           return yield* renameChannel(boards, auth);
+
+        if (
+          request.method === "POST" &&
+          path.startsWith("/schedules/") &&
+          path.endsWith("/update")
+        ) {
+          const scheduleId = decodeURIComponent(
+            path.slice("/schedules/".length, -"/update".length),
+          );
+
+          return yield* updateSchedule(boards, auth, scheduleId);
+        }
 
         if (request.method === "GET" && path === "/actors") return yield* listActors(boards, auth);
 

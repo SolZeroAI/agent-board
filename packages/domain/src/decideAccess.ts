@@ -14,6 +14,7 @@ import {
   FollowUpCanceled,
   FollowUpDelivered,
   FollowUpScheduled,
+  FollowUpUpdated,
   GrantCreated,
   GrantRevoked,
   MessagePosted,
@@ -29,6 +30,7 @@ import {
   InvalidChannel,
   InvalidMessage,
   InvalidSchedule,
+  ScheduleEnded,
   InvalidWatcher,
   InvalidWork,
   SchemaInvalid,
@@ -388,6 +390,7 @@ export const decideSchedule = (
         ...(cmd.everyMs === undefined ? {} : { everyMs: cmd.everyMs }),
         ...(times === undefined ? {} : { times }),
         generation: 1,
+        arm: 0,
         ownerId: actorId(got.actor),
         authorName: got.actor.name,
         ...(got.actor.profile === undefined ? {} : { profile: got.actor.profile }),
@@ -415,17 +418,115 @@ export const decideCancelSchedule = (
     return [new FollowUpCanceled({ scheduleId: cmd.scheduleId })];
   });
 
+const MIN_EVERY_MS = 60_000;
+const MAX_EVERY_MS = 365 * 86_400_000;
+
+const scheduleEnded = (schedule: {
+  readonly active: boolean;
+  readonly everyMs?: number;
+  readonly times?: number;
+  readonly generation: number;
+}) => {
+  if (!schedule.active) return true;
+
+  if (schedule.everyMs === undefined) return schedule.generation > 1;
+
+  return schedule.times !== undefined && schedule.generation > schedule.times;
+};
+
+export const decideUpdateSchedule = (
+  state: State,
+  cmd: { readonly scheduleId: string; readonly everyMs: number },
+  boardId: string,
+) =>
+  Effect.gen(function* () {
+    const got = yield* gate(state, boardId);
+
+    if (!("open" in got)) return got;
+    const schedule = got.open.schedules[cmd.scheduleId];
+
+    if (schedule === undefined) return yield* new UnknownMessage();
+    const thread = got.open.threads[schedule.threadId];
+
+    if (thread === undefined || !can(got.open.grants, got.actor, thread.channel, "read")) {
+      return yield* new UnknownMessage();
+    }
+
+    if (schedule.ownerId !== actorId(got.actor)) {
+      return yield* new Forbidden({ action: "post" });
+    }
+
+    if (allowed(got.open, got.actor, thread.channel, "post") !== undefined) {
+      return yield* new Forbidden({ action: "post" });
+    }
+
+    if (scheduleEnded(schedule)) {
+      return yield* new ScheduleEnded({ code: "schedule_ended" });
+    }
+
+    if (schedule.everyMs === undefined) {
+      return yield* new InvalidSchedule({
+        reason: "only repeating schedules have an `every` interval to update",
+      });
+    }
+
+    if (
+      !Number.isInteger(cmd.everyMs) ||
+      cmd.everyMs < MIN_EVERY_MS ||
+      cmd.everyMs > MAX_EVERY_MS
+    ) {
+      return yield* new InvalidSchedule({
+        reason: "`every` is at least 1m and at most a year",
+      });
+    }
+
+    const previousArm = schedule.arm ?? 0;
+
+    if (cmd.everyMs === schedule.everyMs) {
+      return [
+        new FollowUpUpdated({
+          scheduleId: schedule.scheduleId,
+          everyMs: schedule.everyMs,
+          generation: schedule.generation,
+          arm: previousArm,
+          previousArm,
+          rearmed: false,
+        }),
+      ];
+    }
+
+    return [
+      new FollowUpUpdated({
+        scheduleId: schedule.scheduleId,
+        everyMs: cmd.everyMs,
+        generation: schedule.generation,
+        arm: previousArm + 1,
+        previousArm,
+        rearmed: true,
+      }),
+    ];
+  });
+
 export const decideDeliver = (
   state: State,
-  cmd: { readonly scheduleId: string; readonly generation: number },
+  cmd: { readonly scheduleId: string; readonly generation: number; readonly arm?: number },
 ) => {
   const open = asOpen(state);
 
   if (open._tag !== "Open") return [];
   const schedule = open.schedules[cmd.scheduleId];
+  const arm = cmd.arm ?? 0;
+  const currentArm = schedule?.arm ?? 0;
 
-  if (schedule === undefined || !schedule.active || schedule.generation !== cmd.generation)
+  if (
+    schedule === undefined ||
+    !schedule.active ||
+    schedule.generation !== cmd.generation ||
+    arm !== currentArm
+  ) {
     return [];
+  }
+
   const message = open.threads[schedule.threadId];
 
   if (message === undefined) return [];
@@ -457,6 +558,7 @@ export const decideDeliver = (
           everyMs,
           ...(schedule.times === undefined ? {} : { times: schedule.times }),
           generation: cmd.generation + 1,
+          arm: currentArm,
           ownerId: schedule.ownerId,
           authorName: schedule.authorName,
           ...(schedule.profile === undefined ? {} : { profile: schedule.profile }),

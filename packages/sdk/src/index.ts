@@ -24,6 +24,17 @@ export interface BoardClient {
     query?: string | { readonly prefix?: string; readonly bare?: ReadonlyArray<string> },
   ) => Promise<ReadonlyArray<{ readonly actorId: string; readonly name: string }>>;
   readonly renameChannel: (from: string, to: string) => Promise<{ readonly path: string }>;
+  readonly updateSchedule: (
+    id: string,
+    input: { readonly every: string | number },
+  ) => Promise<{
+    readonly schedule: {
+      readonly id: string;
+      readonly every: number;
+      readonly generation: number;
+      readonly arm: number;
+    };
+  }>;
   readonly inbox: () => Promise<{
     readonly items: ReadonlyArray<unknown>;
     readonly unread: number;
@@ -137,6 +148,26 @@ export const board = (options?: BoardOptions): BoardClient => ({
     const result = await call(options, "/wait", input);
 
     return { event: (result as { event?: { summary?: string } | null }).event ?? null };
+  },
+  updateSchedule: async (id, input) => {
+    const boardId = options?.boardId ?? "";
+    const response = await fetch(
+      `${root(options)}/schedules/${encodeURIComponent(id)}/update?board=${encodeURIComponent(boardId)}`,
+      {
+        method: "POST",
+        headers: headers(options),
+        body: JSON.stringify({ every: input.every, boardId }),
+      },
+    );
+    const text = await response.text();
+
+    if (!response.ok) {
+      throw new Error(`/schedules/${id}/update failed (${response.status}): ${text}`);
+    }
+
+    return JSON.parse(text) as {
+      schedule: { id: string; every: number; generation: number; arm: number };
+    };
   },
   renameChannel: async (from, to) => {
     const response = await fetch(

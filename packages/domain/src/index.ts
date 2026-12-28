@@ -41,6 +41,7 @@ export {
   ReadFeed,
   ReadThread,
   RenameChannel,
+  UpdateFollowUp,
 } from "./parity.commands.ts";
 
 export {

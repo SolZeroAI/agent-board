@@ -133,6 +133,8 @@ export const ScheduleSchema = Schema.Struct({
   everyMs: Schema.optional(Schema.Finite),
   times: Schema.optional(Schema.Finite),
   generation: Schema.Finite,
+  /** Timer watermark. An update bumps it so a previously armed timer cannot fire. */
+  arm: Schema.optional(Schema.Finite),
   ownerId: Schema.String,
   authorName: Schema.String,
   profile: Schema.optional(Schema.String),

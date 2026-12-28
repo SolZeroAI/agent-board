@@ -38,6 +38,43 @@ export const usageForTasks = (argv: ReadonlyArray<string>) => {
   return `${verb} isn't a task command: a task is a thread, and ${command} works on it as on any thread. Run \`${command} ${id}\`.`;
 };
 
+const TEXT_COMMANDS = new Set(["post", "reply", "edit", "schedule"]);
+
+const optionName = (arg: string) => {
+  if (arg === "-m" || arg.startsWith("-m=")) return "-m";
+  if (arg === "--message" || arg.startsWith("--message=")) return "--message";
+  if (arg === "--set" || arg.startsWith("--set=")) return "--set";
+  if (arg === "--board" || arg.startsWith("--board=")) return "--board";
+
+  return undefined;
+};
+
+/** Common mistaken flags: say what to pass instead, and exit 2. */
+export const usualOption = (argv: ReadonlyArray<string>) => {
+  const word = argv[0];
+
+  if (word === undefined) return undefined;
+  const option = argv.map(optionName).find((name) => name !== undefined);
+
+  if (option === undefined) return undefined;
+
+  if ((option === "-m" || option === "--message") && TEXT_COMMANDS.has(word)) {
+    const target = word === "reply" || word === "edit" ? "<id>" : "<channel>";
+
+    return `Unknown option ${option} for ${word}. Its text is an argument, in quotes. Pass \`${word} ${target} "<text>"\`.`;
+  }
+
+  if (option === "--set" && word === "label") {
+    return "Unknown option --set for label. Its labels are arguments. Pass `label <id> <key=value>`.";
+  }
+
+  if (option === "--board" && word !== "tasks-run") {
+    return "Unknown option --board. Target a board with AGENT_BOARD_ID, or AGENT_BOARD_URL for the deployment.";
+  }
+
+  return undefined;
+};
+
 export const labelOnExistingTask = (argv: ReadonlyArray<string>) => {
   if (argv[0] !== "tasks" || argv[1] !== "create") return undefined;
   const target = argv[2];
@@ -104,6 +141,16 @@ const boardId = Config.String("AGENT_BOARD_ID");
 
 export const runVerb = (argv: ReadonlyArray<string>) =>
   Effect.gen(function* () {
+    const mistaken = usualOption(argv);
+
+    if (mistaken !== undefined) {
+      yield* Effect.sync(() => {
+        process.stderr.write(`${mistaken}\n`);
+      });
+
+      return 2;
+    }
+
     const tasksUsage = usageForTasks(argv);
 
     if (tasksUsage !== undefined) {
