@@ -2,7 +2,7 @@
 
 ## Setup
 
-Install Node.js 24.15.0 and nub 0.11.5, then:
+Install Node.js 24.15.0 and nub 0.11.9, then:
 
 ```sh
 nub install
