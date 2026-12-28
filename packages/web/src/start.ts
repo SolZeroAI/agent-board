@@ -16,6 +16,7 @@ const proxied = (pathname: string) =>
   pathname === "/me" ||
   pathname.startsWith("/me/") ||
   pathname === "/channels/rename" ||
+  pathname.startsWith("/schedules/") ||
   pathname === "/actors";
 
 const proxy = createMiddleware({ type: "request" }).server(async ({ request, next }) => {

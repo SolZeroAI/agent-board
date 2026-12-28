@@ -166,6 +166,13 @@ export class InvalidSchedule extends Domain.Rejection(
   bad,
 ) {}
 
+/** The schedule is already done or canceled. */
+export class ScheduleEnded extends Domain.Rejection(
+  "ScheduleEnded",
+  { code: Schema.optional(Schema.String) },
+  conflict,
+) {}
+
 /** The watcher URL must be http or https. */
 export class InvalidWatcher extends Domain.Rejection("InvalidWatcher", {}, bad) {}
 

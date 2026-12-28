@@ -15,7 +15,7 @@ import {
 import { ExpireLease, LeaseExpired } from "./ExpireLease.command.ts";
 import { Heartbeat, LeaseExtended } from "./Heartbeat.command.ts";
 import { AgentId, BoardId, LEASE_MAX_MS, LEASE_MIN_MS, MessageId, WorkItemId } from "./ids.ts";
-import { MessageIdFallback, taskReply, WorkItemIdFallback } from "./boardReply.ts";
+import { MessageIdFallback, taskReply, updateReply, WorkItemIdFallback } from "./boardReply.ts";
 import { allowed } from "./scope.ts";
 import { openBoard } from "./decideAccess.ts";
 import {
@@ -27,6 +27,7 @@ import {
   decideRevoke,
   decideSchedule,
   decideSchema,
+  decideUpdateSchedule,
   decideWatcher,
 } from "./decideAccess.ts";
 import { decideRead } from "./decideReads.ts";
@@ -64,6 +65,7 @@ import {
   foldFollowCanceled,
   foldFollowDelivered,
   foldFollowScheduled,
+  foldFollowUpdated,
   foldGrantCreated,
   foldGrantRevoked,
   foldLabels,
@@ -280,6 +282,7 @@ export class Board extends Domain.Aggregate("Board", {
     Parity.RemoveWatcher,
     Parity.ScheduleFollowUp,
     Parity.CancelFollowUp,
+    Parity.UpdateFollowUp,
     Parity.DeliverFollowUp,
     Parity.ReadFeed,
     Parity.ReadChannel,
@@ -567,6 +570,7 @@ export class Board extends Domain.Aggregate("Board", {
     RemoveWatcher: (state, cmd, ctx) => decideRemoveWatcher(state, cmd, ctx.id),
     ScheduleFollowUp: (state, cmd, ctx) => decideSchedule(state, cmd, ctx.id),
     CancelFollowUp: (state, cmd, ctx) => decideCancelSchedule(state, cmd, ctx.id),
+    UpdateFollowUp: (state, cmd, ctx) => decideUpdateSchedule(state, cmd, ctx.id),
     DeliverFollowUp: (state, cmd) => decideDeliver(state, cmd),
     ReadFeed: (state, cmd, ctx) =>
       decideRead(state, ctx.id, "feed", cmd, cmd.includeBookkeeping ?? false),
@@ -784,6 +788,7 @@ export class Board extends Domain.Aggregate("Board", {
     WatchersMatched: (state) => state,
     FollowUpScheduled: foldFollowScheduled,
     FollowUpCanceled: foldFollowCanceled,
+    FollowUpUpdated: foldFollowUpdated,
     FollowUpDelivered: foldFollowDelivered,
     PlanNoted: foldPlan,
     ReadMarked: (state) => state,
@@ -918,6 +923,7 @@ export class Board extends Domain.Aggregate("Board", {
     CancelFollowUp: (_state, events) => ({
       scheduleId: events.find((event) => event._tag === "FollowUpCanceled")?.scheduleId ?? "",
     }),
+    UpdateFollowUp: (_state, events) => updateReply(events),
     ReadFeed: replyFeed,
     ReadChannel: replyChannel,
     ReadThread: replyThread,

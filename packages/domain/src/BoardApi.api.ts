@@ -47,6 +47,7 @@ export class BoardApi extends Domain.Api("BoardApi", {
     "RemoveWatcher",
     "ScheduleFollowUp",
     "CancelFollowUp",
+    "UpdateFollowUp",
     "ReadFeed",
     "ReadChannel",
     "ReadThread",

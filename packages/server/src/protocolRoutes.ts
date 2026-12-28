@@ -4,6 +4,7 @@ import {
   CurrentActor,
   ReadActors,
   RenameChannel,
+  UpdateFollowUp,
   type Actor,
 } from "@agent-board/domain";
 import * as Effect from "effect/Effect";
@@ -22,6 +23,34 @@ const RenameBody = Schema.Struct({
   boardId: Schema.optional(Schema.String),
 });
 
+const UpdateScheduleBody = Schema.Struct({
+  every: Schema.Union([Schema.String, Schema.Finite]),
+  boardId: Schema.optional(Schema.String),
+});
+
+const UNIT_MS: Record<string, number> = {
+  ms: 1,
+  s: 1_000,
+  m: 60_000,
+  h: 3_600_000,
+  d: 86_400_000,
+  w: 604_800_000,
+};
+
+/** Parse `{ every }` as milliseconds or a duration such as `20m`. */
+export const everyMsOf = (every: string | number): number | undefined => {
+  if (typeof every === "number") return Number.isFinite(every) ? every : undefined;
+  const trimmed = every.trim();
+
+  if (/^\d+$/u.test(trimmed)) return Number(trimmed);
+  const match = /^(\d+)(ms|s|m|h|d|w)$/iu.exec(trimmed);
+
+  if (match === null) return undefined;
+  const unit = UNIT_MS[match[2]!.toLowerCase()];
+
+  return unit === undefined ? undefined : Number(match[1]) * unit;
+};
+
 const statusOf = (error: { readonly _tag?: string; readonly httpApiStatus?: number }) => {
   if (typeof error.httpApiStatus === "number") return error.httpApiStatus;
 
@@ -35,7 +64,14 @@ const statusOf = (error: { readonly _tag?: string; readonly httpApiStatus?: numb
   ) {
     return 404;
   }
-  if (error._tag === "ChannelExists" || error._tag === "ChannelGranted") return 409;
+  if (
+    error._tag === "ChannelExists" ||
+    error._tag === "ChannelGranted" ||
+    error._tag === "ScheduleEnded"
+  ) {
+    return 409;
+  }
+  if (error._tag === "InvalidSchedule") return 400;
   if (error._tag === "PayloadTooLarge") return 413;
 
   return 422;
@@ -107,4 +143,34 @@ export const listActors = (boards: Boards, auth: BoardAuthService) =>
       .pipe(Effect.provideService(CurrentActor, actor));
 
     return yield* HttpServerResponse.json(receipt.reply);
+  }).pipe(Effect.catch((error) => failure(error)));
+
+export const updateSchedule = (boards: Boards, auth: BoardAuthService, scheduleId: string) =>
+  Effect.gen(function* () {
+    const request = yield* HttpServerRequest;
+    const actor = yield* resolveActor(auth, request.headers);
+    const body = yield* request.json.pipe(
+      Effect.flatMap(Schema.decodeUnknownEffect(UpdateScheduleBody)),
+    );
+    const boardId = boardOf(request, body);
+    const everyMs = everyMsOf(body.every);
+
+    if (boardId === "" || scheduleId === "") return yield* failure({ _tag: "InvalidWork" });
+
+    if (everyMs === undefined) {
+      return yield* failure({ _tag: "InvalidSchedule" });
+    }
+
+    const receipt = yield* boards
+      .send(BoardId.make(boardId), new UpdateFollowUp({ scheduleId, everyMs }))
+      .pipe(Effect.provideService(CurrentActor, actor));
+
+    return yield* HttpServerResponse.json({
+      schedule: {
+        id: receipt.reply.scheduleId,
+        every: receipt.reply.everyMs,
+        generation: receipt.reply.generation,
+        arm: receipt.reply.arm,
+      },
+    });
   }).pipe(Effect.catch((error) => failure(error)));

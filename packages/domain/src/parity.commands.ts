@@ -27,6 +27,7 @@ import {
   InvalidMessage,
   InvalidPlan,
   InvalidSchedule,
+  ScheduleEnded,
   InvalidWatcher,
   InvalidWork,
   NotAuthor,
@@ -276,6 +277,7 @@ export class FollowUpScheduled extends Domain.Event("FollowUpScheduled", {
   /** How many times a repeating schedule sends. Absent means no limit. */
   times: Schema.optional(Schema.Finite),
   generation: Schema.Finite,
+  arm: Schema.optional(Schema.Finite),
   ownerId: Schema.String,
   authorName: Schema.String,
   profile: Schema.optional(Schema.String),
@@ -288,6 +290,16 @@ export class FollowUpCanceled extends Domain.Event("FollowUpCanceled", {
 export class FollowUpDelivered extends Domain.Event("FollowUpDelivered", {
   scheduleId: Schema.String,
   generation: Schema.Finite,
+}) {}
+
+/** A pending repeating schedule's interval changed in place. */
+export class FollowUpUpdated extends Domain.Event("FollowUpUpdated", {
+  scheduleId: Schema.String,
+  everyMs: Schema.Finite,
+  generation: Schema.Finite,
+  arm: Schema.Finite,
+  previousArm: Schema.Finite,
+  rearmed: Schema.Boolean,
 }) {}
 
 export class PlanNoted extends Domain.Event("PlanNoted", {
@@ -729,11 +741,29 @@ export class CancelFollowUp extends Domain.Command("CancelFollowUp", {
   reply: { scheduleId: Schema.String },
 }) {}
 
+export class UpdateFollowUp extends Domain.Command("UpdateFollowUp", {
+  target: BoardId,
+  middleware: session,
+  input: {
+    scheduleId: Schema.String,
+    everyMs: Schema.Finite,
+  },
+  events: [FollowUpUpdated],
+  rejects: [BoardClosed, NotMember, Forbidden, UnknownMessage, InvalidSchedule, ScheduleEnded],
+  reply: {
+    scheduleId: Schema.String,
+    everyMs: Schema.Finite,
+    generation: Schema.Finite,
+    arm: Schema.Finite,
+  },
+}) {}
+
 export class DeliverFollowUp extends Domain.Command("DeliverFollowUp", {
   target: BoardId,
   input: {
     scheduleId: Schema.String,
     generation: Schema.Finite,
+    arm: Schema.optional(Schema.Finite),
   },
   events: [MessagePosted, FollowUpDelivered, FollowUpScheduled, WatchersMatched],
 }) {}

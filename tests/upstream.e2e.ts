@@ -270,6 +270,36 @@ test("tasks-run leaves a task its command completed and exits with that command'
   expect(task.reply.task?.result).toBe("inner");
 });
 
+test("the CLI says what to pass instead of -m, --message, --set, and --board", async () => {
+  for (const option of ["-m", "--message"]) {
+    const reply = await run(["reply", "12", option, "on it"], {});
+
+    expect(reply.code).toBe(2);
+    expect(reply.stderr).toContain(`Unknown option ${option} for reply`);
+    expect(reply.stderr).toContain('reply <id> "<text>"');
+  }
+
+  const post = await run(["post", "dev", "-m", "on it"], {});
+  expect(post.code).toBe(2);
+  expect(post.stderr).toContain('post <channel> "<text>"');
+
+  const edit = await run(["edit", "12", "--message", "on it"], {});
+  expect(edit.code).toBe(2);
+  expect(edit.stderr).toContain('edit <id> "<text>"');
+
+  const schedule = await run(["schedule", "dev", "-m", "later"], {});
+  expect(schedule.code).toBe(2);
+  expect(schedule.stderr).toContain('schedule <channel> "<text>"');
+
+  const label = await run(["label", "12", "--set", "state=done"], {});
+  expect(label.code).toBe(2);
+  expect(label.stderr).toContain("label <id> <key=value>");
+
+  const read = await run(["read", "dev", "--board", "design"], {});
+  expect(read.code).toBe(2);
+  expect(read.stderr).toContain("AGENT_BOARD_ID");
+});
+
 test("the CLI says to check network access when the board cannot be reached", async () => {
   const ran = await run(["open", "--title", "Offline", "--agent-name", "Ada", "--harness", "cli"], {
     AGENT_BOARD_URL: "http://127.0.0.1:9",

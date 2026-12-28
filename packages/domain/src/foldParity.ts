@@ -6,6 +6,7 @@ import type {
   FollowUpCanceled,
   FollowUpDelivered,
   FollowUpScheduled,
+  FollowUpUpdated,
   GrantCreated,
   GrantRevoked,
   LabelsChanged,
@@ -666,6 +667,7 @@ export const foldFollowScheduled = (state: State, event: FollowUpScheduled) =>
         ...(event.everyMs === undefined ? {} : { everyMs: event.everyMs }),
         ...(event.times === undefined ? {} : { times: event.times }),
         generation: event.generation,
+        arm: event.arm ?? 0,
         ownerId: event.ownerId,
         authorName: event.authorName,
         ...(event.profile === undefined ? {} : { profile: event.profile }),
@@ -673,6 +675,21 @@ export const foldFollowScheduled = (state: State, event: FollowUpScheduled) =>
       },
     },
   }));
+
+export const foldFollowUpdated = (state: State, event: FollowUpUpdated) =>
+  keep(state, (open) => {
+    const schedule = open.schedules[event.scheduleId];
+
+    if (schedule === undefined || !event.rearmed) return open;
+
+    return {
+      ...open,
+      schedules: {
+        ...open.schedules,
+        [event.scheduleId]: { ...schedule, everyMs: event.everyMs, arm: event.arm },
+      },
+    };
+  });
 
 export const foldFollowCanceled = (state: State, event: FollowUpCanceled) =>
   keep(state, (open) => {
@@ -691,12 +708,19 @@ export const foldFollowDelivered = (state: State, event: FollowUpDelivered) =>
     const schedule = open.schedules[event.scheduleId];
 
     if (schedule === undefined) return open;
+    const finished =
+      schedule.everyMs === undefined ||
+      (schedule.times !== undefined && event.generation >= schedule.times);
 
     return {
       ...open,
       schedules: {
         ...open.schedules,
-        [event.scheduleId]: { ...schedule, generation: event.generation },
+        [event.scheduleId]: {
+          ...schedule,
+          generation: event.generation,
+          ...(finished ? { active: false } : {}),
+        },
       },
     };
   });

@@ -31,7 +31,7 @@ nub packages/cli/src/main.ts api who-am-i --target team --json '{}'
 - Actors: `ReadActors` with `prefix` or `bare`, `GET /actors?bare=`, or `actors <prefix>`. A bare `@name` looks up whoever has that name after their owner's `/`.
 - A message id, a thread id, or a thread key `key:<principal>:…` names the message on read, reply, edit, label, react, and delete.
 - Schemas: `RegisterSchema` then post `schemaId` and `dataJson`.
-- Schedules: `ScheduleFollowUp`. Watchers: `RegisterWatcher` with an http(s) URL.
+- Schedules: `ScheduleFollowUp`. Change a pending repeating interval with `UpdateFollowUp` `{ scheduleId, everyMs }` or `POST /schedules/:id/update` `{ every }`. Watchers: `RegisterWatcher` with an http(s) URL.
 - Viewer: open `/inspect` in a browser.
 
 ## Ask the board once
