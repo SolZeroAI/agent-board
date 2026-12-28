@@ -16,7 +16,7 @@ importers:
         version: link:packages/server
       '@alchemy.run/cloudflare':
         specifier: 2.0.0-beta.85
-        version: 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+        version: 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@alchemy.run/domain':
         specifier: 2.0.0-beta.85
         version: 2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
@@ -58,8 +58,8 @@ importers:
         specifier: 0.6.0
         version: 0.6.0
       '@oxlint/plugins':
-        specifier: 1.98.0
-        version: 1.98.0
+        specifier: 1.99.0
+        version: 1.99.0
       '@types/node':
         specifier: 24.10.1
         version: 24.10.1
@@ -76,11 +76,11 @@ importers:
         specifier: 0.83.0
         version: 0.83.0
       oxlint:
-        specifier: 1.98.0
-        version: 1.98.0
+        specifier: 1.99.0
+        version: 1.99.0
       oxlint-plugin-solzero:
         specifier: 0.1.0
-        version: 0.1.0(oxlint@1.98.0)
+        version: 0.1.0(oxlint@1.99.0)
       tegami:
         specifier: 1.7.0
         version: 1.7.0
@@ -127,10 +127,10 @@ importers:
         version: link:../domain
       '@alchemy.run/better-auth':
         specifier: 2.0.0-beta.85
-        version: 2.0.0-beta.85(0f45c563da3db0f7b4965a1c3c4426f8)
+        version: 2.0.0-beta.85(89931800684513118004b5f8b33ca826)
       '@alchemy.run/cloudflare':
         specifier: 2.0.0-beta.85
-        version: 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+        version: 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@alchemy.run/domain':
         specifier: 2.0.0-beta.85
         version: 2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
@@ -139,7 +139,7 @@ importers:
         version: 2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1)
       better-auth:
         specifier: 1.7.16
-        version: 1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        version: 1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       effect:
         specifier: 4.2.1
         version: 4.2.1
@@ -154,7 +154,7 @@ importers:
     dependencies:
       '@alchemy.run/cloudflare':
         specifier: 2.0.0-beta.85
-        version: 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+        version: 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.2.7)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -163,7 +163,7 @@ importers:
         version: 1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@tanstack/react-start':
         specifier: 1.139.3
-        version: 1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+        version: 1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@vitejs/plugin-react':
         specifier: 5.1.1
         version: 5.1.1(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
@@ -172,7 +172,7 @@ importers:
         version: 2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1)
       better-auth:
         specifier: 1.7.16
-        version: 1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        version: 1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       effect:
         specifier: 4.2.1
         version: 4.2.1
@@ -193,7 +193,7 @@ importers:
         version: 4.0.0
       remark-gfm:
         specifier: 4.0.1
-        version: 4.0.1(vfile@6.0.3)
+        version: 4.0.1
       vite:
         specifier: 7.3.8
         version: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
@@ -1669,124 +1669,124 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@oxlint/binding-android-arm-eabi@1.98.0':
-    resolution: {integrity: sha512-Zwg7fBmib5IeNHHP1GeJg8jnuAdANJP4d2qLsVYzGXhhxgrm71xaxqhrpbhgaSGWblAqJ4/GOdTgjWRBKxM8Tw==}
+  '@oxlint/binding-android-arm-eabi@1.99.0':
+    resolution: {integrity: sha512-eUYXRcx2R1OH1psDqbeWpnxuMtLEbzUxG3eYCdvXy3hXwh/AyWGvtjrb2jYIgbYIt2L2MbLfx5kZgH4RBgVb1w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [android]
 
-  '@oxlint/binding-android-arm64@1.98.0':
-    resolution: {integrity: sha512-ksu0e+X185COmThzasI5fxhR25o2uRUdsLtMpiAgXWSY5zxLbz9Mu+SQ4lRsSHnUHqi29HYeZXOSMZGT00aorQ==}
+  '@oxlint/binding-android-arm64@1.99.0':
+    resolution: {integrity: sha512-77CDZT1v8jmXOf+SOhoMsOc4IJ/CXP1IrfcR3YcfDsc89tZSgsOAQM8QZ91gYvv2og8EWQiL94/wEd/qSFn/DQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
 
-  '@oxlint/binding-darwin-arm64@1.98.0':
-    resolution: {integrity: sha512-1BJPex6tudFE8Y6vsW8U1Iq3xBY1IjuNPpzd8oCfjAfuhiUkjcQibNgHcxZSNiex8dnaw8rr7XetxlbMIp+jQQ==}
+  '@oxlint/binding-darwin-arm64@1.99.0':
+    resolution: {integrity: sha512-nuVgl3QwGbQjRD10A776x0HVtJC7YlMQZO63IoGeCmKsxshb+hszANQBiVUUfzlV0wWewSyZGpor206uJziVHA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@oxlint/binding-darwin-x64@1.98.0':
-    resolution: {integrity: sha512-MP3riT0sQAzfFEiX1Dau2gcOl/bbvQLpKpe1Hq0ToZdrEZVglz0W1brPlDPYtTc7Oyg+gSGS1alz0tY2qOpTcg==}
+  '@oxlint/binding-darwin-x64@1.99.0':
+    resolution: {integrity: sha512-WK6qI/ZCuTEqIVkTgECbBDTxyCykz4WyglGa6AOMwiT17mIxDBTXIZ6B6XyXKj/704bpfPX5HNNIl9EnZqVdEQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@oxlint/binding-freebsd-x64@1.98.0':
-    resolution: {integrity: sha512-5CqVV2foaL68gI40ESe0SYMxyOwcqfP0Pp3PqQendnUuH7+gjZR+jv3zVFI8gUP8iqoU4EeQgCX0+1DDPLoynA==}
+  '@oxlint/binding-freebsd-x64@1.99.0':
+    resolution: {integrity: sha512-mx75aJt/+Evs9vTdZvor+HYp+QS3mtIayqIdk7VggnMmrA0phY4nVLWZTyLeBaI74Eilu3M7lhcpkcK9sWkfkQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.98.0':
-    resolution: {integrity: sha512-mUGtKb2uyi96Bhsdn3pfx9SRF7AEUmZHjRC9guZl4GVz4RIp3Wp92HoIMHZGrn6fvSyBQCN635QwupgOn/gXjg==}
+  '@oxlint/binding-linux-arm-gnueabihf@1.99.0':
+    resolution: {integrity: sha512-ew5iY1dYG90Q/EmfiKkFmgH5C/R7HmSz0EyvoqLjLx/o3wSib8ChSsA3Zhz49SibbNHi29YglD9fHQC0pIWNLg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm-musleabihf@1.98.0':
-    resolution: {integrity: sha512-p8zAcgVeKXa+V4q5+3x/VwTpyuE9618GaOyamUYjjvy8iAYaVXGg1zOxKisRqqMoXMjFwBOkk9Zasb2+mmK78Q==}
+  '@oxlint/binding-linux-arm-musleabihf@1.99.0':
+    resolution: {integrity: sha512-3iTNduu8sV5V128OcI0Gy8Sn/nwcgyd9H3QbBOqd9t6Wqk5BHzUxRVj/9V87bzoE9qkTtrmVe0JpPznj5sCOBQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm64-gnu@1.98.0':
-    resolution: {integrity: sha512-zWr9H7hDK0NcjITzPjhiFzmnp7rbjrC+v3IAkw4j5FF5WY6IA6x3dFpFVq59SASSLCA5gE62LINAdZAKv+kzNA==}
+  '@oxlint/binding-linux-arm64-gnu@1.99.0':
+    resolution: {integrity: sha512-esHgJhagJBzHEqBS1H6Grg4TZrZ79TWxHG+Y66Sn45qsR4R0srjkzHwbdKwaQQ3qr/fn97/t3cKzVlb6hqdsrQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-arm64-musl@1.98.0':
-    resolution: {integrity: sha512-ZPfi0ukNIYcJ4/rTxMQoD5XzbBqfrk3+Evk/yYsglnD5J6Hjsl8o2dqQiJBz5BYSTL1QgwEaP2fB4r+EPF5OFw==}
+  '@oxlint/binding-linux-arm64-musl@1.99.0':
+    resolution: {integrity: sha512-7ZjEgwhdeHoPHWxbbvxxq8DA8FBnopTXaYuFBOjJ808jageID0aYy3mX+cIr1YumQ46hrq4rePsxF7IXb8V7VQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@oxlint/binding-linux-ppc64-gnu@1.98.0':
-    resolution: {integrity: sha512-g8zY26JRoZxJIZvYTb2u9xP9JvAv4qyonzwZ+hClIaP7vajkxxBwoeeErmmXZHLXO2M2SR0fk2ZN+qdpWPKOKQ==}
+  '@oxlint/binding-linux-ppc64-gnu@1.99.0':
+    resolution: {integrity: sha512-/zSSwhSZrCvIN3nD8Xd7bpfjVmbScZNyhzN1ncmBViZcdYmEYHbDZ8ZLfyOKvHxyb8ciH2kNbIf95JI7HmNv7Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-riscv64-gnu@1.98.0':
-    resolution: {integrity: sha512-pK4vHAengEEHCYdN0CGRuWIa9L7i+P9DQTQu2zo6DUDQumAI8WwH0KwU3FmR1Z7ialnFVCL+KGfhiN2XxOg8HA==}
+  '@oxlint/binding-linux-riscv64-gnu@1.99.0':
+    resolution: {integrity: sha512-7GpJ+jrOTtSktyr5qoBquLfaWydBhVHi2RAK5t87BHWrRki1eQB2lirBcC2MdiWy2ydWm03vzhbV8v2Zhh14Fw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-riscv64-musl@1.98.0':
-    resolution: {integrity: sha512-h5Q7RRZHFlEWOHp4SVbZ0fqvwVkA5ZT0Ce9iSEkqomDhmg4xEbQ8lHSgvjtwCS4BYKj+y9GncJGFmCkhtrdcOQ==}
+  '@oxlint/binding-linux-riscv64-musl@1.99.0':
+    resolution: {integrity: sha512-sG2paVBWEeI4eU1Ev1GYxeSXpgzh4QmJe9pP/ISjwj7E8ZvTfoRC8G3McE6oaQjMFM8NXZw3cdub0ptsqWCu4w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
     libc: [musl]
 
-  '@oxlint/binding-linux-s390x-gnu@1.98.0':
-    resolution: {integrity: sha512-o8/Jm2eb0tbbjQ5GsPDziP/ZlS16v8RTG1/iJtMICAAnGQWIEuB+fduXAyMQT9MNbv15ZZcd0K2V4G8hOVoAbA==}
+  '@oxlint/binding-linux-s390x-gnu@1.99.0':
+    resolution: {integrity: sha512-ibUY1uWl/xEUQug1GOJj74ML3cYtKqWPg3Jqf8ev/10eTXVZHdI9FuUhU06KUe64kv32+ZTx694N8sbcTQAOnQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-x64-gnu@1.98.0':
-    resolution: {integrity: sha512-r6A3IyTU7U113qPuv/UsBexArktO8KUVk3ohboIi15H/IoxzjVgO45P+CAyBkv3cYqXBd/YMuJUd7JGkTLJmew==}
+  '@oxlint/binding-linux-x64-gnu@1.99.0':
+    resolution: {integrity: sha512-tSnRsPhvbpqkMc8fi9O85iQ2xZCqbhEruVs9yuXAASCeZUrzBImuDvqAR8AEDImdynDZlEQu0u0AAgJk0ADnnQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-x64-musl@1.98.0':
-    resolution: {integrity: sha512-EBM20brV5TYP+VrnNpD9oYExnIlWECiiIa/pArvxecN1KDYJnzhXT0MDWswhOLWW0uVDvrPesP4n4QaF3rPpgg==}
+  '@oxlint/binding-linux-x64-musl@1.99.0':
+    resolution: {integrity: sha512-ZRl+BFUVYt5g/8H/QxWiqyGTr0o8Kty8N/qQZWHDBi3FSAessR0ODjC5H1c0KG/0MyXAuW/n7ROfyf0Kgm6vtQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@oxlint/binding-openharmony-arm64@1.98.0':
-    resolution: {integrity: sha512-0AZbh43xKI1dcfcH68QQMe+8yJ55D5Jo9vg/XpTs/3wbU3QIGoR8TMidxvf6hFjM7T5KIV6Nfky1jPwMfugFpg==}
+  '@oxlint/binding-openharmony-arm64@1.99.0':
+    resolution: {integrity: sha512-GOfzotcGHUOHdd9FQTts6qsO7jl7iQFCbly7rvbG6b98g+dz9Kaaec225B3dBEpfd1OLsLgMxUYlhdCDr6hscQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
 
-  '@oxlint/binding-win32-arm64-msvc@1.98.0':
-    resolution: {integrity: sha512-DrHJ4it3omonGKX1+g9D7wEivQ205I0bQeTzhNW1a2ncWs2djmKRKgqgpU6EoMfu+AQyfinCFIQyBrpfFO930A==}
+  '@oxlint/binding-win32-arm64-msvc@1.99.0':
+    resolution: {integrity: sha512-e0QK2h+xPRjbxvImMiSJ8cO7easvtr+34hSyzWh1llhvS9g5RtwoZ8zKC8tP3iqSwiataUqy0dVN6o/3ViA12g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@oxlint/binding-win32-ia32-msvc@1.98.0':
-    resolution: {integrity: sha512-6nTDCf5stVCWVWv0C3FoNLB5av3IR8gZWDSvojDX/xnidCkUr1ePGpmyepGBLgQLRBYhYMfTmDI4rx2jUbizQw==}
+  '@oxlint/binding-win32-ia32-msvc@1.99.0':
+    resolution: {integrity: sha512-LyN3w9BtJrkggacsffwNXLJKvx+ydveygD0hF4A/XbTnyvHBTY6NU8499rjhI3hCJjgbgDpcCVNx0vFY8i6paw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ia32]
     os: [win32]
 
-  '@oxlint/binding-win32-x64-msvc@1.98.0':
-    resolution: {integrity: sha512-kWNPpX2Nw06c4QrxmGVW6tv2a0oIw0DcoBjLXF6JFTDMdPjAuCCDgMUSzOGnXVJ5GviZvONUe+5igZDnIIZqkg==}
+  '@oxlint/binding-win32-x64-msvc@1.99.0':
+    resolution: {integrity: sha512-HS6hOYbN2zJIM2mPND4V4Tnj+vx1FBLhdo/zZQh9+RHRvZ4WfMgVVfP4V4xF5Yj51aAs9HI3eFIjbf4ssaMfJQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -1795,8 +1795,8 @@ packages:
     resolution: {integrity: sha512-bKWQI1g9jn8bWUZsvhbOLfgva576Fbp1KwoTNSUCMdT9tlTAvQS2JkifX1UrhPPdyN4GHvM20HhvIMqqU1yotQ==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  '@oxlint/plugins@1.98.0':
-    resolution: {integrity: sha512-yOZ4Fq7szYty3KwAYADr66WhT27kwK41U26WgV08pWkp27WZFtdjuwJSzzgp5bTmSQe/q9DA1MU0W+j+KbXtZw==}
+  '@oxlint/plugins@1.99.0':
+    resolution: {integrity: sha512-CjStYF1dca8eRftFH/oCDUCYSBOngmO191mve1OuDX4uPQKiHOHaG9zIeip1DTedkzXDyPfrQT5YuqLU0aalZw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@puppeteer/browsers@3.3.0':
@@ -2161,7 +2161,6 @@ packages:
     peerDependencies:
       '@rsbuild/core': '>=1.0.2'
       '@tanstack/react-router': ^1.139.3
-      '@tanstack/virtual-file-routes': '*'
       vite: '>=5.0.0 || >=6.0.0 || >=7.0.0'
       vite-plugin-solid: ^2.11.10
       webpack: '>=5.92.0'
@@ -2169,8 +2168,6 @@ packages:
       '@rsbuild/core':
         optional: true
       '@tanstack/react-router':
-        optional: true
-      '@tanstack/virtual-file-routes':
         optional: true
       vite:
         optional: true
@@ -2182,20 +2179,10 @@ packages:
   '@tanstack/router-utils@1.139.0':
     resolution: {integrity: sha512-jT7D6NimWqoFSkid4vCno8gvTyfL1+NHpgm3es0B2UNhKKRV3LngOGilm1m6v8Qvk/gy6Fh/tvB+s+hBl6GhOg==}
     engines: {node: '>=12'}
-    peerDependencies:
-      vite: '*'
-    peerDependenciesMeta:
-      vite:
-        optional: true
 
   '@tanstack/router-utils@1.163.0':
     resolution: {integrity: sha512-OMeFv8aRwk9Xtf3JhRmQrjtMxCj7qqfnsueASuL8xUgItoblIL9eCIyt4Zv0hk3LBp/s7NqviZgQhiAfDhJb/A==}
     engines: {node: ^20.19.0 || >=22.12.0}
-    peerDependencies:
-      vite: '*'
-    peerDependenciesMeta:
-      vite:
-        optional: true
 
   '@tanstack/server-functions-plugin@1.139.0':
     resolution: {integrity: sha512-IpNFiCoy2YU6gY/4lCKIVlFyU67ltlcUMGcdnrevqOgq20AbMyeLbbBVo9tAA3TkHK9F+9Hd7DqGXsup2pmBLg==}
@@ -2869,11 +2856,6 @@ packages:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
     engines: {node: '>=18'}
     hasBin: true
-    peerDependencies:
-      pnpapi: '*'
-    peerDependenciesMeta:
-      pnpapi:
-        optional: true
 
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
@@ -2891,11 +2873,6 @@ packages:
     resolution: {integrity: sha512-eGuFFw7Upda+g4p+QHvnW0RyTX/SVeJBDM/gCtMARO0cLuT2HcEKnTPvhjV6aGeqrCB/sbNop0Kszm0jsaWU4A==}
     engines: {node: '>=4'}
     hasBin: true
-    peerDependencies:
-      system: '*'
-    peerDependenciesMeta:
-      system:
-        optional: true
 
   estree-util-is-identifier-name@3.0.0:
     resolution: {integrity: sha512-hFtqIDZTIUZ9BXLb8y4pYGyk6+wekIivNVTcmvk8NoOh+VeRn5y6cEHzbURrWbfp1fIqdVipilzj+lfaadNZmg==}
@@ -3147,14 +3124,6 @@ packages:
 
   mdast-util-gfm-autolink-literal@2.1.2:
     resolution: {integrity: sha512-rAlbZBGZfv2YRr6lSFGHTN305KkNawOYRRlbldFyPHnTlHJZwlGdzVwyIDvr3fxbhRbmJOSZc06c8H5Fgfu8Ng==}
-    peerDependencies:
-      mdast-util-from-markdown: '*'
-      mdast-util-to-markdown: '*'
-    peerDependenciesMeta:
-      mdast-util-from-markdown:
-        optional: true
-      mdast-util-to-markdown:
-        optional: true
 
   mdast-util-gfm-footnote@2.1.0:
     resolution: {integrity: sha512-sqpDWlsHn7Ac9GNZQMeUzPQSMzR6Wv0WKRNvQRg0KqHh02fpTz69Qc1QSseNX29bhz1ROIyNyxExfawVKTm1GQ==}
@@ -3344,8 +3313,8 @@ packages:
     peerDependencies:
       oxlint: ^1.89.0
 
-  oxlint@1.98.0:
-    resolution: {integrity: sha512-k/3NgYWuZy5u6bTZ0vM5Wp3lFF31iu5fiUZ5VCLE6YtwOigHNg9+KNZpVTVpV5uhwloUAcwrbB5D+xpYmJ+aiQ==}
+  oxlint@1.99.0:
+    resolution: {integrity: sha512-0zssG4TwCY0FtIsaSfanm4t/vPwb1jMhF0b58OMvQk/gwdC+Zexe3s074qfQrIGVN1sIORH0qNONfebafe9MqA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -3441,11 +3410,6 @@ packages:
   recast@0.23.21:
     resolution: {integrity: sha512-mFAyJq9vUbSTARLZUvAEf1z3YxlvAwswbmxMx2mPA/MSm4KmpwvwvhsH/NIrZhyOuwD60Lzyw2qh83uCbgTPYw==}
     engines: {node: '>= 4'}
-    peerDependencies:
-      babylon: '*'
-    peerDependenciesMeta:
-      babylon:
-        optional: true
 
   redis@6.4.0:
     resolution: {integrity: sha512-8Xk9zRovBNDzIO3xRi036QFgijIZKeIPjQJ5VhgxV8nxkxDP5GlE5se71G1I4TnUTojbCtmfKzXpioxlDhHJvg==}
@@ -3459,22 +3423,12 @@ packages:
 
   remark-parse@11.0.0:
     resolution: {integrity: sha512-FCxlKLNGknS5ba/1lmpYijMUzX2esxW5xQqjWxw2eHFfS2MSdaHVINFmhjo+qN1WhZhNimq0dZATN9pH0IDrpA==}
-    peerDependencies:
-      vfile: '*'
-    peerDependenciesMeta:
-      vfile:
-        optional: true
 
   remark-rehype@11.1.2:
     resolution: {integrity: sha512-Dh7l57ianaEoIpzbp0PC9UKAdCSVklD8E5Rpw7ETfbTl3FqcOOgq5q2LVDhgGCkaBv7p24JXikPdvhhmHvKMsw==}
 
   remark-stringify@11.0.0:
     resolution: {integrity: sha512-1OSmLd3awB/t8qdoEOMazZkNsfVTeY4fTsgzcQFdXNq8ToTN4ZGwrMnlda4K6smTFKD+GRV6O48i6Z4iKgPPpw==}
-    peerDependencies:
-      vfile: '*'
-    peerDependenciesMeta:
-      vfile:
-        optional: true
 
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
@@ -3534,14 +3488,8 @@ packages:
     resolution: {integrity: sha512-Ywn4OnzGukp7CDMrp08RQ50YKmuwG47brZgIVPTvBaaAfQlRlygrRqSrxdCiL9M+LlzLBiJ68IR1QqvzHyjC7g==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
-      '@img/sharp-libvips-dev': '*'
-      '@img/sharp-wasm32': '*'
       '@types/node': '*'
     peerDependenciesMeta:
-      '@img/sharp-libvips-dev':
-        optional: true
-      '@img/sharp-wasm32':
-        optional: true
       '@types/node':
         optional: true
 
@@ -3686,14 +3634,6 @@ packages:
   unplugin@2.3.11:
     resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}
     engines: {node: '>=18.12.0'}
-    peerDependencies:
-      '@rsbuild/core': '*'
-      bun: '*'
-    peerDependenciesMeta:
-      '@rsbuild/core':
-        optional: true
-      bun:
-        optional: true
 
   update-browserslist-db@1.4.0:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
@@ -3755,21 +3695,13 @@ packages:
   vitefu@1.1.4:
     resolution: {integrity: sha512-qbEIDswfXH3x3IYRMScl/bf1AVW0dn7Z8qkr7g7nohkusfuC7tcFa7t5EoTOz60AunosLM9sDrDjHxsX+Up+CQ==}
     peerDependencies:
-      pnpapi: '*'
       vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
-      pnpapi:
-        optional: true
       vite:
         optional: true
 
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
-    peerDependencies:
-      webpack: '*'
-    peerDependenciesMeta:
-      webpack:
-        optional: true
 
   whatwg-encoding@3.1.1:
     resolution: {integrity: sha512-6qN4hJdMwfYBtE3YBTTHhoeuUrDBPZmbQaxWAqSALV/MeEnR5z1xd8UKud2RAkFoPkmB+hli1TZSnyi84xz1vQ==}
@@ -3890,14 +3822,14 @@ snapshots:
       alchemy: 2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1)
       effect: 4.2.1
 
-  '@alchemy.run/better-auth@2.0.0-beta.85(0f45c563da3db0f7b4965a1c3c4426f8)':
+  '@alchemy.run/better-auth@2.0.0-beta.85(89931800684513118004b5f8b33ca826)':
     dependencies:
       '@alchemy.run/sql': 2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
       alchemy: 2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1)
-      better-auth: 1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      better-auth: 1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       effect: 4.2.1
     optionalDependencies:
-      '@alchemy.run/cloudflare': 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@alchemy.run/cloudflare': 2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@better-auth/drizzle-adapter': 1.7.7(@better-auth/core@1.7.16(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.18)(kysely@0.28.17)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
       '@distilled.cloud/aws': 1.0.0-rc.18(effect@4.2.1)
       kysely: 0.28.17
@@ -3905,10 +3837,8 @@ snapshots:
       - '@effect/sql-libsql'
       - '@effect/sql-mysql2'
       - '@effect/sql-pg'
-      - mysql2
-      - pg
 
-  '@alchemy.run/cloudflare-runtime@2.0.0-beta.85(@distilled.cloud/cloudflare@1.0.0-rc.18(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(effect@4.2.1)(rolldown@1.2.13)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@alchemy.run/cloudflare-runtime@2.0.0-beta.85(@distilled.cloud/cloudflare@1.0.0-rc.18(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(effect@4.2.1)(rolldown@1.2.13)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@alchemy.run/node-utils': 2.0.0-beta.85
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261026.1)
@@ -3918,7 +3848,7 @@ snapshots:
       effect: 4.2.1
       magic-string: 0.30.21
       mime: 4.1.2
-      sharp: 0.35.5(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)
+      sharp: 0.35.5(@types/node@24.10.1)
       unenv: 2.0.0-rc.24
       workerd: 1.20261026.1
       yauzl: 3.4.0
@@ -3927,13 +3857,14 @@ snapshots:
       rolldown: 1.2.13
       vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
-      - '@img/sharp-libvips-dev'
+      - '@types/node'
       - proxy-agent
+      - typescript
 
-  '@alchemy.run/cloudflare@2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@alchemy.run/cloudflare@2.0.0-beta.85(@alchemy.run/domain@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@alchemy.run/acme': 2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
-      '@alchemy.run/cloudflare-runtime': 2.0.0-beta.85(@distilled.cloud/cloudflare@1.0.0-rc.18(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1)(effect@4.2.1)(rolldown@1.2.13)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@alchemy.run/cloudflare-runtime': 2.0.0-beta.85(@distilled.cloud/cloudflare@1.0.0-rc.18(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.10.1)(effect@4.2.1)(rolldown@1.2.13)(typescript@7.0.2)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@alchemy.run/docker': 2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
       '@alchemy.run/sql': 2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
       '@distilled.cloud/aws': 1.0.0-rc.18(effect@4.2.1)
@@ -3953,14 +3884,14 @@ snapshots:
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
       vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
-      - '@effect/platform-bun'
       - '@effect/sql-libsql'
       - '@effect/sql-mysql2'
       - '@effect/sql-pg'
-      - '@img/sharp-libvips-dev'
+      - '@types/node'
       - mysql2
       - pg
       - proxy-agent
+      - typescript
 
   '@alchemy.run/docker@2.0.0-beta.85(alchemy@2.0.0-beta.85(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.2.7)(effect@4.2.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)':
     dependencies:
@@ -4930,66 +4861,66 @@ snapshots:
   '@oxfmt/binding-win32-x64-msvc@0.83.0':
     optional: true
 
-  '@oxlint/binding-android-arm-eabi@1.98.0':
+  '@oxlint/binding-android-arm-eabi@1.99.0':
     optional: true
 
-  '@oxlint/binding-android-arm64@1.98.0':
+  '@oxlint/binding-android-arm64@1.99.0':
     optional: true
 
-  '@oxlint/binding-darwin-arm64@1.98.0':
+  '@oxlint/binding-darwin-arm64@1.99.0':
     optional: true
 
-  '@oxlint/binding-darwin-x64@1.98.0':
+  '@oxlint/binding-darwin-x64@1.99.0':
     optional: true
 
-  '@oxlint/binding-freebsd-x64@1.98.0':
+  '@oxlint/binding-freebsd-x64@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.98.0':
+  '@oxlint/binding-linux-arm-gnueabihf@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-musleabihf@1.98.0':
+  '@oxlint/binding-linux-arm-musleabihf@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-gnu@1.98.0':
+  '@oxlint/binding-linux-arm64-gnu@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-musl@1.98.0':
+  '@oxlint/binding-linux-arm64-musl@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-ppc64-gnu@1.98.0':
+  '@oxlint/binding-linux-ppc64-gnu@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-gnu@1.98.0':
+  '@oxlint/binding-linux-riscv64-gnu@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-musl@1.98.0':
+  '@oxlint/binding-linux-riscv64-musl@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-s390x-gnu@1.98.0':
+  '@oxlint/binding-linux-s390x-gnu@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-gnu@1.98.0':
+  '@oxlint/binding-linux-x64-gnu@1.99.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-musl@1.98.0':
+  '@oxlint/binding-linux-x64-musl@1.99.0':
     optional: true
 
-  '@oxlint/binding-openharmony-arm64@1.98.0':
+  '@oxlint/binding-openharmony-arm64@1.99.0':
     optional: true
 
-  '@oxlint/binding-win32-arm64-msvc@1.98.0':
+  '@oxlint/binding-win32-arm64-msvc@1.99.0':
     optional: true
 
-  '@oxlint/binding-win32-ia32-msvc@1.98.0':
+  '@oxlint/binding-win32-ia32-msvc@1.99.0':
     optional: true
 
-  '@oxlint/binding-win32-x64-msvc@1.98.0':
+  '@oxlint/binding-win32-x64-msvc@1.99.0':
     optional: true
 
   '@oxlint/plugins@1.93.0': {}
 
-  '@oxlint/plugins@1.98.0': {}
+  '@oxlint/plugins@1.99.0': {}
 
   '@puppeteer/browsers@3.3.0(yauzl@3.4.0)':
     dependencies:
@@ -5155,7 +5086,7 @@ snapshots:
       '@babel/core': 7.29.13
       '@babel/traverse': 7.29.15
       '@babel/types': 7.29.15
-      '@tanstack/router-utils': 1.139.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-utils': 1.139.0
       babel-dead-code-elimination: 1.0.12
       pathe: 2.0.3
       tiny-invariant: 1.3.3
@@ -5196,16 +5127,18 @@ snapshots:
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
     transitivePeerDependencies:
+      - '@standard-schema/spec'
+      - cookie-es
       - crossws
 
-  '@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@tanstack/react-router': 1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@tanstack/react-start-client': 1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@tanstack/react-start-server': 1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      '@tanstack/router-utils': 1.163.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-utils': 1.163.0
       '@tanstack/start-client-core': 1.139.3
-      '@tanstack/start-plugin-core': 1.139.3(@standard-schema/spec@1.1.0)(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/start-plugin-core': 1.139.3(@standard-schema/spec@1.1.0)(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(cookie-es@2.0.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@tanstack/start-server-core': 1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)
       pathe: 2.0.3
       react: 19.2.0
@@ -5213,12 +5146,10 @@ snapshots:
       vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@rsbuild/core'
-      - babylon
-      - bun
+      - '@standard-schema/spec'
+      - cookie-es
       - crossws
-      - pnpapi
       - supports-color
-      - system
       - vite-plugin-solid
       - webpack
 
@@ -5239,10 +5170,10 @@ snapshots:
       tiny-invariant: 1.3.3
       tiny-warning: 1.0.3
 
-  '@tanstack/router-generator@1.139.3(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tanstack/router-generator@1.139.3':
     dependencies:
       '@tanstack/router-core': 1.139.3
-      '@tanstack/router-utils': 1.139.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-utils': 1.139.0
       '@tanstack/virtual-file-routes': 1.139.0
       prettier: 3.10.1
       recast: 0.23.21
@@ -5250,12 +5181,9 @@ snapshots:
       tsx: 4.23.15
       zod: 3.25.76
     transitivePeerDependencies:
-      - babylon
-      - pnpapi
       - supports-color
-      - system
 
-  '@tanstack/router-plugin@1.139.3(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@tanstack/virtual-file-routes@1.139.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tanstack/router-plugin@1.139.3(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/plugin-syntax-jsx': 7.29.7(@babel/core@7.29.13)
@@ -5264,8 +5192,8 @@ snapshots:
       '@babel/traverse': 7.29.15
       '@babel/types': 7.29.15
       '@tanstack/router-core': 1.139.3
-      '@tanstack/router-generator': 1.139.3(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
-      '@tanstack/router-utils': 1.139.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-generator': 1.139.3
+      '@tanstack/router-utils': 1.139.0
       '@tanstack/virtual-file-routes': 1.139.0
       babel-dead-code-elimination: 1.0.12
       chokidar: 3.6.0
@@ -5275,15 +5203,9 @@ snapshots:
       '@tanstack/react-router': 1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
-      - '@rsbuild/core'
-      - babylon
-      - bun
-      - pnpapi
       - supports-color
-      - system
-      - webpack
 
-  '@tanstack/router-utils@1.139.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tanstack/router-utils@1.139.0':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/generator': 7.29.15
@@ -5293,12 +5215,10 @@ snapshots:
       diff: 8.0.4
       pathe: 2.0.3
       tinyglobby: 0.2.17
-    optionalDependencies:
-      vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/router-utils@1.163.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tanstack/router-utils@1.163.0':
     dependencies:
       '@babel/generator': 7.29.15
       '@babel/parser': 7.29.15
@@ -5308,8 +5228,6 @@ snapshots:
       diff: 9.0.0
       pathe: 2.0.3
       tinyglobby: 0.2.17
-    optionalDependencies:
-      vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -5327,6 +5245,7 @@ snapshots:
       tiny-invariant: 1.3.3
     transitivePeerDependencies:
       - supports-color
+      - vite
 
   '@tanstack/start-client-core@1.139.3':
     dependencies:
@@ -5336,16 +5255,16 @@ snapshots:
       tiny-invariant: 1.3.3
       tiny-warning: 1.0.3
 
-  '@tanstack/start-plugin-core@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
+  '@tanstack/start-plugin-core@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(cookie-es@2.0.1)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@babel/code-frame': 7.26.2
       '@babel/core': 7.29.13
       '@babel/types': 7.29.15
       '@rolldown/pluginutils': 1.0.0-beta.40
       '@tanstack/router-core': 1.139.3
-      '@tanstack/router-generator': 1.139.3(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
-      '@tanstack/router-plugin': 1.139.3(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@tanstack/virtual-file-routes@1.139.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
-      '@tanstack/router-utils': 1.139.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-generator': 1.139.3
+      '@tanstack/router-plugin': 1.139.3(@tanstack/react-router@1.139.3(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/router-utils': 1.139.0
       '@tanstack/server-functions-plugin': 1.139.0(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       '@tanstack/start-client-core': 1.139.3
       '@tanstack/start-server-core': 1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)
@@ -5362,12 +5281,11 @@ snapshots:
       zod: 3.25.76
     transitivePeerDependencies:
       - '@rsbuild/core'
-      - babylon
-      - bun
+      - '@standard-schema/spec'
+      - '@tanstack/react-router'
+      - cookie-es
       - crossws
-      - pnpapi
       - supports-color
-      - system
       - vite-plugin-solid
       - webpack
 
@@ -5612,7 +5530,7 @@ snapshots:
       '@ai-sdk/provider-utils': 5.0.92(zod@4.6.7)
       zod: 4.6.7
 
-  ajv-formats@3.0.1(ajv@8.20.0):
+  ajv-formats@3.0.1:
     dependencies:
       ajv: 8.20.0
 
@@ -5640,6 +5558,7 @@ snapshots:
       vite: 7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)
       ws: 8.23.1
     transitivePeerDependencies:
+      - '@types/react'
       - react-devtools-core
 
   ansi-regex@6.6.0: {}
@@ -5674,7 +5593,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.40: {}
 
-  better-auth@1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  better-auth@1.7.16(@tanstack/react-start@1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)))(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       '@better-auth/core': 1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.18)(kysely@0.28.17)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.18)(kysely@0.28.17)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -5694,15 +5613,11 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      '@tanstack/react-start': 1.139.3(@standard-schema/spec@1.1.0)(@tanstack/virtual-file-routes@1.139.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
+      '@tanstack/react-start': 1.139.3(@standard-schema/spec@1.1.0)(cookie-es@2.0.1)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1))
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
-      - '@prisma/client'
-      - drizzle-orm
-      - mongodb
-      - prisma
 
   better-call@1.4.5(zod@4.6.7):
     dependencies:
@@ -5864,7 +5779,7 @@ snapshots:
       '@oxc-project/runtime': 0.161.0
       '@vitest/expect': 5.1.2
       ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-formats: 3.0.1
       commander: 15.1.0
       exsolve: 1.2.0
       get-tsconfig: 4.14.3
@@ -6169,16 +6084,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mdast-util-gfm-autolink-literal@2.1.2(mdast-util-from-markdown@2.1.0)(mdast-util-to-markdown@2.2.5):
+  mdast-util-gfm-autolink-literal@2.1.2:
     dependencies:
       '@types/mdast': 4.0.4
       ccount: 2.0.1
       devlop: 1.1.0
       mdast-util-find-and-replace: 3.0.5
       micromark-util-character: 2.1.1
-    optionalDependencies:
-      mdast-util-from-markdown: 2.1.0
-      mdast-util-to-markdown: 2.2.5
 
   mdast-util-gfm-footnote@2.1.0:
     dependencies:
@@ -6222,7 +6134,7 @@ snapshots:
   mdast-util-gfm@3.1.0:
     dependencies:
       mdast-util-from-markdown: 2.1.0
-      mdast-util-gfm-autolink-literal: 2.1.2(mdast-util-from-markdown@2.1.0)(mdast-util-to-markdown@2.2.5)
+      mdast-util-gfm-autolink-literal: 2.1.2
       mdast-util-gfm-footnote: 2.1.0
       mdast-util-gfm-strikethrough: 2.0.1
       mdast-util-gfm-table: 2.0.1
@@ -6595,32 +6507,32 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.83.0
       '@oxfmt/binding-win32-x64-msvc': 0.83.0
 
-  oxlint-plugin-solzero@0.1.0(oxlint@1.98.0):
+  oxlint-plugin-solzero@0.1.0(oxlint@1.99.0):
     dependencies:
       '@oxlint/plugins': 1.93.0
-      oxlint: 1.98.0
+      oxlint: 1.99.0
 
-  oxlint@1.98.0:
+  oxlint@1.99.0:
     optionalDependencies:
-      '@oxlint/binding-android-arm-eabi': 1.98.0
-      '@oxlint/binding-android-arm64': 1.98.0
-      '@oxlint/binding-darwin-arm64': 1.98.0
-      '@oxlint/binding-darwin-x64': 1.98.0
-      '@oxlint/binding-freebsd-x64': 1.98.0
-      '@oxlint/binding-linux-arm-gnueabihf': 1.98.0
-      '@oxlint/binding-linux-arm-musleabihf': 1.98.0
-      '@oxlint/binding-linux-arm64-gnu': 1.98.0
-      '@oxlint/binding-linux-arm64-musl': 1.98.0
-      '@oxlint/binding-linux-ppc64-gnu': 1.98.0
-      '@oxlint/binding-linux-riscv64-gnu': 1.98.0
-      '@oxlint/binding-linux-riscv64-musl': 1.98.0
-      '@oxlint/binding-linux-s390x-gnu': 1.98.0
-      '@oxlint/binding-linux-x64-gnu': 1.98.0
-      '@oxlint/binding-linux-x64-musl': 1.98.0
-      '@oxlint/binding-openharmony-arm64': 1.98.0
-      '@oxlint/binding-win32-arm64-msvc': 1.98.0
-      '@oxlint/binding-win32-ia32-msvc': 1.98.0
-      '@oxlint/binding-win32-x64-msvc': 1.98.0
+      '@oxlint/binding-android-arm-eabi': 1.99.0
+      '@oxlint/binding-android-arm64': 1.99.0
+      '@oxlint/binding-darwin-arm64': 1.99.0
+      '@oxlint/binding-darwin-x64': 1.99.0
+      '@oxlint/binding-freebsd-x64': 1.99.0
+      '@oxlint/binding-linux-arm-gnueabihf': 1.99.0
+      '@oxlint/binding-linux-arm-musleabihf': 1.99.0
+      '@oxlint/binding-linux-arm64-gnu': 1.99.0
+      '@oxlint/binding-linux-arm64-musl': 1.99.0
+      '@oxlint/binding-linux-ppc64-gnu': 1.99.0
+      '@oxlint/binding-linux-riscv64-gnu': 1.99.0
+      '@oxlint/binding-linux-riscv64-musl': 1.99.0
+      '@oxlint/binding-linux-s390x-gnu': 1.99.0
+      '@oxlint/binding-linux-x64-gnu': 1.99.0
+      '@oxlint/binding-linux-x64-musl': 1.99.0
+      '@oxlint/binding-openharmony-arm64': 1.99.0
+      '@oxlint/binding-win32-arm64-msvc': 1.99.0
+      '@oxlint/binding-win32-ia32-msvc': 1.99.0
+      '@oxlint/binding-win32-x64-msvc': 1.99.0
 
   parse-entities@4.0.2:
     dependencies:
@@ -6690,7 +6602,7 @@ snapshots:
       html-url-attributes: 3.0.1
       mdast-util-to-hast: 13.2.2
       react: 19.2.0
-      remark-parse: 11.0.0(vfile@6.0.3)
+      remark-parse: 11.0.0
       remark-rehype: 11.1.2
       unified: 11.0.5
       unist-util-visit: 5.2.0
@@ -6715,8 +6627,6 @@ snapshots:
       source-map: 0.6.1
       tiny-invariant: 1.3.3
       tslib: 2.9.1
-    transitivePeerDependencies:
-      - system
 
   redis@6.4.0:
     dependencies:
@@ -6735,25 +6645,23 @@ snapshots:
       mdast-util-newline-to-break: 2.0.0
       unified: 11.0.5
 
-  remark-gfm@4.0.1(vfile@6.0.3):
+  remark-gfm@4.0.1:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-gfm: 3.1.0
       micromark-extension-gfm: 3.0.0
-      remark-parse: 11.0.0(vfile@6.0.3)
-      remark-stringify: 11.0.0(vfile@6.0.3)
+      remark-parse: 11.0.0
+      remark-stringify: 11.0.0
       unified: 11.0.5
     transitivePeerDependencies:
       - supports-color
 
-  remark-parse@11.0.0(vfile@6.0.3):
+  remark-parse@11.0.0:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-from-markdown: 2.1.0
       micromark-util-types: 2.0.3
       unified: 11.0.5
-    optionalDependencies:
-      vfile: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
@@ -6765,13 +6673,11 @@ snapshots:
       unified: 11.0.5
       vfile: 6.0.3
 
-  remark-stringify@11.0.0(vfile@6.0.3):
+  remark-stringify@11.0.0:
     dependencies:
       '@types/mdast': 4.0.4
       mdast-util-to-markdown: 2.2.5
       unified: 11.0.5
-    optionalDependencies:
-      vfile: 6.0.3
 
   require-from-string@2.0.2: {}
 
@@ -6852,7 +6758,7 @@ snapshots:
 
   set-cookie-parser@3.2.3: {}
 
-  sharp@0.35.5(@img/sharp-wasm32@0.35.5)(@types/node@24.10.1):
+  sharp@0.35.5(@types/node@24.10.1):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -6879,7 +6785,6 @@ snapshots:
       '@img/sharp-linux-x64': 0.35.5
       '@img/sharp-linuxmusl-arm64': 0.35.5
       '@img/sharp-linuxmusl-x64': 0.35.5
-      '@img/sharp-wasm32': 0.35.5
       '@img/sharp-webcontainers-wasm32': 0.35.5
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
@@ -6976,8 +6881,6 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
-    transitivePeerDependencies:
-      - pnpapi
 
   turbo@2.11.7:
     optionalDependencies:
@@ -7062,8 +6965,6 @@ snapshots:
       acorn: 8.19.0
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
-    transitivePeerDependencies:
-      - webpack
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
@@ -7098,8 +6999,6 @@ snapshots:
       fsevents: 2.3.3
       tsx: 4.23.15
       yaml: 2.9.1
-    transitivePeerDependencies:
-      - pnpapi
 
   vitefu@1.1.4(vite@7.3.8(@types/node@24.10.1)(tsx@4.23.15)(yaml@2.9.1)):
     optionalDependencies:
