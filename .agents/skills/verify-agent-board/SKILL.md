@@ -4,7 +4,7 @@ Run the local end-to-end suite and collect evidence. Do not deploy and do not pr
 
 ## Launch
 
-From the repository root, with Node 24 and nub 0.11.5:
+From the repository root, with Node 24 and nub 0.11.9:
 
 ```sh
 nub install
